@@ -62,3 +62,31 @@ text.replace(/\s+/g, '').replace(/[！!]/g, '。').replace(/[？?]/g, '。')
 本版发布前对当前索引的全部 790 条音频检查 SHA-256 与 FFmpeg 完整解码，并对全部内容做自动转录筛查；浏览器检查新文件播放、中断、离线缓存与音频分段请求。技术检查与自动转录不能证明声音自然，也没有逐条人工听完的验收结论。
 
 生成器会拒绝不完整或无效的输出，并按批次更新忽略目录中的 `voice-coverage.json`。生成后需确认 `missing` 为空、用浏览器测试播放与中断，并对包含零、两位数、比较多少和时间跨点的题目抽查数字与关系。自动转录有同音字误识别，不能替代实际试听。新的数字范围、时间精度或数学表达式，也应先更新读音规则。
+
+
+## 节奏审计与后续定点重录
+
+v0.9.2 检查当前索引的全部 790 条录音，而不是目录里已经停用的历史文件。测量解码后的 PCM 时长、首尾低能量段、句中低能量段的位置/次数/最长时长，使用 10 ms RMS 帧、−40/−35 dBFS 两阈值、至少 200 ms 的句中段。阈值受呼吸、擦音与底噪影响；它们不是精确发声时长、词内停顿定位或自然度评分。正常标点停顿也可能被测到。
+
+```bash
+.local/tts-research/.venv/bin/python scripts/audit-voice-pacing.py \
+  --voice-dir assets/voice --report .local/tts-pacing/current-audit.json
+```
+
+结合相同句式、相同数字中文读法长度进行比较，避免把两位数与一句话中额外的音节误当成拖长。本次筛查以同类中位数的 1.5 倍且多至少 2 秒作为优先复核线索；另结合多次句中停顿检查边界候选。旧录音或同类中位数都不是用户认可的固定语速标准。尾部静音很短时，不通过裁尾假装修复句中节奏，也不把更短或 ASR 相符当作听感验收。
+
+独立工具 `scripts/repair-voice-pacing.py` 使用显式计划 `scripts/voice-pacing-plan.json`，在保持 Serena 和题文的前提下使用自然、连贯的朗读指令。它保留原两种生成器及其回执，输入是固定的 v0.9.1 快照；新音频、指令、种子、被替换文件 SHA、模型/推理实现与实际解码观察记录在第三层 `pacing-repairs.json`。可通过下列流程重新准备候选：
+
+```bash
+git worktree add --detach .local/voice-source-v091 647fb700fa808fc07f3db09344c9e2d229efc1bd
+.local/tts-research/.venv/bin/python scripts/repair-voice-pacing.py \
+  --source-dir .local/voice-source-v091/assets/voice \
+  --output .local/tts-pacing/candidate/voice \
+  --scratch .local/tts-pacing/candidate/run \
+  --model .local/tts-research/models/qwen3-1.7b-custom-8bit \
+  --plan scripts/voice-pacing-plan.json
+```
+
+计划是完整替换集合，可先用小计划验证，再扩充并复用相同条目。不要把已经应用第三层的当前目录作为来源反复叠加；新候选先完整生成、检查，再复制新文件与第三层回执，最后切换索引。批量或第二层修复重新发布索引后，也必须按顺序重新应用本层。未变文件复用其按 SHA 绑定的内容检查，发生变化的录音重新核对。每层来源、最终索引与实际 MP3 哈希均须一致。
+
+本次节奏修复采用 102 条候选，其余 688 条录音保持原文件及 SHA。`pacing-audit.json` 保存当前 790 条录音的逐条覆盖、文件 SHA、PCM 时长与两阈值摘要；不含人工试听通过的结论。102 条被替换录音的合计 PCM 时长由 1033.36 秒降为 465.68 秒。自动转录保留少数同音字歧义，不据此宣称每个数字和听感都经过人工确认。
