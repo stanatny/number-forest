@@ -1,0 +1,2150 @@
+{
+  "schema": 2,
+  "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+  "baseGenerationSha256": "469094a53effccdaf9fb488984d5ac36da29ac7b0c2f524c7b81438d79c32138",
+  "plan": [
+    {
+      "key": "从10出发，向后跳2格，会到几。",
+      "seed": 100
+    },
+    {
+      "key": "从2出发，向前跳2格，会到几。",
+      "seed": 201
+    },
+    {
+      "key": "从6出发，向前跳3格，会到几。",
+      "seed": 43
+    },
+    {
+      "key": "从14出发，向前跳2格，会到几。",
+      "seed": 44
+    },
+    {
+      "key": "从17出发，向后跳2格，会到几。",
+      "seed": 104
+    },
+    {
+      "key": "有12颗果子，拿走6颗，还剩几颗。",
+      "seed": 105
+    },
+    {
+      "key": "有17颗果子，拿走2颗，还剩几颗。",
+      "seed": 106
+    },
+    {
+      "key": "有16颗果子，拿走12颗，还剩几颗。",
+      "seed": 107
+    },
+    {
+      "key": "有16颗果子，拿走13颗，还剩几颗。",
+      "seed": 108
+    },
+    {
+      "key": "有18颗果子，拿走18颗，还剩几颗。",
+      "seed": 109
+    },
+    {
+      "key": "每篮2颗松果，一共有2篮，总共有几颗。",
+      "seed": 110
+    },
+    {
+      "key": "原来有4颗果子，又送来7颗，一共有几颗。",
+      "seed": 111
+    },
+    {
+      "key": "原来有4颗果子，又送来8颗，一共有几颗。",
+      "seed": 112
+    },
+    {
+      "key": "原来有7颗果子，又送来8颗，一共有几颗。",
+      "seed": 113
+    },
+    {
+      "key": "原来有8颗果子，又送来9颗，一共有几颗。",
+      "seed": 114
+    },
+    {
+      "key": "篮子需要5颗松果，已经有0颗，还要补几颗。",
+      "seed": 115
+    },
+    {
+      "key": "篮子需要18颗松果，已经有5颗，还要补几颗。",
+      "seed": 116
+    },
+    {
+      "key": "每篮3颗松果，原来有2篮，再添一篮后一共有几颗。",
+      "seed": 117
+    },
+    {
+      "key": "从20出发，向后跳3格，会到几。",
+      "seed": 118
+    },
+    {
+      "key": "有15颗果子，拿走9颗，还剩几颗。",
+      "seed": 119
+    },
+    {
+      "key": "先数每篮有几颗，再数一共有几篮。",
+      "seed": 120
+    },
+    {
+      "key": "篮子需要15颗松果，已经有6颗，还要补几颗。",
+      "seed": 121
+    },
+    {
+      "key": "每篮2颗松果，原来有1篮，再添一篮后一共有几颗。",
+      "seed": 122
+    }
+  ],
+  "planFingerprint": "2f8ccc3445f13b3f34738ace3a79e81912e242dad59346ff6fcbab0fd7dc35b6",
+  "repairs": {
+    "从10出发，向后跳2格，会到几。": {
+      "key": "从10出发，向后跳2格，会到几。",
+      "text": "从 10 出发，向后跳 2 格，会到几？",
+      "spoken": "从十出发，向后跳二格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-2303ebd43a65ea6d01ed.mp3",
+      "originalFilename": "serena-becda04ab0f73815bade.mp3",
+      "originalAudioSha256": "2d31196111a257c74a4cd1dc09ecc825dc8dd6eaf482dedcadc06bfbfc0a12bc",
+      "seed": 100,
+      "profileFingerprint": "20be2bd38f80a8505aa47cd022a0c1354286f2280e037d952d200fab614e293a",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "2d31196111a257c74a4cd1dc09ecc825dc8dd6eaf482dedcadc06bfbfc0a12bc",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从10出发，向后跳2格，会到几。",
+        "spoken": "从十出发，向后跳二格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 100,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 7.68,
+      "tokens": 96,
+      "audioSha256": "604925b536da3cb4cca52f6072be5cd40ec60be6cad4fb726e9133031f4502f1",
+      "rawSha256": "ba05e7499ad6e2697d7a24540bf9fbb967e3c609d85288d8b166dcc34d89f73c",
+      "rawFile": "raw/serena-2303ebd43a65ea6d01ed.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 96,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "从6出发，向前跳3格，会到几。": {
+      "key": "从6出发，向前跳3格，会到几。",
+      "text": "从 6 出发，向前跳 3 格，会到几？",
+      "spoken": "从六出发，向前跳三格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-d6a2f36bc5e8609fdf57.mp3",
+      "originalFilename": "serena-9391e764cb0ede868f1b.mp3",
+      "originalAudioSha256": "5d7c4e513afdaf378132834ed703e491b96b3727b146fe486e54efdaca7d6b1f",
+      "seed": 43,
+      "profileFingerprint": "03445e1cb70e91ae11844a4b83ab1ad5fbf07576b91e6d04d9743ed13ed72566",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "5d7c4e513afdaf378132834ed703e491b96b3727b146fe486e54efdaca7d6b1f",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从6出发，向前跳3格，会到几。",
+        "spoken": "从六出发，向前跳三格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 43,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 6.32,
+      "tokens": 79,
+      "audioSha256": "20f98bc0d2590629478be703f92b3a0c866f70fa78065f12b532a0d903d2e284",
+      "rawSha256": "fbb85ac6971103ad3497f8165431afc4c2cac61fd70652fd0ec81c6a3c06c427",
+      "rawFile": "raw/serena-d6a2f36bc5e8609fdf57.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 79,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "从14出发，向前跳2格，会到几。": {
+      "key": "从14出发，向前跳2格，会到几。",
+      "text": "从 14 出发，向前跳 2 格，会到几？",
+      "spoken": "从十四出发，向前跳二格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-7d07e11bf1ac8fadecae.mp3",
+      "originalFilename": "serena-7fdf1a376aaddbb5b48d.mp3",
+      "originalAudioSha256": "a761e4e79a53f3447e52b78ef3118c6fc13f4c6066f20e3e8ee2aa7f016391eb",
+      "seed": 44,
+      "profileFingerprint": "b321c3966dd618e38661134bc9bfb2847e629234137137fb254ab0004084a4dd",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "a761e4e79a53f3447e52b78ef3118c6fc13f4c6066f20e3e8ee2aa7f016391eb",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从14出发，向前跳2格，会到几。",
+        "spoken": "从十四出发，向前跳二格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 44,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 6.0,
+      "tokens": 75,
+      "audioSha256": "57e7f2117538120cd2637ca2732db52e4c4469ca1fc8f0e75b7f01ed78a42245",
+      "rawSha256": "7b1c335920eca82c4bd3e35c4bd4da7a976c5ff72a2192ea83cd5579226fbf4c",
+      "rawFile": "raw/serena-7d07e11bf1ac8fadecae.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 75,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "从17出发，向后跳2格，会到几。": {
+      "key": "从17出发，向后跳2格，会到几。",
+      "text": "从 17 出发，向后跳 2 格，会到几？",
+      "spoken": "从十七出发，向后跳二格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-cc588c5db5176dd7f1e9.mp3",
+      "originalFilename": "serena-9bb9850b4732d514c509.mp3",
+      "originalAudioSha256": "a14ea8af5d11c9e040e866b245c8ce0631fdd763123638e5188587a674432610",
+      "seed": 104,
+      "profileFingerprint": "3347da43aadce90e42e23bf74af5c76d082c6b31c6cb6b250a722aae13bfad6a",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "a14ea8af5d11c9e040e866b245c8ce0631fdd763123638e5188587a674432610",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从17出发，向后跳2格，会到几。",
+        "spoken": "从十七出发，向后跳二格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 104,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 6.96,
+      "tokens": 87,
+      "audioSha256": "ed321d921ec2dbced62ccfa42290442d28b0955934dfe89e357f21e6a9e7b7bc",
+      "rawSha256": "165ecb7d1442aafc6d10fa559a8e09c113ca9baca77da405c270eb647e7a165b",
+      "rawFile": "raw/serena-cc588c5db5176dd7f1e9.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 87,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有12颗果子，拿走6颗，还剩几颗。": {
+      "key": "有12颗果子，拿走6颗，还剩几颗。",
+      "text": "有 12 颗果子，拿走 6 颗，还剩几颗？",
+      "spoken": "有十二颗果子，拿走六颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-6a1af1ca2096a6162314.mp3",
+      "originalFilename": "serena-68619a926e0c3400c114.mp3",
+      "originalAudioSha256": "f3ba392f57d3ea879797d9fd431c1006dc4ed951f3ecdb7e30351dfc056ce887",
+      "seed": 105,
+      "profileFingerprint": "605f2bca308e28f489e9c619fd5ba7974da4b4c215ac1ccb8baaabb0c1c233e1",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "f3ba392f57d3ea879797d9fd431c1006dc4ed951f3ecdb7e30351dfc056ce887",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有12颗果子，拿走6颗，还剩几颗。",
+        "spoken": "有十二颗果子，拿走六颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 105,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.56,
+      "tokens": 58,
+      "audioSha256": "3a157aa0327b579f100f80a2677d1356664c46379d0c2044967ac9a622a963c8",
+      "rawSha256": "a117333ba2c697a22e70c619c50d5ef9f0513b4daba6edd110e5c06a75c976d8",
+      "rawFile": "raw/serena-6a1af1ca2096a6162314.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 58,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有17颗果子，拿走2颗，还剩几颗。": {
+      "key": "有17颗果子，拿走2颗，还剩几颗。",
+      "text": "有 17 颗果子，拿走 2 颗，还剩几颗？",
+      "spoken": "有十七颗果子，拿走两颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-a65c7299a4fb37a599c1.mp3",
+      "originalFilename": "serena-eb6a9c93dc24d5ff551b.mp3",
+      "originalAudioSha256": "f78b20037b29fe06a24051ef73af0fdec936e0c3aa3c107b8009e72d61fd8533",
+      "seed": 106,
+      "profileFingerprint": "c68496fe6255cb87a79fd11eb8de404b7db02fbc23ae5df5def85ed8589f0058",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "f78b20037b29fe06a24051ef73af0fdec936e0c3aa3c107b8009e72d61fd8533",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有17颗果子，拿走2颗，还剩几颗。",
+        "spoken": "有十七颗果子，拿走两颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 106,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.64,
+      "tokens": 59,
+      "audioSha256": "57766fc05cb8dbb2337dfe01a7b5bc6bb222873f4552e89693f7565387c3ab70",
+      "rawSha256": "58a60659ff4219238f6815361e71f9c96e8c8775362234a0bd9eaf6f1aaabc70",
+      "rawFile": "raw/serena-a65c7299a4fb37a599c1.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 59,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有16颗果子，拿走12颗，还剩几颗。": {
+      "key": "有16颗果子，拿走12颗，还剩几颗。",
+      "text": "有 16 颗果子，拿走 12 颗，还剩几颗？",
+      "spoken": "有十六颗果子，拿走十二颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-586a1ef70eb9c8e4d012.mp3",
+      "originalFilename": "serena-e5f4458900666805c08c.mp3",
+      "originalAudioSha256": "d44f930353ad620e92558357d534787c90a1890e5d2b829baf792b492de017f2",
+      "seed": 107,
+      "profileFingerprint": "8afad5f98b6fe5bca71a6377bf1cfc26914917617ee3b6d109bb03ac077e9313",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "d44f930353ad620e92558357d534787c90a1890e5d2b829baf792b492de017f2",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有16颗果子，拿走12颗，还剩几颗。",
+        "spoken": "有十六颗果子，拿走十二颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 107,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 5.84,
+      "tokens": 73,
+      "audioSha256": "7d77da3dab789d73836abea586b28e15ea7cf13aca18acf9d0d93884e38356ea",
+      "rawSha256": "3c0c430cb0b01ba0fdacd20ccbb6285e938ca82534b421bf14c1376f8f9805c4",
+      "rawFile": "raw/serena-586a1ef70eb9c8e4d012.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 73,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有16颗果子，拿走13颗，还剩几颗。": {
+      "key": "有16颗果子，拿走13颗，还剩几颗。",
+      "text": "有 16 颗果子，拿走 13 颗，还剩几颗？",
+      "spoken": "有十六颗果子，拿走十三颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-50d33957b9d44d4e3626.mp3",
+      "originalFilename": "serena-c0a24ab7fd4eb67c9c78.mp3",
+      "originalAudioSha256": "a77293e252a6001f21895a9d63baca5845ff136641df0de34b59fca6e160d253",
+      "seed": 108,
+      "profileFingerprint": "89c1dcbe25bb65fb8da95d23d6728ab91eda5f094d9666d0c84ca84577b8cf57",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "a77293e252a6001f21895a9d63baca5845ff136641df0de34b59fca6e160d253",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有16颗果子，拿走13颗，还剩几颗。",
+        "spoken": "有十六颗果子，拿走十三颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 108,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.72,
+      "tokens": 59,
+      "audioSha256": "4f10a29e61005aa22aff3b81497b2f37d31090f5feea8400f2ae93f28358ac16",
+      "rawSha256": "8e8ba5b48837a9aacd2df0b07a6e72cbdf44d366b46fe9de29d5b682b569004d",
+      "rawFile": "raw/serena-50d33957b9d44d4e3626.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 59,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有18颗果子，拿走18颗，还剩几颗。": {
+      "key": "有18颗果子，拿走18颗，还剩几颗。",
+      "text": "有 18 颗果子，拿走 18 颗，还剩几颗？",
+      "spoken": "有十八颗果子，拿走十八颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-19e1ed7fd36d0f104d3b.mp3",
+      "originalFilename": "serena-9f438bee3289458d34bb.mp3",
+      "originalAudioSha256": "1b01583f7345bb54c58debf475085bc7420c44e1c93cf1a33455af103be2ecda",
+      "seed": 109,
+      "profileFingerprint": "865321b523b39a5cbc43f0cdef1a39fc7de6060e0d4af088c2bc8ce9ce073740",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "1b01583f7345bb54c58debf475085bc7420c44e1c93cf1a33455af103be2ecda",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有18颗果子，拿走18颗，还剩几颗。",
+        "spoken": "有十八颗果子，拿走十八颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 109,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.48,
+      "tokens": 57,
+      "audioSha256": "276021746cba64bb44a0e9e0e662f46047623382c0bbd0bef696c7a2d6f6225e",
+      "rawSha256": "481e505ba2deac15a2229d27fcd741eb4230e801a2e494dca1a7971f9d4f7b9b",
+      "rawFile": "raw/serena-19e1ed7fd36d0f104d3b.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 57,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "每篮2颗松果，一共有2篮，总共有几颗。": {
+      "key": "每篮2颗松果，一共有2篮，总共有几颗。",
+      "text": "每篮 2 颗松果，一共有 2 篮，总共有几颗？",
+      "spoken": "每篮两颗松果，一共有两篮，总共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-ae46f3aa3763f4e6759f.mp3",
+      "originalFilename": "serena-595af387bbda3f9aa7ae.mp3",
+      "originalAudioSha256": "57381e9476d685a937b3fc0bd207709d06549c5d4154738bd01c61bd12a354cb",
+      "seed": 110,
+      "profileFingerprint": "414248b30ffa966c2a21a292c8dee1ef2a636fa2d67f11d121540e312d69350f",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "57381e9476d685a937b3fc0bd207709d06549c5d4154738bd01c61bd12a354cb",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "每篮2颗松果，一共有2篮，总共有几颗。",
+        "spoken": "每篮两颗松果，一共有两篮，总共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 110,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 5.44,
+      "tokens": 68,
+      "audioSha256": "d6fd0549ca5070141543dffdd04582365d92a4277b3b24620b5e6ea40284dab5",
+      "rawSha256": "97f0908f22d7ba397a4116266c076e6c62f6afa72a34785462390410dc7d59c1",
+      "rawFile": "raw/serena-ae46f3aa3763f4e6759f.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 68,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "原来有4颗果子，又送来7颗，一共有几颗。": {
+      "key": "原来有4颗果子，又送来7颗，一共有几颗。",
+      "text": "原来有 4 颗果子，又送来 7 颗，一共有几颗？",
+      "spoken": "原来有四颗果子，又送来七颗，一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-98b9ca05003f33a0e1a9.mp3",
+      "originalFilename": "serena-7b59067cab366eeed57b.mp3",
+      "originalAudioSha256": "e3be67409aeed66cab51c2d755a068897003638ccd043f31bf4d1716454fce96",
+      "seed": 111,
+      "profileFingerprint": "15e01d3bd0a8b83b6633c00feae5f1f4ba837c903268163e8974688855fb2c36",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "e3be67409aeed66cab51c2d755a068897003638ccd043f31bf4d1716454fce96",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "原来有4颗果子，又送来7颗，一共有几颗。",
+        "spoken": "原来有四颗果子，又送来七颗，一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 111,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 7.76,
+      "tokens": 97,
+      "audioSha256": "a1ccabf98cbf9a9f7f56ab6fa7a40b571b849274a8bb0eb4c28c112373ecc3d8",
+      "rawSha256": "84bfcfad27d79e431f01f0deba7b6693e02f9ba597e8c177a8e5f1a0e8d8745e",
+      "rawFile": "raw/serena-98b9ca05003f33a0e1a9.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 97,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "原来有4颗果子，又送来8颗，一共有几颗。": {
+      "key": "原来有4颗果子，又送来8颗，一共有几颗。",
+      "text": "原来有 4 颗果子，又送来 8 颗，一共有几颗？",
+      "spoken": "原来有四颗果子，又送来八颗，一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-10dbbcbda8ce682a22f5.mp3",
+      "originalFilename": "serena-3151829f13907b414eed.mp3",
+      "originalAudioSha256": "939bfc648f916f365fd606d52e5fcc4e56b9f09f397d10e8ce77c57fdf7f3bc9",
+      "seed": 112,
+      "profileFingerprint": "6637ccfb277f7d05fbd7a2885d99e6d50c33a5d86b077a4b1f064e20e604fe60",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "939bfc648f916f365fd606d52e5fcc4e56b9f09f397d10e8ce77c57fdf7f3bc9",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "原来有4颗果子，又送来8颗，一共有几颗。",
+        "spoken": "原来有四颗果子，又送来八颗，一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 112,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.96,
+      "tokens": 63,
+      "audioSha256": "20a3fb25273951a2f92cfe3841ea5b507393b9d22f251f8ffe9a8c1dd3502932",
+      "rawSha256": "87034b2e63ec539a23110e8208067a40b577ad6249a64e26fd068dc55da6224f",
+      "rawFile": "raw/serena-10dbbcbda8ce682a22f5.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 63,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "原来有7颗果子，又送来8颗，一共有几颗。": {
+      "key": "原来有7颗果子，又送来8颗，一共有几颗。",
+      "text": "原来有 7 颗果子，又送来 8 颗，一共有几颗？",
+      "spoken": "原来有七颗果子，又送来八颗，一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-a9afd1d591e9928ed427.mp3",
+      "originalFilename": "serena-99530752ba10dece4637.mp3",
+      "originalAudioSha256": "44e1b2d4755c1d947852d045b2aaf88c936d07a0c7677d393684d4b4cf736f11",
+      "seed": 113,
+      "profileFingerprint": "869a06e6686d8c7c983b825bef4ce86801295c41efc0497fc67bd75406ebbade",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "44e1b2d4755c1d947852d045b2aaf88c936d07a0c7677d393684d4b4cf736f11",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "原来有7颗果子，又送来8颗，一共有几颗。",
+        "spoken": "原来有七颗果子，又送来八颗，一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 113,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 6.96,
+      "tokens": 88,
+      "audioSha256": "6786fdab919517aede10fbd34e197f460d1886d7fd08682a3ed7a56c52f9f4eb",
+      "rawSha256": "215bf52aa503a50c61fd7893427cbfd7115f52a6cb48f6533bc5b1b8dbc2e84c",
+      "rawFile": "raw/serena-a9afd1d591e9928ed427.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 88,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "原来有8颗果子，又送来9颗，一共有几颗。": {
+      "key": "原来有8颗果子，又送来9颗，一共有几颗。",
+      "text": "原来有 8 颗果子，又送来 9 颗，一共有几颗？",
+      "spoken": "原来有八颗果子，又送来九颗，一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-1e4874fb629704c259ff.mp3",
+      "originalFilename": "serena-3b50b9a067b7baae9f53.mp3",
+      "originalAudioSha256": "dd8adf697644e5f0df8544c90a23a3e1e7be147e261f8d1a53278a4dc8d57be6",
+      "seed": 114,
+      "profileFingerprint": "1d727ff67dfcd3cc95aa50a2aa9dc834f15a69af31d5c648fbb76cf926296fc4",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "dd8adf697644e5f0df8544c90a23a3e1e7be147e261f8d1a53278a4dc8d57be6",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "原来有8颗果子，又送来9颗，一共有几颗。",
+        "spoken": "原来有八颗果子，又送来九颗，一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 114,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.72,
+      "tokens": 60,
+      "audioSha256": "46bc2fc703093e24c6112070cd31f99baae56ddd9894152f5dacf24559f6f4ec",
+      "rawSha256": "db4e6e698ef547a0135874751b9bce203383ddb27722dcf4516d823619e9a46d",
+      "rawFile": "raw/serena-1e4874fb629704c259ff.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 60,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "篮子需要5颗松果，已经有0颗，还要补几颗。": {
+      "key": "篮子需要5颗松果，已经有0颗，还要补几颗。",
+      "text": "篮子需要 5 颗松果，已经有 0 颗，还要补几颗？",
+      "spoken": "篮子需要五颗松果，已经有零颗，还要补几颗？",
+      "kind": "prompt",
+      "filename": "serena-9e702415b514efef4781.mp3",
+      "originalFilename": "serena-d0fc427c570c401e323d.mp3",
+      "originalAudioSha256": "c1e6bec81991acb5d133757d9b5b9adec5fbce0fb24925d135dc131478ddd413",
+      "seed": 115,
+      "profileFingerprint": "5ac8b69b3a80cc173a2eda9b7e8613672a1075c86b5f64be649602aa1c57eaab",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "c1e6bec81991acb5d133757d9b5b9adec5fbce0fb24925d135dc131478ddd413",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "篮子需要5颗松果，已经有0颗，还要补几颗。",
+        "spoken": "篮子需要五颗松果，已经有零颗，还要补几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 115,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 9.44,
+      "tokens": 118,
+      "audioSha256": "0402a3a9104840c6731441ab7fe1da46d29207ec84407f06c52da00f783ad132",
+      "rawSha256": "e8e716f329f2b3476f31c2bfe7d0aeecba4bb335556fa57b2b75b2d0fd976872",
+      "rawFile": "raw/serena-9e702415b514efef4781.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 118,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "篮子需要18颗松果，已经有5颗，还要补几颗。": {
+      "key": "篮子需要18颗松果，已经有5颗，还要补几颗。",
+      "text": "篮子需要 18 颗松果，已经有 5 颗，还要补几颗？",
+      "spoken": "篮子需要十八颗松果，已经有五颗，还要补几颗？",
+      "kind": "prompt",
+      "filename": "serena-1af422fbb44fd9192ee5.mp3",
+      "originalFilename": "serena-f097ae70d712d1c81677.mp3",
+      "originalAudioSha256": "a36f28139d858f7945746f99307d5921de96207c23052a598e09594dee9e08d3",
+      "seed": 116,
+      "profileFingerprint": "4cb2a76a7d6a6a5fc264c8092f42c59580d17d731cc509172874e0cdc57e377d",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "a36f28139d858f7945746f99307d5921de96207c23052a598e09594dee9e08d3",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "篮子需要18颗松果，已经有5颗，还要补几颗。",
+        "spoken": "篮子需要十八颗松果，已经有五颗，还要补几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 116,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.48,
+      "tokens": 56,
+      "audioSha256": "df0d0575bce95c706075d0cb7293c1dd0f90272cba41d3b1b89fca93292ea041",
+      "rawSha256": "377f7f55c3e51d390340de1106d585baa666508d7c72d45c7f8936c5b25d5a92",
+      "rawFile": "raw/serena-1af422fbb44fd9192ee5.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 56,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "每篮3颗松果，原来有2篮，再添一篮后一共有几颗。": {
+      "key": "每篮3颗松果，原来有2篮，再添一篮后一共有几颗。",
+      "text": "每篮 3 颗松果，原来有 2 篮，再添一篮后一共有几颗？",
+      "spoken": "每篮三颗松果，原来有两篮，再添一篮后一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-274376ce8be9ea6a4a72.mp3",
+      "originalFilename": "serena-c6abb3713cf99748007c.mp3",
+      "originalAudioSha256": "a65fa2bca5a1b3c5927be88cef93ad3151a0c1e98d8d5ceabaf8b1fb763cb43e",
+      "seed": 117,
+      "profileFingerprint": "eea9fd5f770f65bd77bcdab6c7505e06cd9ea49bdb91774faca7c4e72ee6724a",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "a65fa2bca5a1b3c5927be88cef93ad3151a0c1e98d8d5ceabaf8b1fb763cb43e",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "每篮3颗松果，原来有2篮，再添一篮后一共有几颗。",
+        "spoken": "每篮三颗松果，原来有两篮，再添一篮后一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 117,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 9.12,
+      "tokens": 114,
+      "audioSha256": "09c80ff0542b821858b833bdd78aad59d21faac36f59c1fe71c9264ed37b138e",
+      "rawSha256": "6cd1a537a0d18f19a832737c83ed48cca8b99bd325157f4d548cf340ede4a820",
+      "rawFile": "raw/serena-274376ce8be9ea6a4a72.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 114,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "从20出发，向后跳3格，会到几。": {
+      "key": "从20出发，向后跳3格，会到几。",
+      "text": "从 20 出发，向后跳 3 格，会到几？",
+      "spoken": "从二十出发，向后跳三格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-ed1e1e4e894666457b58.mp3",
+      "originalFilename": "serena-13e3d1b3fc0df74a9a73.mp3",
+      "originalAudioSha256": "210d7dec0be972dc9c7cb207f5237719f0649515828ae87ff516e481e72d4d7c",
+      "seed": 118,
+      "profileFingerprint": "babd55211e4caff65108c52aff8386bc9a0a4445cdda8296cd09600f5d98f27e",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "210d7dec0be972dc9c7cb207f5237719f0649515828ae87ff516e481e72d4d7c",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从20出发，向后跳3格，会到几。",
+        "spoken": "从二十出发，向后跳三格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 118,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.64,
+      "tokens": 58,
+      "audioSha256": "d241f2dfeae7516aeb7a57d8f17d4e6f1f643bde06c9e7d81d1e4c56e2e33699",
+      "rawSha256": "e20135e4803bd1969fa7245b02da5ee68a125c97b8cb592ae6b6b5fb64ff64a0",
+      "rawFile": "raw/serena-ed1e1e4e894666457b58.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 58,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "有15颗果子，拿走9颗，还剩几颗。": {
+      "key": "有15颗果子，拿走9颗，还剩几颗。",
+      "text": "有 15 颗果子，拿走 9 颗，还剩几颗？",
+      "spoken": "有十五颗果子，拿走九颗，还剩几颗？",
+      "kind": "prompt",
+      "filename": "serena-b0b58c7022cf67a98cb2.mp3",
+      "originalFilename": "serena-3ddecfd71f114f537167.mp3",
+      "originalAudioSha256": "842d600d372947f1d040fb3144b6ee2a1065dd475395ca5092ab3d559a3ac384",
+      "seed": 119,
+      "profileFingerprint": "75ab723f303145c3ddaaf297b6e7a6797e5cddd65fe27d4dfaabce3e8b23066e",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "842d600d372947f1d040fb3144b6ee2a1065dd475395ca5092ab3d559a3ac384",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "有15颗果子，拿走9颗，还剩几颗。",
+        "spoken": "有十五颗果子，拿走九颗，还剩几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 119,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 3.92,
+      "tokens": 49,
+      "audioSha256": "a38174d2da1d2826c77184cf81886bcf133e4c0c09fcdf6e1ef7cc9d23fa2266",
+      "rawSha256": "0dca40563ccd42a052631156f18b8e11ca2ac9e4769347366539530f61352ff6",
+      "rawFile": "raw/serena-b0b58c7022cf67a98cb2.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 49,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "先数每篮有几颗，再数一共有几篮。": {
+      "key": "先数每篮有几颗，再数一共有几篮。",
+      "text": "先数每篮有几颗，再数一共有几篮。",
+      "spoken": "先数每篮有几颗，再数一共有几篮。",
+      "kind": "hint",
+      "filename": "serena-a1b6bd03592a48935653.mp3",
+      "originalFilename": "serena-5946fd35d65e9d78fe46.mp3",
+      "originalAudioSha256": "93f5320dbab6ffbaa5885d6fda9438b40b77802f4191e6b73f7b79414c269b6e",
+      "seed": 120,
+      "profileFingerprint": "d15bab8bb7a6835c534122a5dd307bf6654f83701c958f83cdb28a80c09b245c",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "93f5320dbab6ffbaa5885d6fda9438b40b77802f4191e6b73f7b79414c269b6e",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "先数每篮有几颗，再数一共有几篮。",
+        "spoken": "先数每篮有几颗，再数一共有几篮。",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 120,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 4.96,
+      "tokens": 62,
+      "audioSha256": "02aed6ef44c4f0c59ec05a590adfde2d90b1252a5741431b6edab224044a153d",
+      "rawSha256": "464de7c073880fd5e304186ef92d268dcf402cb45bf404a7f82515c22df13238",
+      "rawFile": "raw/serena-a1b6bd03592a48935653.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 62,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "篮子需要15颗松果，已经有6颗，还要补几颗。": {
+      "key": "篮子需要15颗松果，已经有6颗，还要补几颗。",
+      "text": "篮子需要 15 颗松果，已经有 6 颗，还要补几颗？",
+      "spoken": "篮子需要十五颗松果，已经有六颗，还要补几颗？",
+      "kind": "prompt",
+      "filename": "serena-9ddd5b83f5940b2c773f.mp3",
+      "originalFilename": "serena-6b0f6420a5d9a67dc98f.mp3",
+      "originalAudioSha256": "5513c4a61068086a606d2f29aab8d9afaed0b311f5852536487f3c85a5d5a2a9",
+      "seed": 121,
+      "profileFingerprint": "9d0e9f3eb43a6e295df9ff74d74f90f866c3a3d34bd137d124891a0b05658970",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "5513c4a61068086a606d2f29aab8d9afaed0b311f5852536487f3c85a5d5a2a9",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "篮子需要15颗松果，已经有6颗，还要补几颗。",
+        "spoken": "篮子需要十五颗松果，已经有六颗，还要补几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 121,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 5.52,
+      "tokens": 70,
+      "audioSha256": "95b38a8c784cd747dd326c9f9a27a7f2b2f9f79048bf8bbf0f0283b369bfbd1a",
+      "rawSha256": "507b5d5053caa643ffda5e60178bbdea2f0a92d776670060a897f7f9b34f9e21",
+      "rawFile": "raw/serena-9ddd5b83f5940b2c773f.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 70,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "每篮2颗松果，原来有1篮，再添一篮后一共有几颗。": {
+      "key": "每篮2颗松果，原来有1篮，再添一篮后一共有几颗。",
+      "text": "每篮 2 颗松果，原来有 1 篮，再添一篮后一共有几颗？",
+      "spoken": "每篮两颗松果，原来有一篮，再添一篮后一共有几颗？",
+      "kind": "prompt",
+      "filename": "serena-9ecacf6e043b38e4ded6.mp3",
+      "originalFilename": "serena-7f4e59c4598449bfaaf2.mp3",
+      "originalAudioSha256": "c7bfd3df8fa3ea244cbcf77e08da377db659f6e1341d989e8a4520f50fababc3",
+      "seed": 122,
+      "profileFingerprint": "4eb8ff1f3d54b95351ae372e5a4c7ffdb689aa5475fa7975781022df0fc75b38",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "c7bfd3df8fa3ea244cbcf77e08da377db659f6e1341d989e8a4520f50fababc3",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "每篮2颗松果，原来有1篮，再添一篮后一共有几颗。",
+        "spoken": "每篮两颗松果，原来有一篮，再添一篮后一共有几颗？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 122,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 6.48,
+      "tokens": 81,
+      "audioSha256": "b6d989dedb47581279a7616d92b5daf42a10baef4393fe427dd2f2bc3a951e43",
+      "rawSha256": "54cdbba012c31704c8880a4ef24e8912503d9feac01c3889447c3afbd8a1bdcb",
+      "rawFile": "raw/serena-9ecacf6e043b38e4ded6.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 81,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    },
+    "从2出发，向前跳2格，会到几。": {
+      "key": "从2出发，向前跳2格，会到几。",
+      "text": "从 2 出发，向前跳 2 格，会到几？",
+      "spoken": "从二出发，向前跳二格，会到几？",
+      "kind": "prompt",
+      "filename": "serena-ae3d55cae29b3502b727.mp3",
+      "originalFilename": "serena-ef9f228a6b6f36d79383.mp3",
+      "originalAudioSha256": "8cda6540a2af56eb7d93ae9c897a9fe98fe6eeea34e7b84d9dc0225a00407527",
+      "seed": 201,
+      "profileFingerprint": "72f5a23dd8e157718b83e09fcc97d8d210f54b501e6f2ab3e336b322606d311f",
+      "profile": {
+        "schema": 2,
+        "baseProfileFingerprint": "6f133c7553222540887ee185a9a18b13409fb45e4267717ce831a39aaea5b1e9",
+        "originalAudioSha256": "8cda6540a2af56eb7d93ae9c897a9fe98fe6eeea34e7b84d9dc0225a00407527",
+        "modelFingerprint": "f043b068c7b35b09a3371e95aa705d8223711d66c7677322742e1abecb525bdd",
+        "engineVersions": {
+          "mlx-audio": "0.6.2",
+          "mlx": "0.32.4",
+          "mlx-metal": "0.32.4",
+          "numpy": "2.5.4",
+          "soundfile": "0.14.0",
+          "transformers": "5.21.0",
+          "tokenizers": "0.23.3",
+          "huggingface-hub": "2.3.0"
+        },
+        "implementation": {
+          "sources": {
+            "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+            "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+          },
+          "functions": {
+            "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+            "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+            "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+            "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+            "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+          }
+        },
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "repairScriptSha256": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385",
+        "key": "从2出发，向前跳2格，会到几。",
+        "spoken": "从二出发，向前跳二格，会到几？",
+        "voice": "Serena",
+        "instruction": "用温暖、自然的普通话，像亲切的幼儿老师一样说话。语速稍慢，停顿清楚，语气有好奇心，不要夸张地拖长音。",
+        "language": "Chinese",
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 201,
+          "seedStrategy": "reset immediately before this single utterance",
+          "otherOptions": "model generation_config.json / fingerprinted library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        }
+      },
+      "audioSeconds": 7.36,
+      "tokens": 92,
+      "audioSha256": "48fe32a0b00776110c6bacbde103ccad8966897181b03ba24e48fc6531f5e3de",
+      "rawSha256": "8099746b8efae295d8388ac6b2a94d7b30ea6ca494ebf9e4f3541ff4fac2a5aa",
+      "rawFile": "raw/serena-ae3d55cae29b3502b727.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 92,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ]
+    }
+  },
+  "manifestSha256": "ed57c517673310670665b55eedadfd8d110585d2c294384544c77ca13864c8e3"
+}
