@@ -1,7 +1,7 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.10.1';
+const VERSION = '0.11.0';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -14,11 +14,11 @@ const SHELL = [
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
   'src/core.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
-  'src/effects.js', 'src/badge-art.js', 'src/speech.js',
+  'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
   'src/story-interactions.js', 'src/companion.js', 'assets/companion/manifest.js', 'assets/companion/voice/manifest.js', 'src/cache.js', 'src/app.js',
   'src/chapters/decimal.js', 'src/chapters/negative.js', 'src/chapters/parity.js',
   'src/chapters/negative-operations.js', 'src/negative-operation-view.js',
-  'assets/voice/manifest.js'
+  'assets/voice/manifest.js', 'assets/narration/voice/manifest.js'
 ];
 const ART = [
   'assets/companion/songsong-idle.webp', 'assets/companion/songsong-thinking.webp',
@@ -68,10 +68,10 @@ function kindOf(url) {
   if (path === null) return null;
   if (path === '' || path === 'index.html') return 'document';
   if (path === 'version.json') return 'version';
-  if (path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js') return 'manifest';
+  if (path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (ART_SET.has(path)) return 'art';
-  if (/^assets\/(?:voice|companion\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
+  if (/^assets\/(?:voice|companion\/voice|narration\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
   return null;
 }
 

@@ -89,9 +89,22 @@
     if (!state.sound || !text) return;
     globalThis.NumberForestSpeech?.speak(text, { character: companionId });
   }
+  function questionParts(task) { return globalThis.NumberForestNarration?.question(task) || (task?.prompt ? [task.prompt] : []); }
+  function hintParts(task, includeInstruction = false) {
+    if (!task.practice) return [hintSpeech()];
+    const narration = globalThis.NumberForestNarration;
+    if (!narration) return task.hint ? [task.hint] : [];
+    return (includeInstruction ? narration.instruction(task) : []).concat(narration.hint(task));
+  }
+  function speakParts(parts) {
+    if (!state.sound || !parts.length) return;
+    globalThis.NumberForestSpeech?.prepareParts(parts, { character: companionId });
+    globalThis.NumberForestSpeech?.speakParts(parts, { character: companionId });
+  }
+  function speakQuestion(task) { speakParts(questionParts(task)); }
   function characterText(id) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[companionId] : companionId === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
-  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.10.1'; }
-  function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? characterText('retry') : hintSpeech(); }
+  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.11.0'; }
+  function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
   function speakFeedback() { speak(feedbackSpeech()); }
   function companionStage(mood = 'idle') {
     return '<span class="companion-stage" data-companion-stage data-mood="' + mood + '"><img class="companion-portrait" src="' + companionPicture(mood) + '" width="1024" height="1024" alt=""><span class="companion-sprite" hidden></span></span>';
@@ -107,9 +120,9 @@
     updateSpeechLabels();
   }
   function familyHtml() {
-    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.10.1" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.10.1" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.10.1" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
+    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.11.0" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.11.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.11.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
   }
-  function canReadTask(task) { return !task.practice || globalThis.NumberForestSpeech?.has(task.prompt); }
+  function canReadTask(task) { return !!globalThis.NumberForestSpeech?.hasParts(questionParts(task), { character: companionId }); }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
   function stopVoice() { globalThis.NumberForestSpeech?.stop(); }
   function formatTime(ms) { const sec = Math.max(1, Math.round(ms / 1000)); return Math.floor(sec / 60) + ' 分 ' + String(sec % 60).padStart(2, '0') + ' 秒'; }
@@ -202,7 +215,7 @@
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
     state.bowls = Array(state.task.model.groups || 0).fill(0);
     renderGame(true);
-    if (canReadTask(state.task)) speak(state.task.prompt);
+    if (canReadTask(state.task)) speakQuestion(state.task);
   }
   function acorns(n, cls = '') { return Array.from({ length: Math.max(0, n) }, (_, i) => '<span class="acorn ' + cls + '" aria-hidden="true" style="--i:' + i + '"></span>').join(''); }
   function basket(count, label, cls = '') { return '<div class="basket ' + cls + '"><div class="group-label">' + esc(label) + '</div><div class="basket-fruit" role="img" aria-label="' + count + ' 颗松果">' + (count ? acorns(count) : '<span class="zero-mark">空空的</span>') + '</div></div>'; }
@@ -419,8 +432,8 @@
     mountCompanion('game');
     resumeTime(); persistSession();
     if (state.sound) {
-      if (canReadTask(t)) globalThis.NumberForestSpeech?.prepare(t.prompt);
-      if (!t.practice) globalThis.NumberForestSpeech?.prepare(hintSpeech());
+      if (canReadTask(t)) globalThis.NumberForestSpeech?.prepareParts(questionParts(t), { character: companionId });
+      globalThis.NumberForestSpeech?.prepareParts(hintParts(t, true), { character: companionId });
     }
   }
   function chapterTip(id) {
@@ -429,7 +442,7 @@
   function bindGame() {
     document.getElementById('back-button').onclick = home;
     const read = document.getElementById('read-button');
-    if (read) read.onclick = () => { state.sound = true; updateSound(); speak(state.task.prompt); };
+    if (read) read.onclick = () => { state.sound = true; updateSound(); speakQuestion(state.task); };
     bindCodeInput();
     main.querySelectorAll('[data-answer]').forEach(b => b.onclick = () => {
       state.selected = Number(b.dataset.answer); clearFeedback(); main.querySelector('.answer-feedback')?.remove();
@@ -471,7 +484,7 @@
       state.hints = true;
       if (state.task.kind === 'negative-operation') delete state.custom.stage;
       renderGame(); announce(state.task.hint);
-      if (!state.task.practice) speak(hintSpeech());
+      speakParts(hintParts(state.task, true));
       const box = main.querySelector('.hint-box');
       if (window.innerWidth < 800) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };

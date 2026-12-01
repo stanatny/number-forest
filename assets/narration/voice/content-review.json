@@ -1,0 +1,2881 @@
+{
+  "agentListeningPerformed": false,
+  "notes": "Auxiliary diagnostics preserve original raw ASR and do not establish human listening or overwrite individual-clip flags. Context and independent-model evidence are separate.",
+  "reports": {
+    "content-review-notes.json": {
+      "sha256": "5e48e9ca4be4710e5aca7f836f88150942fdebb2abc4f054575d60edf36bcaa8",
+      "document": {
+        "schema": 1,
+        "agentListeningPerformed": false,
+        "pronunciationNote": {
+          "term": "奇数",
+          "standardPronunciation": "jī shù",
+          "asrSpelling": "基数",
+          "interpretation": "Same pronunciation in this mathematical meaning; raw ASR spelling alone is not evidence of a TTS pronunciation error. Do not change the intended reading to qí shù.",
+          "primarySource": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21195&la=0&powerMode=0"
+        },
+        "contextChecks": "key-context-asr.json",
+        "notes": [
+          "Current full-corpus 0–9 clips were transcribed correctly in two five-digit context sequences, including leading zero; standalone base-ASR ambiguity is retained separately.",
+          "Two apparent missing-negative comparison clips were transcribed as 父二 in a single contextual check; this supports audible fù at the expected position but is not actual listening.",
+          "Do not replace ASR raw words with expected words or clear raw flags; review interpretations are separate."
+        ]
+      }
+    },
+    "key-context-asr.json": {
+      "sha256": "3c0705aeb7b45fd5e2b5c91f096a5ebe6c5cfce8343e3195062e9c6295429d1e",
+      "document": {
+        "note": "One contextual diagnostic per selected current full-corpus audio SHA; no textual ASR prompt, TTS changes or seed search. Context does not prove isolated-clip naturalness or remove raw uncertainty.",
+        "results": [
+          {
+            "name": "digits-01234",
+            "file": ".local/narration-expansion/digits-01234-context.wav",
+            "sha256": "28df13326b83a29e75d934f1eba7fcc91685fa0e0c7569f41970e8c8b31c6782",
+            "timeline": [
+              {
+                "key": "请看原密码，我们从左到右读。",
+                "spoken": "请看原密码，我们从左到右读。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-636bc624cb4bb51b954b.mp3",
+                "audioSha256": "08f9dba0ff5e73a50dbddba2058b8e97ff4ee5ca3876d9a460b3ab1d997b4a30",
+                "start": 0,
+                "end": 2.88
+              },
+              {
+                "key": "零。",
+                "spoken": "零。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-2d31d7e2fb566a62b3d9.mp3",
+                "audioSha256": "d626eb270623749f488ee6707bf80a62e637956c09c1c270df33a22d6be0cce8",
+                "start": 3.08,
+                "end": 3.72
+              },
+              {
+                "key": "一。",
+                "spoken": "一。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-fcec4c2de693da163b82.mp3",
+                "audioSha256": "14b48beef3e0abe49c92fd58ec7607a5d81744c3d9a15bca0040307c6b7b1ad4",
+                "start": 3.92,
+                "end": 4.48
+              },
+              {
+                "key": "二。",
+                "spoken": "二。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-969d1db217e8ddc57da0.mp3",
+                "audioSha256": "01f0f4843bcf405b55ca4ac4e473c15304d8214bcd02e71fcb67ffdcfbd41099",
+                "start": 4.68,
+                "end": 5.3999999999999995
+              },
+              {
+                "key": "三。",
+                "spoken": "三。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-d4a7377f492842b9cac3.mp3",
+                "audioSha256": "49de315127eb5982effc98f8653561873a3af5b96f4415e42989bd0a03c82a20",
+                "start": 5.6,
+                "end": 6.319999999999999
+              },
+              {
+                "key": "四。",
+                "spoken": "四。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-b232b6c8062382e6ba44.mp3",
+                "audioSha256": "819af47a9dfa175cbb0b125fd268b93b7c12a62a0919c5006f075827f5389741",
+                "start": 6.52,
+                "end": 7.3999999999999995
+              }
+            ],
+            "transcript": "请看原密码,我们从左到右读0,1,2,3,4",
+            "segments": [
+              {
+                "id": 0,
+                "seek": 0,
+                "start": 0.0,
+                "end": 2.88,
+                "text": "请看原密码,我们从左到右读",
+                "tokens": [
+                  50364,
+                  27908,
+                  4200,
+                  19683,
+                  47838,
+                  23230,
+                  223,
+                  11,
+                  15003,
+                  35630,
+                  21975,
+                  4511,
+                  22060,
+                  5233,
+                  119,
+                  50508
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.46116338457380024,
+                "compression_ratio": 0.8070175438596491,
+                "no_speech_prob": 0.03094523586332798
+              },
+              {
+                "id": 1,
+                "seek": 0,
+                "start": 2.88,
+                "end": 7.48,
+                "text": "0,1,2,3,4",
+                "tokens": [
+                  50508,
+                  15,
+                  11,
+                  16,
+                  11,
+                  17,
+                  11,
+                  18,
+                  11,
+                  19,
+                  50738
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.46116338457380024,
+                "compression_ratio": 0.8070175438596491,
+                "no_speech_prob": 0.03094523586332798
+              }
+            ]
+          },
+          {
+            "name": "digits-56789",
+            "file": ".local/narration-expansion/digits-56789-context.wav",
+            "sha256": "c0c009505182fe09cd9bce0c076634a4431726ce3f23200b56c5d3bb79654a6e",
+            "timeline": [
+              {
+                "key": "请看原密码，我们从左到右读。",
+                "spoken": "请看原密码，我们从左到右读。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-636bc624cb4bb51b954b.mp3",
+                "audioSha256": "08f9dba0ff5e73a50dbddba2058b8e97ff4ee5ca3876d9a460b3ab1d997b4a30",
+                "start": 0,
+                "end": 2.88
+              },
+              {
+                "key": "五。",
+                "spoken": "五。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-3b53536cefb85c296891.mp3",
+                "audioSha256": "5182bdc02fe8d4d868cd833e2c3a903dae00984ded34456a7fcab7b72e24d5d9",
+                "start": 3.08,
+                "end": 3.64
+              },
+              {
+                "key": "六。",
+                "spoken": "六。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-b6313b4e6049d7836e1b.mp3",
+                "audioSha256": "a50fee76a2526040ce6d292678f49d216c3778df34257e464bc6301e95275846",
+                "start": 3.84,
+                "end": 4.4799999999999995
+              },
+              {
+                "key": "七。",
+                "spoken": "七。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-854273047f76b73a085e.mp3",
+                "audioSha256": "d6d9a6fb958ed434e739392f72ea17bccbd2260bc29dc31075ca5eb120ebfba4",
+                "start": 4.68,
+                "end": 5.3999999999999995
+              },
+              {
+                "key": "八。",
+                "spoken": "八。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-859e8bf25b102458bcc0.mp3",
+                "audioSha256": "6e86dea18a69546c0f1f08c439f0fff4e6130e5511de500d6a04a7ba06235a08",
+                "start": 5.6,
+                "end": 6.16
+              },
+              {
+                "key": "九。",
+                "spoken": "九。",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-566976f98e55264bc27e.mp3",
+                "audioSha256": "7a40a43bcbb6f35b675a8abcc3831a58c8f7f604df98d12e9efba7669a571489",
+                "start": 6.359999999999999,
+                "end": 6.999999999999999
+              }
+            ],
+            "transcript": "请看原秘马我们从左到右读56789",
+            "segments": [
+              {
+                "id": 0,
+                "seek": 0,
+                "start": 0.0,
+                "end": 1.28,
+                "text": "请看原秘马",
+                "tokens": [
+                  50364,
+                  27908,
+                  4200,
+                  19683,
+                  8204,
+                  246,
+                  49970,
+                  50428
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 1,
+                "seek": 0,
+                "start": 1.28,
+                "end": 3.08,
+                "text": "我们从左到右读",
+                "tokens": [
+                  50428,
+                  15003,
+                  35630,
+                  21975,
+                  4511,
+                  22060,
+                  5233,
+                  119,
+                  50518
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 2,
+                "seek": 0,
+                "start": 3.08,
+                "end": 3.7800000000000002,
+                "text": "5",
+                "tokens": [
+                  50518,
+                  20,
+                  50553
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 3,
+                "seek": 0,
+                "start": 3.7800000000000002,
+                "end": 4.54,
+                "text": "6",
+                "tokens": [
+                  50553,
+                  21,
+                  50591
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 4,
+                "seek": 0,
+                "start": 4.54,
+                "end": 5.54,
+                "text": "7",
+                "tokens": [
+                  50591,
+                  22,
+                  50641
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 5,
+                "seek": 0,
+                "start": 5.54,
+                "end": 6.28,
+                "text": "8",
+                "tokens": [
+                  50641,
+                  23,
+                  50678
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              },
+              {
+                "id": 6,
+                "seek": 0,
+                "start": 6.28,
+                "end": 7.08,
+                "text": "9",
+                "tokens": [
+                  50678,
+                  24,
+                  50718
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.5625130046497692,
+                "compression_ratio": 0.7884615384615384,
+                "no_speech_prob": 0.04784676805138588
+              }
+            ]
+          },
+          {
+            "name": "negative-contrast",
+            "file": ".local/narration-expansion/negative-contrast-context.wav",
+            "sha256": "ab867cad5781c9ebca2493926e235a57901121b621eef876e67dc21eda698a2d",
+            "timeline": [
+              {
+                "key": "3−(−2)等于几。",
+                "spoken": "三减去负二等于几？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-e9c82dcb305f8e1c6448.mp3",
+                "audioSha256": "1ca43e95c6448d8275df51a2ac0670e6e8a6944137bd4130055dc879b684d280",
+                "start": 0,
+                "end": 3.36
+              },
+              {
+                "key": "(−1)+(−2)等于几。",
+                "spoken": "负一加上负二等于几？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-0c992a1a1a3ae97d90a9.mp3",
+                "audioSha256": "7f30faba5970494b908aac3bbb5d04f27d8997a6c10f061397dc13cecca55999",
+                "start": 3.56,
+                "end": 11.8
+              },
+              {
+                "key": "1和−2，哪个数更小。",
+                "spoken": "一和负二，哪个数更小？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-65840d0cb7d96e87820f.mp3",
+                "audioSha256": "6cffe3386dcc701bc6a7e4dbe0f08d64ddea9fc08265e97c851c14a5b190282c",
+                "start": 12.0,
+                "end": 14.64
+              },
+              {
+                "key": "−2和2，哪个数更小。",
+                "spoken": "负二和二，哪个数更小？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-1a51e737c5a540e6664a.mp3",
+                "audioSha256": "2c61952ccc4067f02ba909fc402f9d468568ea7e16c541d7d6a24d6f0b5783c6",
+                "start": 14.84,
+                "end": 17.56
+              }
+            ],
+            "transcript": "三 剪去父二 等于解父一 加上父二 等于解一和父二 哪个数更小父二和二 哪个数更小",
+            "segments": [
+              {
+                "id": 0,
+                "seek": 0,
+                "start": 0.0,
+                "end": 3.44,
+                "text": "三 剪去父二 等于解",
+                "tokens": [
+                  50364,
+                  10960,
+                  220,
+                  5935,
+                  103,
+                  6734,
+                  34131,
+                  11217,
+                  220,
+                  10187,
+                  37732,
+                  17278,
+                  50536
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.39035098957565595,
+                "compression_ratio": 1.4050632911392404,
+                "no_speech_prob": 0.00247212965041399
+              },
+              {
+                "id": 1,
+                "seek": 0,
+                "start": 3.44,
+                "end": 7.08,
+                "text": "父一 加上",
+                "tokens": [
+                  50536,
+                  34131,
+                  2257,
+                  220,
+                  9990,
+                  5708,
+                  50718
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.39035098957565595,
+                "compression_ratio": 1.4050632911392404,
+                "no_speech_prob": 0.00247212965041399
+              },
+              {
+                "id": 2,
+                "seek": 0,
+                "start": 7.08,
+                "end": 11.88,
+                "text": "父二 等于解",
+                "tokens": [
+                  50718,
+                  34131,
+                  11217,
+                  220,
+                  10187,
+                  37732,
+                  17278,
+                  50958
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.39035098957565595,
+                "compression_ratio": 1.4050632911392404,
+                "no_speech_prob": 0.00247212965041399
+              },
+              {
+                "id": 3,
+                "seek": 0,
+                "start": 11.88,
+                "end": 14.8,
+                "text": "一和父二 哪个数更小",
+                "tokens": [
+                  50958,
+                  2257,
+                  12565,
+                  34131,
+                  11217,
+                  220,
+                  17028,
+                  7549,
+                  33188,
+                  19002,
+                  7322,
+                  51104
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.39035098957565595,
+                "compression_ratio": 1.4050632911392404,
+                "no_speech_prob": 0.00247212965041399
+              },
+              {
+                "id": 4,
+                "seek": 0,
+                "start": 14.8,
+                "end": 17.68,
+                "text": "父二和二 哪个数更小",
+                "tokens": [
+                  51104,
+                  34131,
+                  11217,
+                  12565,
+                  11217,
+                  220,
+                  17028,
+                  7549,
+                  33188,
+                  19002,
+                  7322,
+                  51248
+                ],
+                "temperature": 0,
+                "avg_logprob": -0.39035098957565595,
+                "compression_ratio": 1.4050632911392404,
+                "no_speech_prob": 0.00247212965041399
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "final-content-review.json": {
+      "sha256": "2c589c746b769a3e934f2132be1f3875b15ef4055632757b89b61743f1df3fa4",
+      "document": {
+        "scope": "Exactly two final active decimal files, one independent small-ASR call each; no TTS changes or seed search.",
+        "agentListeningPerformed": false,
+        "sourceGenerationSha256": "9e12abc6d96c7fb6af6d1f03a3ed72d1ef46a7dcbc50edaf674df737aa50c669",
+        "model": {
+          "source": "https://huggingface.co/mlx-community/whisper-small-mlx",
+          "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+          "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+          "weightsBytes": 481307592,
+          "configSha256": "e8f58e638208af66d5d5d67801259dc7a12d199e971967a9f9d33a8e3635668e",
+          "config": {
+            "n_mels": 80,
+            "n_audio_ctx": 1500,
+            "n_audio_state": 768,
+            "n_audio_head": 12,
+            "n_audio_layer": 12,
+            "n_vocab": 51865,
+            "n_text_ctx": 448,
+            "n_text_state": 768,
+            "n_text_head": 12,
+            "n_text_layer": 12,
+            "model_type": "whisper"
+          }
+        },
+        "engine": {
+          "package": "mlx-whisper",
+          "version": "0.4.3",
+          "sourceSha256": {
+            "transcribe.py": "21f015e0d56c5e6194d07d86d772730940fff52d8f06d55838ae92ebccc24fbb",
+            "load_models.py": "564920c08e93bce34288aa988e701066c3af669c6794d141680094a98dca2f2c",
+            "decoding.py": "fae5828b2d80760e6dbcd5a51d7704769dca67cad5d559085d0a08d40964e616",
+            "tokenizer.py": "e3e99ba7da8ec897b083f5b65d37711a39d014242902072eb06ad4ea7799a22a"
+          }
+        },
+        "decoding": {
+          "language": "zh",
+          "temperature": 0,
+          "condition_on_previous_text": false,
+          "initial_prompt": null,
+          "initialPromptPassed": false,
+          "fp16": true,
+          "knownAnswerOrExpectedTextSuppliedToModel": false
+        },
+        "startedAt": "2026-12-01T16:33:13.267967+00:00",
+        "results": [
+          {
+            "key": "0.3和0.7，哪个小数更大。",
+            "text": "0.3 和 0.7，哪个小数更大？",
+            "expectedSpoken": "零点三和零点七，哪个小数更大？",
+            "filename": "serena-practice-b6fbd805694b16b34794.mp3",
+            "audioSha256": "e06db287ec536f97f26a93a26b578e1c71f5eb72454103f940deebfb43c29d72",
+            "rawSha256": "0d209f90e139d2c7f0b186b6512bf123ba90c01240e1b4c9e60a2defad7352aa",
+            "profileFingerprint": "76f2256001c25ecab77e161d1e2785de760a5307db578d05e7cdd6ba1c023b21",
+            "base": {
+              "transcript": "0.3和0.4那个小叔哥们的",
+              "seconds": 0.10975612490437925,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 2.84,
+                  "text": "0.3和0.4那个小叔哥们的",
+                  "avg_logprob": -0.8415053486824036,
+                  "no_speech_prob": 0.009240296669304371,
+                  "compression_ratio": 0.7317073170731707
+                }
+              ]
+            },
+            "small": {
+              "transcript": "0.3和0.7 那个效数更大",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 2.82,
+                  "text": "0.3和0.7 那个效数更大",
+                  "tokens": [
+                    50364,
+                    15,
+                    13,
+                    18,
+                    12565,
+                    15,
+                    13,
+                    22,
+                    18625,
+                    7549,
+                    43076,
+                    33188,
+                    19002,
+                    3582,
+                    50505
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.3270540237426758,
+                  "compression_ratio": 0.717948717948718,
+                  "no_speech_prob": 0.13580189645290375
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.7537060419563204
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "numericEvidence": "small 保留 0.3、0.7 及更大方向；base 的0.4未被复现。",
+              "remaining": "哪个小数有近音字词转写；本结果不证明自然度或逐字人耳验收。"
+            }
+          },
+          {
+            "key": "一整条花带分成10小格，涂了2格。涂色部分写成小数是多少。",
+            "text": "一整条花带分成 10 小格，涂了 2 格。涂色部分写成小数是多少？",
+            "expectedSpoken": "一整条花带分成十个小格，涂了两格。涂色部分写成小数是多少？",
+            "filename": "serena-practice-195210fbdf10c0dcd412.mp3",
+            "audioSha256": "bea02db3926588575b157420619efdac73878426e741f47d95f319bd9dfff4f4",
+            "rawSha256": "b86c66e37172694b251841a656c239237631892297e78273dad2a5fee3bdeace",
+            "profileFingerprint": "522a2a1e7196ec9f02b779f1eb3fbeb8939c2b0241c49aea3100d850135ad4c6",
+            "base": {
+              "transcript": "以征跳滑袋,粉成试个笑歌,塗了亮歌。塗色不分,谢成笑书是多少。",
+              "seconds": 0.17019183305092156,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 6.4,
+                  "text": "以征跳滑袋,粉成试个笑歌,塗了亮歌。",
+                  "avg_logprob": -0.5814659481956845,
+                  "no_speech_prob": 0.004003189969807863,
+                  "compression_ratio": 0.925531914893617
+                },
+                {
+                  "start": 6.4,
+                  "end": 11.56,
+                  "text": "塗色不分,谢成笑书是多少。",
+                  "avg_logprob": -0.5814659481956845,
+                  "no_speech_prob": 0.004003189969807863,
+                  "compression_ratio": 0.925531914893617
+                }
+              ]
+            },
+            "small": {
+              "transcript": "以征跳滑袋,粉成十个校歌,涂了两个。涂色不分,卸成校熟,是多少。",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 6.22,
+                  "text": "以征跳滑袋,粉成十个校歌,涂了两个。",
+                  "tokens": [
+                    50364,
+                    3588,
+                    2172,
+                    223,
+                    29366,
+                    15868,
+                    239,
+                    19688,
+                    233,
+                    11,
+                    32993,
+                    11336,
+                    20145,
+                    7549,
+                    49684,
+                    29582,
+                    11,
+                    35681,
+                    224,
+                    2289,
+                    36257,
+                    7549,
+                    1543,
+                    50675
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5397517625675645,
+                  "compression_ratio": 0.9263157894736842,
+                  "no_speech_prob": 0.01850922219455242
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 6.62,
+                  "end": 11.42,
+                  "text": "涂色不分,卸成校熟,是多少。",
+                  "tokens": [
+                    50695,
+                    35681,
+                    224,
+                    17673,
+                    1960,
+                    6627,
+                    11,
+                    5322,
+                    116,
+                    11336,
+                    49684,
+                    21805,
+                    253,
+                    11,
+                    1541,
+                    41492,
+                    1543,
+                    50935
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5397517625675645,
+                  "compression_ratio": 0.9263157894736842,
+                  "no_speech_prob": 0.01850922219455242
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.6441826249938458
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "numericEvidence": "small 有十个及两个的字词线索，与十格、两格数量一致。",
+              "remaining": "两个模型仍把多个完整句词写成近音字，不能宣称整句文本已被独立可靠确认；也不能单据ASR判原音必然错读。"
+            }
+          }
+        ],
+        "sourceGenerationUnchanged": true,
+        "status": "complete",
+        "finishedAt": "2026-12-01T16:33:16.529360+00:00",
+        "limitations": [
+          "Expected text was never supplied as initial_prompt or decoding prompt.",
+          "Larger ASR is independent evidence, not ground truth or subjective listening.",
+          "No inference is made about unreviewed files."
+        ]
+      }
+    },
+    "final-negative-review.json": {
+      "sha256": "85f7ab94ad58986c545cd9b0d7947b3c2d336f527e504f155e317c3e616628d6",
+      "document": {
+        "scope": "One independent small-ASR call each for exactly seven final active negative-two cases selected by the peer reviewer; no TTS changes or retries.",
+        "agentListeningPerformed": false,
+        "sourceGenerationSha256": "48073af19e21eada7c281030c81c42fcbddd4656128b8b4f641839cbd141d2ab",
+        "model": {
+          "source": "https://huggingface.co/mlx-community/whisper-small-mlx",
+          "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+          "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+          "weightsBytes": 481307592,
+          "configSha256": "e8f58e638208af66d5d5d67801259dc7a12d199e971967a9f9d33a8e3635668e",
+          "config": {
+            "n_mels": 80,
+            "n_audio_ctx": 1500,
+            "n_audio_state": 768,
+            "n_audio_head": 12,
+            "n_audio_layer": 12,
+            "n_vocab": 51865,
+            "n_text_ctx": 448,
+            "n_text_state": 768,
+            "n_text_head": 12,
+            "n_text_layer": 12,
+            "model_type": "whisper"
+          }
+        },
+        "engine": {
+          "package": "mlx-whisper",
+          "version": "0.4.3",
+          "sourceSha256": {
+            "transcribe.py": "21f015e0d56c5e6194d07d86d772730940fff52d8f06d55838ae92ebccc24fbb",
+            "load_models.py": "564920c08e93bce34288aa988e701066c3af669c6794d141680094a98dca2f2c",
+            "decoding.py": "fae5828b2d80760e6dbcd5a51d7704769dca67cad5d559085d0a08d40964e616",
+            "tokenizer.py": "e3e99ba7da8ec897b083f5b65d37711a39d014242902072eb06ad4ea7799a22a"
+          }
+        },
+        "decoding": {
+          "language": "zh",
+          "temperature": 0,
+          "condition_on_previous_text": false,
+          "initial_prompt": null,
+          "initialPromptPassed": false,
+          "fp16": true,
+          "knownAnswerOrExpectedTextSuppliedToModel": false
+        },
+        "startedAt": "2026-12-01T16:35:29.782866+00:00",
+        "results": [
+          {
+            "key": "(−2)+(−3)等于几。",
+            "text": "(−2) + (−3) 等于几？",
+            "expectedSpoken": "负二加上负三等于几？",
+            "filename": "serena-practice-f5b1f2a4287c5e83d3ac.mp3",
+            "audioSha256": "deda120ad707262350f005888e8e585acaf431a16d1d5bbdd2b8189a4ab240cc",
+            "rawSha256": "869b14c60f9a827022e732b3c5866aa6ee303bacdf90ecee65b21072e1161ba9",
+            "profileFingerprint": "aeec28d15675cefe9719e3989ede4997ef61d452e29c98fca8ccb7044a33accd",
+            "base": {
+              "transcript": "2加上複3等于解",
+              "seconds": 0.11615599994547665,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 3.4,
+                  "text": "2加上複3等于解",
+                  "avg_logprob": -0.7587651472825271,
+                  "no_speech_prob": 0.03454059734940529,
+                  "compression_ratio": 0.6896551724137931
+                }
+              ]
+            },
+            "small": {
+              "transcript": "-2 加上-3等于几",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.2800000000000002,
+                  "text": "-2 加上-3等于几",
+                  "tokens": [
+                    50364,
+                    12,
+                    17,
+                    220,
+                    9990,
+                    5708,
+                    12,
+                    18,
+                    10187,
+                    37732,
+                    6336,
+                    254,
+                    50528
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.445986236844744,
+                  "compression_ratio": 0.6896551724137931,
+                  "no_speech_prob": 0.04387040063738823
+                }
+              ],
+              "language": "zh",
+              "seconds": 1.8952127911616117
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 保留 −2、加上、−3。",
+              "remaining": "该条没有新增的关键负数缺失疑点；仍未做实际听感验收。"
+            }
+          },
+          {
+            "key": "(−2)−(−2)等于几。",
+            "text": "(−2) − (−2) 等于几？",
+            "expectedSpoken": "负二减去负二等于几？",
+            "filename": "serena-practice-eb909400050b7f4c039b.mp3",
+            "audioSha256": "aaa322fa0a1b953c950234a5f0d8cbebadaffd5fd74cc4504551a4dd62966a17",
+            "rawSha256": "9882c7bc6a0147a2134ca825b149e6c535ebcce77707447e3088788282eb5559",
+            "profileFingerprint": "bd8b52b4b99d9cd01dbe4055b559f25f01e1d79cd600b6dad284bca11e4e16e2",
+            "base": {
+              "transcript": "4-2剪曲4-2等一集",
+              "seconds": 0.11605391697958112,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 2.0,
+                  "text": "4-2剪曲4-2等一集",
+                  "avg_logprob": -0.839459228515625,
+                  "no_speech_prob": 0.06216629967093468,
+                  "compression_ratio": 0.7
+                }
+              ]
+            },
+            "small": {
+              "transcript": "富二減去富二等於幾",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 2.0,
+                  "text": "富二減去富二等於幾",
+                  "tokens": [
+                    50364,
+                    47564,
+                    11217,
+                    9592,
+                    249,
+                    6734,
+                    47564,
+                    11217,
+                    10187,
+                    19488,
+                    23575,
+                    50464
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.4222484001746544,
+                  "compression_ratio": 0.7941176470588235,
+                  "no_speech_prob": 0.21792791783809662
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.20637875003740191
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 的“富二”与“负二”同音且出现两次，减去保留。",
+              "remaining": "原字词异写保留，不据此重录。"
+            }
+          },
+          {
+            "key": "(−2)−(−4)等于几。",
+            "text": "(−2) − (−4) 等于几？",
+            "expectedSpoken": "负二减去负四等于几？",
+            "filename": "serena-practice-93ac84cffcb643bceda1.mp3",
+            "audioSha256": "4666d04829b4a314c395bd3b75ae190f3d1cc900c98cccfcceca2bbbc45eb5de",
+            "rawSha256": "fe0cd02a3b3e60e1c8ee01fef8161ec8fd3a7e59ac2259a91d2562ee990d3a66",
+            "profileFingerprint": "703e8c603318adea7909626d4b5ef30ad5f43149028e7c2c503ffa90ae3f8b28",
+            "base": {
+              "transcript": "2-剪曲副4等一节",
+              "seconds": 0.10514699993655086,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 2.4,
+                  "text": "2-剪曲副4等一节",
+                  "avg_logprob": -0.9331233160836356,
+                  "no_speech_prob": 0.024384504184126854,
+                  "compression_ratio": 0.7
+                }
+              ]
+            },
+            "small": {
+              "transcript": "-2-4等於截",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 2.32,
+                  "text": "-2-4等於截",
+                  "tokens": [
+                    50364,
+                    12,
+                    17,
+                    12,
+                    19,
+                    10187,
+                    19488,
+                    1486,
+                    103,
+                    50480
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.6016265262256969,
+                  "compression_ratio": 0.5909090909090909,
+                  "no_speech_prob": 0.3082737922668457
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.2291441671550274
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 起点 −2 保留；base 有“副4”的 fù 音字。",
+              "remaining": "small“-2-4”将运算与第二个负号压在一起，不能独立确认操作数 −4 的负字。"
+            }
+          },
+          {
+            "key": "现在是0℃，温度变化了(−2)℃。0+(−2)等于几。",
+            "text": "现在是 0℃，温度变化了 (−2)℃。0 + (−2) 等于几？",
+            "expectedSpoken": "现在是零摄氏度，温度变化了负二摄氏度。零加上负二等于几？",
+            "filename": "serena-practice-ba53b70e3f4a6a88bb39.mp3",
+            "audioSha256": "cca56213fa1455b6b1c4f86b0bf5fab6fd5b08e696586fa97ac8dbedf7a2acfa",
+            "rawSha256": "fe48853cab75eade28d291b610f2049b6bb72631730477e6ef6876249276d97d",
+            "profileFingerprint": "b0bc820e50bb662f05ac97bbe0e30f752f632f06a171484a8dde5073ffbd6cc4",
+            "base": {
+              "transcript": "現在是零射石度,溫度變化了4射石度,零加上4射等於節",
+              "seconds": 0.13798362482339144,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 4.96,
+                  "text": "現在是零射石度,溫度變化了4射石度,零加上4射等於節",
+                  "avg_logprob": -0.3145288579604205,
+                  "no_speech_prob": 0.0007436317391693592,
+                  "compression_ratio": 1.0294117647058822
+                }
+              ]
+            },
+            "small": {
+              "transcript": "现在是零摄氏度,温度变化了散热摄氏度,零加上散热等于结。",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 4.86,
+                  "text": "现在是零摄氏度,温度变化了散热摄氏度,零加上散热等于结。",
+                  "tokens": [
+                    50364,
+                    25040,
+                    1541,
+                    6306,
+                    114,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    9592,
+                    102,
+                    13127,
+                    2129,
+                    246,
+                    23756,
+                    2289,
+                    7017,
+                    96,
+                    23661,
+                    255,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    6306,
+                    114,
+                    9990,
+                    5708,
+                    7017,
+                    96,
+                    23661,
+                    255,
+                    10187,
+                    37732,
+                    45641,
+                    1543,
+                    50607
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.3054346130007789,
+                  "compression_ratio": 1.0126582278481013,
+                  "no_speech_prob": 0.0056348261423408985
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.5064068329520524
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 零起点保留。",
+              "remaining": "变化量与算式操作数均写成“散热”，没有获得 −2 的明确独立支持。"
+            }
+          },
+          {
+            "key": "现在是3℃，温度变化了(−2)℃。3+(−2)等于几。",
+            "text": "现在是 3℃，温度变化了 (−2)℃。3 + (−2) 等于几？",
+            "expectedSpoken": "现在是三摄氏度，温度变化了负二摄氏度。三加上负二等于几？",
+            "filename": "serena-practice-33d18c4e37a96d191b5b.mp3",
+            "audioSha256": "d2b461f385be3308cb3bcf2062bb155caf7df62600f846fd3743d4eca79a4818",
+            "rawSha256": "1290cf0a88cb65447d03c8854a844ae91e22e0be0c42f3ce113d68f1d6de57e6",
+            "profileFingerprint": "a774f6e47fd32d5f4aeb59c8f66eba7b9d14795b547b4ab59cf5f9c959ae3466",
+            "base": {
+              "transcript": "現在是30時速度,溫度變化了2時速度3加上2等於解",
+              "seconds": 0.1416097499895841,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 3.3200000000000003,
+                  "text": "現在是30時速度,溫度變化了2時速度",
+                  "avg_logprob": -0.5146254835457638,
+                  "no_speech_prob": 0.0030270214192569256,
+                  "compression_ratio": 0.9402985074626866
+                },
+                {
+                  "start": 3.3200000000000003,
+                  "end": 5.12,
+                  "text": "3加上2等於解",
+                  "avg_logprob": -0.5146254835457638,
+                  "no_speech_prob": 0.0030270214192569256,
+                  "compression_ratio": 0.9402985074626866
+                }
+              ]
+            },
+            "small": {
+              "transcript": "现在是30、40度,温度变化了20、20度3加上20等于节",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.3000000000000003,
+                  "text": "现在是30、40度,温度变化了20、20度",
+                  "tokens": [
+                    50364,
+                    25040,
+                    1541,
+                    3446,
+                    1231,
+                    5254,
+                    13127,
+                    11,
+                    9592,
+                    102,
+                    13127,
+                    2129,
+                    246,
+                    23756,
+                    2289,
+                    2009,
+                    1231,
+                    2009,
+                    13127,
+                    50529
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5242854754130045,
+                  "compression_ratio": 0.9130434782608695,
+                  "no_speech_prob": 0.006187355145812035
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.3000000000000003,
+                  "end": 5.1000000000000005,
+                  "text": "3加上20等于节",
+                  "tokens": [
+                    50529,
+                    18,
+                    9990,
+                    5708,
+                    2009,
+                    10187,
+                    37732,
+                    45161,
+                    50619
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5242854754130045,
+                  "compression_ratio": 0.9130434782608695,
+                  "no_speech_prob": 0.006187355145812035
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.5916202920489013
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 算式起点3出现，但温度开头与单位被合并。",
+              "remaining": "温度和操作数写成30/40及20等，起始3℃和两处 −2 均未获可靠独立确认。"
+            }
+          },
+          {
+            "key": "现在是4℃，温度变化了(−2)℃。4+(−2)等于几。",
+            "text": "现在是 4℃，温度变化了 (−2)℃。4 + (−2) 等于几？",
+            "expectedSpoken": "现在是四摄氏度，温度变化了负二摄氏度。四加上负二等于几？",
+            "filename": "serena-practice-1d1a92bfe386accd7d44.mp3",
+            "audioSha256": "e5952334ac27f27a79000f7f34ec04eee65221dd3d2e39876725e7f077c6ef3d",
+            "rawSha256": "ecc23e3a689477ed13c637772ea8083ed8018a5f84fa029f198cb063255d5e36",
+            "profileFingerprint": "09c13b8900ac0695f340f55436a94ca3f53555509d2891502da34dbb98f38a96",
+            "base": {
+              "transcript": "现在是4射石度温度变化了4射石度4加上4射等于几",
+              "seconds": 0.1537553328089416,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 3.52,
+                  "text": "现在是4射石度温度变化了4射石度",
+                  "avg_logprob": -0.43633536731495576,
+                  "no_speech_prob": 0.0008692722185514867,
+                  "compression_ratio": 1.0158730158730158
+                },
+                {
+                  "start": 4.04,
+                  "end": 6.32,
+                  "text": "4加上4射等于几",
+                  "avg_logprob": -0.43633536731495576,
+                  "no_speech_prob": 0.0008692722185514867,
+                  "compression_ratio": 1.0158730158730158
+                }
+              ]
+            },
+            "small": {
+              "transcript": "現在是4攝氏度,溫度變換了F2攝氏度4加上F2等於幾",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.6,
+                  "text": "現在是4攝氏度,溫度變換了F2攝氏度",
+                  "tokens": [
+                    50364,
+                    12648,
+                    1541,
+                    19,
+                    5917,
+                    251,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    16084,
+                    104,
+                    13127,
+                    26327,
+                    36338,
+                    2289,
+                    37,
+                    17,
+                    5917,
+                    251,
+                    6610,
+                    237,
+                    13127,
+                    50544
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.40721609933035713,
+                  "compression_ratio": 0.9411764705882353,
+                  "no_speech_prob": 0.0065839700400829315
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.6,
+                  "end": 6.32,
+                  "text": "4加上F2等於幾",
+                  "tokens": [
+                    50544,
+                    19,
+                    9990,
+                    5708,
+                    37,
+                    17,
+                    10187,
+                    19488,
+                    23575,
+                    50680
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.40721609933035713,
+                  "compression_ratio": 0.9411764705882353,
+                  "no_speech_prob": 0.0065839700400829315
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.3010495831258595
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 起始4℃保留，两处变化量写F2而不是base的4。",
+              "remaining": "F2提供字母/数量的声韵线索，不是明确的数学负号证明；两处 −2 的符号语义仍未独立确认。"
+            }
+          },
+          {
+            "key": "现在是5℃，温度变化了(−2)℃。5+(−2)等于几。",
+            "text": "现在是 5℃，温度变化了 (−2)℃。5 + (−2) 等于几？",
+            "expectedSpoken": "现在是五摄氏度，温度变化了负二摄氏度。五加上负二等于几？",
+            "filename": "serena-practice-325ebd5b9222a0b6ae26.mp3",
+            "audioSha256": "0828f98d8d88a7e6929fa41c03ec92c23c55cfd9a2d2c8552fc08b6b1c97e4e5",
+            "rawSha256": "fab7f36fd68c9e0f83f5e50b66609af532cc54206774912785e894ffb95ce182",
+            "profileFingerprint": "29ead4acd99ff491d506a9d3049f47ea14e9128719d3b62110ab457fe84ee1dc",
+            "base": {
+              "transcript": "现在是5摄氏度温度变化了4摄氏度5加上42等一节",
+              "seconds": 0.15052262507379055,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 3.08,
+                  "text": "现在是5摄氏度温度变化了4摄氏度",
+                  "avg_logprob": -0.4461652531343348,
+                  "no_speech_prob": 0.0019263556459918618,
+                  "compression_ratio": 0.9538461538461539
+                },
+                {
+                  "start": 3.34,
+                  "end": 5.12,
+                  "text": "5加上42等一节",
+                  "avg_logprob": -0.4461652531343348,
+                  "no_speech_prob": 0.0019263556459918618,
+                  "compression_ratio": 0.9538461538461539
+                }
+              ]
+            },
+            "small": {
+              "transcript": "現在是5攝氏度,溫度變化了F2攝氏度5加上F2等級",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.2,
+                  "text": "現在是5攝氏度,溫度變化了F2攝氏度",
+                  "tokens": [
+                    50364,
+                    12648,
+                    1541,
+                    20,
+                    5917,
+                    251,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    16084,
+                    104,
+                    13127,
+                    26327,
+                    23756,
+                    2289,
+                    37,
+                    17,
+                    5917,
+                    251,
+                    6610,
+                    237,
+                    13127,
+                    50524
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.343143014346852,
+                  "compression_ratio": 0.953125,
+                  "no_speech_prob": 0.00513075664639473
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.2,
+                  "end": 5.2,
+                  "text": "5加上F2等級",
+                  "tokens": [
+                    50524,
+                    20,
+                    9990,
+                    5708,
+                    37,
+                    17,
+                    10187,
+                    35315,
+                    50624
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.343143014346852,
+                  "compression_ratio": 0.953125,
+                  "no_speech_prob": 0.00513075664639473
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.2908254580106586
+            },
+            "audioUnchangedAfterASR": true,
+            "assessment": {
+              "independentSupport": "small 起始5℃保留，两处变化量写F2而不是base的4。",
+              "remaining": "F2提供字母/数量的声韵线索，不是明确的数学负号证明；两处 −2 的符号语义仍未独立确认。"
+            }
+          }
+        ],
+        "baseAuditRefresh": {
+          "reason": "The first base-report snapshot did not contain the fifth requested key; it stopped before any further ASR. Only the three not-yet-reviewed files are appended below.",
+          "file": ".local/narration-expansion/active-check.json",
+          "sha256": "648ef67d66f03b7141d2371d78029ddad8df4c18b4362d7600f523583eb0d981",
+          "rows": 561
+        },
+        "sourceGenerationUnchanged": true,
+        "status": "complete",
+        "finishedAt": "2026-12-01T16:37:05.032104+00:00",
+        "limitations": [
+          "No initial_prompt or expected text was supplied to ASR.",
+          "Each of these seven audio files was transcribed once by small; no TTS or seed changed.",
+          "Symbol compression and orthographic homophones require review; small is not ground truth and no subjective listening was performed."
+        ]
+      }
+    },
+    "content-single-small-review.json": {
+      "sha256": "0fea687b712d3809404a8b147cd6b7e7cf50851dc62a59f6e5ab06c671980515",
+      "document": {
+        "scope": "Exactly three new native single fixed-seed artifacts, one independent small-ASR call each; no TTS or source mutations and no retries.",
+        "agentListeningPerformed": false,
+        "sourceGeneration": ".local/narration-expansion/content-single/voice/generation.json",
+        "sourceGenerationSha256": "7d020f3beed9748280848c400497ba64f10ad0e097b45e7d2b64131411427357",
+        "model": {
+          "source": "https://huggingface.co/mlx-community/whisper-small-mlx",
+          "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+          "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+          "weightsBytes": 481307592,
+          "configSha256": "e8f58e638208af66d5d5d67801259dc7a12d199e971967a9f9d33a8e3635668e",
+          "config": {
+            "n_mels": 80,
+            "n_audio_ctx": 1500,
+            "n_audio_state": 768,
+            "n_audio_head": 12,
+            "n_audio_layer": 12,
+            "n_vocab": 51865,
+            "n_text_ctx": 448,
+            "n_text_state": 768,
+            "n_text_head": 12,
+            "n_text_layer": 12,
+            "model_type": "whisper"
+          }
+        },
+        "engine": {
+          "package": "mlx-whisper",
+          "version": "0.4.3",
+          "sourceSha256": {
+            "transcribe.py": "21f015e0d56c5e6194d07d86d772730940fff52d8f06d55838ae92ebccc24fbb",
+            "load_models.py": "564920c08e93bce34288aa988e701066c3af669c6794d141680094a98dca2f2c",
+            "decoding.py": "fae5828b2d80760e6dbcd5a51d7704769dca67cad5d559085d0a08d40964e616",
+            "tokenizer.py": "e3e99ba7da8ec897b083f5b65d37711a39d014242902072eb06ad4ea7799a22a"
+          }
+        },
+        "decoding": {
+          "language": "zh",
+          "temperature": 0,
+          "condition_on_previous_text": false,
+          "initial_prompt": null,
+          "initialPromptPassed": false,
+          "fp16": true,
+          "knownAnswerOrExpectedTextSuppliedToModel": false
+        },
+        "startedAt": "2026-12-01T16:40:53.992772+00:00",
+        "status": "complete",
+        "results": [
+          {
+            "key": "(−2)−(−4)等于几。",
+            "text": "(−2) − (−4) 等于几？",
+            "expectedSpoken": "负二减去负四等于几？",
+            "filename": "serena-practice-74645544e219e25eddb7.mp3",
+            "audioSha256": "d40b47517d5b9369236c2c0577a72de60a7c2ae9ae4ff48e0f903ceb69125ec5",
+            "rawSha256FromReceipt": "bc24f3ae03b19e88887a11c2cd0c8db3a7045382a319e1a9d3b06e706f296473",
+            "profileFingerprint": "b7c1e00b742ba1bf93460b866449f9c2df426f2b458b475cd52e7ac4698311e3",
+            "profile": {
+              "schema": 1,
+              "identityFingerprint": "7dd5bb06eb7fd780fb33c8c98706504202c5bb30478449071072f5d7a6b4e9a4",
+              "key": "(−2)−(−4)等于几。",
+              "text": "(−2) − (−4) 等于几？",
+              "spoken": "负二减去负四等于几？",
+              "voice": "Serena",
+              "language": "Chinese",
+              "instruction": "用亲切、自然、清晰的普通话读题。保持正常语速，词语连贯，逗号处短暂停顿，不要刻意放慢或拉长字音。数字和数量单位读清楚。",
+              "mode": "single",
+              "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+              "decoder": {
+                "chunkSize": 300,
+                "leftContextSize": 25,
+                "maximumAcceptedCodecTokens": 300
+              },
+              "sampling": {
+                "temperature": 0.7,
+                "maxTokens": 384,
+                "seed": 43,
+                "seedStrategy": "reset before each native single utterance",
+                "otherOptions": "fingerprinted generation_config.json and library defaults"
+              },
+              "postprocess": {
+                "input": "PCM_16 WAV",
+                "ffmpegArguments": [
+                  "-af",
+                  "loudnorm=I=-18:TP=-2:LRA=7",
+                  "-ar",
+                  "24000",
+                  "-ac",
+                  "1",
+                  "-c:a",
+                  "libmp3lame",
+                  "-b:a",
+                  "64k"
+                ],
+                "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+                "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+              },
+              "noReferenceAudio": true
+            },
+            "audioSeconds": 6.4,
+            "oldBatchComparison": {
+              "audioSha256": "4666d04829b4a314c395bd3b75ae190f3d1cc900c98cccfcceca2bbbc45eb5de",
+              "base": {
+                "transcript": "2-剪曲副4等一节",
+                "seconds": 0.10514699993655086,
+                "segments": [
+                  {
+                    "start": 0.0,
+                    "end": 2.4,
+                    "text": "2-剪曲副4等一节",
+                    "avg_logprob": -0.9331233160836356,
+                    "no_speech_prob": 0.024384504184126854,
+                    "compression_ratio": 0.7
+                  }
+                ]
+              },
+              "small": {
+                "transcript": "-2-4等於截",
+                "segments": [
+                  {
+                    "id": 0,
+                    "seek": 0,
+                    "start": 0.0,
+                    "end": 2.32,
+                    "text": "-2-4等於截",
+                    "tokens": [
+                      50364,
+                      12,
+                      17,
+                      12,
+                      19,
+                      10187,
+                      19488,
+                      1486,
+                      103,
+                      50480
+                    ],
+                    "temperature": 0,
+                    "avg_logprob": -0.6016265262256969,
+                    "compression_ratio": 0.5909090909090909,
+                    "no_speech_prob": 0.3082737922668457
+                  }
+                ],
+                "language": "zh",
+                "seconds": 0.2291441671550274
+              }
+            },
+            "small": {
+              "transcript": "-2-4等於幾",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 6.4,
+                  "text": "-2-4等於幾",
+                  "tokens": [
+                    50364,
+                    12,
+                    17,
+                    12,
+                    19,
+                    10187,
+                    19488,
+                    23575,
+                    50684
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5918415546417236,
+                  "compression_ratio": 0.5909090909090909,
+                  "no_speech_prob": 0.05225008726119995
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.32112708291970193
+            },
+            "audioUnchangedAfterASR": true,
+            "rawFileVerified": ".local/narration-expansion/content-single-run/raw/serena-practice-74645544e219e25eddb7.wav",
+            "rawSha256IndependentlyVerified": "bc24f3ae03b19e88887a11c2cd0c8db3a7045382a319e1a9d3b06e706f296473",
+            "assessment": {
+              "independentSupport": "起始 −2 保留，问句结尾更完整。",
+              "remaining": "small 仍写 -2-4，将运算符和第二个负号压缩；无法独立确认负四的负字。"
+            }
+          },
+          {
+            "key": "现在是0℃，温度变化了(−2)℃。0+(−2)等于几。",
+            "text": "现在是 0℃，温度变化了 (−2)℃。0 + (−2) 等于几？",
+            "expectedSpoken": "现在是零摄氏度，温度变化了负二摄氏度。零加上负二等于几？",
+            "filename": "serena-practice-0bc8a4817813430909d8.mp3",
+            "audioSha256": "d26e510f22cca1e57635ae2c1798548bfd9d75a8e1b0869c1836f8cb00158f7e",
+            "rawSha256FromReceipt": "654a086e0cca93067292105025d4f21598d4c4de349994ed77391c4fc12bfaa9",
+            "profileFingerprint": "d6d17c283c1184d7dd4785bce52ea5ea2cc1ad5da24b05d6f126181e10a400ba",
+            "profile": {
+              "schema": 1,
+              "identityFingerprint": "7dd5bb06eb7fd780fb33c8c98706504202c5bb30478449071072f5d7a6b4e9a4",
+              "key": "现在是0℃，温度变化了(−2)℃。0+(−2)等于几。",
+              "text": "现在是 0℃，温度变化了 (−2)℃。0 + (−2) 等于几？",
+              "spoken": "现在是零摄氏度，温度变化了负二摄氏度。零加上负二等于几？",
+              "voice": "Serena",
+              "language": "Chinese",
+              "instruction": "用亲切、自然、清晰的普通话读题。保持正常语速，词语连贯，逗号处短暂停顿，不要刻意放慢或拉长字音。数字和数量单位读清楚。",
+              "mode": "single",
+              "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+              "decoder": {
+                "chunkSize": 300,
+                "leftContextSize": 25,
+                "maximumAcceptedCodecTokens": 300
+              },
+              "sampling": {
+                "temperature": 0.7,
+                "maxTokens": 384,
+                "seed": 43,
+                "seedStrategy": "reset before each native single utterance",
+                "otherOptions": "fingerprinted generation_config.json and library defaults"
+              },
+              "postprocess": {
+                "input": "PCM_16 WAV",
+                "ffmpegArguments": [
+                  "-af",
+                  "loudnorm=I=-18:TP=-2:LRA=7",
+                  "-ar",
+                  "24000",
+                  "-ac",
+                  "1",
+                  "-c:a",
+                  "libmp3lame",
+                  "-b:a",
+                  "64k"
+                ],
+                "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+                "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+              },
+              "noReferenceAudio": true
+            },
+            "audioSeconds": 5.6,
+            "oldBatchComparison": {
+              "audioSha256": "cca56213fa1455b6b1c4f86b0bf5fab6fd5b08e696586fa97ac8dbedf7a2acfa",
+              "base": {
+                "transcript": "現在是零射石度,溫度變化了4射石度,零加上4射等於節",
+                "seconds": 0.13798362482339144,
+                "segments": [
+                  {
+                    "start": 0.0,
+                    "end": 4.96,
+                    "text": "現在是零射石度,溫度變化了4射石度,零加上4射等於節",
+                    "avg_logprob": -0.3145288579604205,
+                    "no_speech_prob": 0.0007436317391693592,
+                    "compression_ratio": 1.0294117647058822
+                  }
+                ]
+              },
+              "small": {
+                "transcript": "现在是零摄氏度,温度变化了散热摄氏度,零加上散热等于结。",
+                "segments": [
+                  {
+                    "id": 0,
+                    "seek": 0,
+                    "start": 0.0,
+                    "end": 4.86,
+                    "text": "现在是零摄氏度,温度变化了散热摄氏度,零加上散热等于结。",
+                    "tokens": [
+                      50364,
+                      25040,
+                      1541,
+                      6306,
+                      114,
+                      34783,
+                      226,
+                      6610,
+                      237,
+                      13127,
+                      11,
+                      9592,
+                      102,
+                      13127,
+                      2129,
+                      246,
+                      23756,
+                      2289,
+                      7017,
+                      96,
+                      23661,
+                      255,
+                      34783,
+                      226,
+                      6610,
+                      237,
+                      13127,
+                      11,
+                      6306,
+                      114,
+                      9990,
+                      5708,
+                      7017,
+                      96,
+                      23661,
+                      255,
+                      10187,
+                      37732,
+                      45641,
+                      1543,
+                      50607
+                    ],
+                    "temperature": 0,
+                    "avg_logprob": -0.3054346130007789,
+                    "compression_ratio": 1.0126582278481013,
+                    "no_speech_prob": 0.0056348261423408985
+                  }
+                ],
+                "language": "zh",
+                "seconds": 0.5064068329520524
+              }
+            },
+            "small": {
+              "transcript": "现在是零摄氏度,温度变化了散热摄氏度。零加上散热等于几。",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.72,
+                  "text": "现在是零摄氏度,温度变化了散热摄氏度。",
+                  "tokens": [
+                    50364,
+                    25040,
+                    1541,
+                    6306,
+                    114,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    9592,
+                    102,
+                    13127,
+                    2129,
+                    246,
+                    23756,
+                    2289,
+                    7017,
+                    96,
+                    23661,
+                    255,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    1543,
+                    50550
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.32799072265625,
+                  "compression_ratio": 1.025,
+                  "no_speech_prob": 0.03108719363808632
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.72,
+                  "end": 5.72,
+                  "text": "零加上散热等于几。",
+                  "tokens": [
+                    50550,
+                    6306,
+                    114,
+                    9990,
+                    5708,
+                    7017,
+                    96,
+                    23661,
+                    255,
+                    10187,
+                    37732,
+                    6336,
+                    254,
+                    1543,
+                    50650
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.32799072265625,
+                  "compression_ratio": 1.025,
+                  "no_speech_prob": 0.03108719363808632
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.23589870799332857
+            },
+            "audioUnchangedAfterASR": true,
+            "rawFileVerified": ".local/narration-expansion/content-single-run/raw/serena-practice-0bc8a4817813430909d8.wav",
+            "rawSha256IndependentlyVerified": "654a086e0cca93067292105025d4f21598d4c4de349994ed77391c4fc12bfaa9",
+            "assessment": {
+              "independentSupport": "零摄氏度与零加上保留，整句结构完整。",
+              "remaining": "两处负二仍写为散热，未获得明确数学负数独立支持。"
+            }
+          },
+          {
+            "key": "现在是3℃，温度变化了(−2)℃。3+(−2)等于几。",
+            "text": "现在是 3℃，温度变化了 (−2)℃。3 + (−2) 等于几？",
+            "expectedSpoken": "现在是三摄氏度，温度变化了负二摄氏度。三加上负二等于几？",
+            "filename": "serena-practice-b27e2b3f396709ae67b6.mp3",
+            "audioSha256": "9077f8b6110372b676774df15ef81541622a38ecde2213e578cf7456d5dd4312",
+            "rawSha256FromReceipt": "7c172990d10b3cd5dd69ba11ac972edb057269bfc4114e8a4fb551fd3b45e649",
+            "profileFingerprint": "8267c7afc25bdc76adaee9b9fc6793527e2cb8675b91808dd8e7921614a33acc",
+            "profile": {
+              "schema": 1,
+              "identityFingerprint": "7dd5bb06eb7fd780fb33c8c98706504202c5bb30478449071072f5d7a6b4e9a4",
+              "key": "现在是3℃，温度变化了(−2)℃。3+(−2)等于几。",
+              "text": "现在是 3℃，温度变化了 (−2)℃。3 + (−2) 等于几？",
+              "spoken": "现在是三摄氏度，温度变化了负二摄氏度。三加上负二等于几？",
+              "voice": "Serena",
+              "language": "Chinese",
+              "instruction": "用亲切、自然、清晰的普通话读题。保持正常语速，词语连贯，逗号处短暂停顿，不要刻意放慢或拉长字音。数字和数量单位读清楚。",
+              "mode": "single",
+              "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+              "decoder": {
+                "chunkSize": 300,
+                "leftContextSize": 25,
+                "maximumAcceptedCodecTokens": 300
+              },
+              "sampling": {
+                "temperature": 0.7,
+                "maxTokens": 384,
+                "seed": 43,
+                "seedStrategy": "reset before each native single utterance",
+                "otherOptions": "fingerprinted generation_config.json and library defaults"
+              },
+              "postprocess": {
+                "input": "PCM_16 WAV",
+                "ffmpegArguments": [
+                  "-af",
+                  "loudnorm=I=-18:TP=-2:LRA=7",
+                  "-ar",
+                  "24000",
+                  "-ac",
+                  "1",
+                  "-c:a",
+                  "libmp3lame",
+                  "-b:a",
+                  "64k"
+                ],
+                "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+                "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+              },
+              "noReferenceAudio": true
+            },
+            "audioSeconds": 6.0,
+            "oldBatchComparison": {
+              "audioSha256": "d2b461f385be3308cb3bcf2062bb155caf7df62600f846fd3743d4eca79a4818",
+              "base": {
+                "transcript": "現在是30時速度,溫度變化了2時速度3加上2等於解",
+                "seconds": 0.1416097499895841,
+                "segments": [
+                  {
+                    "start": 0.0,
+                    "end": 3.3200000000000003,
+                    "text": "現在是30時速度,溫度變化了2時速度",
+                    "avg_logprob": -0.5146254835457638,
+                    "no_speech_prob": 0.0030270214192569256,
+                    "compression_ratio": 0.9402985074626866
+                  },
+                  {
+                    "start": 3.3200000000000003,
+                    "end": 5.12,
+                    "text": "3加上2等於解",
+                    "avg_logprob": -0.5146254835457638,
+                    "no_speech_prob": 0.0030270214192569256,
+                    "compression_ratio": 0.9402985074626866
+                  }
+                ]
+              },
+              "small": {
+                "transcript": "现在是30、40度,温度变化了20、20度3加上20等于节",
+                "segments": [
+                  {
+                    "id": 0,
+                    "seek": 0,
+                    "start": 0.0,
+                    "end": 3.3000000000000003,
+                    "text": "现在是30、40度,温度变化了20、20度",
+                    "tokens": [
+                      50364,
+                      25040,
+                      1541,
+                      3446,
+                      1231,
+                      5254,
+                      13127,
+                      11,
+                      9592,
+                      102,
+                      13127,
+                      2129,
+                      246,
+                      23756,
+                      2289,
+                      2009,
+                      1231,
+                      2009,
+                      13127,
+                      50529
+                    ],
+                    "temperature": 0,
+                    "avg_logprob": -0.5242854754130045,
+                    "compression_ratio": 0.9130434782608695,
+                    "no_speech_prob": 0.006187355145812035
+                  },
+                  {
+                    "id": 1,
+                    "seek": 0,
+                    "start": 3.3000000000000003,
+                    "end": 5.1000000000000005,
+                    "text": "3加上20等于节",
+                    "tokens": [
+                      50529,
+                      18,
+                      9990,
+                      5708,
+                      2009,
+                      10187,
+                      37732,
+                      45161,
+                      50619
+                    ],
+                    "temperature": 0,
+                    "avg_logprob": -0.5242854754130045,
+                    "compression_ratio": 0.9130434782608695,
+                    "no_speech_prob": 0.006187355145812035
+                  }
+                ],
+                "language": "zh",
+                "seconds": 0.5916202920489013
+              }
+            },
+            "small": {
+              "transcript": "现在是3摄氏度,温度变化了-2摄氏度。3,加上-2等于节。",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.6,
+                  "text": "现在是3摄氏度,温度变化了-2摄氏度。",
+                  "tokens": [
+                    50364,
+                    25040,
+                    1541,
+                    18,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    11,
+                    9592,
+                    102,
+                    13127,
+                    2129,
+                    246,
+                    23756,
+                    2289,
+                    12,
+                    17,
+                    34783,
+                    226,
+                    6610,
+                    237,
+                    13127,
+                    1543,
+                    50544
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.31494018359062,
+                  "compression_ratio": 0.9726027397260274,
+                  "no_speech_prob": 0.011679437942802906
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.6,
+                  "end": 6.1000000000000005,
+                  "text": "3,加上-2等于节。",
+                  "tokens": [
+                    50544,
+                    18,
+                    11,
+                    9990,
+                    5708,
+                    12,
+                    17,
+                    10187,
+                    37732,
+                    45161,
+                    1543,
+                    50669
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.31494018359062,
+                  "compression_ratio": 0.9726027397260274,
+                  "no_speech_prob": 0.011679437942802906
+                }
+              ],
+              "language": "zh",
+              "seconds": 0.21147887501865625
+            },
+            "audioUnchangedAfterASR": true,
+            "rawFileVerified": ".local/narration-expansion/content-single-run/raw/serena-practice-b27e2b3f396709ae67b6.wav",
+            "rawSha256IndependentlyVerified": "7c172990d10b3cd5dd69ba11ac972edb057269bfc4114e8a4fb551fd3b45e649",
+            "assessment": {
+              "independentSupport": "small 明确保留起点 3 摄氏度及变化量/算式中两处 −2；比旧波形 ASR 更清楚。",
+              "remaining": "这是 ASR 内容线索，未实际试听，不能据此保证自然度或全部语音质量。"
+            }
+          }
+        ],
+        "limitations": [
+          "Expected strings are report annotations and are not model input.",
+          "ASR outputs preserve raw text and are not ground truth or a substitute for actual listening.",
+          "Old and new SHA differ, so old ASR is a bounded comparison, not evidence of the new waveform.",
+          "No known-answer prompt, initial prompt, seed search, repeat inference or audio modifications."
+        ],
+        "sourceGenerationUnchanged": true,
+        "finishedAt": "2026-12-01T16:40:55.738355+00:00",
+        "rawVerification": "All three raw WAV files independently SHA-verified after resolving the generator scratch directory; only MP3s were ASR inputs."
+      }
+    },
+    "initial-independent-small-review.json": {
+      "sha256": "73e3cd3feade92e0207cc25384fc63b77bb3a4b03ccd35fdef97f590fdaaeba1",
+      "document": {
+        "scope": "Four fixed audio artifacts; stronger independent ASR only, no TTS waveform, seed, text, pitch, speed or volume changes.",
+        "agentListeningPerformed": false,
+        "startedAt": "2026-12-01T16:05:34.167158+00:00",
+        "model": {
+          "source": "https://huggingface.co/mlx-community/whisper-small-mlx",
+          "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+          "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+          "weightsBytes": 481307592,
+          "configSha256": "e8f58e638208af66d5d5d67801259dc7a12d199e971967a9f9d33a8e3635668e",
+          "config": {
+            "n_mels": 80,
+            "n_audio_ctx": 1500,
+            "n_audio_state": 768,
+            "n_audio_head": 12,
+            "n_audio_layer": 12,
+            "n_vocab": 51865,
+            "n_text_ctx": 448,
+            "n_text_state": 768,
+            "n_text_head": 12,
+            "n_text_layer": 12,
+            "model_type": "whisper"
+          }
+        },
+        "baseModel": {
+          "engine": "mlx-whisper",
+          "version": "0.4.3",
+          "weightsSha256": "2f57d5f3ef473054c638961f90716f4ee415e8108de81313eccb2c5fd62eff0b",
+          "language": "zh",
+          "temperature": 0,
+          "condition_on_previous_text": false,
+          "initial_prompt": null
+        },
+        "decoding": {
+          "language": "zh",
+          "temperature": 0,
+          "condition_on_previous_text": false,
+          "initial_prompt": null,
+          "initialPromptPassed": false,
+          "fp16": true,
+          "knownAnswerOrExpectedTextSuppliedToModel": false
+        },
+        "notes": [
+          "Expected strings below are report annotations, never model input.",
+          "负 / 付 and 减 / 剪 are same-syllable orthographic ASR substitutions and are reported separately.",
+          "ASR agreement is phonetic evidence, not an actual listening/naturalness acceptance.",
+          "The first small-model call includes lazy model initialization; subsequent calls reuse that model.",
+          "Mathematical 奇数 is jī shù. The earlier qí hypothesis was retracted after the official dictionary check; 基数 is an orthographic ASR substitution, not by itself evidence of wrong pronunciation."
+        ],
+        "results": [
+          {
+            "id": "complete-rule",
+            "file": ".local/narration-expansion/pilot/voice/serena-practice-f93a7603da0102610920.mp3",
+            "audioSha256": "c88b38908a8e143c0e4e340f7e892e4a5cf459bccecb0d0d3dac7741930eae45",
+            "text": "每一位原来的数字，如果是奇数，就加二；如果是偶数，就减一。新密码是什么？",
+            "expectedSpoken": "每一位原来的数字，如果是奇数，就加二；如果是偶数，就减一。新密码是什么？",
+            "base": {
+              "transcript": "每一位原来的数字如果是基数就加2如果是偶数就剪1新密码是什么?",
+              "seconds": 0.14572058408521116,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 1.96,
+                  "text": "每一位原来的数字",
+                  "avg_logprob": -0.4665526866912842,
+                  "no_speech_prob": 0.005467678885906935,
+                  "compression_ratio": 1.0357142857142858
+                },
+                {
+                  "start": 1.96,
+                  "end": 4.48,
+                  "text": "如果是基数就加2",
+                  "avg_logprob": -0.4665526866912842,
+                  "no_speech_prob": 0.005467678885906935,
+                  "compression_ratio": 1.0357142857142858
+                },
+                {
+                  "start": 4.48,
+                  "end": 6.84,
+                  "text": "如果是偶数就剪1",
+                  "avg_logprob": -0.4665526866912842,
+                  "no_speech_prob": 0.005467678885906935,
+                  "compression_ratio": 1.0357142857142858
+                },
+                {
+                  "start": 6.84,
+                  "end": 8.84,
+                  "text": "新密码是什么?",
+                  "avg_logprob": -0.4665526866912842,
+                  "no_speech_prob": 0.005467678885906935,
+                  "compression_ratio": 1.0357142857142858
+                }
+              ]
+            },
+            "pcmSeconds": 8.64,
+            "small": {
+              "transcript": "每一位原来的数字,如果是金数就加二,如果是偶数就减一。新密码是什么?",
+              "seconds": 1.0475398330017924,
+              "language": "zh",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 6.92,
+                  "text": "每一位原来的数字,如果是金数就加二,如果是偶数就减一。",
+                  "tokens": [
+                    50364,
+                    23664,
+                    2257,
+                    11160,
+                    19683,
+                    6912,
+                    1546,
+                    33188,
+                    22381,
+                    11,
+                    13119,
+                    1541,
+                    19117,
+                    33188,
+                    3111,
+                    9990,
+                    11217,
+                    11,
+                    13119,
+                    1541,
+                    7437,
+                    114,
+                    33188,
+                    3111,
+                    6336,
+                    237,
+                    2257,
+                    1543,
+                    50710
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.25420166895939755,
+                  "compression_ratio": 1.054945054945055,
+                  "no_speech_prob": 0.004398977849632502
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 6.92,
+                  "end": 8.92,
+                  "text": "新密码是什么?",
+                  "tokens": [
+                    50710,
+                    12560,
+                    47838,
+                    23230,
+                    223,
+                    1541,
+                    10440,
+                    30,
+                    50810
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.25420166895939755,
+                  "compression_ratio": 1.054945054945055,
+                  "no_speech_prob": 0.004398977849632502
+                }
+              ]
+            },
+            "audioUnchangedAfterASR": true
+          },
+          {
+            "id": "password-0202-context",
+            "file": ".local/narration-expansion/pilot-password-context.mp3",
+            "audioSha256": "eb74170bf8b74fe3d4d6f0ff6152dcbe1fa8eefa4d75511c70954311a4bbc577",
+            "text": "请看原密码，我们从左到右读。零。二。零。二。每一位原来的数字，如果是奇数，就加二；如果是偶数，就减一。新密码是什么？",
+            "expectedSpoken": "请看原密码，我们从左到右读。零。二。零。二。每一位原来的数字，如果是奇数，就加二；如果是偶数，就减一。新密码是什么？",
+            "base": {
+              "transcript": "请看圆密码,我们从左到右读0,2,0,2每一位原来的数字如果是基数就加2如果是偶数就简议新密码是什么?",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.2800000000000002,
+                  "text": "请看圆密码,我们从左到右读",
+                  "tokens": [
+                    50364,
+                    27908,
+                    4200,
+                    2523,
+                    228,
+                    47838,
+                    23230,
+                    223,
+                    11,
+                    15003,
+                    35630,
+                    21975,
+                    4511,
+                    22060,
+                    5233,
+                    119,
+                    50528
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.35890951890211836,
+                  "compression_ratio": 1.0310077519379846,
+                  "no_speech_prob": 0.005467808339744806
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.2800000000000002,
+                  "end": 7.68,
+                  "text": "0,2,0,2每一位原来的数字",
+                  "tokens": [
+                    50528,
+                    15,
+                    11,
+                    17,
+                    11,
+                    15,
+                    11,
+                    17,
+                    23664,
+                    2257,
+                    11160,
+                    19683,
+                    6912,
+                    1546,
+                    33188,
+                    22381,
+                    50748
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.35890951890211836,
+                  "compression_ratio": 1.0310077519379846,
+                  "no_speech_prob": 0.005467808339744806
+                },
+                {
+                  "id": 2,
+                  "seek": 0,
+                  "start": 7.68,
+                  "end": 10.24,
+                  "text": "如果是基数就加2",
+                  "tokens": [
+                    50748,
+                    13119,
+                    1541,
+                    26008,
+                    33188,
+                    3111,
+                    9990,
+                    17,
+                    50876
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.35890951890211836,
+                  "compression_ratio": 1.0310077519379846,
+                  "no_speech_prob": 0.005467808339744806
+                },
+                {
+                  "id": 3,
+                  "seek": 0,
+                  "start": 10.24,
+                  "end": 12.56,
+                  "text": "如果是偶数就简议",
+                  "tokens": [
+                    50876,
+                    13119,
+                    1541,
+                    7437,
+                    114,
+                    33188,
+                    3111,
+                    11249,
+                    222,
+                    7422,
+                    106,
+                    50992
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.35890951890211836,
+                  "compression_ratio": 1.0310077519379846,
+                  "no_speech_prob": 0.005467808339744806
+                },
+                {
+                  "id": 4,
+                  "seek": 0,
+                  "start": 12.56,
+                  "end": 14.56,
+                  "text": "新密码是什么?",
+                  "tokens": [
+                    50992,
+                    12560,
+                    47838,
+                    23230,
+                    223,
+                    1541,
+                    10440,
+                    30,
+                    51092
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.35890951890211836,
+                  "compression_ratio": 1.0310077519379846,
+                  "no_speech_prob": 0.005467808339744806
+                }
+              ],
+              "source": ".local/narration-expansion/pilot-password-context-asr.json"
+            },
+            "pcmSeconds": 14.48,
+            "small": {
+              "transcript": "请看原密码,我们从左到右读。零二零二,每一位原来的数字,如果是基数就加二,如果是偶数就减一。新密码是什么?",
+              "seconds": 0.5868669170886278,
+              "language": "zh",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.24,
+                  "text": "请看原密码,我们从左到右读。",
+                  "tokens": [
+                    50364,
+                    27908,
+                    4200,
+                    19683,
+                    47838,
+                    23230,
+                    223,
+                    11,
+                    15003,
+                    35630,
+                    21975,
+                    4511,
+                    22060,
+                    5233,
+                    119,
+                    1543,
+                    50526
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.31018808152940536,
+                  "compression_ratio": 1.1119402985074627,
+                  "no_speech_prob": 0.00564081035554409
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.24,
+                  "end": 12.5,
+                  "text": "零二零二,每一位原来的数字,如果是基数就加二,如果是偶数就减一。",
+                  "tokens": [
+                    50526,
+                    6306,
+                    114,
+                    11217,
+                    6306,
+                    114,
+                    11217,
+                    11,
+                    23664,
+                    2257,
+                    11160,
+                    19683,
+                    6912,
+                    1546,
+                    33188,
+                    22381,
+                    11,
+                    13119,
+                    1541,
+                    26008,
+                    33188,
+                    3111,
+                    9990,
+                    11217,
+                    11,
+                    13119,
+                    1541,
+                    7437,
+                    114,
+                    33188,
+                    3111,
+                    6336,
+                    237,
+                    2257,
+                    1543,
+                    50989
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.31018808152940536,
+                  "compression_ratio": 1.1119402985074627,
+                  "no_speech_prob": 0.00564081035554409
+                },
+                {
+                  "id": 2,
+                  "seek": 0,
+                  "start": 12.5,
+                  "end": 14.5,
+                  "text": "新密码是什么?",
+                  "tokens": [
+                    50989,
+                    12560,
+                    47838,
+                    23230,
+                    223,
+                    1541,
+                    10440,
+                    30,
+                    51089
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.31018808152940536,
+                  "compression_ratio": 1.1119402985074627,
+                  "no_speech_prob": 0.00564081035554409
+                }
+              ]
+            },
+            "audioUnchangedAfterASR": true
+          },
+          {
+            "id": "subtract-negative",
+            "file": ".local/narration-expansion/pilot/voice/serena-practice-89451689385481bacf4c.mp3",
+            "audioSha256": "b371e7cd05dbe2559dbe7a19a40f87c322e506d5fd96247bf6b1847e06aa689f",
+            "text": "3 − (−2) 等于几？",
+            "expectedSpoken": "三减去负二等于几？",
+            "base": {
+              "transcript": "3,剪屈負2等於結",
+              "seconds": 0.055243416922166944,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 2.64,
+                  "text": "3,剪屈負2等於結",
+                  "avg_logprob": -0.6714600880940755,
+                  "no_speech_prob": 0.004464839119464159,
+                  "compression_ratio": 0.65625
+                }
+              ]
+            },
+            "pcmSeconds": 2.64,
+            "small": {
+              "transcript": "3-2等于节",
+              "seconds": 0.2055115420371294,
+              "language": "zh",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 2.56,
+                  "text": "3-2等于节",
+                  "tokens": [
+                    50364,
+                    18,
+                    12,
+                    17,
+                    10187,
+                    37732,
+                    45161,
+                    50492
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.664170953962538,
+                  "compression_ratio": 0.6,
+                  "no_speech_prob": 0.2554960548877716
+                }
+              ]
+            },
+            "audioUnchangedAfterASR": true
+          },
+          {
+            "id": "decimal-comparison",
+            "file": ".local/narration-expansion/pilot/voice/serena-practice-9672bcac5cbc1ff23cbb.mp3",
+            "audioSha256": "3fcf25b96c63002ac8786c004933c9246d5db2ce2af39134dfe853d8862493d5",
+            "text": "0.1 和 1.0，哪个小数更大？",
+            "expectedSpoken": "零点一和一点零，哪个小数更大？",
+            "base": {
+              "transcript": "0.1和1.0,哪個小數更大?",
+              "seconds": 0.09293095814064145,
+              "segments": [
+                {
+                  "start": 0.0,
+                  "end": 3.72,
+                  "text": "0.1和1.0,哪個小數更大?",
+                  "avg_logprob": -0.37048906750149196,
+                  "no_speech_prob": 0.0008968645706772804,
+                  "compression_ratio": 0.725
+                }
+              ]
+            },
+            "pcmSeconds": 3.6,
+            "small": {
+              "transcript": "0.1和1.0,哪個小數更大?",
+              "seconds": 0.2723694168962538,
+              "language": "zh",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.7,
+                  "text": "0.1和1.0,哪個小數更大?",
+                  "tokens": [
+                    50364,
+                    15,
+                    13,
+                    16,
+                    12565,
+                    16,
+                    13,
+                    15,
+                    11,
+                    17028,
+                    3338,
+                    7322,
+                    30622,
+                    19002,
+                    3582,
+                    30,
+                    50549
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.26308266321818036,
+                  "compression_ratio": 0.725,
+                  "no_speech_prob": 0.015181394293904305
+                }
+              ]
+            },
+            "audioUnchangedAfterASR": true
+          },
+          {
+            "id": "full-candidate-negative-context",
+            "file": ".local/narration-expansion/negative-contrast-context.wav",
+            "audioSha256": "ab867cad5781c9ebca2493926e235a57901121b621eef876e67dc21eda698a2d",
+            "expectedSpoken": "三减去负二等于几？ 负一加上负二等于几？ 一和负二，哪个数更小？ 负二和二，哪个数更小？",
+            "timeline": [
+              {
+                "key": "3−(−2)等于几。",
+                "spoken": "三减去负二等于几？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-e9c82dcb305f8e1c6448.mp3",
+                "audioSha256": "1ca43e95c6448d8275df51a2ac0670e6e8a6944137bd4130055dc879b684d280",
+                "start": 0,
+                "end": 3.36
+              },
+              {
+                "key": "(−1)+(−2)等于几。",
+                "spoken": "负一加上负二等于几？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-0c992a1a1a3ae97d90a9.mp3",
+                "audioSha256": "7f30faba5970494b908aac3bbb5d04f27d8997a6c10f061397dc13cecca55999",
+                "start": 3.56,
+                "end": 11.8
+              },
+              {
+                "key": "1和−2，哪个数更小。",
+                "spoken": "一和负二，哪个数更小？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-65840d0cb7d96e87820f.mp3",
+                "audioSha256": "6cffe3386dcc701bc6a7e4dbe0f08d64ddea9fc08265e97c851c14a5b190282c",
+                "start": 12.0,
+                "end": 14.64
+              },
+              {
+                "key": "−2和2，哪个数更小。",
+                "spoken": "负二和二，哪个数更小？",
+                "file": ".local/narration-expansion/candidate/voice/serena-practice-1a51e737c5a540e6664a.mp3",
+                "audioSha256": "2c61952ccc4067f02ba909fc402f9d468568ea7e16c541d7d6a24d6f0b5783c6",
+                "start": 14.84,
+                "end": 17.56
+              }
+            ],
+            "base": {
+              "transcript": "三 剪去父二 等于解父一 加上父二 等于解一和父二 哪个数更小父二和二 哪个数更小",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 3.44,
+                  "text": "三 剪去父二 等于解",
+                  "tokens": [
+                    50364,
+                    10960,
+                    220,
+                    5935,
+                    103,
+                    6734,
+                    34131,
+                    11217,
+                    220,
+                    10187,
+                    37732,
+                    17278,
+                    50536
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.39035098957565595,
+                  "compression_ratio": 1.4050632911392404,
+                  "no_speech_prob": 0.00247212965041399
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 3.44,
+                  "end": 7.08,
+                  "text": "父一 加上",
+                  "tokens": [
+                    50536,
+                    34131,
+                    2257,
+                    220,
+                    9990,
+                    5708,
+                    50718
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.39035098957565595,
+                  "compression_ratio": 1.4050632911392404,
+                  "no_speech_prob": 0.00247212965041399
+                },
+                {
+                  "id": 2,
+                  "seek": 0,
+                  "start": 7.08,
+                  "end": 11.88,
+                  "text": "父二 等于解",
+                  "tokens": [
+                    50718,
+                    34131,
+                    11217,
+                    220,
+                    10187,
+                    37732,
+                    17278,
+                    50958
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.39035098957565595,
+                  "compression_ratio": 1.4050632911392404,
+                  "no_speech_prob": 0.00247212965041399
+                },
+                {
+                  "id": 3,
+                  "seek": 0,
+                  "start": 11.88,
+                  "end": 14.8,
+                  "text": "一和父二 哪个数更小",
+                  "tokens": [
+                    50958,
+                    2257,
+                    12565,
+                    34131,
+                    11217,
+                    220,
+                    17028,
+                    7549,
+                    33188,
+                    19002,
+                    7322,
+                    51104
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.39035098957565595,
+                  "compression_ratio": 1.4050632911392404,
+                  "no_speech_prob": 0.00247212965041399
+                },
+                {
+                  "id": 4,
+                  "seek": 0,
+                  "start": 14.8,
+                  "end": 17.68,
+                  "text": "父二和二 哪个数更小",
+                  "tokens": [
+                    51104,
+                    34131,
+                    11217,
+                    12565,
+                    11217,
+                    220,
+                    17028,
+                    7549,
+                    33188,
+                    19002,
+                    7322,
+                    51248
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.39035098957565595,
+                  "compression_ratio": 1.4050632911392404,
+                  "no_speech_prob": 0.00247212965041399
+                }
+              ],
+              "source": ".local/narration-expansion/key-context-asr.json"
+            },
+            "small": {
+              "transcript": "3-2等于几-1加上-2等于几1和-2哪个数更小-2和2哪个数更小",
+              "seconds": 0.8740589588414878,
+              "language": "zh",
+              "segments": [
+                {
+                  "id": 0,
+                  "seek": 0,
+                  "start": 0.0,
+                  "end": 2.16,
+                  "text": "3-2",
+                  "tokens": [
+                    50364,
+                    18,
+                    12,
+                    17,
+                    50472
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 1,
+                  "seek": 0,
+                  "start": 2.4,
+                  "end": 3.4,
+                  "text": "等于几",
+                  "tokens": [
+                    50484,
+                    10187,
+                    37732,
+                    6336,
+                    254,
+                    50534
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 2,
+                  "seek": 0,
+                  "start": 3.6,
+                  "end": 4.8,
+                  "text": "-1",
+                  "tokens": [
+                    50544,
+                    12,
+                    16,
+                    50604
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 3,
+                  "seek": 0,
+                  "start": 5.5,
+                  "end": 7.0600000000000005,
+                  "text": "加上",
+                  "tokens": [
+                    50639,
+                    9990,
+                    5708,
+                    50717
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 4,
+                  "seek": 0,
+                  "start": 7.36,
+                  "end": 8.700000000000001,
+                  "text": "-2",
+                  "tokens": [
+                    50732,
+                    12,
+                    17,
+                    50799
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 5,
+                  "seek": 0,
+                  "start": 9.3,
+                  "end": 10.56,
+                  "text": "等于",
+                  "tokens": [
+                    50829,
+                    10187,
+                    37732,
+                    50892
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 6,
+                  "seek": 0,
+                  "start": 10.9,
+                  "end": 11.8,
+                  "text": "几",
+                  "tokens": [
+                    50909,
+                    6336,
+                    254,
+                    50954
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 7,
+                  "seek": 0,
+                  "start": 12.0,
+                  "end": 14.700000000000001,
+                  "text": "1和-2哪个数更小",
+                  "tokens": [
+                    50964,
+                    16,
+                    12565,
+                    12,
+                    17,
+                    17028,
+                    7549,
+                    33188,
+                    19002,
+                    7322,
+                    51099
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                },
+                {
+                  "id": 8,
+                  "seek": 0,
+                  "start": 14.9,
+                  "end": 17.6,
+                  "text": "-2和2哪个数更小",
+                  "tokens": [
+                    51109,
+                    12,
+                    17,
+                    12565,
+                    17,
+                    17028,
+                    7549,
+                    33188,
+                    19002,
+                    7322,
+                    51244
+                  ],
+                  "temperature": 0,
+                  "avg_logprob": -0.5542432290536387,
+                  "compression_ratio": 1.2166666666666666,
+                  "no_speech_prob": 0.10217870026826859
+                }
+              ]
+            },
+            "audioUnchangedAfterASR": true
+          }
+        ],
+        "engine": {
+          "package": "mlx-whisper",
+          "version": "0.4.3",
+          "sourceSha256": {
+            "transcribe.py": "21f015e0d56c5e6194d07d86d772730940fff52d8f06d55838ae92ebccc24fbb",
+            "load_models.py": "564920c08e93bce34288aa988e701066c3af669c6794d141680094a98dca2f2c",
+            "decoding.py": "fae5828b2d80760e6dbcd5a51d7704769dca67cad5d559085d0a08d40964e616",
+            "tokenizer.py": "e3e99ba7da8ec897b083f5b65d37711a39d014242902072eb06ad4ea7799a22a"
+          }
+        },
+        "finishedAt": "2026-12-01T16:08:23.920736+00:00",
+        "status": "complete",
+        "pronunciationReference": {
+          "word": "奇数",
+          "standardPinyin": "jī shù",
+          "samePronunciationAs": "基数",
+          "source": "教育部《國語辭典簡編本》",
+          "url": "https://dict.concised.moe.edu.tw/dictView.jsp?ID=21195&la=0&powerMode=0",
+          "verifiedAt": "2026-12-01T16:08:21.567158+00:00"
+        },
+        "withdrawnHypothesis": {
+          "assumption": "Mathematical 奇数 should be qí shù and therefore 基数 cannot be homophonic.",
+          "status": "Withdrawn: the standard mathematical reading is jī shù, homophonic with 基数. No TTS pronunciation change is justified by that initial assumption."
+        },
+        "totalFiles": 5
+      }
+    }
+  }
+}
