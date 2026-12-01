@@ -17,7 +17,7 @@ function render(task, options = {}) { return Views.get(task.kind).render({ task,
 
 test('decimal registers independently in Node and in ordinary browser scripts with or without views', () => {
   const metadata = Core.getChapter('decimal');
-  assert.equal(metadata.title, '小数花圃');
+  assert.equal(metadata.title, '认识小数');
   assert.ok(Core.getChapter('bonds'));
   assert.equal(metadata.generator, undefined);
   for (const kind of new Set(schedule)) assert.equal(typeof Views.get(kind).render, 'function');

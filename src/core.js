@@ -7,7 +7,7 @@
   'use strict';
 
   var registry = new Map();
-  var metadataKeys = ['id', 'title', 'subtitle', 'description', 'icon', 'accent', 'level'];
+  var metadataKeys = ['id', 'title', 'subtitle', 'description', 'icon', 'accent', 'level', 'categoryId', 'keywords', 'curriculumOrder'];
 
   function registerChapter(definition) {
     if (!definition || typeof definition.id !== 'string' || !definition.id.trim()) {
@@ -16,9 +16,21 @@
     if (typeof definition.generator !== 'function') {
       throw new TypeError('A chapter needs a generator function.');
     }
+    if (definition.categoryId !== undefined && (typeof definition.categoryId !== 'string' || !definition.categoryId.trim())) {
+      throw new TypeError('A chapter categoryId must be a nonempty string.');
+    }
+    if (definition.keywords !== undefined && (!Array.isArray(definition.keywords) ||
+        !Array.from(definition.keywords).every(function (word) { return typeof word === 'string' && word.trim(); }))) {
+      throw new TypeError('Chapter keywords must be an array of nonempty strings.');
+    }
+    if (definition.curriculumOrder !== undefined && (typeof definition.curriculumOrder !== 'number' || !Number.isFinite(definition.curriculumOrder))) {
+      throw new TypeError('A chapter curriculumOrder must be a finite number.');
+    }
     if (registry.has(definition.id)) throw new Error('Chapter already registered: ' + definition.id);
     var metadata = {};
     metadataKeys.forEach(function (key) { metadata[key] = definition[key]; });
+    if (metadata.categoryId !== undefined) metadata.categoryId = metadata.categoryId.trim();
+    if (metadata.keywords !== undefined) metadata.keywords = Object.freeze(metadata.keywords.map(function (word) { return word.trim(); }));
     Object.freeze(metadata);
     registry.set(definition.id, { metadata: metadata, generator: definition.generator });
     return metadata;
@@ -109,7 +121,9 @@
   }
 
   registerChapter({
-    id: 'bonds', title: '松果小屋', subtitle: '补一补，比一比',
+    id: 'bonds', title: '分合、比较与规律', subtitle: '补齐数量、比多少、找数序',
+    categoryId: 'number', curriculumOrder: 10,
+    keywords: ['数感', '分合', '分与合', '比较', '比大小', '规律', '数序', '补数', '松果小屋'],
     description: '分与合、比较多少，再找出数列里缺少的数。', icon: '🌰', accent: '#b86937', level: '分合 · 比较 · 数序',
     generator: function (context) {
       var slot = context.round % 10;
@@ -155,7 +169,9 @@
   });
 
   registerChapter({
-    id: 'arithmetic', title: '森林补给', subtitle: '合起来，向前跳',
+    id: 'arithmetic', title: '20以内加减法', subtitle: '合起来、拿走、补数、跳数线',
+    categoryId: 'operations', curriculumOrder: 20,
+    keywords: ['加法', '减法', '加减法', '20以内', '凑十', '补数', '数线', '森林补给'],
     description: '20 以内加减、补数和数线上跳一跳。', icon: '🧺', accent: '#47866d', level: '20 以内 · 四种玩法',
     generator: function (context) {
       var slot = context.round % 10;
@@ -209,7 +225,9 @@
   });
 
   registerChapter({
-    id: 'groups', title: '种子花园', subtitle: '一组一组地发现',
+    id: 'groups', title: '乘法与分组', subtitle: '几个几、多一组，找总数和组数',
+    categoryId: 'operations', curriculumOrder: 30,
+    keywords: ['乘法', '分组', '成组', '重复加法', '组数', '种子花园'],
     description: '多一组、数总数、找组数，连接重复加法与乘法。', icon: '🌱', accent: '#638745', level: '20 以内 · 成组探索',
     generator: function (context) {
       var slot = context.round % 10;
@@ -251,7 +269,9 @@
   });
 
   registerChapter({
-    id: 'sharing', title: '野餐草地', subtitle: '平均分，装成袋',
+    id: 'sharing', title: '除法与平均分', subtitle: '每份分多少，一共分几份',
+    categoryId: 'operations', curriculumOrder: 40,
+    keywords: ['除法', '平均分', '分装', '分份', '份数', '野餐草地'],
     description: '分给几个人、每袋装几个，认识两种平均分。', icon: '🍎', accent: '#c36b67', level: '20 以内 · 平均分',
     generator: function (context) {
       var slot = context.round % 10;
@@ -282,7 +302,9 @@
   });
 
   registerChapter({
-    id: 'clock', title: '滴答树屋', subtitle: '读时间，看变化',
+    id: 'clock', title: '认识时钟与时间', subtitle: '整点、半点和时间变化',
+    categoryId: 'life', curriculumOrder: 50,
+    keywords: ['时钟', '时间', '钟表', '整点', '半点', '时针', '分针', '滴答树屋'],
     description: '整点、半点，再看看半小时或一小时以后。', icon: '🕰️', accent: '#6b7caf', level: '整点 · 半点 · 时间变化',
     generator: function (context) {
       var slot = context.round % 10;

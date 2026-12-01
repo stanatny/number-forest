@@ -130,7 +130,9 @@
   }
 
   Core.registerChapter({
-    id: 'parity', title: '奇偶密码屋', subtitle: '找规律，解密码',
+    id: 'parity', title: '奇偶数与密码', subtitle: '单双数、奇偶推理、逐位解密',
+    categoryId: 'reasoning', curriculumOrder: 90,
+    keywords: ['单双数', '单数', '双数', '奇数', '偶数', '奇偶', '规律', '推理', '密码', '解密', '奇偶密码屋'],
     description: '从两两配对认识奇偶，沿着加减规则推理，再逐位破解四位、五位密码。',
     icon: '🔐', accent: '#7b67a0', level: '奇偶推理 · 逐位密码',
     generator: function (context) {

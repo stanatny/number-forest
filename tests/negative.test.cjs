@@ -28,7 +28,7 @@ test('negative chapter loads as an ordinary script with or without optional view
     for (const path of ['../src/core.js', ...(withViews ? ['../src/views.js'] : []), '../src/chapters/negative.js']) {
       vm.runInNewContext(fs.readFileSync(require.resolve(path), 'utf8'), sandbox);
     }
-    assert.equal(sandbox.NumberForestCore.getChapter('negative').title, '雪山数轴');
+    assert.equal(sandbox.NumberForestCore.getChapter('negative').title, '认识负数');
     assert.equal(sandbox.NumberForestCore.createTask('negative', { round: 0, random: () => 0 }).answer, 5);
     if (withViews) for (const kind of new Set(schedule)) assert.equal(typeof sandbox.NumberForestViews.get(kind).render, 'function');
   }

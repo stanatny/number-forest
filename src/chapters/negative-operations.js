@@ -146,7 +146,9 @@
   }
 
   var chapter = Core.registerChapter({
-    id: 'negative-operations', title: '雪地加减站', subtitle: '加上负数，减去负数',
+    id: 'negative-operations', title: '负数加减法', subtitle: '加上负数，减去负数',
+    categoryId: 'operations', curriculumOrder: 80,
+    keywords: ['负数', '加法', '减法', '负数加法', '负数减法', '正负卡', '零对', '雪地加减站'],
     description: '用数轴和正负卡片看清加负数与减负数，再试零起点、负起点和跨过零点。',
     icon: '❄️', accent: '#527fa4', level: '负数运算 · 零对探索', generator: generate
   });

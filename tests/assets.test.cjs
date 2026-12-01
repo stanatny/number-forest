@@ -3,9 +3,36 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const crypto = require('node:crypto');
 const { enumerateCorpus, normalizeText } = require('../scripts/voice-corpus.cjs');
 const { enumerateCorpus: enumeratePracticeCorpus } = require('../scripts/practice-voice-corpus.cjs');
 const root = path.resolve(__dirname, '..');
+
+test('all registered course covers resolve to distinct, fingerprinted local WebP assets and offline entries', () => {
+  const context = { window: {} };
+  const manifestPath = path.join(root, 'assets/chapters/manifest.js');
+  const manifest = fs.readFileSync(manifestPath);
+  vm.runInNewContext(manifest.toString(), context);
+  const sources = context.window.NumberForestChapterArt.sources;
+  const receipt = JSON.parse(fs.readFileSync(path.join(root, 'assets/chapters/illustrated/generation.json')));
+  const Core = require('../src/core.js');
+  for (const filename of fs.readdirSync(path.join(root, 'src/chapters')).filter(name => name.endsWith('.js'))) require(path.join(root, 'src/chapters', filename));
+  const ids = Core.chapters.map(chapter => chapter.id);
+  assert.deepEqual(Object.keys(sources).sort(), ids.sort());
+  assert.equal(new Set(Object.values(sources)).size, ids.length);
+  assert.equal(crypto.createHash('sha256').update(manifest).digest('hex'), receipt.manifestSha256);
+  const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  for (const [id, filename] of Object.entries(sources)) {
+    assert.match(filename, /^assets\/chapters\/illustrated\/[a-z-]+-[a-f0-9]{12}\.webp$/);
+    const bytes = fs.readFileSync(path.join(root, filename));
+    assert.equal(bytes.subarray(0, 4).toString(), 'RIFF');
+    assert.equal(bytes.subarray(8, 12).toString(), 'WEBP');
+    const digest = crypto.createHash('sha256').update(bytes).digest('hex');
+    assert.equal(digest, receipt.artwork[id].sha256);
+    assert(filename.includes(digest.slice(0, 12)));
+    assert(worker.includes("'" + filename + "'"), 'Offline artwork missing: ' + id);
+  }
+});
 
 test('every original lesson prompt and recorded guide resolves to a local audio file', () => {
   const context = { window: {} };

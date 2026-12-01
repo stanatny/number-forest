@@ -375,3 +375,61 @@ main[data-screen="game"] .feedback-heading img { object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
   .companion-stage, .companion-portrait, .companion-talk { animation: none !important; transition: none !important; }
 }
+
+/* Knowledge-led course directory; filters never change a learning record. */
+main[data-screen="home"] .course-catalog { scroll-margin-top: 24px; }
+main[data-screen="home"] .catalog-search { display: flex; align-items: center; gap: 12px; max-width: 720px; min-height: 56px; margin: 4px 0 16px; padding: 3px 8px 3px 16px; border: 1px solid #bac9a8; border-radius: 17px; background: #fffef9; box-shadow: 0 3px 0 #e2e6d3; }
+main[data-screen="home"] .catalog-search:focus-within { border-color: #3e6847; outline: 3px solid #c3d7a6; outline-offset: 2px; }
+main[data-screen="home"] .catalog-search > svg { flex: 0 0 22px; width: 22px; height: 22px; fill: none; stroke: #5d7852; stroke-width: 2; stroke-linecap: round; }
+main[data-screen="home"] #course-search { min-width: 0; width: 100%; flex: 1; min-height: 48px; padding: 8px 0; border: 0; outline: 0; color: #35553d; background: transparent; font: inherit; font-size: 15px; }
+main[data-screen="home"] #course-search::placeholder { color: #77866c; opacity: 1; }
+main[data-screen="home"] #clear-course-search { flex: 0 0 auto; min-width: 52px; min-height: 44px; padding: 7px 10px; border: 1px solid #d2dcc3; border-radius: 11px; background: #eff3e2; color: #48653b; font: inherit; font-size: 13px; }
+main[data-screen="home"] .catalog-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 25px; }
+main[data-screen="home"] .catalog-filters > button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 54px; padding: 9px 13px; border: 1px solid #d3dcc2; border-radius: 16px; color: #526b43; background: #fffdf4; box-shadow: 0 3px 0 #e0e4d0; font: inherit; font-size: 14px; font-weight: 750; }
+main[data-screen="home"] .catalog-filters > button[aria-pressed="true"] { border: 2px solid #4d7141; padding: 8px 12px; color: #35532f; background: #e6efcf; box-shadow: 0 3px 0 #aec493; }
+main[data-screen="home"] .catalog-filter-mark { font-size: 15px; font-weight: 900; }
+main[data-screen="home"] .catalog-filter-count { display: grid; place-items: center; min-width: 23px; height: 23px; padding: 0 5px; border-radius: 8px; color: #61714f; background: #e9eddd; font-size: 11px; }
+main[data-screen="home"] .catalog-filters > button[aria-pressed="true"] .catalog-filter-count { color: #fffdf2; background: #567648; }
+main[data-screen="home"] .catalog-group { --topic-soft: #edf2dc; margin-top: 28px; }
+main[data-screen="home"] .catalog-group[data-catalog-group="operations"] { --topic-soft: #fff0d5; }
+main[data-screen="home"] .catalog-group[data-catalog-group="life"] { --topic-soft: #e6f0f1; }
+main[data-screen="home"] .catalog-group[data-catalog-group="reasoning"] { --topic-soft: #efe9f4; }
+main[data-screen="home"] .catalog-group-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 15px; padding: 0 0 13px; border-bottom: 1px solid #dce3cc; }
+main[data-screen="home"] .catalog-mark { display: grid; place-items: center; flex: 0 0 46px; width: 46px; height: 46px; border: 1px solid #d0dac0; border-radius: 14px; background: var(--topic-soft); color: #4c6b3f; font-size: 20px; font-weight: 850; }
+main[data-screen="home"] .catalog-group-heading h3 { margin: 0; color: #35553d; font-size: 22px; line-height: 1.4; }
+main[data-screen="home"] .catalog-group-heading p { margin: 3px 0 0; color: #6a7a5c; font-size: 13px; line-height: 1.6; }
+main[data-screen="home"] .catalog-group-count { flex: 0 0 auto; margin-left: auto; padding: 6px 9px; border-radius: 10px; background: var(--topic-soft); color: #657553; font-size: 11px; white-space: nowrap; }
+main[data-screen="home"] .catalog-group .chapter-grid { margin-top: 0; }
+main[data-screen="home"] .catalog-group .chapter-card-title { padding-right: 43px; overflow-wrap: anywhere; }
+main[data-screen="home"] .catalog-empty { padding: 32px 18px; border: 2px dashed #d3d9bf; border-radius: 22px; background: #faf8eb; text-align: center; }
+main[data-screen="home"] .catalog-empty > span { color: #84916e; font-size: 38px; }
+main[data-screen="home"] .catalog-empty h3 { color: #42613b; font-size: 20px; margin: 9px 0; }
+main[data-screen="home"] .catalog-empty p { color: #6e7d60; font-size: 14px; line-height: 1.7; }
+main[data-screen="home"] .catalog-empty > div { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 18px; }
+
+/* A checked question has one clear continuation, with text and a large arrow. */
+main[data-screen="game"] :is(.answer-feedback .feedback-actions, .answer-actions) .advance-button.primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 14px; min-width: 194px; min-height: 66px; margin: 0; padding: 9px 16px; border: 2px solid #b8792b; border-radius: 19px; color: #423119; background: linear-gradient(180deg, #ffda8d, #f5b85f); box-shadow: 0 5px 0 #ba7d30, inset 0 2px 0 #fff1bf; font-size: 22px; font-weight: 900; line-height: 1.3; text-shadow: none; white-space: normal; animation: lesson-next-appear 320ms cubic-bezier(.2,.8,.3,1) both; }
+main[data-screen="game"] .advance-label { display: block; }
+main[data-screen="game"] .advance-icon { display: grid; place-items: center; flex: 0 0 42px; width: 42px; height: 42px; border-radius: 13px; background: #3b5a3e; color: #fff9de; box-shadow: inset 0 1px 0 #668164; }
+main[data-screen="game"] .advance-icon svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+main[data-screen="game"] .advance-button:focus-visible { outline: 3px solid #294d36; outline-offset: 5px; }
+main[data-screen="game"] :is(.answer-feedback .feedback-actions, .answer-actions) .advance-button.primary-button:active { transform: translateY(3px); box-shadow: 0 2px 0 #ba7d30, inset 0 2px 0 #fff1bf; }
+@keyframes lesson-next-appear { from { opacity: .65; transform: translateY(5px) scale(.97); } to { opacity: 1; transform: none; } }
+@media (hover: hover) and (pointer: fine) {
+  main[data-screen="game"] :is(.answer-feedback .feedback-actions, .answer-actions) .advance-button.primary-button:hover { background: linear-gradient(180deg, #ffe2a0, #ffc775); border-color: #9e6828; }
+  main[data-screen="home"] .catalog-filters > button:hover { border-color: #759663; }
+}
+@media (max-width: 700px) {
+  main[data-screen="home"] .catalog-search { padding-left: 12px; gap: 8px; }
+  main[data-screen="home"] #course-search { font-size: 13px; }
+  main[data-screen="home"] .catalog-filters { gap: 8px; }
+  main[data-screen="home"] .catalog-filters > button { flex: 1 1 140px; min-height: 51px; font-size: 13px; }
+  main[data-screen="home"] .catalog-group-heading { gap: 9px; }
+  main[data-screen="home"] .catalog-group-heading h3 { font-size: 19px; }
+  main[data-screen="home"] .catalog-group-heading p { font-size: 12px; }
+  main[data-screen="home"] .catalog-group-count { padding-inline: 6px; font-size: 10px; }
+  main[data-screen="game"] .answer-actions .advance-button.primary-button { flex-basis: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main[data-screen="game"] :is(.answer-feedback .feedback-actions, .answer-actions) .advance-button.primary-button { animation: none; transform: none; }
+}

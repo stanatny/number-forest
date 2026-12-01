@@ -9,9 +9,12 @@
 ```js
 NumberForestCore.registerChapter({
   id: 'picnic-add',
-  title: '野餐准备',
+  title: '5以内加法',
   subtitle: '把两篮放在一起',
   description: '用 5 以内的两部分练习合起来。',
+  categoryId: 'operations',
+  keywords: ['加法', '合并', '5以内'],
+  curriculumOrder: 25,
   accent: '#47866d',
   level: '5 以内',
   generator({ integer }) {
@@ -35,10 +38,12 @@ NumberForestCore.registerChapter({
 });
 ```
 
-在 `index.html` 中按以下顺序加载。保持普通脚本和相对路径，才能继续直接用 `file://` 打开：
+在 `index.html` 中加入章节脚本，保留现有生产脚本。下面只展示相关脚本的先后关系，不是替换整段入口的完整清单。知识分类注册需在 `catalog.js` 之后执行，章节图片映射需在应用之前加载。保持普通脚本和相对路径，才能继续直接用 `file://` 打开：
 
 ```html
 <script defer src="src/core.js"></script>
+<script defer src="src/catalog.js"></script>
+<script defer src="assets/chapters/manifest.js"></script>
 <script defer src="src/feedback.js"></script>
 <script defer src="src/views.js"></script>
 <script defer src="src/audio.js"></script>
@@ -72,7 +77,7 @@ NumberForestCore.registerChapter({
 
 小数、负数与奇偶章节采用独立脚本注册。提供 `choices: [{ value, label }]` 可在通用答题区显示文字或带符号的选项。`value` 仍为非负整数，`label` 是试填、反馈和结算中显示的数学答案。例如可把 `0.3` 存成十分之三（`value: 3`），把 `−2` 存成加偏移后的整数。设置 `codeLength` 的题目使用固定长度的逐位输入，`maxAnswer` 为 `10 ** codeLength - 1`，前导零按字符串恢复。`practice` 提供 `title`、`tokens` 和具体的 `explanation`。公式词元使用 `{ text, role, label }`，待填位置使用 `{ target: true, role: 'result', label }`。题干和反馈仍可用 `hint`、`success` 和 `relations` 补充讲解。
 
-v0.2 的内置生成器按 `round % 10` 安排题型，数量在合法范围内抽取，不做去重，也不保证所有组合等概率。松果小屋的分合仍在 10 以内，比较和数序到 20；森林补给包含和为 11–20 的加法、20 以内减法、补数和数线任务；成组与平均分的总数不超过 20，每组至多 5 颗。成组和平均分的第一个任务保留固定引导题。时钟题序 0–2 是整点、3–5 是半点、6 和 8 是随机整点或半点，7 和 9 分别推进 30 和 60 分钟。
+v0.2 的内置生成器按 `round % 10` 安排题型，数量在合法范围内抽取，不做去重，也不保证所有组合等概率。“分合、比较与规律”的分合仍在 10 以内，比较和数序到 20；“20以内加减法”包含和为 11–20 的加法、20 以内减法、补数和数线任务；成组与平均分的总数不超过 20，每组至多 5 颗。成组和平均分的第一个任务保留固定引导题。时钟题序 0–2 是整点、3–5 是半点、6 和 8 是随机整点或半点，7 和 9 分别推进 30 和 60 分钟。
 
 ## 解释正确与错误答案
 
@@ -168,3 +173,20 @@ node --test tests/*.test.cjs
 浏览器中完成一整轮，并检查答错后修正、使用提示、操作后答题、返回主页和本机记录。新交互还需检查操作状态与数字答案是否一致。分别用电脑、iPad 尺寸和窄屏验证布局及触摸目标，并检查从本地文件和仓库子路径打开时的资源加载。
 
 新增文件放在 `src/`、`styles/` 或 `assets/` 时，会随现有发布白名单打包；新增运行时顶层目录则需同步更新 `scripts/build-site.mjs`。运行 `npm run build` 生成 `.local/site`，检查入口资源及 `version.json`，然后把该目录内容提交到 `gh-pages` 分支根目录发布。源码和文档保留在 `main`；网站只包含运行文件、`LICENSE`、`.nojekyll` 与版本信息。
+
+## 知识主题与搜索
+
+每章使用教学标题，并可登记 `categoryId`、`keywords`、`curriculumOrder`。`src/catalog.js` 根据注册元数据生成目录和搜索结果；分类未登记时归入“更多知识点”。新增主题通过 `NumberForestCatalog.registerCategory` 登记，放在 catalog 脚本加载之后执行。分类字段与数学题目生成独立，改名不改变章节 ID 或历史记录。完整约定见 [课程目录](CURRICULUM.md)。
+
+## 新知识点交付清单
+
+以后增加知识点，按同一个章节模式完成：
+
+1. 确定这一章要理解的数量关系与数值范围，教学标题直接说明内容；章节 ID 建立后保持稳定。
+2. 登记知识主题、搜索关键词和建议顺序。已有主题直接使用；新领域先注册主题，目录自动展示新增章节。
+3. 提供十个活动，安排合适的题型和合法随机范围。画面、主算式、提示和正确答案保持一致；首答错误记录与后续订正分别处理。
+4. 为所有可达题干和提示准备本地朗读，核对中文数字、符号、单位和完整段序。复用已接受的老师和角色声音，角色对话保音高 0.9 倍，老师读题 1 倍。
+5. 参照 [现行封面规范](../assets/chapters/README.md) 生成同套绘本封面：原有栗栗、松松身份，明确学习活动，暖色纸艺质感。每个场景独立生成，保存提示词、参考与源图；技术转换为包含指纹的 WebP，登记章节图片映射和离线缓存。
+6. 运行数学、目录、语音及资源覆盖检查；在电脑与 iPad 尺寸浏览器实际操作新增章节、分类搜索、继续记录和正误反馈。检查唯一醒目的“下一题”、长布局、图片裁切与失败回退。
+
+完成上述内容后再形成可发布版本。题目和配图的新增都从现有规则扩展，目录不另维护一份硬编码章节名单。

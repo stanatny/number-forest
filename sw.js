@@ -1,7 +1,7 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.11.1';
+const VERSION = '0.12.0';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -13,7 +13,7 @@ const SHELL = [
   'index.html',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
-  'src/core.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
+  'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
   'src/story-interactions.js', 'src/companion.js', 'assets/companion/manifest.js', 'assets/companion/voice/manifest.js', 'src/cache.js', 'src/app.js',
   'src/chapters/decimal.js', 'src/chapters/negative.js', 'src/chapters/parity.js',
@@ -27,6 +27,16 @@ const ART = [
   'assets/companion/lili-idle.webp', 'assets/companion/lili-thinking.webp',
   'assets/companion/lili-happy.webp', 'assets/companion/lili-wave.webp',
   'assets/storybook/forest-world.webp',
+  // Course artwork v0.12; retain the SVGs below as offline fallbacks.
+  'assets/chapters/illustrated/bonds-a276f0cfd77d.webp',
+  'assets/chapters/illustrated/arithmetic-b7e73dfaca62.webp',
+  'assets/chapters/illustrated/groups-c1f33bebbfef.webp',
+  'assets/chapters/illustrated/sharing-e7fa1760c748.webp',
+  'assets/chapters/illustrated/clock-1dc04015b78e.webp',
+  'assets/chapters/illustrated/decimal-3ac48b2e977c.webp',
+  'assets/chapters/illustrated/negative-b8d3be501e9a.webp',
+  'assets/chapters/illustrated/negative-operations-b91a462959e2.webp',
+  'assets/chapters/illustrated/parity-2891a1563381.webp',
   'assets/chapters/bonds.svg',
   'assets/chapters/arithmetic.svg',
   'assets/chapters/groups.svg',
@@ -68,7 +78,7 @@ function kindOf(url) {
   if (path === null) return null;
   if (path === '' || path === 'index.html') return 'document';
   if (path === 'version.json') return 'version';
-  if (path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js') return 'manifest';
+  if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (ART_SET.has(path)) return 'art';
   if (/^assets\/(?:voice|companion\/voice|narration\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';

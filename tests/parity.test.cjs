@@ -22,7 +22,7 @@ function render(t, options = {}) {
 }
 
 test('parity registers through the ordinary script interfaces with or without views', () => {
-  assert.equal(Core.getChapter('parity').title, '奇偶密码屋');
+  assert.equal(Core.getChapter('parity').title, '奇偶数与密码');
   const source = fs.readFileSync(require.resolve('../src/chapters/parity.js'), 'utf8');
   for (const withViews of [false, true]) {
     const chapters = [], views = [];

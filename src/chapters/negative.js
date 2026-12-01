@@ -132,7 +132,9 @@
   }
 
   root.NumberForestCore.registerChapter({
-    id: 'negative', title: '雪山数轴', subtitle: '从零出发，认识负数',
+    id: 'negative', title: '认识负数', subtitle: '看温度、排顺序，沿数轴跨过零',
+    categoryId: 'number', curriculumOrder: 70,
+    keywords: ['负数', '数轴', '零', '温度', '排序', '比较', '雪山数轴'],
     description: '从零下的气温认识负数，在数轴上排一排、比一比，再向左或向右走过零点。',
     icon: '❄️', accent: '#477d91', level: '负数 · 排序 · 跨过零点',
     generator: function (context) {

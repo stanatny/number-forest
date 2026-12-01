@@ -96,7 +96,9 @@
   }
 
   core.registerChapter({
-    id: 'decimal', title: '小数花圃', subtitle: '十份里，藏着小数',
+    id: 'decimal', title: '认识小数', subtitle: '十等份、比大小，小数合起来',
+    categoryId: 'number', curriculumOrder: 60,
+    keywords: ['小数', '小数点', '十分之一', '十等份', '小数加法', '比较', '小数花圃'],
     description: '把整体平均分成十份，认识十分之一，比较小数并把小数合起来。',
     icon: '🌷', accent: '#3b958a', level: '十等份 · 小数初步',
     generator: function (context) {

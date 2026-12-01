@@ -20,7 +20,7 @@ function signedValue(cards) { return cards.positive - cards.negative; }
 
 test('the independent chapter registers in Node and ordinary scripts without a view dependency', () => {
   assert.equal(chapter.id, 'negative-operations');
-  assert.equal(chapter.title, '雪地加减站');
+  assert.equal(chapter.title, '负数加减法');
   assert.equal(chapter.generator, undefined);
   const sandbox = {};
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/core.js'), 'utf8'), sandbox);
@@ -28,7 +28,7 @@ test('the independent chapter registers in Node and ordinary scripts without a v
   const originals = oldIds.map(id => JSON.stringify(sandbox.NumberForestCore.createTask(id, { random: () => .3 })));
   vm.runInNewContext(fs.readFileSync(require.resolve('../src/chapters/negative-operations.js'), 'utf8'), sandbox);
   assert.equal(sandbox.NumberForestCore.chapters.length, oldIds.length + 1);
-  assert.equal(sandbox.NumberForestCore.getChapter('negative-operations').title, '雪地加减站');
+  assert.equal(sandbox.NumberForestCore.getChapter('negative-operations').title, '负数加减法');
   oldIds.forEach((id, index) => assert.equal(JSON.stringify(sandbox.NumberForestCore.createTask(id, { random: () => .3 })), originals[index]));
   assert.equal(sandbox.NumberForestViews, undefined);
 });
