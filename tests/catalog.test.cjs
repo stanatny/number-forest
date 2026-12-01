@@ -4,28 +4,28 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const Core = require('../src/core.js');
-for (const id of ['decimal', 'negative', 'negative-operations', 'parity']) require('../src/chapters/' + id + '.js');
+for (const id of ['decimal', 'negative', 'negative-operations', 'parity', 'remainder']) require('../src/chapters/' + id + '.js');
 const Catalog = require('../src/catalog.js');
 const ids = chapters => chapters.map(chapter => chapter.id);
-const originalIds = ['bonds', 'arithmetic', 'groups', 'sharing', 'clock', 'decimal', 'negative', 'negative-operations', 'parity'];
+const originalIds = ['bonds', 'arithmetic', 'groups', 'sharing', 'remainder', 'clock', 'decimal', 'negative', 'negative-operations', 'parity'];
 function fresh(file, name) {
   const sandbox = {};
   vm.runInNewContext(fs.readFileSync(require.resolve(file), 'utf8'), sandbox);
   return sandbox[name];
 }
 
-test('classic and Node catalogs expose all nine chapters once in four nonempty domains', () => {
+test('classic and Node catalogs expose all ten chapters once in four nonempty domains', () => {
   const browser = fresh('../src/catalog.js', 'NumberForestCatalog');
   assert.deepEqual(JSON.parse(JSON.stringify(browser.categories(Core.chapters))), Catalog.categories(Core.chapters));
   assert.deepEqual(ids(Catalog.select(Core.chapters)), originalIds);
   assert.deepEqual(Catalog.categories(Core.chapters).map(category => [category.id, category.count]), [
-    ['number', 3], ['operations', 4], ['life', 1], ['reasoning', 1]
+    ['number', 3], ['operations', 5], ['life', 1], ['reasoning', 1]
   ]);
   const grouped = Catalog.groups(Core.chapters);
-  assert.equal(new Set(grouped.flatMap(group => ids(group.chapters))).size, 9);
-  assert.equal(grouped.reduce((sum, group) => sum + group.chapters.length, 0), 9);
+  assert.equal(new Set(grouped.flatMap(group => ids(group.chapters))).size, 10);
+  assert.equal(grouped.reduce((sum, group) => sum + group.chapters.length, 0), 10);
   assert.deepEqual(grouped.map(group => ids(group.chapters)), [
-    ['bonds', 'decimal', 'negative'], ['arithmetic', 'groups', 'sharing', 'negative-operations'], ['clock'], ['parity']
+    ['bonds', 'decimal', 'negative'], ['arithmetic', 'groups', 'sharing', 'remainder', 'negative-operations'], ['clock'], ['parity']
   ]);
   assert.deepEqual(Catalog.categories([]), []);
   assert.deepEqual(Catalog.groups([], { query: '加法' }), []);
@@ -39,6 +39,8 @@ test('explicit operation names and scene aliases find the intended knowledge cha
   assert.ok(query('减法').includes('arithmetic'));
   assert.ok(query('乘法').includes('groups'));
   assert.ok(query('除法').includes('sharing'));
+  assert.ok(query('除法').includes('remainder'));
+  for (const text of ['余数', '有余数除法', '整除']) assert.deepEqual(query(text), ['remainder']);
   for (const text of ['单双', '单双数', '单数', '双数', '奇数', '偶数']) assert.deepEqual(query(text), ['parity']);
   for (const text of ['时钟', '钟表', '时间']) assert.deepEqual(query(text), ['clock']);
   for (const [id, alias] of Object.entries({
@@ -64,7 +66,7 @@ test('search normalizes both sides and requires every word, alongside the catego
   assert.deepEqual(Catalog.select(fields, { query: 'abc missing' }), []);
   const filtered = Catalog.groups(Core.chapters, { query: '加法' });
   assert.deepEqual(filtered.map(group => [group.category.id, group.category.count]), [['number', 1], ['operations', 3]]);
-  assert.deepEqual(Catalog.categories(Core.chapters).map(category => category.count), [3, 4, 1, 1], 'Search does not mutate the full category counts');
+  assert.deepEqual(Catalog.categories(Core.chapters).map(category => category.count), [3, 5, 1, 1], 'Search does not mutate the full category counts');
 });
 
 test('unknown and unclassified chapters remain reachable, then move when their domain registers', () => {

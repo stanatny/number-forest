@@ -281,6 +281,32 @@ test('supplemental narration keeps original recordings first and precedes charac
   assert.equal(await supplement, true);
 });
 
+test('new remainder narration preserves accepted teacher priority and restores teacher pace on the shared player', async () => {
+  const h = harness();
+  h.root.NumberForestNarrationClips = { '旧补充。': 'accepted-supplement.mp3' };
+  h.root.NumberForestRemainderVoiceClips = {
+    '读题。': 'remainder-duplicate.mp3', '旧补充。': 'remainder-supplement-duplicate.mp3',
+    '余数是多少。': 'remainder-question.mp3'
+  };
+  const hello = h.api.speak('你好。');
+  assert.equal(h.players[0].playbackRate, 0.9);
+  const remainder = h.api.speak('余数是多少？');
+  assert.equal(h.requests.at(-1).src, 'remainder-question.mp3');
+  assert.equal(h.status().channel, 'narration');
+  assert.equal(h.players[0].playbackRate, 1);
+  h.requests.forEach(request => request.resolve());
+  assert.equal(await hello, false);
+  assert.equal(await remainder, true);
+  for (const [text, expected] of [['读题。', 'question.mp3'], ['旧补充。', 'accepted-supplement.mp3']]) {
+    const started = h.api.speak(text);
+    assert.equal(h.requests.at(-1).src, expected);
+    h.requests.at(-1).resolve();
+    assert.equal(await started, true);
+  }
+  assert.equal(h.api.hasParts(['余数是多少？', '没有录音。']), false);
+  assert.equal(h.players.length, 1);
+});
+
 test('a password plan speaks every repeated digit in order with one player and one ducking interval', async () => {
   const h = planHarness();
   const texts = ['原密码。', '零', '零', '一', '问规则。'];

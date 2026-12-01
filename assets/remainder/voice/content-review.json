@@ -1,0 +1,907 @@
+{
+  "schema": 1,
+  "scope": "All 67 original transcripts inspected as text; 16 automatic differences retained with bounded independent ASR on six fixed ambiguities plus the earlier longest-hint pilot. No audio listening claim.",
+  "sourceProgressSha256": "ccbc5dd63c3bb1290bc421349c225d5b8ef3903130368e827019a28facf90fe0",
+  "auditSha256": "2b7a701626c8f4e70171fa5b6c30dfa0919d11825196863915d1ee10b64b9fcb",
+  "agentListeningPerformed": false,
+  "waveformsChangedAfterReview": false,
+  "asrFlagsAreErrorRate": false,
+  "summary": {
+    "clips": 67,
+    "questionUtterances": 53,
+    "hintUtterances": 7,
+    "instructionUtterances": 7,
+    "baseAsrRows": 67,
+    "baseAutomaticFlaggedRows": 16,
+    "newSmallReviewRows": 6,
+    "priorSmallPilotRows": 1,
+    "pcmSeconds": 408.96,
+    "minimumPcmSeconds": 3.84,
+    "maximumPcmSeconds": 11.36,
+    "medianPcmSeconds": 6.08,
+    "maximumPeak": 0.7871716022491455,
+    "maximumInternalLowEnergySecondsMinus40Dbfs": 1.2400000000000002
+  },
+  "terminationReview": {
+    "maximumObservedCodecTokens": 142,
+    "configuredMaxTokens": 384,
+    "maximumAcceptedOneDecodeCodecTokens": 300,
+    "allOutputsStrictlyBelowGenerationCap": true,
+    "actualSingleDecoderParameters": {
+      "chunkSize": 300,
+      "leftContextSize": 25,
+      "chunks": 1
+    },
+    "evidenceLimit": "Current fingerprinted _generate_with_instruct honors supplied max_tokens, stops on codec EOS or cap; every accepted complete output is far below the cap. Public API does not expose a separate stop reason, so no direct token-by-token EOS log is claimed."
+  },
+  "decisions": [
+    {
+      "key": "先一袋一袋地装。只有装满的才算一袋，最后不够一袋的就是余数；没有剩下，余数是零。",
+      "audioSha256": "943d648ddcfb671fed7b50f286c8272eb17569874e5718851b65f88c8c0119ab",
+      "automaticFlagsPreserved": [
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "Independent small-model pilot retains the original only-full-bags condition and zero-remainder statement; spelling errors remain in raw transcripts."
+    },
+    {
+      "key": "这次找装满的袋数，不是剩下的颗数。",
+      "audioSha256": "ff528ba612487128f92da4c8261fb361995848c6e982ae8a7763a0109fc9d044",
+      "automaticFlagsPreserved": [
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "Supplied numerical conditions remain intact; base differs on ordinary or near-homophone word spellings (e.g. bag/remainder). Keep raw differences and do not claim independent subjective pronunciation or naturalness acceptance."
+    },
+    {
+      "key": "总颗数减去装进整袋的颗数，就是余数。",
+      "audioSha256": "7a582f78bb095b2be7bdc2c59b1ce28acb39edea34927053aa41eb84a8da6904",
+      "automaticFlagsPreserved": [
+        "math_term_difference",
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "每袋装5颗。装满以后，最多还能剩几颗。",
+      "audioSha256": "99d78b1027901ac3c32e9e55ba082d75bf39a19dfec5ca1cfd5008b35999b5c8",
+      "automaticFlagsPreserved": [
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "Supplied numerical conditions remain intact; base differs on ordinary or near-homophone word spellings (e.g. bag/remainder). Keep raw differences and do not claim independent subjective pronunciation or naturalness acceptance."
+    },
+    {
+      "key": "每袋颗数乘装满的袋数，再加余数，就是总颗数。",
+      "audioSha256": "94409157dd9fd71e15b71b4374e236da4a806037daf91a071903fb01c72494ef",
+      "automaticFlagsPreserved": [
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "Supplied numerical conditions remain intact; base differs on ordinary or near-homophone word spellings (e.g. bag/remainder). Keep raw differences and do not claim independent subjective pronunciation or naturalness acceptance."
+    },
+    {
+      "key": "有17颗松果，每袋装5颗。尽量装满后，还剩几颗。",
+      "audioSha256": "a70638d42bb972aab7e9cc62258f48a6deec4c0153c8ad85e3f6e6e345ed6203",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "有20颗松果，每袋装5颗。尽量装满后，还剩几颗。",
+      "audioSha256": "5dcae48762b6e606b8a619f281e0d5985f37606e1229ca46322d844a3c4411a6",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "有10颗松果，每袋装3颗，已经装满3袋。余数是多少。",
+      "audioSha256": "5e26f3d0d2fe9fd466a616b45a3d77053cd119ffde515c1d94ad0b8f5babf8d9",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference",
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "有10颗松果，每袋装3颗，装完会剩1颗。能装满几袋。",
+      "audioSha256": "ea68b95c0c30c2617ca3e46093326855cfe0fd7b99f09125ae644bc615440e35",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference",
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "有17颗松果，每袋装4颗，装完会剩1颗。能装满几袋。",
+      "audioSha256": "ea30c4ede4cd7a496b7d664888c0a710c22ca50dac828d956f484132ae249394",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "One independent small-model pass retains the supplied numeric conditions or subtraction method; preserve both raw transcripts. ASR is not a pronunciation truth source."
+    },
+    {
+      "key": "有19颗松果，每袋装5颗，已经装满3袋。余数是多少。",
+      "audioSha256": "45d0529bd9999abdc080e55e0ceedc5ab863952579c96c361ec3eb2b688325b9",
+      "automaticFlagsPreserved": [
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "Supplied numerical conditions remain intact; base differs on ordinary or near-homophone word spellings (e.g. bag/remainder). Keep raw differences and do not claim independent subjective pronunciation or naturalness acceptance."
+    },
+    {
+      "key": "装满了2袋松果，每袋3颗，还剩2颗。原来一共有几颗。",
+      "audioSha256": "4b0aef0298c418731cc9a04aefda4f7998253ed9538b2263111bfb624ca19e19",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "The supplied bag/per-bag/leftover number prefix is intact. Base writes original 一共有 as 一鍋有, and the numeric scanner counts its 一 as an extra quantity. Retain the flag; this is a text-tokenization ambiguity, not evidence of an extra numeric condition."
+    },
+    {
+      "key": "装满了2袋松果，每袋4颗，还剩3颗。原来一共有几颗。",
+      "audioSha256": "a1f2e1b152097cc3cf08e4994e1592f2de63dfafa1ad42d4ea48ebe7457495c6",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "The supplied bag/per-bag/leftover number prefix is intact. Base writes original 一共有 as 一鍋有, and the numeric scanner counts its 一 as an extra quantity. Retain the flag; this is a text-tokenization ambiguity, not evidence of an extra numeric condition."
+    },
+    {
+      "key": "装满了3袋松果，每袋4颗，还剩2颗。原来一共有几颗。",
+      "audioSha256": "09afea2b67d963e80f059fdde71be6c85da57bd69780445c31485e1b92fdb288",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "The supplied bag/per-bag/leftover number prefix is intact. Base writes original 一共有 as 一鍋有, and the numeric scanner counts its 一 as an extra quantity. Retain the flag; this is a text-tokenization ambiguity, not evidence of an extra numeric condition."
+    },
+    {
+      "key": "装满了3袋松果，每袋5颗，还剩1颗。原来一共有几颗。",
+      "audioSha256": "94eb208acb6eac1c6938bba2b09a30da927323950e1c2852444ab28f0e624552",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference",
+        "low_text_similarity"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "The supplied bag/per-bag/leftover number prefix is intact. Base writes original 一共有 as 一鍋有, and the numeric scanner counts its 一 as an extra quantity. Retain the flag; this is a text-tokenization ambiguity, not evidence of an extra numeric condition."
+    },
+    {
+      "key": "装满了6袋松果，每袋3颗，还剩0颗。原来一共有几颗。",
+      "audioSha256": "df1d2168a449001d44b956f98c443b2b0b70c2b245bc893399a0293eb96a0b99",
+      "automaticFlagsPreserved": [
+        "number_or_sign_sequence_difference"
+      ],
+      "decision": "retain-native-single-unchanged",
+      "reason": "The supplied bag/per-bag/leftover number prefix is intact. Base writes original 一共有 as 一鍋有, and the numeric scanner counts its 一 as an extra quantity. Retain the flag; this is a text-tokenization ambiguity, not evidence of an extra numeric condition."
+    }
+  ],
+  "independentAsrReview": {
+    "schema": 1,
+    "scope": "Six fixed content ambiguities from base ASR; one small-model transcription per unchanged waveform. No known-answer prompt, regeneration or seed change.",
+    "sourceAuditSha256": "2b7a701626c8f4e70171fa5b6c30dfa0919d11825196863915d1ee10b64b9fcb",
+    "agentListeningPerformed": false,
+    "asrConfig": {
+      "engine": "mlx-whisper",
+      "model": "mlx-community/whisper-small-mlx",
+      "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+      "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+      "language": "zh",
+      "temperature": 0,
+      "condition_on_previous_text": false,
+      "initial_prompt": null
+    },
+    "results": [
+      {
+        "key": "有17颗松果，每袋装5颗。尽量装满后，还剩几颗。",
+        "spoken": "有十七颗松果，每袋装五颗。尽量装满后，还剩几颗？",
+        "filename": "serena-practice-95abccbe4372568e5102.mp3",
+        "audioSha256": "a70638d42bb972aab7e9cc62258f48a6deec4c0153c8ad85e3f6e6e345ed6203",
+        "base": {
+          "transcript": "有时七颗松果 没带装五颗尽量装满后还剩几颗",
+          "seconds": 0.087397042196244,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 2.64,
+              "text": "有时七颗松果 没带装五颗",
+              "avg_logprob": -0.3536553647783067,
+              "no_speech_prob": 0.0479993112385273,
+              "compression_ratio": 0.8472222222222222
+            },
+            {
+              "start": 3.0,
+              "end": 4.8,
+              "text": "尽量装满后还剩几颗",
+              "avg_logprob": -0.3536553647783067,
+              "no_speech_prob": 0.0479993112385273,
+              "compression_ratio": 0.8472222222222222
+            }
+          ]
+        },
+        "small": {
+          "transcript": "有17颗松果没带装5颗尽量装满后还剩几颗",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 2.7,
+              "text": "有17颗松果没带装5颗",
+              "tokens": [
+                50364,
+                2412,
+                7773,
+                12501,
+                245,
+                36897,
+                9319,
+                10062,
+                4845,
+                99,
+                8083,
+                227,
+                20,
+                12501,
+                245,
+                50499
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.26035533231847424,
+              "compression_ratio": 0.8571428571428571,
+              "no_speech_prob": 0.1613769680261612
+            },
+            {
+              "id": 1,
+              "seek": 0,
+              "start": 2.7,
+              "end": 4.8,
+              "text": "尽量装满后还剩几颗",
+              "tokens": [
+                50499,
+                1530,
+                121,
+                26748,
+                8083,
+                227,
+                15868,
+                94,
+                13547,
+                14852,
+                5935,
+                102,
+                6336,
+                254,
+                12501,
+                245,
+                50604
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.26035533231847424,
+              "compression_ratio": 0.8571428571428571,
+              "no_speech_prob": 0.1613769680261612
+            }
+          ],
+          "seconds": 0.3254910830873996
+        }
+      },
+      {
+        "key": "有20颗松果，每袋装5颗。尽量装满后，还剩几颗。",
+        "spoken": "有二十颗松果，每袋装五颗。尽量装满后，还剩几颗？",
+        "filename": "serena-practice-d4a5720642869580c569.mp3",
+        "audioSha256": "5dcae48762b6e606b8a619f281e0d5985f37606e1229ca46322d844a3c4411a6",
+        "base": {
+          "transcript": "有安时刻松果,美带装5颗尽量装满后还剩几颗",
+          "seconds": 0.08261299994774163,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 4.04,
+              "text": "有安时刻松果,美带装5颗",
+              "avg_logprob": -0.3881561006818499,
+              "no_speech_prob": 0.009695040062069893,
+              "compression_ratio": 0.8428571428571429
+            },
+            {
+              "start": 4.04,
+              "end": 6.68,
+              "text": "尽量装满后还剩几颗",
+              "avg_logprob": -0.3881561006818499,
+              "no_speech_prob": 0.009695040062069893,
+              "compression_ratio": 0.8428571428571429
+            }
+          ]
+        },
+        "small": {
+          "transcript": "有二十颗松果,每袋装五颗。尽量装满后还剩几颗。",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 3.9,
+              "text": "有二十颗松果,每袋装五颗。",
+              "tokens": [
+                50364,
+                2412,
+                11217,
+                20145,
+                12501,
+                245,
+                36897,
+                9319,
+                11,
+                23664,
+                19688,
+                233,
+                8083,
+                227,
+                21001,
+                12501,
+                245,
+                1543,
+                50559
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.2817219683998509,
+              "compression_ratio": 0.9178082191780822,
+              "no_speech_prob": 0.020944729447364807
+            },
+            {
+              "id": 1,
+              "seek": 0,
+              "start": 4.3,
+              "end": 6.5,
+              "text": "尽量装满后还剩几颗。",
+              "tokens": [
+                50579,
+                1530,
+                121,
+                26748,
+                8083,
+                227,
+                15868,
+                94,
+                13547,
+                14852,
+                5935,
+                102,
+                6336,
+                254,
+                12501,
+                245,
+                1543,
+                50689
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.2817219683998509,
+              "compression_ratio": 0.9178082191780822,
+              "no_speech_prob": 0.020944729447364807
+            }
+          ],
+          "seconds": 0.22531433310359716
+        }
+      },
+      {
+        "key": "有10颗松果，每袋装3颗，已经装满3袋。余数是多少。",
+        "spoken": "有十颗松果，每袋装三颗，已经装满三袋。余数是多少？",
+        "filename": "serena-practice-7e31eea19fe66175d3d4.mp3",
+        "audioSha256": "5e26f3d0d2fe9fd466a616b45a3d77053cd119ffde515c1d94ad0b8f5babf8d9",
+        "base": {
+          "transcript": "有時刻鬆果美帶裝三顆已經裝滿三代於數是多少?",
+          "seconds": 0.07015624991618097,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 1.6400000000000001,
+              "text": "有時刻鬆果",
+              "avg_logprob": -0.6324428149632045,
+              "no_speech_prob": 0.014491249807178974,
+              "compression_ratio": 0.8533333333333334
+            },
+            {
+              "start": 2.0,
+              "end": 5.0,
+              "text": "美帶裝三顆已經裝滿三代",
+              "avg_logprob": -0.6324428149632045,
+              "no_speech_prob": 0.014491249807178974,
+              "compression_ratio": 0.8533333333333334
+            },
+            {
+              "start": 5.4,
+              "end": 6.6000000000000005,
+              "text": "於數是多少?",
+              "avg_logprob": -0.6324428149632045,
+              "no_speech_prob": 0.014491249807178974,
+              "compression_ratio": 0.8533333333333334
+            }
+          ]
+        },
+        "small": {
+          "transcript": "有十颗松果,每袋装三颗已经装满三袋。余数是多少?",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 5.0,
+              "text": "有十颗松果,每袋装三颗已经装满三袋。",
+              "tokens": [
+                50364,
+                2412,
+                20145,
+                12501,
+                245,
+                36897,
+                9319,
+                11,
+                23664,
+                19688,
+                233,
+                8083,
+                227,
+                10960,
+                12501,
+                245,
+                49161,
+                8083,
+                227,
+                15868,
+                94,
+                10960,
+                19688,
+                233,
+                1543,
+                50614
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.29545179094587054,
+              "compression_ratio": 0.8831168831168831,
+              "no_speech_prob": 0.012621121481060982
+            },
+            {
+              "id": 1,
+              "seek": 0,
+              "start": 5.0,
+              "end": 7.0,
+              "text": "余数是多少?",
+              "tokens": [
+                50614,
+                1593,
+                247,
+                33188,
+                1541,
+                41492,
+                30,
+                50714
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.29545179094587054,
+              "compression_ratio": 0.8831168831168831,
+              "no_speech_prob": 0.012621121481060982
+            }
+          ],
+          "seconds": 0.1958338338881731
+        }
+      },
+      {
+        "key": "有10颗松果，每袋装3颗，装完会剩1颗。能装满几袋。",
+        "spoken": "有十颗松果，每袋装三颗，装完会剩一颗。能装满几袋？",
+        "filename": "serena-practice-59b0259b4eb8d4396674.mp3",
+        "audioSha256": "ea68b95c0c30c2617ca3e46093326855cfe0fd7b99f09125ae644bc615440e35",
+        "base": {
+          "transcript": "有时科松果,美带装三壳,装完会胜一壳,能装满几带。",
+          "seconds": 0.09079404221847653,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 8.6,
+              "text": "有时科松果,美带装三壳,装完会胜一壳,能装满几带。",
+              "avg_logprob": -0.2790713310241699,
+              "no_speech_prob": 0.03350360319018364,
+              "compression_ratio": 0.92
+            }
+          ]
+        },
+        "small": {
+          "transcript": "有十顆松果,每袋裝三顆,裝完會剩一顆,能裝滿幾袋。",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 8.6,
+              "text": "有十顆松果,每袋裝三顆,裝完會剩一顆,能裝滿幾袋。",
+              "tokens": [
+                50364,
+                2412,
+                20145,
+                43954,
+                36897,
+                9319,
+                11,
+                23664,
+                19688,
+                233,
+                44453,
+                10960,
+                43954,
+                11,
+                44453,
+                14128,
+                6236,
+                5935,
+                102,
+                2257,
+                43954,
+                11,
+                8225,
+                44453,
+                32197,
+                23575,
+                19688,
+                233,
+                1543,
+                50794
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.21903027257611674,
+              "compression_ratio": 0.9324324324324325,
+              "no_speech_prob": 0.008843985386192799
+            }
+          ],
+          "seconds": 0.17937308410182595
+        }
+      },
+      {
+        "key": "有17颗松果，每袋装4颗，装完会剩1颗。能装满几袋。",
+        "spoken": "有十七颗松果，每袋装四颗，装完会剩一颗。能装满几袋？",
+        "filename": "serena-practice-c876ae62c6e80efec037.mp3",
+        "audioSha256": "ea30c4ede4cd7a496b7d664888c0a710c22ca50dac828d956f484132ae249394",
+        "base": {
+          "transcript": "有时七颗松果,美带招四颗,装完会生一颗,能装满几代",
+          "seconds": 0.08148024999536574,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 5.68,
+              "text": "有时七颗松果,美带招四颗,装完会生一颗,能装满几代",
+              "avg_logprob": -0.3183281099474108,
+              "no_speech_prob": 0.0161275714635849,
+              "compression_ratio": 0.8961038961038961
+            }
+          ]
+        },
+        "small": {
+          "transcript": "有17颗松果每袋装4颗装完会剩1颗能装满几袋",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 1.4000000000000001,
+              "text": "有17颗松果",
+              "tokens": [
+                50364,
+                2412,
+                7773,
+                12501,
+                245,
+                36897,
+                9319,
+                50434
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.30370593652492617,
+              "compression_ratio": 0.9206349206349206,
+              "no_speech_prob": 0.05166339874267578
+            },
+            {
+              "id": 1,
+              "seek": 0,
+              "start": 1.8,
+              "end": 3.08,
+              "text": "每袋装4颗",
+              "tokens": [
+                50454,
+                23664,
+                19688,
+                233,
+                8083,
+                227,
+                19,
+                12501,
+                245,
+                50518
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.30370593652492617,
+              "compression_ratio": 0.9206349206349206,
+              "no_speech_prob": 0.05166339874267578
+            },
+            {
+              "id": 2,
+              "seek": 0,
+              "start": 3.34,
+              "end": 4.6000000000000005,
+              "text": "装完会剩1颗",
+              "tokens": [
+                50531,
+                8083,
+                227,
+                14128,
+                12949,
+                5935,
+                102,
+                16,
+                12501,
+                245,
+                50594
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.30370593652492617,
+              "compression_ratio": 0.9206349206349206,
+              "no_speech_prob": 0.05166339874267578
+            },
+            {
+              "id": 3,
+              "seek": 0,
+              "start": 4.6000000000000005,
+              "end": 5.64,
+              "text": "能装满几袋",
+              "tokens": [
+                50594,
+                8225,
+                8083,
+                227,
+                15868,
+                94,
+                6336,
+                254,
+                19688,
+                233,
+                50646
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.30370593652492617,
+              "compression_ratio": 0.9206349206349206,
+              "no_speech_prob": 0.05166339874267578
+            }
+          ],
+          "seconds": 0.20998549996875226
+        }
+      },
+      {
+        "key": "总颗数减去装进整袋的颗数，就是余数。",
+        "spoken": "总颗数减去装进整袋的颗数，就是余数。",
+        "filename": "serena-practice-365723b155c942490047.mp3",
+        "audioSha256": "7a582f78bb095b2be7bdc2c59b1ce28acb39edea34927053aa41eb84a8da6904",
+        "base": {
+          "transcript": "總科術簡直中進整帶的科術就是漁術",
+          "seconds": 0.06136354082264006,
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 4.0,
+              "text": "總科術簡直中進整帶的科術就是漁術",
+              "avg_logprob": -0.5019555525346235,
+              "no_speech_prob": 0.002433723770081997,
+              "compression_ratio": 0.8727272727272727
+            }
+          ]
+        },
+        "small": {
+          "transcript": "总科数减去中境整代的科数就是余数",
+          "segments": [
+            {
+              "id": 0,
+              "seek": 0,
+              "start": 0.0,
+              "end": 3.88,
+              "text": "总科数减去中境整代的科数就是余数",
+              "tokens": [
+                50364,
+                33440,
+                42091,
+                33188,
+                6336,
+                237,
+                6734,
+                5975,
+                47885,
+                27662,
+                19105,
+                1546,
+                42091,
+                33188,
+                5620,
+                1593,
+                247,
+                33188,
+                50558
+              ],
+              "temperature": 0,
+              "avg_logprob": -0.38081917762756345,
+              "compression_ratio": 0.9056603773584906,
+              "no_speech_prob": 0.025901781395077705
+            }
+          ],
+          "seconds": 0.13615470891818404
+        }
+      }
+    ],
+    "complete": true
+  },
+  "longestHintPilot": {
+    "schema": 1,
+    "scope": "One bounded independent transcription of longest remainder hint; no known-answer prompt. Not a listening or pronunciation verdict.",
+    "audioSha256": "943d648ddcfb671fed7b50f286c8272eb17569874e5718851b65f88c8c0119ab",
+    "key": "先一袋一袋地装。只有装满的才算一袋，最后不够一袋的就是余数；没有剩下，余数是零。",
+    "spoken": "先一袋一袋地装。只有装满的才算一袋，最后不够一袋的就是余数；没有剩下，余数是零。",
+    "base": {
+      "transcript": "先一帶一帶的裝只要裝滿的才算一帶最後不夠一帶的就是語數沒有剩下語數是0",
+      "seconds": 0.09407370816916227,
+      "segments": [
+        {
+          "start": 0.0,
+          "end": 2.0,
+          "text": "先一帶一帶的裝",
+          "avg_logprob": -0.42339143298921134,
+          "no_speech_prob": 0.0037640961818397045,
+          "compression_ratio": 1.0842105263157895
+        },
+        {
+          "start": 2.32,
+          "end": 4.6000000000000005,
+          "text": "只要裝滿的才算一帶",
+          "avg_logprob": -0.42339143298921134,
+          "no_speech_prob": 0.0037640961818397045,
+          "compression_ratio": 1.0842105263157895
+        },
+        {
+          "start": 5.12,
+          "end": 8.2,
+          "text": "最後不夠一帶的就是語數",
+          "avg_logprob": -0.42339143298921134,
+          "no_speech_prob": 0.0037640961818397045,
+          "compression_ratio": 1.0842105263157895
+        },
+        {
+          "start": 8.700000000000001,
+          "end": 11.26,
+          "text": "沒有剩下語數是0",
+          "avg_logprob": -0.42339143298921134,
+          "no_speech_prob": 0.0037640961818397045,
+          "compression_ratio": 1.0842105263157895
+        }
+      ]
+    },
+    "asrConfig": {
+      "engine": "mlx-whisper",
+      "model": "mlx-community/whisper-small-mlx",
+      "revision": "45f3915923c7a79a5a5b5a7d909d39aeb0e5630e",
+      "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+      "language": "zh",
+      "temperature": 0,
+      "condition_on_previous_text": false,
+      "initial_prompt": null
+    },
+    "small": {
+      "transcript": "先一代一代的妝,只有妝滿的才算一代。最後不夠一代的,就是余樹。沒有剩下,余樹是靈。",
+      "segments": [
+        {
+          "id": 0,
+          "seek": 0,
+          "start": 0.0,
+          "end": 4.68,
+          "text": "先一代一代的妝,只有妝滿的才算一代。",
+          "tokens": [
+            50364,
+            10108,
+            2257,
+            19105,
+            2257,
+            19105,
+            1546,
+            5648,
+            251,
+            11,
+            35244,
+            5648,
+            251,
+            32197,
+            1546,
+            18888,
+            19497,
+            2257,
+            19105,
+            1543,
+            50598
+          ],
+          "temperature": 0,
+          "avg_logprob": -0.3725857162475586,
+          "compression_ratio": 1.1359223300970873,
+          "no_speech_prob": 0.012609760276973248
+        },
+        {
+          "id": 1,
+          "seek": 0,
+          "start": 4.68,
+          "end": 8.38,
+          "text": "最後不夠一代的,就是余樹。",
+          "tokens": [
+            50598,
+            20578,
+            1960,
+            31649,
+            2257,
+            19105,
+            1546,
+            11,
+            5620,
+            1593,
+            247,
+            47169,
+            1543,
+            50783
+          ],
+          "temperature": 0,
+          "avg_logprob": -0.3725857162475586,
+          "compression_ratio": 1.1359223300970873,
+          "no_speech_prob": 0.012609760276973248
+        },
+        {
+          "id": 2,
+          "seek": 0,
+          "start": 8.38,
+          "end": 11.42,
+          "text": "沒有剩下,余樹是靈。",
+          "tokens": [
+            50783,
+            6963,
+            5935,
+            102,
+            4438,
+            11,
+            1593,
+            247,
+            47169,
+            1541,
+            5363,
+            230,
+            1543,
+            50935
+          ],
+          "temperature": 0,
+          "avg_logprob": -0.3725857162475586,
+          "compression_ratio": 1.1359223300970873,
+          "no_speech_prob": 0.012609760276973248
+        }
+      ],
+      "seconds": 0.6537054169457406
+    },
+    "agentListeningPerformed": false
+  },
+  "pacingObservation": {
+    "key": "有17颗松果，每袋装4颗，已经装满4袋。余数是多少。",
+    "audioSha256": "021ed57c0c942f2f66dcc56a29c4522620d36f125142b035b4b8b3a02c30f50c",
+    "pcmSeconds": 10.08,
+    "longestInternalLowEnergySecondsMinus40Dbfs": 0.7500000000000009,
+    "decision": "retain accepted profile and original waveform; report one slower same-template question rather than change voice or reseed without listening evidence"
+  },
+  "listeningLimitations": [
+    "No agent or user listening acceptance of these 67 newly generated utterances is claimed.",
+    "ASR corroborates supplied numbers in the bounded ambiguities but cannot establish pronunciation accuracy, pleasantness or no stutter.",
+    "A slower 10.08s question and the longest 11.36s hint remain good representative listening candidates.",
+    "Target-browser playing/cancellation/cache results are separate from synthesis-content and signal checks.",
+    "No physical iPad validation is claimed."
+  ]
+}

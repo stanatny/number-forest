@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const svgIds = ['bonds', 'arithmetic', 'groups', 'sharing', 'clock', 'reverse'];
+const svgIds = ['bonds', 'arithmetic', 'groups', 'sharing', 'remainder', 'clock', 'reverse'];
 const pngIds = ['decimal', 'negative', 'parity', 'negative-operations'];
 const sources = {};
 for (const id of svgIds) sources[id] = 'data:image/svg+xml;base64,' + (await readFile(path.join(root, 'assets/badges', id + '.svg'))).toString('base64');
