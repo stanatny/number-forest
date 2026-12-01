@@ -116,6 +116,44 @@ def compare_content(expected, actual, segments):
             'rawNotationTextSimilarity': raw_similarity}
 
 
+def validate_decoder_binding(row, corpus):
+    if row['profile']['mode'] != 'batch-whole':
+        return
+    batch = row['profile'].get('batch', {})
+    keys, members = batch.get('keys'), batch.get('members')
+    calls = row.get('decoderCalls', [])
+    if not isinstance(keys, list) or not isinstance(members, list) or len(keys) != len(set(keys)) or keys != [item.get('key') for item in members] or len(calls) != 1:
+        raise ValueError('Incomplete batch-member/decoder binding: ' + row['key'])
+    trace = calls[0]
+    index = trace.get('sequenceIdx')
+    if type(index) is not int or not 0 <= index < len(keys) or keys[index] != row['key']:
+        raise ValueError('Returned sequence_idx does not match its actual batch member: ' + row['key'])
+    if any(item['key'] not in corpus or item['spoken'] != corpus[item['key']]['spoken'] for item in members):
+        raise ValueError('Batch mate spoken text differs from the frozen corpus: ' + row['key'])
+    actual = trace.get('actualDecoderCalls', [])
+    if len(actual) != 1 or actual[0].get('codecTokens') != row['tokens'] or not re.fullmatch('[a-f0-9]{64}', actual[0].get('inputCodesSha256', '')):
+        raise ValueError('Missing or inconsistent actual decoder token evidence: ' + row['key'])
+    waveform = row.get('floatWaveformSha256', '')
+    if not re.fullmatch('[a-f0-9]{64}', waveform) or trace.get('floatWaveformSha256') != waveform:
+        raise ValueError('Missing or inconsistent original waveform SHA binding: ' + row['key'])
+
+
+def identity_registry(source):
+    """Preserve actual tool versions when reviewed selections combine runs."""
+    identities = {source['identityFingerprint']: source['identity']}
+    for fingerprint, identity in source.get('sourceIdentities', {}).items():
+        if fingerprint in identities and identities[fingerprint] != identity:
+            raise ValueError('Conflicting generation identity.')
+        identities[fingerprint] = identity
+    for fingerprint, identity in identities.items():
+        if g.digest(identity) != fingerprint:
+            raise ValueError('Generation identity digest mismatch.')
+        for field in ['model', 'engine', 'postprocess', 'singleApi']:
+            if identity.get(field) != source['identity'].get(field):
+                raise ValueError('Selection changes the frozen teacher voice engine: ' + field)
+    return identities
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--progress', type=Path, required=True)
@@ -130,17 +168,17 @@ def main():
     source = json.loads(source_bytes)
     if source.get('kind') != 'numberforest-practice-narration' or not source.get('clips'):
         raise ValueError('Expected an explicit nonempty practice generation receipt.')
-    if g.digest(source['identity']) != source['identityFingerprint']:
-        raise ValueError('Generation identity digest mismatch.')
+    identities = identity_registry(source)
     expected_rows = {row['key']: row for row in source['rows']}
     clips = source['clips']
     if not set(clips).issubset(expected_rows):
         raise ValueError('Progress contains unknown corpus keys.')
     for key, row in clips.items():
-        if row['profile']['identityFingerprint'] != source['identityFingerprint'] or any(row[field] != expected_rows[key][field] for field in ['key', 'text', 'spoken', 'kind', 'chapters']):
+        if row['profile']['identityFingerprint'] not in identities or any(row[field] != expected_rows[key][field] for field in ['key', 'text', 'spoken', 'kind', 'chapters']):
             raise ValueError('Clip does not belong to the current explicit corpus: ' + key)
         if not generator.intact(row, row, args.audio_dir, args.scratch):
             raise ValueError('Clip/raw/profile/decoder provenance is not intact: ' + key)
+        validate_decoder_binding(row, expected_rows)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     snapshot = args.report.with_suffix('.source.json')
     g.atomic_write(snapshot, source_bytes.decode())
@@ -158,6 +196,7 @@ def main():
               'auditScriptSha256': g.file_sha(Path(__file__)),
               'sourceSnapshotFile': str(snapshot), 'sourceSnapshotSha256': g.file_sha(snapshot),
               'identityFingerprint': source['identityFingerprint'], 'corpusSha256': source['corpusSha256'],
+              'sourceIdentityFingerprints': sorted(identities),
               'planCount': len(expected_rows), 'expectedClips': len(clips), 'pendingKeys': sorted(set(expected_rows) - set(clips)),
               'pacingConfig': configuration, 'asrConfig': asr_config, 'asrConfigSha256': config_sha,
               'notes': ['ASR is content screening, not listening, accent or naturalness verification.',

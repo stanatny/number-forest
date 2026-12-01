@@ -44,6 +44,21 @@ function harness({ narration = { '读题。': 'question.mp3' }, character = { '�
   };
 }
 
+function runTimer(h, delay) {
+  const entry = [...h.timers.entries()].find(([, timer]) => timer.delay === delay);
+  assert.ok(entry, 'expected a pending ' + delay + 'ms timer');
+  h.timers.delete(entry[0]);
+  entry[1].fn();
+}
+
+function planHarness() {
+  const h = harness();
+  h.root.NumberForestNarrationClips = {
+    '原密码。': 'prefix.mp3', '零': 'zero.mp3', '一': 'one.mp3', '问规则。': 'rule.mp3'
+  };
+  return h;
+}
+
 test('narration → character uses one player and calls play synchronously with the new channel', async () => {
   const h = harness();
   const question = h.api.speak(' 读题！ ');
@@ -218,4 +233,164 @@ test('an explicitly missing character voice never borrows the other character or
   assert.equal(h.requests[0].src, 'question.mp3', 'a missing character must not block real narration');
   h.requests[0].resolve();
   assert.equal(await narration, true);
+});
+
+test('supplemental narration keeps original recordings first and precedes character dialogue', async () => {
+  const h = harness();
+  h.root.NumberForestNarrationClips = { '读题。': 'supplement-duplicate.mp3', '你好。': 'supplement.mp3' };
+  const original = h.api.speak('读题！');
+  assert.equal(h.requests[0].src, 'question.mp3');
+  h.requests[0].resolve();
+  assert.equal(await original, true);
+  const supplement = h.api.speak('你好。', { character: 'songsong' });
+  assert.equal(h.requests[1].src, 'supplement.mp3');
+  assert.equal(h.status().channel, 'narration');
+  h.requests[1].resolve();
+  assert.equal(await supplement, true);
+});
+
+test('a password plan speaks every repeated digit in order with one player and one ducking interval', async () => {
+  const h = planHarness();
+  const texts = ['原密码。', '零', '零', '一', '问规则。'];
+  assert.equal(h.api.hasParts(texts), true);
+  const started = h.api.speakParts(texts);
+  assert.equal(h.requests.length, 1, 'first play is synchronous in the touch gesture');
+  h.players[0].onplaying(); h.requests[0].resolve();
+  assert.equal(await started, true, 'the result has the existing speak start-request semantics');
+  const idleBefore = h.events.filter(event => event.type === 'numberforest:speech' && event.status === 'idle').length;
+  for (let index = 0; index < texts.length - 1; index++) {
+    h.players[0].onended();
+    assert.equal(h.events.filter(event => event.type === 'numberforest:speech' && event.status === 'idle').length, idleBefore);
+    assert.equal(h.events.filter(event => event.type === 'numberforest:voice').at(-1).active, true);
+    runTimer(h, 120);
+    h.players[0].onplaying(); h.requests[index + 1].resolve();
+  }
+  assert.deepEqual(h.requests.map(request => request.src), ['prefix.mp3', 'zero.mp3', 'zero.mp3', 'one.mp3', 'rule.mp3']);
+  assert.equal(h.players.length, 1);
+  h.players[0].onended();
+  assert.equal(h.status().status, 'idle');
+  assert.equal(h.timers.size, 0);
+  assert.deepEqual(h.events.filter(event => event.type === 'numberforest:voice').map(event => event.active), [true, false]);
+});
+
+test('invalid or incomplete plans are refused before any part plays', async () => {
+  const h = planHarness();
+  for (const texts of [null, '原密码。', [], [''], ['零', null], new Array(2), ['原密码。', '缺一段']]) {
+    assert.equal(h.api.hasParts(texts), false);
+    assert.equal(await h.api.speakParts(texts), false);
+  }
+  assert.equal(h.players.length, 0);
+  assert.equal(h.requests.length, 0);
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.status().status, 'unavailable');
+});
+
+test('stopping in a clause gap prevents late timers and background events from starting the next part', async () => {
+  for (const exit of ['stop', 'hidden', 'pagehide']) {
+    const h = planHarness();
+    const started = h.api.speakParts(['原密码。', '零']);
+    h.players[0].onplaying();
+    const stale = { ended: h.players[0].onended, playing: h.players[0].onplaying };
+    h.players[0].onended();
+    const gap = [...h.timers.values()].find(timer => timer.delay === 120);
+    if (exit === 'stop') h.api.stop(); else h[exit]();
+    assert.equal(h.timers.size, 0);
+    const count = h.events.length;
+    gap.fn(); stale.ended(); stale.playing();
+    h.requests[0].resolve();
+    assert.equal(await started, false);
+    assert.equal(h.requests.length, 1);
+    assert.equal(h.players[0].playing, false);
+    assert.equal(h.events.length, count);
+  }
+});
+
+test('completed-part callbacks and delayed rejections cannot affect the following clause', async () => {
+  const h = planHarness();
+  const started = h.api.speakParts(['原密码。', '零']);
+  const stale = { playing: h.players[0].onplaying, ended: h.players[0].onended, error: h.players[0].onerror };
+  h.players[0].onplaying(); h.players[0].onended();
+  stale.ended();
+  assert.equal([...h.timers.values()].filter(timer => timer.delay === 120).length, 1);
+  runTimer(h, 120);
+  h.players[0].onplaying();
+  const events = JSON.stringify(h.events);
+  stale.playing(); stale.ended(); stale.error();
+  h.requests[0].reject(new Error('old part was superseded'));
+  assert.equal(await started, false);
+  assert.equal(JSON.stringify(h.events), events);
+  assert.equal(h.players[0].src, 'zero.mp3');
+  assert.equal(h.players[0].playing, true);
+  h.requests[1].resolve();
+});
+
+test('character dialogue and a multipart question replace each other without reviving old gaps', async () => {
+  const h = planHarness();
+  const question = h.api.speakParts(['原密码。', '零']);
+  h.players[0].onplaying(); h.players[0].onended();
+  const oldGap = [...h.timers.values()].find(timer => timer.delay === 120);
+  const dialogue = h.api.speak('你好。');
+  oldGap.fn();
+  assert.equal(h.requests.length, 2);
+  assert.equal(h.requests[1].src, 'lili.mp3');
+  h.players[0].onplaying();
+  assert.equal(h.status().channel, 'character');
+  const replacement = h.api.speakParts(['零', '一']);
+  h.players[0].onplaying();
+  assert.equal(h.status().channel, 'narration');
+  assert.equal(h.requests[2].src, 'zero.mp3');
+  h.requests.forEach(request => request.resolve());
+  assert.equal(await question, false);
+  assert.equal(await dialogue, false);
+  assert.equal(await replacement, true);
+  assert.equal(h.players.length, 1);
+});
+
+test('a later part error or loading timeout stops the entire plan with a narration failure', async () => {
+  for (const failure of ['error', 'timeout', 'rejection']) {
+    const h = planHarness();
+    const started = h.api.speakParts(['原密码。', '零', '一']);
+    h.players[0].onplaying(); h.requests[0].resolve();
+    assert.equal(await started, true);
+    h.players[0].onended(); runTimer(h, 120);
+    const staleEnded = h.players[0].onended;
+    if (failure === 'error') h.players[0].onerror();
+    else if (failure === 'timeout') runTimer(h, 12000);
+    else { h.requests[1].reject(new Error('second file unavailable')); await new Promise(setImmediate); }
+    assert.equal(h.status().status, 'unavailable');
+    assert.equal(h.status().channel, 'narration');
+    assert.equal(h.timers.size, 0);
+    assert.equal(h.players[0].playing, false);
+    staleEnded();
+    assert.equal(h.requests.length, 2, 'the third part never starts');
+    if (failure !== 'rejection') h.requests[1].resolve();
+  }
+});
+
+test('zero and bounded custom gaps retain sequential playback', async () => {
+  for (const [gapMs, expected] of [[0, 0], [-20, 0], [900, 300], [NaN, 120]]) {
+    const h = planHarness();
+    const started = h.api.speakParts(['零', '一'], { gapMs });
+    h.players[0].onplaying(); h.requests[0].resolve();
+    assert.equal(await started, true);
+    h.players[0].onended();
+    if (expected) runTimer(h, expected);
+    assert.equal(h.requests[1].src, 'one.mp3');
+    h.requests[1].resolve();
+  }
+});
+
+test('preparing an entire plan deduplicates downloads while missing and file plans stay read-only', async () => {
+  const h = planHarness(), fetched = [];
+  h.root.fetch = url => { fetched.push(url); return Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new ArrayBuffer(0)) }); };
+  h.api.prepareParts(['原密码。', '零']);
+  assert.deepEqual(fetched, [], 'file:// plays local MP3 directly');
+  h.root.location.protocol = 'https:';
+  h.api.prepareParts(['原密码。', '零', '零', '一']);
+  h.api.prepareParts(['零', '一']);
+  h.api.prepare('原密码。');
+  assert.deepEqual(fetched, ['prefix.mp3', 'zero.mp3', 'one.mp3']);
+  h.api.prepareParts(['问规则。', '缺一段']);
+  assert.deepEqual(fetched, ['prefix.mp3', 'zero.mp3', 'one.mp3'], 'an incomplete plan is not partially prepared');
+  assert.equal(h.players.length, 0);
 });

@@ -4,6 +4,7 @@
   var generation = 0;
   var prefetches = new Map();
   var loadingTimer = null;
+  var gapTimer = null;
   var active = false;
   var currentChannel = null;
   function key(text) { return String(text).replace(/\s+/g, '').replace(/[！!？?]/g, '。'); }
@@ -11,6 +12,8 @@
     var normalized = key(text);
     var narration = (root.NumberForestVoiceClips || {})[normalized];
     if (narration) return { url: narration, channel: 'narration' };
+    var supplement = (root.NumberForestNarrationClips || {})[normalized];
+    if (supplement) return { url: supplement, channel: 'narration' };
     var maps = root.NumberForestCharacterVoiceById;
     var selected = options && options.character;
     var legacy = root.NumberForestCharacterVoiceClips || {};
@@ -19,6 +22,17 @@
     return { url: character || null, channel: character ? 'character' : null };
   }
   function source(text, options) { return clip(text, options).url; }
+  function parts(texts, options) {
+    if (!Array.isArray(texts) || !texts.length) return null;
+    var selected = [];
+    for (var index = 0; index < texts.length; index++) {
+      if (typeof texts[index] !== 'string' || !texts[index].trim()) return null;
+      var item = clip(texts[index], options);
+      if (!item.url) return null;
+      selected.push(item);
+    }
+    return selected;
+  }
   function status(value) {
     document.documentElement.dataset.voice = value;
     root.dispatchEvent(new CustomEvent('numberforest:speech', { detail: { status: value, channel: currentChannel } }));
@@ -31,11 +45,12 @@
   function stop() {
     generation++;
     clearTimeout(loadingTimer);
+    clearTimeout(gapTimer);
+    loadingTimer = gapTimer = null;
     if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
     duck(false); status('idle'); currentChannel = null;
   }
-  function prepare(text, options) {
-    var url = source(text, options);
+  function prepareUrl(url) {
     // file:// reads the MP3 directly. Online, cache only sentences actually needed.
     if (!url || location.protocol === 'file:' || prefetches.has(url) || !root.fetch) return;
     var request = fetch(url).then(function (response) {
@@ -45,32 +60,71 @@
     prefetches.set(url, request);
     if (prefetches.size > 24) prefetches.delete(prefetches.keys().next().value);
   }
-  function speak(text, options) {
+  function prepare(text, options) { prepareUrl(source(text, options)); }
+  function prepareParts(texts, options) {
+    var selected = parts(texts, options);
+    if (selected) selected.forEach(function (item) { prepareUrl(item.url); });
+  }
+  function playClips(selected, options) {
     stop();
-    var selected = clip(text, options);
-    var url = selected.url;
-    currentChannel = selected.channel;
-    if (!url || document.hidden) { status('unavailable'); return Promise.resolve(false); }
+    currentChannel = selected && selected[0] ? selected[0].channel : null;
+    if (!selected || !selected.length || selected.some(function (item) { return !item.url; }) || document.hidden) { status('unavailable'); return Promise.resolve(false); }
     if (!player) { player = new Audio(); player.preload = 'auto'; }
     var token = generation;
-    status('loading');
+    var currentIndex = -1;
+    var requestedGap = options && options.gapMs;
+    var gap = Number.isFinite(requestedGap) ? Math.max(0, Math.min(300, Math.round(requestedGap))) : 120;
     function current() { return token === generation; }
-    function fail() {
-      if (!current()) return;
-      var channel = currentChannel;
-      stop(); currentChannel = channel; status('unavailable'); currentChannel = null;
+    function playPart(index) {
+      if (!current()) return Promise.resolve(false);
+      currentIndex = index;
+      var ended = false;
+      currentChannel = selected[index].channel;
+      status('loading');
+      function currentPart() { return current() && currentIndex === index && !ended; }
+      function fail() {
+        if (!currentPart()) return;
+        var channel = currentChannel;
+        stop(); currentChannel = channel; status('unavailable'); currentChannel = null;
+      }
+      player.onplaying = function () {
+        if (!currentPart()) return;
+        clearTimeout(loadingTimer); loadingTimer = null;
+        duck(true); status('playing');
+      };
+      player.onended = function () {
+        if (!currentPart()) return;
+        ended = true;
+        clearTimeout(loadingTimer); loadingTimer = null;
+        player.pause();
+        if (index + 1 === selected.length) {
+          duck(false); status('idle'); currentChannel = null;
+        } else if (gap === 0) {
+          playPart(index + 1);
+        } else {
+          gapTimer = setTimeout(function () {
+            gapTimer = null;
+            if (current()) playPart(index + 1);
+          }, gap);
+        }
+      };
+      player.onerror = fail;
+      // The first play stays in the gesture. Later clauses reuse this same
+      // authorized element; repeated digit URLs remain separate spoken parts.
+      player.src = selected[index].url;
+      loadingTimer = setTimeout(fail, 12000);
+      var attempt;
+      try { attempt = player.play(); } catch (_) { fail(); return Promise.resolve(false); }
+      return Promise.resolve(attempt).then(function () { return current(); }, function () { fail(); return false; });
     }
-    player.onplaying = function () { if (current()) { clearTimeout(loadingTimer); duck(true); status('playing'); } };
-    player.onended = function () { if (current()) { duck(false); status('idle'); } };
-    player.onerror = fail;
-    // Call play directly in the gesture, before awaiting network/decode (Safari).
-    player.src = url;
-    loadingTimer = setTimeout(fail, 12000);
-    var attempt;
-    try { attempt = player.play(); } catch (_) { fail(); return Promise.resolve(false); }
-    return Promise.resolve(attempt).then(function () { return current(); }, function () { fail(); return false; });
+    return playPart(0);
   }
+  function speak(text, options) { return playClips([clip(text, options)], options); }
+  function speakParts(texts, options) { return playClips(parts(texts, options), options); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   root.addEventListener('pagehide', stop);
-  root.NumberForestSpeech = Object.freeze({ speak: speak, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); }, normalize: key });
+  root.NumberForestSpeech = Object.freeze({
+    speak: speak, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); },
+    speakParts: speakParts, prepareParts: prepareParts, hasParts: function (texts, options) { return !!parts(texts, options); }, normalize: key
+  });
 })(window);

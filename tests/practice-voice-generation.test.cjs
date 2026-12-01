@@ -76,6 +76,58 @@ assert 'math_term_difference' in a.compare_content('奇数减去负一','基数�
 assert a.compare_content('零点一和一点零','0.1和1.0',[])['textSimilarity']==1
 `));
 
+test('composite audit preserves actual tool identities and rejects corrupt or changed voice engines', () => run(String.raw`
+old={'model':{'weights':'fixed'},'engine':{},'postprocess':{},'singleApi':{},'generatorScriptSha256':'old'}
+new={**old,'generatorScriptSha256':'new'}
+source={'identity':old,'identityFingerprint':p.g.digest(old),'sourceIdentities':{p.g.digest(new):new}}
+assert set(a.identity_registry(source))=={p.g.digest(old),p.g.digest(new)}
+bad=copy.deepcopy(source);bad['sourceIdentities'][p.g.digest(new)]['generatorScriptSha256']='changed'
+try:a.identity_registry(bad)
+except ValueError:pass
+else:raise AssertionError('corrupt identity accepted')
+changed={**new,'model':{'weights':'different'}}
+bad={**source,'sourceIdentities':{p.g.digest(changed):changed}}
+try:a.identity_registry(bad)
+except ValueError:pass
+else:raise AssertionError('different voice engine accepted')
+`));
+
+test('batch resume rejects damaged nested call records, token counts and sequence indices', () => run(String.raw`
+with tempfile.TemporaryDirectory(dir='.local') as directory:
+    folder=Path(directory);(folder/'raw').mkdir()
+    entries,_=p.make_entries([row('一。')],{'postprocess':{}},'batch-whole',4,43,.7,384)
+    expected=entries['一。'];audio=folder/expected['filename'];raw=folder/'raw'/Path(expected['filename']).with_suffix('.wav')
+    audio.write_bytes(b'encoded fixture');raw.write_bytes(b'raw fixture')
+    saved={**expected,'tokens':8,'audioSha256':p.g.file_sha(audio),'rawSha256':p.g.file_sha(raw),'floatWaveformSha256':'a'*64,
+        'decoderCalls':[{'codecTokens':8,'chunkSize':8,'leftContextSize':0,'chunks':1,'floatWaveformSha256':'a'*64,'sequenceIdx':0,'actualDecoderCalls':[{'codecTokens':8,'inputCodesSha256':'b'*64}]}]}
+    assert p.intact(saved,expected,folder,folder)
+    for mutation in ['empty','wrong_tokens','bad_sha','wrong_sequence','missing_wave']:
+        changed=copy.deepcopy(saved)
+        if mutation=='empty':changed['decoderCalls'][0]['actualDecoderCalls']=[{}]
+        if mutation=='wrong_tokens':changed['decoderCalls'][0]['actualDecoderCalls'][0]['codecTokens']=9
+        if mutation=='bad_sha':changed['decoderCalls'][0]['actualDecoderCalls'][0]['inputCodesSha256']='invalid'
+        if mutation=='wrong_sequence':changed['decoderCalls'][0]['sequenceIdx']=1
+        if mutation=='missing_wave':changed['floatWaveformSha256']=''
+        assert not p.intact(changed,expected,folder,folder),mutation
+`));
+
+test('practice audit rejects malformed nested decoder evidence and incorrect batch membership', () => run(String.raw`
+entry=row('一。');entry.update(tokens=8,floatWaveformSha256='a'*64,
+    profile={'mode':'batch-whole','batch':{'keys':['一。'],'members':[{'key':'一。','spoken':'一。'}]}},
+    decoderCalls=[{'sequenceIdx':0,'floatWaveformSha256':'a'*64,'actualDecoderCalls':[{'codecTokens':8,'inputCodesSha256':'b'*64}]}])
+a.validate_decoder_binding(entry,{'一。':row('一。')})
+for mutation in ['empty','wrong_tokens','bad_sha','wrong_sequence','wrong_spoken']:
+    changed=copy.deepcopy(entry)
+    if mutation=='empty':changed['decoderCalls'][0]['actualDecoderCalls']=[{}]
+    if mutation=='wrong_tokens':changed['decoderCalls'][0]['actualDecoderCalls'][0]['codecTokens']=9
+    if mutation=='bad_sha':changed['decoderCalls'][0]['actualDecoderCalls'][0]['inputCodesSha256']='invalid'
+    if mutation=='wrong_sequence':changed['decoderCalls'][0]['sequenceIdx']=1
+    if mutation=='wrong_spoken':changed['profile']['batch']['members'][0]['spoken']='二。'
+    try:a.validate_decoder_binding(changed,{'一。':row('一。')})
+    except ValueError:pass
+    else:raise AssertionError('invalid deep binding accepted: '+mutation)
+`));
+
 test('batch records bind returned sequence index to waveform bytes instead of callback order', { skip: !hasNumpy && 'NumPy is required for waveform binding tests' }, () => run(String.raw`
 import numpy as np
 from types import SimpleNamespace

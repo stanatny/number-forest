@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { enumerateCorpus, normalizeText } = require('../scripts/voice-corpus.cjs');
+const { enumerateCorpus: enumeratePracticeCorpus } = require('../scripts/practice-voice-corpus.cjs');
 const root = path.resolve(__dirname, '..');
 
 test('every original lesson prompt and recorded guide resolves to a local audio file', () => {
@@ -16,6 +17,21 @@ test('every original lesson prompt and recorded guide resolves to a local audio 
   assert.deepEqual(missing, [], 'New or changed questions need complete spoken recordings');
   for (const filename of Object.values(clips)) {
     assert.match(filename, /^assets\/voice\/serena-[a-f0-9]{20}\.mp3$/);
+    const audio = fs.readFileSync(path.join(root, filename));
+    assert(audio.length > 1000, filename + ' is empty or truncated');
+    assert.equal(audio.subarray(0, 3).toString(), 'ID3', filename + ' must be an MP3');
+  }
+});
+
+test('every extension question, hint, instruction and password phrase has an installed local recording', () => {
+  const context = { window: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/narration/voice/manifest.js'), 'utf8'), context);
+  const clips = context.window.NumberForestNarrationClips;
+  const corpus = enumeratePracticeCorpus();
+  assert.deepEqual(corpus.rows.filter(row => !clips[row.key]).map(row => row.text), [], 'Supplemental coverage must be complete before release');
+  for (const row of corpus.rows) {
+    const filename = clips[row.key];
+    assert.match(filename, /^assets\/narration\/voice\/[a-zA-Z0-9_-]+\.mp3$/);
     const audio = fs.readFileSync(path.join(root, filename));
     assert(audio.length > 1000, filename + ' is empty or truncated');
     assert.equal(audio.subarray(0, 3).toString(), 'ID3', filename + ' must be an MP3');

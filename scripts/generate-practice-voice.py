@@ -14,6 +14,7 @@ import inspect
 import json
 import os
 from pathlib import Path
+import re
 import sys
 import time
 from types import SimpleNamespace
@@ -196,7 +197,24 @@ def intact(saved, expected, output, scratch):
     calls = saved.get('decoderCalls', [])
     if saved['profile']['mode'] == 'single':
         return calls == [{'codecTokens': saved['tokens'], 'chunkSize': 300, 'leftContextSize': 25, 'chunks': 1}]
-    return len(calls) == 1 and calls[0].get('codecTokens') == saved['tokens'] and calls[0].get('chunkSize') == saved['tokens'] and calls[0].get('leftContextSize') == 0 and calls[0].get('chunks') == 1 and len(calls[0].get('actualDecoderCalls', [])) == 1 and calls[0].get('floatWaveformSha256') == saved.get('floatWaveformSha256')
+    if saved['profile']['mode'] != 'batch-whole' or not isinstance(calls, list) or len(calls) != 1 or not isinstance(calls[0], dict):
+        return False
+    call = calls[0]
+    actual = call.get('actualDecoderCalls')
+    batch = saved['profile'].get('batch', {})
+    keys, members = batch.get('keys'), batch.get('members')
+    index = call.get('sequenceIdx')
+    if not isinstance(keys, list) or not all(isinstance(key, str) for key in keys) or len(keys) != len(set(keys)) or type(index) is not int or not 0 <= index < len(keys) or keys[index] != saved['key']:
+        return False
+    if not isinstance(members, list) or not all(isinstance(item, dict) for item in members) or [item.get('key') for item in members] != keys or members[index].get('spoken') != saved['spoken']:
+        return False
+    if not isinstance(actual, list) or len(actual) != 1 or not isinstance(actual[0], dict) or type(actual[0].get('codecTokens')) is not int or actual[0]['codecTokens'] != saved['tokens']:
+        return False
+    codes_sha = actual[0].get('inputCodesSha256')
+    wave_sha = saved.get('floatWaveformSha256')
+    if not isinstance(codes_sha, str) or not re.fullmatch('[a-f0-9]{64}', codes_sha) or not isinstance(wave_sha, str) or not re.fullmatch('[a-f0-9]{64}', wave_sha):
+        return False
+    return call.get('codecTokens') == saved['tokens'] and call.get('chunkSize') == saved['tokens'] and call.get('leftContextSize') == 0 and call.get('chunks') == 1 and call.get('floatWaveformSha256') == wave_sha and saved['profile']['sampling']['seed'] == batch.get('seed')
 
 
 def load_cache(entries, output, scratch):

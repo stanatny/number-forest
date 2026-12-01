@@ -1,0 +1,357 @@
+{
+  "schema": 1,
+  "kind": "numberforest-practice-narration",
+  "mode": "single-instruction-refinement",
+  "identity": {
+    "model": {
+      "sourceHint": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit",
+      "revisionHint": "41d3337e8b7f2843a75841595fc14e4b9a7a4b96",
+      "files": [
+        {
+          "path": "README.md",
+          "bytes": 1118,
+          "sha256": "50fe8f13fc95466beb50a96ae743e40573512754e80330373a043f4bd34d6212"
+        },
+        {
+          "path": "config.json",
+          "bytes": 6058,
+          "sha256": "43f29f9ab55cf387bd2ce1d07e9d95a5ca8974fa2fda4e2b45c13ae64aad3bfa"
+        },
+        {
+          "path": "generation_config.json",
+          "bytes": 245,
+          "sha256": "f1b90b4513f3b34c62851049e2492d7b4c5940daf1276f89c82b8ef04127f3aa"
+        },
+        {
+          "path": "merges.txt",
+          "bytes": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        {
+          "path": "model.safetensors",
+          "bytes": 2393308931,
+          "sha256": "b696f4bf45f54497b6de758981e76f1410bd68af05a657477dee466b0202df1a"
+        },
+        {
+          "path": "model.safetensors.index.json",
+          "bytes": 71786,
+          "sha256": "2551ed02dc288b90cd6b7ec98652433f08ef2ae98fb3eda5248a4b9e5b47d08b"
+        },
+        {
+          "path": "preprocessor_config.json",
+          "bytes": 127,
+          "sha256": "efdde1022ea9d76928bf7a9cd53139138f5ba2e466e837f08f6105ab1af1c119"
+        },
+        {
+          "path": "speech_tokenizer/config.json",
+          "bytes": 2336,
+          "sha256": "ee65bb901c876664ab8707c487157aa1a6ee57c65969b28fb5ec9dc211e68167"
+        },
+        {
+          "path": "speech_tokenizer/configuration.json",
+          "bytes": 76,
+          "sha256": "6bc26d64eb5024b4d1dab5a52371958b429256d6c9d59787f1f5294a54e0cebd"
+        },
+        {
+          "path": "speech_tokenizer/model.safetensors",
+          "bytes": 682293092,
+          "sha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258"
+        },
+        {
+          "path": "speech_tokenizer/preprocessor_config.json",
+          "bytes": 234,
+          "sha256": "fcb3805e597e786d4067706e602f6688524640f8d3396790e2e09b5942fcbdfb"
+        },
+        {
+          "path": "tokenizer_config.json",
+          "bytes": 7344,
+          "sha256": "dc3c31c3bdaedd5016382bb3cbe07323026775ad51f5a4fb564505992ae4a670"
+        },
+        {
+          "path": "vocab.json",
+          "bytes": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      ]
+    },
+    "engine": {
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "sources": {
+        "tts/models/qwen3_tts/__init__.py": "ceabfeadabf291e2284f9fb276be056960ace161b62797718c3979e94d22366d",
+        "tts/models/qwen3_tts/config.py": "25e947faf6163764bce2d2061afe508801352b6b821479f570fd410dd493d9fe",
+        "tts/models/qwen3_tts/continuous_batching.py": "4c7ef219721b9974634146151bb769e07f6b11a324aecba76949a90d632d90d6",
+        "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+        "tts/models/qwen3_tts/speaker_encoder.py": "2670d94d67e189514b5eab30d0aada63dd2648092964cadf4d5ad9ad13fdfe4e",
+        "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07",
+        "tts/models/qwen3_tts/talker.py": "68fd1a980dd9dc4fae6346b26919957642f3fb04b65ab32d4e8bcee3f84fd02e",
+        "codec/models/bigvgan/resample.py": "14854efd4509ded8002bf8b1797ab5f792232c6edab405e5e805e74a9d9579da",
+        "codec/models/s3/utils.py": "eb3e72afa8640272b2b113fe6fc95dba8ddce871ddbc6e6e083745de2a6ce5d7",
+        "codec/models/stepaudio2/upsample_encoder_v2.py": "cc4d7dbbcf53f3d004860e605dec9b41e4063c8496f77f5c1f6b22f14df3405e",
+        "lid/utils.py": "fa30203dd82d553cf8f62748ffa2e0fc4d3a77f9931e5e54b3bd3742f21b5632",
+        "lm/sample_utils.py": "9a6a7279c7aff850cdf80dd7f77ece1c31c3441ddacee595fbf83d013f60cc41",
+        "music/models/minimax_music3/sampling.py": "2499081153b38aeba09b120300d65ae1a4ef39f545686f12b6645d3888e97abb",
+        "music/utils.py": "8ddb78f59dbaf9b9bbf2fb47d62b8c22d50fec6be1502a4954b2640f2b7dd48e",
+        "resample.py": "86127b3395144a685f3b0802c30917338ddc29c5e1eae274f7af1ab10469f04b",
+        "sts/models/moshi/utils/sampling.py": "72b2626877b21266c527c6eb0ee61a541dd222e7376c2268292e07929e52e8ec",
+        "sts/utils.py": "b374d86f915292dd2cb65d4d26a6c1c439d9977bb21683cd333bf895203a8d57",
+        "stt/tests/test_qwen3_asr_batched.py": "e9390e4cf549bca29b6cbd5f76878dade2fe4d60a11ad9c02c75ce7e0e8f7414",
+        "stt/utils.py": "32d703b58b3873642cce5f4c06562cc67ed55c069e8a51d41be379a4560ed04e",
+        "tts/models/chatterbox/s3gen/transformer/subsampling.py": "e75c4903c136daee1a481c486a926d77a2dadb607cbd8e19c935fa3829d0aa2a",
+        "tts/models/chatterbox/s3gen/transformer/upsample_encoder.py": "c8618470c6b468ac50471c08ffb8f5a92dd32f416880b2dac3f4f9cc2105c336",
+        "tts/models/chatterbox/s3tokenizer/utils.py": "93cfa5cc6d8ea259478209bc708c6d99a512a94aeceb2f9950a318dcd2ffb3e4",
+        "tts/models/chatterbox_turbo/models/s3tokenizer/utils.py": "8df30d1347ca48d4c742af29230f0c7fa82fc9f49bf5644584c8a03d549a78dc",
+        "tts/models/dramabox/sampling.py": "fffa2ffdf2eb6700dedb10edf5618041724824189cf6facbe2a5494596d15d56",
+        "tts/models/echo_tts/sampling.py": "73833d322591c7245d39c0e6e82b153f4b6f249f6e5c34071bc161fb5bcd46c3",
+        "tts/models/higgs_audio_v3/continuous_batching.py": "f850156fc7995c5e4f79832721a762de5cc618e99a83f050633cd0dcedf3dccb",
+        "tts/models/irodori_tts/sampling.py": "0ff2acfaf80c8b52e4447d70401b91e0164061640906025377184fb6c17f257d",
+        "tts/models/moss_tts/sampling.py": "78a3b7aa98182ccd0aa40fa530a9fa76816f92018b46864f3c717d6a45e8c808",
+        "tts/models/moss_tts_nano/sampling.py": "65fa42c33b87ddd94e86f27c1e567804f7037e25f7ef0c354ffe7d8d4c232dc6",
+        "tts/models/omnivoice/utils.py": "dfaf464e622683b07ea8870bfbe9645815d1e9078baf8a6abb440f01d7397d3e",
+        "tts/models/pocket_tts/utils.py": "4cc4c171cbac2655561dd6c23f691b6cab1464c1b2061538742365610333c0e1",
+        "tts/models/spark/modules/blocks/sampler.py": "9852e53be4fab087a939e85b4822fbc14125a93ddb5c552b79b55f15362cdb60",
+        "tts/utils.py": "1ba3552005d04a8ff93aee2eb50f77075125e38c6fd0ddbd77892921329bedc5",
+        "utils.py": "7de9b73515d95142305124beaf451ca1125fe4bb4b2b4de39a17456ca66d1448",
+        "vad/utils.py": "f30bcc7adad30588cebf1b749b29b897fc5dd19d497c85ff335739cd20f60c5b"
+      }
+    },
+    "postprocess": {
+      "input": "PCM_16 WAV",
+      "ffmpegArguments": [
+        "-af",
+        "loudnorm=I=-18:TP=-2:LRA=7",
+        "-ar",
+        "24000",
+        "-ac",
+        "1",
+        "-c:a",
+        "libmp3lame",
+        "-b:a",
+        "64k"
+      ],
+      "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+      "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+    },
+    "singleApi": {
+      "sources": {
+        "tts/models/qwen3_tts/qwen3_tts.py": "cf264ff51fa16c232cca5ded3ce052af6f4f1137d1371b86ba9f4e2a1a526f0a",
+        "tts/models/qwen3_tts/speech_tokenizer.py": "527a0fb912988fc5f70676229ec0c4a77d92dd5c2504a4ad3f575166ee5aaa07"
+      },
+      "functions": {
+        "Model.generate": "d103cb07339a2d1508859a12668b26b4aa772cdef481c7a6ff55aa121bb07249",
+        "Model.generate_custom_voice": "6523b22266de23f3123a21c5d71947bb08094cef3723c7819763eacd74a331db",
+        "Model._generate_with_instruct": "4c92df24e71be8c980b3d0e5270883c2c8e128f7680fe0b968d0b9f36abf6b9a",
+        "Qwen3TTSSpeechTokenizerDecoder.chunked_decode": "93ebb63e2fa37472185f95a761e2360f34f0a136423b049abcd741fcd6b5233b",
+        "Qwen3TTSSpeechTokenizer.decode": "368fa9f73b7acefc44a478dc91c9384df58fa432eb924f7cd295978c7e0a3cc8"
+      }
+    },
+    "generatorScriptSha256": "d4e32b2cdaf57a27cceb3d977a3f971aee1cbe9c60ba1e5eeb230377024e26eb",
+    "helperScriptSha256": {
+      "generate-voice.py": "15f2164ef50770c26fdb768a44c0a9771bf52ce8cf09f20665c026b939f33dfb",
+      "repair-voice.py": "2eaadda586ae614728bc67a0ea69ee49d100b3f7c3e1ff2ae764ecfecf6f2385"
+    }
+  },
+  "identityFingerprint": "e402ca91fc3d7efa1254e2beba79193d80568605ff56621ea1dd00bf13076441",
+  "corpusSha256": "e66e12dc8d587a31ac8880e494358fa1b834bcfac1a41a8f157eef049e8fd581",
+  "rows": [
+    {
+      "key": "先涂0.1，再接上0.9，合起来是多少。",
+      "text": "先涂 0.1，再接上 0.9，合起来是多少？",
+      "spoken": "先涂零点一，再接上零点九，合起来是多少？",
+      "kind": "prompt",
+      "chapters": [
+        "decimal"
+      ]
+    },
+    {
+      "key": "先站在3。向左走一格，数就减少1；起点不算一步。",
+      "text": "先站在 3。向左走一格，数就减少 1；起点不算一步。",
+      "spoken": "先站在三。向左走一格，数就减少一；起点不算一步。",
+      "kind": "hint",
+      "chapters": [
+        "negative"
+      ]
+    }
+  ],
+  "complete": true,
+  "clips": {
+    "先涂0.1，再接上0.9，合起来是多少。": {
+      "key": "先涂0.1，再接上0.9，合起来是多少。",
+      "text": "先涂 0.1，再接上 0.9，合起来是多少？",
+      "spoken": "先涂零点一，再接上零点九，合起来是多少？",
+      "kind": "prompt",
+      "chapters": [
+        "decimal"
+      ],
+      "profile": {
+        "schema": 1,
+        "identityFingerprint": "e402ca91fc3d7efa1254e2beba79193d80568605ff56621ea1dd00bf13076441",
+        "key": "先涂0.1，再接上0.9，合起来是多少。",
+        "text": "先涂 0.1，再接上 0.9，合起来是多少？",
+        "spoken": "先涂零点一，再接上零点九，合起来是多少？",
+        "voice": "Serena",
+        "language": "Chinese",
+        "instruction": "用清楚、连贯、亲切的普通话朗读。使用正常语速，词组完整流畅，逗号略停。数字和数量单位准确清晰。",
+        "mode": "single",
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 43,
+          "seedStrategy": "reset before each native single utterance",
+          "otherOptions": "fingerprinted generation_config.json and library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        },
+        "noReferenceAudio": true,
+        "generationEntrypoint": ".local/narration-expansion/refine_one.py",
+        "generationEntrypointSha256": "1b4780e040cc9fb4ef51389df821d6256459dcf8a0371dfb8c544bb1cc7866e3",
+        "refines": {
+          "profileFingerprint": "195e4a317dc57990ced6152cd4f4a09c9a83cbc5fa186dd2049b9a97adcdaef1",
+          "filename": "serena-practice-3303b3fb35311b3f74f3.mp3",
+          "audioSha256": "77f12790179be9fdd101a74fe711163f83b679bcf91531f823763d8949d0ce51",
+          "reason": "Same short sentence remains 12.64 s after native fallback; explicit instruction-only pacing adjustment, no ASR spelling trigger."
+        }
+      },
+      "profileFingerprint": "fa0aead035afa6b2b4e2b03244ba41462d0d5b2b2b3bce0be093c6a1506be05f",
+      "filename": "serena-practice-84f0b7398c845dbf77d8.mp3",
+      "audioSeconds": 4.8,
+      "tokens": 60,
+      "audioSha256": "f0180c6c09b6d4293bab0475c47c6b134b1f768d2b36ab27e03c41656de4252e",
+      "rawSha256": "e0b8406116e80c2f1e13ce1feaf978188880e3004c0cdf3cac13854cb4d81f08",
+      "rawFile": "raw/serena-practice-84f0b7398c845dbf77d8.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 60,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ],
+      "floatWaveformSha256": "b4159b987a4e8bd757b837f95fea66c8056b2e1cd23bdeddd03a77e603e59141",
+      "generationSeconds": 5.606189124984667
+    },
+    "先站在3。向左走一格，数就减少1；起点不算一步。": {
+      "key": "先站在3。向左走一格，数就减少1；起点不算一步。",
+      "text": "先站在 3。向左走一格，数就减少 1；起点不算一步。",
+      "spoken": "先站在三。向左走一格，数就减少一；起点不算一步。",
+      "kind": "hint",
+      "chapters": [
+        "negative"
+      ],
+      "profile": {
+        "schema": 1,
+        "identityFingerprint": "e402ca91fc3d7efa1254e2beba79193d80568605ff56621ea1dd00bf13076441",
+        "key": "先站在3。向左走一格，数就减少1；起点不算一步。",
+        "text": "先站在 3。向左走一格，数就减少 1；起点不算一步。",
+        "spoken": "先站在三。向左走一格，数就减少一；起点不算一步。",
+        "voice": "Serena",
+        "language": "Chinese",
+        "instruction": "用清楚、连贯、亲切的普通话朗读。使用正常语速，词组完整流畅，逗号略停。数字和数量单位准确清晰。",
+        "mode": "single",
+        "apiPath": "Model.generate -> generate_custom_voice -> _generate_with_instruct -> speech_tokenizer.decode -> decoder.chunked_decode",
+        "decoder": {
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "maximumAcceptedCodecTokens": 300
+        },
+        "sampling": {
+          "temperature": 0.7,
+          "maxTokens": 384,
+          "seed": 43,
+          "seedStrategy": "reset before each native single utterance",
+          "otherOptions": "fingerprinted generation_config.json and library defaults"
+        },
+        "postprocess": {
+          "input": "PCM_16 WAV",
+          "ffmpegArguments": [
+            "-af",
+            "loudnorm=I=-18:TP=-2:LRA=7",
+            "-ar",
+            "24000",
+            "-ac",
+            "1",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "64k"
+          ],
+          "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+          "ffmpegBuildSha256": "c95c4bea7ec38659b6b0b41400671af64e8e944fdff751a43b0daa7dcc02a574"
+        },
+        "noReferenceAudio": true,
+        "generationEntrypoint": ".local/narration-expansion/refine_hint.py",
+        "generationEntrypointSha256": "eb2d6b21ef7d4b83b2fc88455badfc1f3c42d81a559e77146375db10fbc69595",
+        "refines": {
+          "profileFingerprint": "a50b4e33f9b35dab58777ba681926fee781a7445da7d31b49630cbf1be8b1c2a",
+          "filename": "serena-practice-27637035f5ca7c7a211e.mp3",
+          "audioSha256": "c295108c3f0e55fbd2449865d82cbb261b3c2f8da5a00cd12ebb0907fd018951",
+          "reason": "Short instruction remains 11.2 s with a measured 1.52 s internal low-energy interval after native fallback; explicit instruction-only pacing adjustment, no ASR spelling trigger."
+        }
+      },
+      "profileFingerprint": "34d94f83027e5caa16e11fa35bd03c9d401dd20752370c2984c26068e96023be",
+      "filename": "serena-practice-15b1fb2499176d4b3859.mp3",
+      "audioSeconds": 6.08,
+      "tokens": 76,
+      "audioSha256": "05c6ef7fe30092b893393b8eb8c179854bd8f4e75327aafa7047d60d400056e0",
+      "rawSha256": "f9e3e8c8e6b1f8ace72be6ac76506c5c813b7f2bc60528c6035baaf72577c9c5",
+      "rawFile": "raw/serena-practice-15b1fb2499176d4b3859.wav",
+      "decoderCalls": [
+        {
+          "codecTokens": 76,
+          "chunkSize": 300,
+          "leftContextSize": 25,
+          "chunks": 1
+        }
+      ],
+      "floatWaveformSha256": "b40d50b6b978e22168d61c9ca6d40a902388eab700b0afd9c1881f5e87d4764d",
+      "generationSeconds": 4.465163207845762
+    }
+  },
+  "agentListeningPerformed": false,
+  "sourceNativeGenerationSha256": "1a42b4062e7cb271a476da7517d18c0a3fe873c269cbc721be172eac1949d4b2",
+  "changedConditions": [
+    "instruction"
+  ],
+  "fixedConditions": [
+    "text",
+    "spoken",
+    "voice",
+    "language",
+    "model",
+    "actualSingleApi",
+    "seed43",
+    "temperature0.7",
+    "decoder300/25",
+    "postprocess"
+  ],
+  "protectedSourcesUnchanged": true
+}
