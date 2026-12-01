@@ -5,11 +5,23 @@
   var prefetches = new Map();
   var loadingTimer = null;
   var active = false;
+  var currentChannel = null;
   function key(text) { return String(text).replace(/\s+/g, '').replace(/[！!？?]/g, '。'); }
-  function source(text) { return (root.NumberForestVoiceClips || {})[key(text)] || null; }
+  function clip(text, options) {
+    var normalized = key(text);
+    var narration = (root.NumberForestVoiceClips || {})[normalized];
+    if (narration) return { url: narration, channel: 'narration' };
+    var maps = root.NumberForestCharacterVoiceById;
+    var selected = options && options.character;
+    var legacy = root.NumberForestCharacterVoiceClips || {};
+    var dictionary = selected ? (maps ? maps[selected] || {} : selected === 'lili' ? legacy : {}) : legacy;
+    var character = dictionary[normalized];
+    return { url: character || null, channel: character ? 'character' : null };
+  }
+  function source(text, options) { return clip(text, options).url; }
   function status(value) {
     document.documentElement.dataset.voice = value;
-    root.dispatchEvent(new CustomEvent('numberforest:speech', { detail: { status: value } }));
+    root.dispatchEvent(new CustomEvent('numberforest:speech', { detail: { status: value, channel: currentChannel } }));
   }
   function duck(value) {
     if (active === value) return;
@@ -20,10 +32,10 @@
     generation++;
     clearTimeout(loadingTimer);
     if (player) { player.pause(); player.removeAttribute('src'); player.load(); }
-    duck(false); status('idle');
+    duck(false); status('idle'); currentChannel = null;
   }
-  function prepare(text) {
-    var url = source(text);
+  function prepare(text, options) {
+    var url = source(text, options);
     // file:// reads the MP3 directly. Online, cache only sentences actually needed.
     if (!url || location.protocol === 'file:' || prefetches.has(url) || !root.fetch) return;
     var request = fetch(url).then(function (response) {
@@ -33,9 +45,11 @@
     prefetches.set(url, request);
     if (prefetches.size > 24) prefetches.delete(prefetches.keys().next().value);
   }
-  function speak(text) {
+  function speak(text, options) {
     stop();
-    var url = source(text);
+    var selected = clip(text, options);
+    var url = selected.url;
+    currentChannel = selected.channel;
     if (!url || document.hidden) { status('unavailable'); return Promise.resolve(false); }
     if (!player) { player = new Audio(); player.preload = 'auto'; }
     var token = generation;
@@ -43,7 +57,8 @@
     function current() { return token === generation; }
     function fail() {
       if (!current()) return;
-      stop(); status('unavailable');
+      var channel = currentChannel;
+      stop(); currentChannel = channel; status('unavailable'); currentChannel = null;
     }
     player.onplaying = function () { if (current()) { clearTimeout(loadingTimer); duck(true); status('playing'); } };
     player.onended = function () { if (current()) { duck(false); status('idle'); } };
@@ -57,5 +72,5 @@
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   root.addEventListener('pagehide', stop);
-  root.NumberForestSpeech = Object.freeze({ speak: speak, stop: stop, prepare: prepare, has: function (text) { return !!source(text); }, normalize: key });
+  root.NumberForestSpeech = Object.freeze({ speak: speak, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); }, normalize: key });
 })(window);

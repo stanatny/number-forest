@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 114" role="img" aria-labelledby="title">
+  <title id="title">小刺猬伙伴</title>
+  <defs>
+    <linearGradient id="spines" x1="21" y1="17" x2="81" y2="108" gradientUnits="userSpaceOnUse"><stop stop-color="#ad966e"/><stop offset="1" stop-color="#7d6d50"/></linearGradient>
+    <linearGradient id="cream" x1="52" y1="46" x2="88" y2="106" gradientUnits="userSpaceOnUse"><stop stop-color="#f5e5c4"/><stop offset="1" stop-color="#dfc49c"/></linearGradient>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="2" stdDeviation="1" flood-color="#554833" flood-opacity=".18"/></filter>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <g filter="url(#shadow)">
+      <path d="m15 44 1-22 19 6L43 9l15 13L76 9l9 21 20-2-2 23 12 15-14 17-2 18-25 6-32-1-22-10L8 77l9-15-12-9Z" fill="url(#spines)" stroke="#7e7152" stroke-width="1.7"/>
+      <path d="m23 34 10 3 11-14 12 10 18-10 6 14" fill="none" stroke="#c4b18a" stroke-width="3.3"/>
+      <path d="M35 69q0-31 28-32 23 1 30 27 8 9 18 11-6 28-43 31-31-1-33-37Z" fill="url(#cream)" stroke="#beaa82" stroke-width="1.3"/>
+      <path d="M44 62q4-17 17-18" fill="none" stroke="#fbefd5" stroke-width="3"/>
+      <path d="M56 46q-9-14 0-21 10-3 17 10" fill="#ceb38f" stroke="#a28f6d" stroke-width="1.5"/>
+      <path d="M58 36q-2-6 2-6 5 0 7 6" fill="#dfb7a1"/>
+    </g>
+    <ellipse cx="78" cy="65" rx="4.7" ry="5.7" fill="#37473c"/><circle cx="79.4" cy="63.3" r="1.4" fill="#fff8e7"/>
+    <ellipse cx="63" cy="83" rx="8.2" ry="4.5" fill="#dcae90"/>
+    <path d="M102 71q7-5 12 1 1 8-7 10-8-3-5-11Z" fill="#65513b"/>
+    <path d="M84 88q9 5 15-3" fill="none" stroke="#816c4f" stroke-width="2.5"/>
+  </g>
+</svg>
