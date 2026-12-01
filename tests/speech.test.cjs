@@ -20,7 +20,7 @@ function harness({ narration = { '读题。': 'question.mp3' }, character = { '�
     setTimeout(fn, delay) { const id = ++nextTimer; timers.set(id, { fn, delay }); return id; },
     clearTimeout(id) { timers.delete(id); },
     Audio: class {
-      constructor() { this.src = ''; this.playing = false; this.pauses = 0; this.loads = 0; players.push(this); }
+      constructor() { this.src = ''; this.playing = false; this.pauses = 0; this.loads = 0; this.playbackRate = this.defaultPlaybackRate = 1; this.preservesPitch = this.webkitPreservesPitch = false; players.push(this); }
       pause() { this.playing = false; this.pauses++; }
       removeAttribute(name) { if (name === 'src') this.src = ''; }
       load() { this.loads++; }
@@ -58,6 +58,38 @@ function planHarness() {
   };
   return h;
 }
+
+test('companion pace is 0.9 with pitch preservation and teacher pace is restored on replacement', async () => {
+  const h = harness();
+  const hello = h.api.speak('你好。');
+  assert.equal(h.players[0].playbackRate, 0.9);
+  assert.equal(h.players[0].defaultPlaybackRate, 0.9);
+  assert.equal(h.players[0].preservesPitch, true);
+  assert.equal(h.players[0].webkitPreservesPitch, true);
+  const question = h.api.speak('读题。');
+  assert.equal(h.players[0].playbackRate, 1);
+  assert.equal(h.players[0].defaultPlaybackRate, 1);
+  h.requests.forEach(request => request.resolve());
+  assert.equal(await hello, false);
+  assert.equal(await question, true);
+  assert.equal(h.players.length, 1);
+});
+
+test('every mixed-plan clause chooses its own channel pace on the same player', async () => {
+  const h = harness();
+  const start = h.api.speakParts(['你好。', '读题。', '你好。'], { gapMs: 0 });
+  for (const [index, rate] of [0.9, 1, 0.9].entries()) {
+    assert.equal(h.players[0].playbackRate, rate);
+    assert.equal(h.players[0].defaultPlaybackRate, rate);
+    assert.equal(h.players[0].preservesPitch, true);
+    h.players[0].onplaying();
+    h.requests[index].resolve();
+    if (index === 0) assert.equal(await start, true);
+    h.players[0].onended();
+  }
+  assert.equal(h.players.length, 1);
+  assert.equal(h.status().status, 'idle');
+});
 
 test('narration → character uses one player and calls play synchronously with the new channel', async () => {
   const h = harness();
