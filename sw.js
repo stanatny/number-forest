@@ -15,12 +15,17 @@ const SHELL = [
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
   'src/core.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js',
-  'src/story-interactions.js', 'src/home-motion.js', 'src/cache.js', 'src/app.js',
+  'src/story-interactions.js', 'src/companion.js', 'assets/companion/manifest.js', 'assets/companion/voice/manifest.js', 'src/cache.js', 'src/app.js',
   'src/chapters/decimal.js', 'src/chapters/negative.js', 'src/chapters/parity.js',
   'src/chapters/negative-operations.js', 'src/negative-operation-view.js',
   'assets/voice/manifest.js'
 ];
 const ART = [
+  'assets/companion/songsong-idle.webp', 'assets/companion/songsong-thinking.webp',
+  'assets/companion/songsong-happy.webp', 'assets/companion/songsong-wave.webp',
+  'assets/companion/mama.webp', 'assets/companion/papa.webp',
+  'assets/companion/lili-idle.webp', 'assets/companion/lili-thinking.webp',
+  'assets/companion/lili-happy.webp', 'assets/companion/lili-wave.webp',
   'assets/storybook/forest-world.webp',
   'assets/chapters/bonds.svg',
   'assets/chapters/arithmetic.svg',
@@ -63,10 +68,10 @@ function kindOf(url) {
   if (path === null) return null;
   if (path === '' || path === 'index.html') return 'document';
   if (path === 'version.json') return 'version';
-  if (path === 'assets/voice/manifest.js') return 'manifest';
+  if (path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (ART_SET.has(path)) return 'art';
-  if (/^assets\/voice\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
+  if (/^assets\/(?:voice|companion\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
   return null;
 }
 
