@@ -1,4 +1,4 @@
-/* Complete fixed character dialogue; distinct voice namespace per character. */
+/* Original age-five-to-six VoiceDesign companions; independent character maps. */
 window.NumberForestCharacterLinesById = {
   "lili": {
     "welcome": "嗨，我是栗栗！今天，我们去发现一个小秘密吧！",
@@ -23,24 +23,24 @@ window.NumberForestCharacterLinesById = {
 };
 window.NumberForestCharacterVoiceById = {
   "lili": {
-    "嗨，我是栗栗。今天，我们去发现一个小秘密吧。": "assets/companion/voice/lili-welcome-1593ba9fa655.mp3",
-    "咦，这里面藏着什么秘密。": "assets/companion/voice/lili-curious-25490cc20e9e.mp3",
-    "嗯，让我们看看图里的线索。": "assets/companion/voice/lili-thinking-f276b5fc95a8.mp3",
-    "咦，有点不一样。我们再看看。": "assets/companion/voice/lili-retry-405002334e1b.mp3",
-    "嘿嘿，又找到一个小秘密。": "assets/companion/voice/lili-correct-575ce46f18c2.mp3",
-    "找到啦。刚才的尝试也有收获。": "assets/companion/voice/lili-corrected-03c229b40368.mp3",
-    "这趟探索完成啦。把小发现带回家。": "assets/companion/voice/lili-complete-26dad63c3c85.mp3",
-    "今天也可以到这里，明天再来玩。": "assets/companion/voice/lili-rest-7f2c3634f99b.mp3"
+    "嗨，我是栗栗。今天，我们去发现一个小秘密吧。": "assets/companion/voice/lili-age6-welcome-73bcb1d189c1.mp3",
+    "咦，这里面藏着什么秘密。": "assets/companion/voice/lili-age6-curious-21d79b78bfe9.mp3",
+    "嗯，让我们看看图里的线索。": "assets/companion/voice/lili-age6-thinking-03a054cce8bf.mp3",
+    "咦，有点不一样。我们再看看。": "assets/companion/voice/lili-age6-retry-c8fa8870e4c0.mp3",
+    "嘿嘿，又找到一个小秘密。": "assets/companion/voice/lili-age6-correct-3b6ae4f5bef1.mp3",
+    "找到啦。刚才的尝试也有收获。": "assets/companion/voice/lili-age6-corrected-ea34a63af74a.mp3",
+    "这趟探索完成啦。把小发现带回家。": "assets/companion/voice/lili-age6-complete-1f3652f1d957.mp3",
+    "今天也可以到这里，明天再来玩。": "assets/companion/voice/lili-age6-rest-7421b3428e12.mp3"
   },
   "songsong": {
-    "嗨，我是松松。今天，我们去发现一个小秘密吧。": "assets/companion/voice/songsong-welcome-14600af66f93.mp3",
-    "咦，这里面藏着什么秘密。": "assets/companion/voice/songsong-curious-6fd8d391b83c.mp3",
-    "嗯，让我们看看图里的线索。": "assets/companion/voice/songsong-thinking-14ccbddae0a1.mp3",
-    "咦，有点不一样。我们再看看。": "assets/companion/voice/songsong-retry-f00258ae9f3e.mp3",
-    "嘿嘿，又找到一个小秘密。": "assets/companion/voice/songsong-correct-9dc27b0ed3c3.mp3",
-    "找到啦。刚才的尝试也有收获。": "assets/companion/voice/songsong-corrected-9ff8efdfed2e.mp3",
-    "这趟探索完成啦。把小发现带回家。": "assets/companion/voice/songsong-complete-7d987fe11181.mp3",
-    "今天也可以到这里，明天再来玩。": "assets/companion/voice/songsong-rest-a85e344f024d.mp3"
+    "嗨，我是松松。今天，我们去发现一个小秘密吧。": "assets/companion/voice/songsong-age6-welcome-9d350a42a4e9.mp3",
+    "咦，这里面藏着什么秘密。": "assets/companion/voice/songsong-age6-curious-bade5941bfb6.mp3",
+    "嗯，让我们看看图里的线索。": "assets/companion/voice/songsong-age6-thinking-9f26d0af86b0.mp3",
+    "咦，有点不一样。我们再看看。": "assets/companion/voice/songsong-age6-retry-9b5246ba206d.mp3",
+    "嘿嘿，又找到一个小秘密。": "assets/companion/voice/songsong-age6-correct-303dd005ae19.mp3",
+    "找到啦。刚才的尝试也有收获。": "assets/companion/voice/songsong-age6-corrected-563e8fefcbad.mp3",
+    "这趟探索完成啦。把小发现带回家。": "assets/companion/voice/songsong-age6-complete-01f67d93c6af.mp3",
+    "今天也可以到这里，明天再来玩。": "assets/companion/voice/songsong-age6-rest-2e56de1a7228.mp3"
   }
 };
 window.NumberForestCharacterLines = window.NumberForestCharacterLinesById.lili;

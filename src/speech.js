@@ -111,7 +111,14 @@
       player.onerror = fail;
       // The first play stays in the gesture. Later clauses reuse this same
       // authorized element; repeated digit URLs remain separate spoken parts.
+      // Keep the accepted companion recordings, with a little more time to
+      // hear each phrase. Restore the teacher's normal pace on every clause.
+      var rate = currentChannel === 'character' ? 0.9 : 1;
+      player.defaultPlaybackRate = rate;
       player.src = selected[index].url;
+      player.playbackRate = rate;
+      if ('preservesPitch' in player) player.preservesPitch = true;
+      if ('webkitPreservesPitch' in player) player.webkitPreservesPitch = true;
       loadingTimer = setTimeout(fail, 12000);
       var attempt;
       try { attempt = player.play(); } catch (_) { fail(); return Promise.resolve(false); }
