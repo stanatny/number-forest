@@ -1,6 +1,7 @@
 (function () {
   'use strict';
   const Core = globalThis.NumberForestCore;
+  const Catalog = globalThis.NumberForestCatalog;
   const Assessment = globalThis.NumberForestAssessment;
   const main = document.getElementById('main');
   const KEY = 'number-forest-progress-v1';
@@ -10,7 +11,8 @@
   const badges = { bonds: '松果小屋', arithmetic: '丰收果篮', groups: '阳光花园', sharing: '分享之星', clock: '滴答时光', decimal: '十分花朵', negative: '零点雪峰', parity: '森林密钥', 'negative-operations': '雪地加减' };
   const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations']);
   function badgeName(id) { return badges[id] || '森林发现'; }
-  function chapterPicture(id) { return badges[id] ? 'assets/chapters/' + id + '.svg' : 'assets/playful/hero.svg'; }
+  function legacyChapterPicture(id) { return badges[id] ? 'assets/chapters/' + id + '.svg' : 'assets/playful/hero.svg'; }
+  function chapterPicture(id) { return globalThis.NumberForestChapterArt?.sources[id] || legacyChapterPicture(id); }
   function badgeImage(id) { return globalThis.NumberForestBadgeArt?.sources[id] || (practiceChapters.has(id) ? 'assets/badges/' + id + '.png' : badges[id] || id === 'reverse' ? 'assets/badges/' + id + '.svg' : 'assets/acorn.svg'); }
   const state = { screen: 'home', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
   function currentOutcome() { return state.outcomes[state.round] || null; }
@@ -19,6 +21,7 @@
   let timerStarted = null;
   let elapsedMs = 0;
   let homeFilter = 'all';
+  let homeQuery = '';
   const companions = { lili: { name: '栗栗', description: '好奇的小探险家' }, songsong: { name: '松松', description: '爱试一试的小伙伴' } };
   let companionId = 'lili';
   try { const saved = localStorage.getItem('number-forest-companion-v1'); if (companions[saved]) companionId = saved; } catch (_) {}
@@ -103,7 +106,7 @@
   }
   function speakQuestion(task) { speakParts(questionParts(task)); }
   function characterText(id) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[companionId] : companionId === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
-  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.11.1'; }
+  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.12.0'; }
   function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
   function speakFeedback() { speak(feedbackSpeech()); }
   function companionStage(mood = 'idle') {
@@ -120,7 +123,7 @@
     updateSpeechLabels();
   }
   function familyHtml() {
-    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.11.1" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.11.1" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.11.1" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
+    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.12.0" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.12.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.12.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
   }
   function canReadTask(task) { return !!globalThis.NumberForestSpeech?.hasParts(questionParts(task), { character: companionId }); }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
@@ -173,12 +176,44 @@
     renderGame(); focusMain();
   }
   function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(); state.screen = 'home'; renderHome(); focusMain(); }
+  function chapterCardHtml(c, index) {
+    return '<button class="chapter-card" data-chapter="' + esc(c.id) + '" style="--accent:' + esc(c.accent || '#63856c') + '"><span class="chapter-art-frame"><img class="chapter-picture" src="' + chapterPicture(c.id) + '" width="400" height="260" loading="lazy" decoding="async" alt=""><span class="chapter-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</span>' + (records[c.id]?.sessions ? '<span class="visited-mark"><span aria-hidden="true">✓</span> 来过这里</span>' : '') + '</span><span class="chapter-card-copy"><span class="chapter-card-title">' + esc(c.title) + '</span><span class="chapter-card-description">' + esc(c.subtitle) + '</span><span class="chapter-meta">' + esc(c.level || '') + '</span><span class="chapter-play" aria-hidden="true"><span>去探索</span><b>↗</b></span></span></button>';
+  }
+  function catalogResultsHtml() {
+    const groups = Catalog.groups(Core.chapters, { categoryId: homeFilter, query: homeQuery });
+    if (!groups.length) return '<div class="catalog-empty"><span aria-hidden="true">⌕</span><h3>没有找到匹配的知识点</h3><p>试试“加法”“单双数”或“时钟”，也可以换个主题。</p><div>' + (homeFilter !== 'all' ? '<button class="secondary-button" data-catalog-action="all">查看全部主题</button>' : '') + (homeQuery ? '<button class="secondary-button" data-catalog-action="clear">清空搜索</button>' : '') + '</div></div>';
+    return groups.map((group, index) => '<section class="catalog-group" data-catalog-group="' + esc(group.category.id) + '" aria-labelledby="catalog-heading-' + index + '"><div class="catalog-group-heading"><span class="catalog-mark" aria-hidden="true">' + esc(group.category.mark) + '</span><div><h3 id="catalog-heading-' + index + '">' + esc(group.category.title) + '</h3><p>' + esc(group.category.description) + '</p></div><span class="catalog-group-count">' + group.chapters.length + ' 个知识点</span></div><div class="chapter-grid">' + group.chapters.map(chapterCardHtml).join('') + '</div></section>').join('');
+  }
+  function catalogHtml() {
+    const categories = Catalog.categories(Core.chapters);
+    if (homeFilter !== 'all' && !categories.some(category => category.id === homeFilter)) homeFilter = 'all';
+    const filters = [{ id: 'all', title: '全部主题', count: Core.chapters.length, mark: '✦' }].concat(categories);
+    return '<section class="forest-trails course-catalog" id="forest-trails" aria-labelledby="chapters-title"><div class="section-heading"><div><div class="eyebrow">跟着好奇心，慢慢学</div><h2 id="chapters-title">今天，学点什么？</h2></div><p id="trail-count" role="status" aria-live="polite"></p></div><div class="catalog-search"><label class="sr-only" for="course-search">搜索知识点</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="course-search" type="search" autocomplete="off" placeholder="搜索知识点，例如：加法、单双数、时钟" value="' + esc(homeQuery) + '"><button type="button" id="clear-course-search"' + (homeQuery ? '' : ' hidden') + '>清空</button></div><div class="catalog-filters" role="group" aria-label="按知识主题筛选">' + filters.map(category => '<button type="button" data-home-filter="' + esc(category.id) + '" aria-pressed="' + (homeFilter === category.id) + '"><span class="catalog-filter-mark" aria-hidden="true">' + esc(category.mark) + '</span><span>' + esc(category.title) + '</span><span class="catalog-filter-count">' + category.count + '</span></button>').join('') + '</div><div id="catalog-results">' + catalogResultsHtml() + '</div></section>';
+  }
+  function updateCatalog() {
+    main.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeFilter === homeFilter)));
+    const selected = Catalog.select(Core.chapters, { categoryId: homeFilter, query: homeQuery });
+    main.querySelector('#trail-count').textContent = (homeQuery ? '找到 ' : '共 ') + selected.length + ' 个知识点';
+    main.querySelector('#clear-course-search').hidden = !homeQuery;
+    main.querySelector('#catalog-results').innerHTML = catalogResultsHtml();
+    main.querySelectorAll('#catalog-results [data-chapter]').forEach(button => button.onclick = () => start(button.dataset.chapter));
+    main.querySelectorAll('#catalog-results .chapter-picture').forEach(image => image.addEventListener('error', () => {
+      image.dataset.fallback = 'true';
+      image.src = legacyChapterPicture(image.closest('[data-chapter]').dataset.chapter);
+    }, { once: true }));
+    main.querySelectorAll('[data-catalog-action]').forEach(button => button.onclick = () => {
+      if (button.dataset.catalogAction === 'all') homeFilter = 'all';
+      else { homeQuery = ''; main.querySelector('#course-search').value = ''; }
+      updateCatalog();
+      main.querySelector('#course-search').focus({ preventScroll: true });
+    });
+  }
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
     const saved = readSession();
-    main.innerHTML = '<section class="hero story-hero"><div class="hero-copy"><div class="eyebrow"><span class="tiny-leaf" aria-hidden="true"></span>小松鼠的数学游乐场</div><h1>一起去森林，<br><em>发现数的秘密。</em></h1><p>数一数、摆一摆，再试一试。<br>每一条小路，都藏着一个新发现。</p><div class="hero-actions">' + (saved ? '<button class="primary-button resume-button" id="resume-button">继续刚才的' + esc(Core.getChapter(saved.chapterId).title) + ' · 第 ' + (saved.round + 1) + ' 关 <span aria-hidden="true">↗</span></button>' : '<button class="primary-button hero-start" id="hero-start"><span class="start-triangle" aria-hidden="true"></span>出发，去松果小屋</button>') + '<button class="hero-browse" id="browse-trails">看看所有小路 <span aria-hidden="true">↓</span></button></div><div class="hero-note"><span aria-hidden="true">◷</span>每次 10 个小任务 · 不限时，慢慢来</div></div><div class="hero-world"><img class="hero-landscape" src="assets/storybook/forest-world.webp" width="1536" height="1024" fetchpriority="high" alt="纸艺森林里的松果小屋、花园、野餐草地和时钟树屋"><div class="hero-world-label"><span aria-hidden="true">✦</span>9 条小路，9 种发现</div><div class="hero-companion"><span class="hero-hello">我是' + companions[companionId].name + '，一起出发吧！</span><button class="hero-companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '打招呼">' + companionStage() + '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></span></button></div></div></section>' +
-      '<section class="forest-trails" id="forest-trails" aria-labelledby="chapters-title"><div class="section-heading"><div><div class="eyebrow">跟着好奇心出发</div><h2 id="chapters-title">今天，去哪儿探索？</h2></div><p id="trail-count">9 条小路，想去哪儿都可以</p></div><div class="trail-filters" role="group" aria-label="选择探索路线"><button data-home-filter="all" aria-pressed="true">全部小路 <span>9</span></button><button data-home-filter="first" aria-pressed="false">从数一数开始</button><button data-home-filter="next" aria-pressed="false">更多新发现</button></div><div class="chapter-grid">' + Core.chapters.map((c, i) => '<button class="chapter-card" data-chapter="' + c.id + '" data-trail="' + (practiceChapters.has(c.id) ? 'next' : 'first') + '" style="--accent:' + esc(c.accent || '#63856c') + '"><span class="chapter-art-frame"><img class="chapter-picture" src="' + chapterPicture(c.id) + '" width="400" height="260" loading="lazy" decoding="async" alt=""><span class="chapter-number">' + String(i + 1).padStart(2, '0') + '</span>' + (records[c.id]?.sessions ? '<span class="visited-mark"><span aria-hidden="true">✓</span> 来过这里</span>' : '') + '</span><span class="chapter-card-copy"><span class="chapter-card-title">' + esc(c.title) + '</span><span class="chapter-card-description">' + esc(c.subtitle) + '</span><span class="chapter-meta">' + esc(c.level || '') + '</span><span class="chapter-play" aria-hidden="true"><span>去探索</span><b>↗</b></span></span></button>').join('') + '</div></section>';
+    main.innerHTML = '<section class="hero story-hero"><div class="hero-copy"><div class="eyebrow"><span class="tiny-leaf" aria-hidden="true"></span>小松鼠的数学游乐场</div><h1>一起去森林，<br><em>发现数的秘密。</em></h1><p>数一数、摆一摆，再试一试。<br>每一条小路，都藏着一个新发现。</p><div class="hero-actions">' + (saved ? '<button class="primary-button resume-button" id="resume-button">继续刚才的' + esc(Core.getChapter(saved.chapterId).title) + ' · 第 ' + (saved.round + 1) + ' 关 <span aria-hidden="true">↗</span></button>' : '<button class="primary-button hero-start" id="hero-start"><span class="start-triangle" aria-hidden="true"></span>从分合与规律开始</button>') + '<button class="hero-browse" id="browse-trails">看看所有小路 <span aria-hidden="true">↓</span></button></div><div class="hero-note"><span aria-hidden="true">◷</span>每次 10 个小任务 · 不限时，慢慢来</div></div><div class="hero-world"><img class="hero-landscape" src="assets/storybook/forest-world.webp" width="1536" height="1024" fetchpriority="high" alt="纸艺森林里的松果小屋、花园、野餐草地和时钟树屋"><div class="hero-world-label"><span aria-hidden="true">✦</span>' + Core.chapters.length + ' 个知识点，慢慢发现</div><div class="hero-companion"><span class="hero-hello">我是' + companions[companionId].name + '，一起出发吧！</span><button class="hero-companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '打招呼">' + companionStage() + '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></span></button></div></div></section>' +
+      catalogHtml();
     main.querySelector('.story-hero').insertAdjacentHTML('afterend', familyHtml());
     main.insertAdjacentHTML('beforeend', '<section class="keepsake-shelf badge-shelf"><div class="section-heading"><div><div class="eyebrow">一点发现，慢慢长大</div><h2>我的森林徽章</h2><p>完成一趟探索，把小发现带回家</p></div><button class="text-button reset-records-button" id="reset-records" title="家长操作：重置当前浏览器的通关和练习记录"><span aria-hidden="true">↺</span> 重置通关记录</button></div><div class="keepsake-items badge-collection">' + Core.chapters.map(c => '<div class="keepsake ' + (records[c.id]?.sessions ? 'earned' : '') + '" data-badge="' + c.id + '" aria-label="' + esc(badgeName(c.id)) + '：' + (records[c.id]?.sessions ? '已点亮' : '完成' + esc(c.title) + '后点亮') + '"><img class="collection-badge" src="' + badgeImage(c.id) + '" alt="' + esc(badgeName(c.id)) + '徽章"><span class="keepsake-name">' + esc(badgeName(c.id)) + '</span><span class="keepsake-status">' + (records[c.id]?.sessions ? '已点亮' : '等你来发现') + '</span></div>').join('') + '</div></section>');
     try { if (JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')?.version === 1) main.querySelector('.hero-copy').insertAdjacentHTML('beforeend', '<p class="upgrade-note">小路升级为每趟 10 个任务啦。旧版已完成的记录保留，请从新的一趟出发。</p>'); } catch (_) {}
@@ -187,19 +222,19 @@
     } else {
       document.getElementById('hero-start').onclick = () => start('bonds');
     }
-    function filterTrails(value) {
-      homeFilter = value;
-      main.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', button.dataset.homeFilter === value));
-      let visible = 0;
-      main.querySelectorAll('.chapter-card').forEach(card => { card.hidden = value !== 'all' && card.dataset.trail !== value; if (!card.hidden) visible++; });
-      main.querySelector('#trail-count').textContent = visible + ' 条小路，想去哪儿都可以';
+    main.querySelectorAll('[data-home-filter]').forEach(button => button.onclick = () => { homeFilter = button.dataset.homeFilter; updateCatalog(); });
+    const search = main.querySelector('#course-search');
+    function searchCourses(event) {
+      if (event?.isComposing || homeQuery === search.value) return;
+      homeQuery = search.value; updateCatalog();
     }
-    main.querySelectorAll('[data-home-filter]').forEach(button => button.onclick = () => filterTrails(button.dataset.homeFilter));
-    filterTrails(homeFilter);
+    search.addEventListener('input', searchCourses);
+    search.addEventListener('compositionend', searchCourses);
+    main.querySelector('#clear-course-search').onclick = () => { homeQuery = ''; search.value = ''; updateCatalog(); search.focus({ preventScroll: true }); };
+    updateCatalog();
     document.getElementById('browse-trails').onclick = () => document.getElementById('forest-trails').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     main.querySelector('.hero-landscape').addEventListener('error', event => { event.target.src = 'assets/playful/hero.svg#still'; event.target.classList.add('is-fallback'); }, { once: true });
     main.querySelectorAll('.family-member img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy.svg#still'; }, { once: true }));
-    main.querySelectorAll('[data-chapter]').forEach(b => b.addEventListener('click', () => start(b.dataset.chapter)));
     document.getElementById('reset-records').onclick = resetRecords;
     main.querySelectorAll('[data-select-companion]').forEach(button => button.onclick = () => {
       stopVoice(); companionId = button.dataset.selectCompanion;
@@ -305,13 +340,21 @@
     }
     return '<div class="answer-panel"><div class="answer-label">' + (t.answerLabel || (t.kind === 'sharing' ? '每个小伙伴分到几颗？' : t.kind === 'bonds' ? '一共要补几颗？' : t.kind === 'subtract' ? '还剩几颗？' : t.kind === 'groups' ? '再添一篮后一共有几颗？' : '现在一共有几颗？')) + '</div><div class="number-pad">' + Array.from({ length: t.maxAnswer + 1 }, (_, n) => '<button data-answer="' + n + '" class="' + (state.selected === n ? 'selected' : '') + '" aria-pressed="' + (state.selected === n) + '">' + n + '</button>').join('') + '</div>' + answerActions() + '</div>';
   }
-  function nextButtonHtml(feedback = false) { return '<button class="' + (feedback ? 'primary-button' : 'secondary-button') + '" data-next id="' + (feedback ? 'feedback-next-button' : 'next-button') + '">' + (state.round === ROUND_COUNT - 1 ? '完成这趟探索 →' : '下一题 →') + '</button>'; }
-  function answerActions() { return '<div class="answer-actions"><button class="text-button" id="hint-button">' + (state.hints ? '再看看提示' : '给我一点提示') + '</button><button class="primary-button" id="check-button" ' + (state.selected === null ? 'disabled' : '') + '>' + (currentOutcome() === 'incorrect' ? '检查订正' : '检查答案') + '</button>' + (currentOutcome() === 'incorrect' ? nextButtonHtml() : '') + '</div>'; }
+  function nextButtonHtml(feedback = false) {
+    const final = state.round === ROUND_COUNT - 1;
+    const icon = final ? '<path d="m5 12 4 4 10-10"/>' : '<path d="M4 12h16M13 5l7 7-7 7"/>';
+    return '<button type="button" class="primary-button advance-button" data-next id="' + (feedback ? 'feedback-next-button' : 'next-button') + '"' + (!feedback && state.feedback ? ' hidden' : '') + '><span class="advance-label">' + (final ? '完成本章' : '下一题') + '</span><span class="advance-icon" aria-hidden="true"><svg viewBox="0 0 24 24">' + icon + '</svg></span></button>';
+  }
+  function answerActions() { return '<div class="answer-actions"><button class="text-button" id="hint-button">' + (state.hints ? '再看看提示' : '给我一点提示') + '</button><button class="' + (currentOutcome() === 'incorrect' ? 'secondary-button' : 'primary-button') + '" id="check-button" ' + (state.selected === null ? 'disabled' : '') + '>' + (currentOutcome() === 'incorrect' ? '检查订正' : '检查答案') + '</button>' + (currentOutcome() === 'incorrect' ? nextButtonHtml() : '') + '</div>'; }
   function assessmentNote() {
     if (currentOutcome() !== 'incorrect') return '';
     return '<div class="assessment-note" role="note"><span aria-hidden="true">×</span><p><strong>本题记为错题' + (state.solved ? ' · 已订正' : '') + '</strong><small>' + (state.solved ? '这次找对了！首次作答结果仍然保留。' : '可以先订正，也可以看完解释去下一题。订正不会改掉首次记录。') + '</small></p></div>';
   }
-  function clearFeedback() { state.feedback = ''; state.feedbackSelected = null; }
+  function clearFeedback() {
+    state.feedback = ''; state.feedbackSelected = null;
+    const next = main.querySelector('.answer-actions [data-next]');
+    if (next) next.hidden = false;
+  }
   function revealFeedback() {
     const panel = main.querySelector('.answer-feedback');
     panel?.focus({ preventScroll: true });
@@ -324,7 +367,7 @@
     if (state.solved) {
       const displayAnswer = displayedAnswer(t);
       const title = currentOutcome() === 'incorrect' ? '订正好啦！' : '答对啦！';
-      return '<section class="feedback answer-feedback success" tabindex="-1" aria-label="' + title + '"><div class="celebration-scene" aria-hidden="true"><div class="celebration-rays"></div><div class="celebration-stars">' + Array.from({ length: 8 }, (_, i) => '<span style="--i:' + i + '">✦</span>').join('') + '</div><div class="celebration-mascot"><img class="buddy-celebrate" src="' + companionPicture('happy') + '" alt=""></div><span class="celebration-check">✓</span></div><div class="celebration-copy"><h2>' + title + '</h2><div class="answer-reveal"><strong>' + esc(displayAnswer) + '</strong><span>' + esc(t.unit ?? (t.kind.startsWith('clock') ? '' : '颗')) + '</span></div><p>' + esc(state.feedback) + '</p></div><div class="feedback-actions">' + nextButtonHtml() + listen + '</div></section>';
+      return '<section class="feedback answer-feedback success" tabindex="-1" aria-label="' + title + '"><div class="celebration-scene" aria-hidden="true"><div class="celebration-rays"></div><div class="celebration-stars">' + Array.from({ length: 8 }, (_, i) => '<span style="--i:' + i + '">✦</span>').join('') + '</div><div class="celebration-mascot"><img class="buddy-celebrate" src="' + companionPicture('happy') + '" alt=""></div><span class="celebration-check">✓</span></div><div class="celebration-copy"><h2>' + title + '</h2><div class="answer-reveal"><strong>' + esc(displayAnswer) + '</strong><span>' + esc(t.unit ?? (t.kind.startsWith('clock') ? '' : '颗')) + '</span></div><p>' + esc(state.feedback) + '</p></div><div class="feedback-actions">' + nextButtonHtml(true) + listen + '</div></section>';
     }
     const d = globalThis.NumberForestFeedback.describe(t, state.feedbackSelected, state);
     let visual = '';
