@@ -1,0 +1,82 @@
+/* The packing table contains only quantities from the current task model. */
+main[data-screen="home"] .chapter-card[data-chapter="remainder"] { --card-tint: #fff0d5; --card-edge: #d9ba7d; --card-ink: #816133; }
+main[data-screen="game"][data-chapter="remainder"] { --chapter-soft: #fff5df; --chapter-edge: #dfc28b; --chapter-strong: #83602d; }
+main[data-screen="game"][data-chapter="remainder"] .scene.remainder-scene { display: flex; flex-direction: column; align-items: stretch; gap: 12px; min-width: 0; padding: 14px; border: 2px solid #dcc18c; background: linear-gradient(165deg, #fffdf4, #fbefd5); box-shadow: inset 0 2px 0 #fffef9, 0 4px 0 #e8d8b6; color: #654d2c; }
+.remainder-scene *, .remainder-scene *::before, .remainder-scene *::after { box-sizing: border-box; }
+.remainder-capacity { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 13px; width: fit-content; max-width: 100%; margin-inline: auto; padding: 7px 13px; border: 1px solid #dcc18a; border-radius: 15px; background: #fffaf0; box-shadow: 0 2px 0 #e7d7b6; }
+.remainder-capacity-number { display: inline-flex; align-items: baseline; gap: 5px; color: #76562a; }
+.remainder-capacity-number small { font-size: 12px; font-weight: 700; }
+.remainder-capacity-number strong { font-size: 27px; line-height: 1; font-weight: 850; font-variant-numeric: tabular-nums; }
+.remainder-capacity-slots { display: inline-flex; align-items: center; gap: 4px; padding: 4px 7px; border: 2px solid #c49a57; border-radius: 7px 7px 11px 11px; background: #f2dab0; box-shadow: inset 0 2px 0 #fff1d3; }
+.remainder-capacity-slots i { display: block; width: 15px; height: 18px; border: 1px dashed #a98751; border-radius: 50% 50% 46% 46%; background: #fff8e6; }
+.remainder-capacity-copy { color: #85734c; font-size: 11px; font-weight: 650; }
+.remainder-stage-copy { text-align: center; }
+.remainder-stage-copy h3 { margin: 0 0 2px; font-size: 15px; line-height: 1.5; color: #72572f; }
+.remainder-stage-copy p { max-width: 40em; margin: 0 auto; font-size: 12px; line-height: 1.65; color: #89744f; }
+.remainder-workbench { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: stretch; gap: 12px; min-width: 0; }
+.remainder-packed-tray, .remainder-loose-tray { min-width: 0; padding: 10px; border: 1px solid #d8c99f; border-radius: 15px; background: #fcfaec; box-shadow: 0 3px 0 #e4d9bc; }
+.remainder-loose-tray { border-style: dashed; border-width: 2px; border-color: #d4b376; background: #fff5d9; }
+.remainder-loose-tray.is-remainder { border-color: #bd8c4e; background: #ffe7bd; }
+.remainder-tray-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 8px; min-height: 23px; margin-bottom: 9px; }
+.remainder-tray-heading h3 { margin: 0; color: #836a43; font-size: 11px; line-height: 1.5; font-weight: 750; }
+.remainder-count-tag { display: inline-flex; align-items: center; min-height: 23px; padding: 1px 7px; border: 1px solid #dac390; border-radius: 7px; background: #fffdf3; color: #765424; font-size: 13px; line-height: 1.5; font-weight: 800; font-variant-numeric: tabular-nums; }
+.remainder-bags { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 9px; min-height: 88px; }
+.remainder-bag { position: relative; display: flex; flex-direction: column; align-items: stretch; min-width: 0; padding: 5px 5px 7px; border: 2px solid #b99457; border-radius: 9px 9px 17px 17px; background: linear-gradient(#e9c88d, #f5dfb4 24%, #efd2a0); box-shadow: inset 0 2px 0 #fff1d0, 0 3px 0 #d7ba85; }
+.remainder-bag-label { display: block; margin-bottom: 3px; color: #85673c; text-align: center; font-size: 10px; line-height: 1.4; font-weight: 750; }
+.remainder-bag-fruit { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-content: center; gap: 3px; min-height: 41px; }
+.remainder-bag-seal { position: absolute; right: -4px; bottom: -5px; padding: 1px 5px; border: 1px solid #98b580; border-radius: 6px; background: #f0f5df; color: #63814d; font-size: 8px; line-height: 1.7; font-weight: 800; transform: rotate(-6deg); }
+.remainder-scene .acorn.remainder-object { flex: 0 0 27px; width: 27px; height: 32px; max-width: none; animation: none !important; }
+.remainder-bag .acorn.remainder-object { flex-basis: 22px; width: 22px; height: 27px; }
+.remainder-loose-fruit { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 5px; min-height: 88px; padding: 5px 3px; }
+.remainder-new-fruit { position: relative; display: inline-flex; align-items: center; justify-content: center; padding: 17px 5px 4px; border: 2px dashed #b18137; border-radius: 12px; background: #ffedbc; }
+.remainder-new-fruit small { position: absolute; top: 0; left: 0; right: 0; color: #8e6829; font-size: 9px; line-height: 1.5; font-weight: 800; text-align: center; }
+.remainder-tray-note { margin: 7px 0 0; color: #917044; text-align: center; font-size: 11px; line-height: 1.55; font-weight: 650; }
+.remainder-no-bags { display: flex; flex-direction: column; align-items: center; justify-content: center; grid-column: 1 / -1; gap: 7px; min-height: 88px; color: #a5946f; font-size: 11px; text-align: center; }
+.remainder-empty-bag { position: relative; display: block; width: 43px; height: 39px; border: 2px dashed #d0bc90; border-radius: 6px 6px 13px 13px; background: #f3edd8; }
+.remainder-empty-bag::before { content: ""; position: absolute; left: 3px; right: 3px; top: 5px; border-top: 2px solid #ddcfad; }
+.remainder-zero { display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 1px; padding: 4px; color: #8f784b; }
+.remainder-zero b { font-size: 33px; line-height: 1.2; font-weight: 850; }
+.remainder-zero span { font-size: 11px; line-height: 1.5; }
+.remainder-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 9px; min-height: 45px; }
+.remainder-button { min-height: 45px; padding: 9px 16px; border: 2px solid #d0b477; border-radius: 13px; font: inherit; font-size: 13px; line-height: 1.4; font-weight: 750; cursor: pointer; touch-action: manipulation; }
+.remainder-button-primary { color: #654619; background: #f7cc7b; border-color: #d4a85b; box-shadow: 0 3px 0 #c59b52, inset 0 1px 0 #fff0c2; }
+.remainder-button-primary > span { margin-left: 5px; font-size: 17px; }
+.remainder-button-quiet { color: #8c7850; background: #fffaf0; border-color: #dfd0ad; box-shadow: 0 2px 0 #e4d6b7; }
+.remainder-button:hover { filter: brightness(1.025); }
+.remainder-button:active { transform: translateY(1px); }
+.remainder-button:focus-visible { outline: 3px solid #597d58; outline-offset: 3px; }
+.remainder-discovery { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px 13px; padding: 10px 9px 0; border-top: 1px dashed #d7bf8e; text-align: center; }
+.remainder-discovery > span { color: #8c7549; font-size: 10px; line-height: 1.5; }
+.remainder-discovery strong { color: #825c25; font-size: 21px; line-height: 1.5; font-weight: 850; font-variant-numeric: tabular-nums; }
+.remainder-discovery small { flex-basis: 100%; color: #947e53; font-size: 11px; line-height: 1.5; }
+.remainder-discovery.is-checked strong { color: #507847; }
+.remainder-rule-prompt { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 430px; margin: 5px auto; padding: 12px; border: 1px dashed #d7bc81; border-radius: 16px; background: #fff8e4; }
+.remainder-rule-symbol { display: grid; flex: 0 0 48px; place-items: center; width: 48px; height: 57px; border: 2px solid #debc71; border-radius: 13px; background: #ffe2a4; color: #9c722e; font-size: 34px; line-height: 1; font-weight: 850; transform: rotate(-6deg); }
+.remainder-rule-prompt h3 { margin: 0 0 4px; color: #836332; font-size: 16px; line-height: 1.5; }
+.remainder-rule-prompt p { margin: 0; color: #917b52; font-size: 12px; line-height: 1.7; }
+@media (prefers-reduced-motion: no-preference) {
+  .remainder-bag.remainder-just-packed { animation: remainder-bag-arrive 340ms cubic-bezier(.2,.7,.3,1) both; }
+}
+@keyframes remainder-bag-arrive { 0% { transform: translate(7px, -8px) rotate(5deg) scale(.92); } 65% { transform: translate(0, 1px) rotate(-2deg) scale(1.025); } 100% { transform: none; } }
+@media (max-width: 600px) {
+  main[data-screen="game"][data-chapter="remainder"] .scene.remainder-scene { gap: 10px; padding: 12px 9px; }
+  .remainder-workbench { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .remainder-capacity { gap: 6px 9px; padding: 6px 10px; }
+  .remainder-capacity-copy { flex-basis: 100%; text-align: center; }
+  .remainder-packed-tray, .remainder-loose-tray { padding: 9px; }
+  .remainder-bags { grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); }
+  .remainder-no-bags, .remainder-loose-fruit { min-height: 65px; }
+  .remainder-button { padding-inline: 13px; }
+  .remainder-discovery strong { font-size: 20px; }
+}
+@media (min-width: 801px) and (max-height: 850px) {
+  main[data-screen="game"][data-chapter="remainder"] .scene.remainder-scene { gap: 9px; padding: 11px 12px; }
+  .remainder-stage-copy p { font-size: 11px; }
+  .remainder-capacity { padding-block: 5px; }
+  .remainder-tray-heading { margin-bottom: 5px; }
+  .remainder-no-bags, .remainder-loose-fruit { min-height: 74px; }
+  .remainder-bags { min-height: 74px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .remainder-scene *, .remainder-scene *::before, .remainder-scene *::after { animation: none !important; transition: none !important; }
+}

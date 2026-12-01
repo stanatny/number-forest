@@ -1,6 +1,6 @@
 # 课程绘本封面
 
-当前九章使用同一套栗栗、松松学习情境插画，由内置 GPT image_gen 分别生成。参考当前角色和森林主场景，保留人物身份、服装与暖色纸艺绘本质感。封面介绍知识主题；实际题目中的数量、算式与钟针仍由程序绘制。
+当前十章使用同一套栗栗、松松学习情境插画，由内置 GPT image_gen 分别生成。参考当前角色和森林主场景，保留人物身份、服装与暖色纸艺绘本质感。封面介绍知识主题；实际题目中的数量、算式与钟针仍由程序绘制。
 
 | 知识章节 | 当前文件 | 大小 |
 | --- | --- | --- |
@@ -8,17 +8,18 @@
 | 20以内加减法 | [arithmetic-b7e73dfaca62.webp](illustrated/arithmetic-b7e73dfaca62.webp) | 258 KB |
 | 乘法与分组 | [groups-c1f33bebbfef.webp](illustrated/groups-c1f33bebbfef.webp) | 264 KB |
 | 除法与平均分 | [sharing-e7fa1760c748.webp](illustrated/sharing-e7fa1760c748.webp) | 298 KB |
+| 除法与余数 | [remainder-ee3742224679.webp](illustrated/remainder-ee3742224679.webp) | 314 KB |
 | 认识时钟与时间 | [clock-1dc04015b78e.webp](illustrated/clock-1dc04015b78e.webp) | 230 KB |
 | 认识小数 | [decimal-3ac48b2e977c.webp](illustrated/decimal-3ac48b2e977c.webp) | 218 KB |
 | 认识负数 | [negative-b8d3be501e9a.webp](illustrated/negative-b8d3be501e9a.webp) | 259 KB |
 | 负数加减法 | [negative-operations-b91a462959e2.webp](illustrated/negative-operations-b91a462959e2.webp) | 257 KB |
 | 奇偶数与密码 | [parity-2891a1563381.webp](illustrated/parity-2891a1563381.webp) | 304 KB |
 
-九张 WebP 合计约 2.23 MiB，保持原图 1536×1024，网页按课程卡片比例裁切显示。格式转换使用 FFmpeg libwebp，quality85、compression_level6；没有脚本重绘或缩放原画。
+十张 WebP 合计约 2.54 MiB，保持原图 1536×1024，网页按课程卡片比例裁切显示。格式转换使用 FFmpeg libwebp，quality85、compression_level6；没有脚本重绘或缩放原画。
 
 `manifest.js` 提供课程 ID 到当前插画路径的映射，文件名包含内容 SHA 前缀。新封面和映射纳入静态缓存；图片加载失败时可使用旧 SVG 场景回退。原 SVG、角色素材与题目绘图保留。
 
-完整提示词、参考图哈希和来源见 [生成记录](GENERATION-V0120.md) 与 [机器可读回执](illustrated/generation.json)。内置工具没有公开可核实的模型版本，因此不推测模型名称或修订。原始 PNG 与带实际工具路径的记录保留在项目忽略目录 `.local/lesson-navigation/art/`。
+完整提示词、参考图哈希和来源见 [前九章生成记录](GENERATION-V0120.md)、[余数章生成记录](GENERATION-V0130.md) 与 [机器可读回执](illustrated/generation.json)。内置工具没有公开可核实的模型版本，因此不推测模型名称或修订。原始 PNG 与带实际工具路径的记录保留在项目忽略目录 `.local/lesson-navigation/art/` 与 `.local/remainder/art/`。
 
 ## 后续新增封面的固定规则
 

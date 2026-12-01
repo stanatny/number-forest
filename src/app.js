@@ -8,12 +8,12 @@
   const SESSION_KEY = 'number-forest-session-v1';
   const RESET_KEY = 'number-forest-reset-v1';
   const ROUND_COUNT = 10;
-  const badges = { bonds: '松果小屋', arithmetic: '丰收果篮', groups: '阳光花园', sharing: '分享之星', clock: '滴答时光', decimal: '十分花朵', negative: '零点雪峰', parity: '森林密钥', 'negative-operations': '雪地加减' };
-  const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations']);
+  const badges = { bonds: '松果小屋', arithmetic: '丰收果篮', groups: '阳光花园', sharing: '分享之星', remainder: '余数小发现', clock: '滴答时光', decimal: '十分花朵', negative: '零点雪峰', parity: '森林密钥', 'negative-operations': '雪地加减' };
+  const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations', 'remainder']);
   function badgeName(id) { return badges[id] || '森林发现'; }
   function legacyChapterPicture(id) { return badges[id] ? 'assets/chapters/' + id + '.svg' : 'assets/playful/hero.svg'; }
   function chapterPicture(id) { return globalThis.NumberForestChapterArt?.sources[id] || legacyChapterPicture(id); }
-  function badgeImage(id) { return globalThis.NumberForestBadgeArt?.sources[id] || (practiceChapters.has(id) ? 'assets/badges/' + id + '.png' : badges[id] || id === 'reverse' ? 'assets/badges/' + id + '.svg' : 'assets/acorn.svg'); }
+  function badgeImage(id) { return globalThis.NumberForestBadgeArt?.sources[id] || (practiceChapters.has(id) && id !== 'remainder' ? 'assets/badges/' + id + '.png' : badges[id] || id === 'reverse' ? 'assets/badges/' + id + '.svg' : 'assets/acorn.svg'); }
   const state = { screen: 'home', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
   function currentOutcome() { return state.outcomes[state.round] || null; }
   let storageAvailable = true;
@@ -106,7 +106,7 @@
   }
   function speakQuestion(task) { speakParts(questionParts(task)); }
   function characterText(id) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[companionId] : companionId === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
-  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.12.0'; }
+  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.13.0'; }
   function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
   function speakFeedback() { speak(feedbackSpeech()); }
   function companionStage(mood = 'idle') {
@@ -123,7 +123,7 @@
     updateSpeechLabels();
   }
   function familyHtml() {
-    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.12.0" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.12.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.12.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
+    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.13.0" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.13.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.13.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
   }
   function canReadTask(task) { return !!globalThis.NumberForestSpeech?.hasParts(questionParts(task), { character: companionId }); }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
@@ -571,9 +571,9 @@
     document.getElementById('code-delete').onclick = () => setDraft(state.codeDraft.slice(0, -1));
   }
   function viewContext() {
-    return { task: state.task, solved: state.solved, hinted: state.hints, local: state.custom,
+    return { task: state.task, solved: state.solved, checked: !!currentOutcome(), hinted: state.hints, local: state.custom,
       escape: esc, acorns, update(patch) { Object.assign(state.custom, patch); renderGame(); },
-      explain(patch) { state.hints = true; Object.assign(state.custom, patch); renderGame(); announce('一步一步看看，这些卡代表的数怎么变。'); },
+      explain(patch) { state.hints = true; Object.assign(state.custom, patch); renderGame(); announce(state.task.kind.startsWith('remainder-') ? '一袋一袋装好，再看看剩下的松果。' : '一步一步看看，这些卡代表的数怎么变。'); },
       announce };
   }
   function advanceTask() {
@@ -666,7 +666,7 @@
     });
   }
   function offlineIdea(id) {
-    return ({ bonds: '拿出 7 块积木，藏起一部分。看看外面的，猜猜里面有多少。', arithmetic: '用餐时摆好几只勺子，再拿走两只，一起想想还剩几只。', groups: '摆 3 排积木，每排 3 块。再添一排，多了几块？总共呢？', sharing: '把 6 块积木平均分给 3 个玩偶，再把它们合起来。', clock: '找一面家里的钟，看看现在的时针在两个数字之间的哪里。', decimal: '画一条分成 10 格的纸带，涂几格，再说说涂了零点几。', negative: '在纸上标出 0，左右各走几步，给每一个位置写上数。', parity: '摆两排纽扣，先看看能不能配成对。再给家人出一道逐位变数字的密码。', 'negative-operations': '用两种颜色的纸片写 +1 和 −1，一正一负配成零对，再试试添入或拿走负卡。' })[id] || '找一些身边的物品，把今天发现的数量关系再摆一遍。';
+    return ({ remainder: '拿出一些积木，每盒放三块。装满几盒以后，还剩几块？试着再添一块，看看能不能再装满一盒。', bonds: '拿出 7 块积木，藏起一部分。看看外面的，猜猜里面有多少。', arithmetic: '用餐时摆好几只勺子，再拿走两只，一起想想还剩几只。', groups: '摆 3 排积木，每排 3 块。再添一排，多了几块？总共呢？', sharing: '把 6 块积木平均分给 3 个玩偶，再把它们合起来。', clock: '找一面家里的钟，看看现在的时针在两个数字之间的哪里。', decimal: '画一条分成 10 格的纸带，涂几格，再说说涂了零点几。', negative: '在纸上标出 0，左右各走几步，给每一个位置写上数。', parity: '摆两排纽扣，先看看能不能配成对。再给家人出一道逐位变数字的密码。', 'negative-operations': '用两种颜色的纸片写 +1 和 −1，一正一负配成零对，再试试添入或拿走负卡。' })[id] || '找一些身边的物品，把今天发现的数量关系再摆一遍。';
   }
   function parent() {
     globalThis.NumberForestStoryInteractions?.stop();

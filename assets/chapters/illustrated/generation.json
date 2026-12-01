@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "purpose": "Nine decorative learning-topic covers, separate from program-rendered exercise quantities.",
-  "manifestSha256": "ad47365c0e936f3de59ae130d8bb7bbfbe59e1e2fbfc06ae689d98f89f49b1d2",
+  "manifestSha256": "17c89db786e04e3a6bbbc7c869131ffd542aaf92a92a81226e24b4a216b5e1ca",
   "mode": "built-in image_gen, one call per asset",
   "sourceRetention": "Full generated PNGs and original device-path receipts retained in ignored project-local art staging.",
   "artwork": {
@@ -391,6 +391,47 @@
         "text": "none",
         "status": "selected; no correction needed"
       }
+    },
+    "remainder": {
+      "file": "assets/chapters/illustrated/remainder-ee3742224679.webp",
+      "sha256": "ee3742224679e481f4a6d332bedc3c99ea65a16efb1e6b53f812cdfe54a4ebef",
+      "bytes": 321726,
+      "width": 1536,
+      "height": 1024,
+      "sourcePngSha256": "47c38869d0a345265121928a928f9994faf0f450938f4727de0930f5b100441a",
+      "tool": "built-in image_gen",
+      "modelVersion": "not exposed by tool",
+      "actualPromptSha256": "c70a47baabbfb0b9ed5f05e642bb109946de87b0597066aafad08ee327174068",
+      "sourceReceiptSha256": "d8f312019acb28ee9c4bfb76f8777f924b807c430bc5de43c11c082b54398ab5",
+      "references": [
+        {
+          "path": "assets/companion/lili-idle.webp",
+          "sha256": "406a0e511296a2b8c2cc58dfc780ccdfc4b3e9603bee78666947e69ad8b93b82"
+        },
+        {
+          "path": "assets/companion/songsong-idle.webp",
+          "sha256": "322a2ffd38ae37438f1ebebfae0a6367b36366cde4c3f535b8ed520087ef2bde"
+        },
+        {
+          "path": "assets/chapters/illustrated/sharing-e7fa1760c748.webp",
+          "sha256": "e7fa1760c74811b315c54e9b09353b7e2f88fb901e1065347016116c6f02191f"
+        }
+      ],
+      "prompt": "Use case: illustration-story.\nAsset type: finished landscape course-cover illustration for the \"division with remainders\" chapter of an original Chinese preschool mathematics game.\nGenerate a new single wide 3:2 image, edge-to-edge painted background, no border, no panels, no caption or lettering, no logo, no watermark. These are style and character references, NOT edit targets. Reference1 is our original squirrel girl Lili: orange fur, cream heart-shaped face, large green leaf hairclip, coral dress, green scarf and explorer satchel. Reference2 is our original squirrel boy Songsong: broad round child face, orange fur, cream face, backwards blue cap, short blue overalls and red/yellow neckerchief. Reference3 is the accepted finished course-cover style, not a composition to copy.\nMatch both original squirrel children's faces, fur colors, clothing and accessories closely. They are lively curious five-to-six-year-old cartoon companions, with expressive engaged eyes, natural paws and a cheerful cooperative personality.\nScene: Lili and Songsong at a low wooden forest sorting table in warm leafy sunlight, discovering what is left over after packing equal groups. On the central foreground table are TWO open shallow little woven baskets, each visibly containing EXACTLY THREE large matching acorns, and EXACTLY TWO additional matching acorns left outside on a small open green leaf mat. Total eight acorns across this learning arrangement, not in the squirrels' paws. The two baskets must be the same size; each basket's three acorns are individually visible and easy to distinguish, arranged without overlap. Lili points with a natural paw to the two leftover acorns and looks curious; Songsong gestures toward the two packed baskets with an excited understanding expression. Clearly separate the small leftover leaf mat from the baskets so it reads \"not enough to fill another same basket.\" Do not add other loose nuts, counting objects, printed numbers, equations, labels or mathematical symbols.\nVisual direction: refined warm children's picture-book illustration, soft dimensional paper-and-clay forms, delicate illustrated fur and paper grain, rounded tactile props, gentle contact shadows, warm natural light, clean readable silhouettes. Harmonize sage green, warm cream, coral, honey-yellow and soft teal. Match the richness, material and style of reference3, while depicting a new distinct learning activity. A simple atmospheric forest workbench corner, gentle flowers in the far background; main action is the learning activity rather than distant buildings.\nKeep both faces, basket grouping and leftover mat inside the central80% and within safe vertical crop, legible at400x260CSS pixels. Avoid heavy gloss, neon, photorealism, plastic toy product photography, dense scenery, extra characters or species, extra limbs, malformed hands, tiny UI details, or text anywhere. This cover introduces the topic; active problem quantities are separately rendered in code.",
+      "encoding": {
+        "format": "WebP",
+        "quality": 85,
+        "compressionLevel": 6,
+        "resize": false,
+        "creativeScriptEditing": false,
+        "ffmpegVersion": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers"
+      },
+      "inspection": [
+        "Original Lili/Songsong identities, clothing and accessories preserved.",
+        "Two matching baskets each contain three distinct acorns; two acorns remain on the separate leaf mat, total eight.",
+        "Faces, natural paws and central packing activity are clear; no text, digits or extra counting objects.",
+        "Root inspected the generated original; technical WebP conversion preserves dimensions and complete composition."
+      ]
     }
   }
 }

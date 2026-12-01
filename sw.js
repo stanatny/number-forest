@@ -1,7 +1,7 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.12.0';
+const VERSION = '0.13.0';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -12,13 +12,13 @@ const CACHES = Object.freeze({
 const SHELL = [
   'index.html',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
-  'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
+  'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
   'src/story-interactions.js', 'src/companion.js', 'assets/companion/manifest.js', 'assets/companion/voice/manifest.js', 'src/cache.js', 'src/app.js',
   'src/chapters/decimal.js', 'src/chapters/negative.js', 'src/chapters/parity.js',
-  'src/chapters/negative-operations.js', 'src/negative-operation-view.js',
-  'assets/voice/manifest.js', 'assets/narration/voice/manifest.js'
+  'src/chapters/negative-operations.js', 'src/negative-operation-view.js', 'src/chapters/remainder.js', 'src/remainder-view.js',
+  'assets/voice/manifest.js', 'assets/narration/voice/manifest.js', 'assets/remainder/voice/manifest.js'
 ];
 const ART = [
   'assets/companion/songsong-idle.webp', 'assets/companion/songsong-thinking.webp',
@@ -36,7 +36,9 @@ const ART = [
   'assets/chapters/illustrated/decimal-3ac48b2e977c.webp',
   'assets/chapters/illustrated/negative-b8d3be501e9a.webp',
   'assets/chapters/illustrated/negative-operations-b91a462959e2.webp',
+  'assets/chapters/illustrated/remainder-ee3742224679.webp',
   'assets/chapters/illustrated/parity-2891a1563381.webp',
+  'assets/chapters/remainder.svg',
   'assets/chapters/bonds.svg',
   'assets/chapters/arithmetic.svg',
   'assets/chapters/groups.svg',
@@ -49,7 +51,7 @@ const ART = [
   'assets/acorn.svg', 'assets/forest.svg', 'assets/forest-glade.svg',
   'assets/badges/bonds.svg', 'assets/badges/arithmetic.svg',
   'assets/badges/groups.svg', 'assets/badges/sharing.svg',
-  'assets/badges/clock.svg', 'assets/badges/reverse.svg',
+  'assets/badges/clock.svg', 'assets/badges/reverse.svg', 'assets/badges/remainder.svg',
   'assets/badges/decimal.png', 'assets/badges/negative.png', 'assets/badges/parity.png',
   'assets/badges/negative-operations.png',
   'assets/playful/hero.svg', 'assets/playful/bonds.svg',
@@ -78,10 +80,10 @@ function kindOf(url) {
   if (path === null) return null;
   if (path === '' || path === 'index.html') return 'document';
   if (path === 'version.json') return 'version';
-  if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js') return 'manifest';
+  if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js' || path === 'assets/remainder/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (ART_SET.has(path)) return 'art';
-  if (/^assets\/(?:voice|companion\/voice|narration\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
+  if (/^assets\/(?:voice|companion\/voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
   return null;
 }
 

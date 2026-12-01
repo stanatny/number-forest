@@ -14,6 +14,8 @@
     if (narration) return { url: narration, channel: 'narration' };
     var supplement = (root.NumberForestNarrationClips || {})[normalized];
     if (supplement) return { url: supplement, channel: 'narration' };
+    var remainder = (root.NumberForestRemainderVoiceClips || {})[normalized];
+    if (remainder) return { url: remainder, channel: 'narration' };
     var maps = root.NumberForestCharacterVoiceById;
     var selected = options && options.character;
     var legacy = root.NumberForestCharacterVoiceClips || {};
