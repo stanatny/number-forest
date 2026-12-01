@@ -1,7 +1,7 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.9.2';
+const VERSION = '0.10.0';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -12,15 +12,25 @@ const CACHES = Object.freeze({
 const SHELL = [
   'index.html',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
-  'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
+  'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css',
   'src/core.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js',
-  'src/home-motion.js', 'src/cache.js', 'src/app.js',
+  'src/story-interactions.js', 'src/home-motion.js', 'src/cache.js', 'src/app.js',
   'src/chapters/decimal.js', 'src/chapters/negative.js', 'src/chapters/parity.js',
   'src/chapters/negative-operations.js', 'src/negative-operation-view.js',
   'assets/voice/manifest.js'
 ];
 const ART = [
+  'assets/storybook/forest-world.webp',
+  'assets/chapters/bonds.svg',
+  'assets/chapters/arithmetic.svg',
+  'assets/chapters/groups.svg',
+  'assets/chapters/sharing.svg',
+  'assets/chapters/clock.svg',
+  'assets/chapters/decimal.svg',
+  'assets/chapters/negative.svg',
+  'assets/chapters/negative-operations.svg',
+  'assets/chapters/parity.svg',
   'assets/acorn.svg', 'assets/forest.svg', 'assets/forest-glade.svg',
   'assets/badges/bonds.svg', 'assets/badges/arithmetic.svg',
   'assets/badges/groups.svg', 'assets/badges/sharing.svg',
@@ -31,7 +41,9 @@ const ART = [
   'assets/playful/arithmetic.svg', 'assets/playful/groups.svg',
   'assets/playful/sharing.svg', 'assets/playful/clock.svg',
   'assets/playful/buddy.svg', 'assets/playful/buddy-happy.svg',
-  'assets/playful/buddy-thinking.svg'
+  'assets/playful/buddy-thinking.svg',
+  'assets/playful/friend-fox.svg', 'assets/playful/friend-rabbit.svg',
+  'assets/playful/friend-bear.svg', 'assets/playful/friend-hedgehog.svg'
 ];
 const INDEX = new URL('index.html', SCOPE).href;
 const SHELL_SET = new Set(SHELL);
