@@ -323,10 +323,13 @@ main[data-screen="game"] .formula-more summary { min-height: 44px; }
 .family-heading h2 { margin-top: 8px; color: #36573e; font-size: 21px; line-height: 1.5; }
 .family-heading p { margin-top: 7px; color: #6c785c; font-size: 11px; line-height: 1.8; }
 .family-members { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 10px; }
-.family-member { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; padding: 5px 6px 11px; border: 1px solid transparent; border-radius: 20px; color: #4e603e; background: #fffaf0; text-align: center; }
+.family-member { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-width: 0; padding: 5px 6px 11px; border: 1px solid transparent; border-radius: 20px; color: #4e603e; background: #fffaf0; text-align: center; }
 button.family-member { cursor: pointer; box-shadow: 0 3px 0 #dddcc1; }
 button.family-member[aria-pressed="true"] { border: 2px solid #608452; background: #edf3de; box-shadow: 0 3px 0 #b4c49b; }
-.family-member img { display: block; width: 100px; height: 100px; object-fit: contain; }
+.family-portrait { display: flex; width: 100%; height: 144px; align-items: flex-end; justify-content: center; }
+.family-member img { display: block; width: 108px; height: 108px; object-fit: contain; }
+.family-mama img { width: 135px; height: 135px; transform: translateY(2px); }
+.family-papa img { width: 144px; height: 144px; transform: translateY(3px); }
 .family-member strong { display: block; font-size: 14px; }
 .family-member small { display: block; margin-top: 3px; color: #768364; font-size: 10px; }
 .family-selection { display: block; margin-top: 8px; color: #58703d; font-size: 11px; font-weight: 700; }
@@ -352,7 +355,10 @@ main[data-screen="game"] .feedback-heading img { object-fit: contain; }
   .family-panel { grid-template-columns: minmax(0,1fr); gap: 12px; padding: 16px; }
   .family-heading h2 { display: inline; margin-left: 10px; font-size: 19px; }
   .family-heading p { display: none; }
-  .family-member img { width: 88px; height: 88px; }
+  .family-portrait { height: 130px; }
+  .family-child img { width: 94px; height: 94px; }
+  .family-mama img { width: 121px; height: 121px; }
+  .family-papa img { width: 130px; height: 130px; }
   .hero-companion { width: 172px; left: -12px; }
   .hero-hello { left: 15px; font-size: 10px; }
   .hero-companion-talk .companion-talk { font-size: 11px; margin-left: 12px; padding-inline: 10px; }
