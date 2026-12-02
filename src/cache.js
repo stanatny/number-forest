@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.15';
+  const version = '0.14.0-preview.16';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -63,9 +63,9 @@
       !document.querySelector('dialog[open], #park-tools[open]');
   }
 
-  async function checkRelease() {
+  async function checkRelease(returnedToOverview) {
     if (!/^https?:$/.test(location.protocol) || !navigator.onLine || !atOverview() ||
-        probe || navigating || performance.now() - lastProbe < 2000) return;
+        probe || navigating || (returnedToOverview !== true && performance.now() - lastProbe < 2000)) return;
     lastProbe = performance.now();
     probe = new AbortController();
     const timeout = setTimeout(() => probe.abort(), 15000);

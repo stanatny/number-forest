@@ -54,12 +54,12 @@ test('a release arriving after a child starts a lesson or opens a profile dialog
     Object.assign(p.ui, activity);
     p.reply(next);
     await result;
-    p.advance(5000);
+    p.advance(500);
     await p.check();
     assert.equal(p.probes.length, 1);
     assert.equal(p.moves.length, 0);
     Object.assign(p.ui, {overview:true, dialog:false});
-    const home = p.check();
+    const home = p.check(true);
     p.reply(next);
     await home;
     assert.equal(p.moves.length, 1);
