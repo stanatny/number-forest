@@ -10,6 +10,59 @@
       '<div class="atlas-scenery">' + scene + companion + '</div></section>';
   }
 
+  function pickLabel(name, selected, english) {
+    if (selected) return english ? '✓ My buddy' : '✓ 正在陪我';
+    return english ? 'Choose ' + name : '选' + name + '陪我';
+  }
+
+  function buddyCards(buddies, selectedId, english) {
+    const cards = buddies.map(buddy => {
+      const {id, name, about, prop, fallback} = buddy;
+      const selected = id === selectedId;
+      const hearLabel = english ? 'Hear ' + name + ' say hello' : '听' + name + '自我介绍';
+      const chooseLabel = english ? 'Choose ' + name + ' as your buddy' : '选' + name + '做学习伙伴';
+      return '<article class="atlas-buddy" data-buddy="' + escape(id) + '" data-chosen="' + selected + '">' +
+        '<button type="button" class="atlas-buddy-portrait" data-buddy-action="voice" aria-label="' + escape(hearLabel) + '" aria-pressed="false">' +
+        '<img src="assets/companions-gallery/' + escape(id) + '.webp" data-fallback-src="' + escape(fallback) + '" alt="">' +
+        '<span class="atlas-hear-label"><i aria-hidden="true"></i><span>' + (english ? 'Hear my voice' : '听介绍') + '</span></span></button>' +
+        '<div class="atlas-buddy-copy"><h3>' + escape(name) + '</h3><b>' + escape(about) + '</b><p>' + escape(prop) + '</p>' +
+        '<button type="button" class="atlas-buddy-pick" data-buddy-action="pick" aria-pressed="' + selected + '" aria-label="' +
+        escape(chooseLabel) + '">' + escape(pickLabel(name, selected, english)) + '</button></div></article>';
+    }).join('');
+    return '<div class="atlas-roster">' + cards + '</div>';
+  }
+
+  function buddyShelf(cards, english) {
+    return '<section class="atlas-crew" aria-labelledby="atlas-roster-title"><h2 id="atlas-roster-title">' +
+      (english ? 'Choose your buddy' : '选一个学习伙伴') + '</h2>' + cards + '</section>';
+  }
+
+  function selectBuddy(scope, id, english) {
+    for (const card of scope.querySelectorAll('.atlas-buddy')) {
+      const chosen = card.dataset.buddy === id;
+      card.dataset.chosen = String(chosen);
+      const pick = card.querySelector('[data-buddy-action="pick"]');
+      pick.setAttribute('aria-pressed', String(chosen));
+      pick.textContent = pickLabel(card.querySelector('h3').textContent, chosen, english);
+    }
+  }
+
+  function showBuddyVoice(scope, id, status, english) {
+    for (const card of scope.querySelectorAll('.atlas-buddy')) {
+      const button = card.querySelector('[data-buddy-action="voice"]');
+      const active = card.dataset.buddy === id && (status === 'loading' || status === 'playing');
+      const name = card.querySelector('h3').textContent;
+      button.setAttribute('aria-pressed', String(active));
+      button.setAttribute('aria-label', english
+        ? (active ? 'Stop ' : 'Hear ') + name + '’s greeting'
+        : (active ? '停止' : '听') + name + '自我介绍');
+      let label = english ? 'Hear my voice' : '听介绍';
+      if (active && status === 'loading') label = english ? 'Loading…' : '准备中';
+      if (active && status === 'playing') label = english ? 'Speaking' : '在说话';
+      button.querySelector('.atlas-hear-label span').textContent = label;
+    }
+  }
+
   function course({classes, attributes, art, title, description, detail, status = ''}) {
     return '<button type="button" class="atlas-course ' + classes + '" ' + attributes + '>' +
       '<span class="atlas-course-art">' + art + (status ? '<span class="atlas-course-status">' + escape(status) + '</span>' : '') + '</span>' +
@@ -26,5 +79,5 @@
         stateNames[outcome || 'empty'] + '">' + (outcome === 'correct' ? '✓' : outcome === 'incorrect' ? '×' : i + 1) + '</span>').join('') + '</div>';
   }
 
-  window.ParkAtlas = {hero, course, progress};
+  window.ParkAtlas = {hero, course, progress, buddyCards, buddyShelf, selectBuddy, showBuddyVoice};
 })();

@@ -150,3 +150,15 @@ test('registry rejects invalid or reserved identities and handles prototype-like
   assert.equal(catalog.categories([chapter])[0].id, '__proto__');
   for (const input of [null, {}, [null], [{}], Array(1)]) assert.throws(() => catalog.select(input), /array of chapter metadata/);
 });
+
+test('park directories find a whole topic or intersect it with a course keyword', () => {
+  assert.deepEqual(ids(Catalog.select(Core.chapters, {query:'数与数量 负数'})), ['negative']);
+  const {coursesById} = require('../src/language-lessons.js');
+  const courses = [...coursesById.values()];
+  const english = courses.filter(course => course.subjectId === 'english');
+  const chinese = courses.filter(course => course.subjectId === 'chinese');
+  assert.deepEqual(ids(Catalog.select(english, {query:'ｆｉｒｓｔ ＢＯＡＴ'})), ['harbor-first-words']);
+  assert.deepEqual(ids(Catalog.select(english, {query:'lowercase matching'})), ['alphabet-a-d']);
+  assert.deepEqual(ids(Catalog.select(chinese, {query:'词语 组词'})), ['hanzi-living-words']);
+  assert.deepEqual(ids(Catalog.select(chinese, {query:'排序 种子'})), ['hanzi-seed-story']);
+});

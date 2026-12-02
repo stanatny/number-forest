@@ -36,9 +36,12 @@
   let records = {};
   let timerStarted = null;
   let elapsedMs = 0;
-  let homeFilter = 'all';
-  let homeQuery = '';
-  const companions = { lili: { name: '栗栗', description: '好奇的小探险家' }, songsong: { name: '松松', description: '爱试一试的小伙伴' } };
+  const homeDirectory = {categoryId:'all', query:''};
+  const companions = {
+    lili: {id:'lili', name:'栗栗', about:'好奇的小松鼠', prop:'爱挎着探险包，到树根底下找藏起来的松果。', fallback:'assets/companion/lili-idle.webp'},
+    songsong: {id:'songsong', name:'松松', about:'爱动手的小松鼠', prop:'喜欢摆松果、搭积木，把想到的办法试一试。', fallback:'assets/companion/songsong-idle.webp'}
+  };
+  let previewBuddy = null;
   let companionId = 'lili';
   let lastSpeech = { status: 'idle', channel: null };
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -159,7 +162,7 @@
     globalThis.NumberForestSpeech?.speakParts(parts, { character: companionId });
   }
   function speakQuestion(task) { speakParts(questionParts(task)); }
-  function characterText(id) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[companionId] : companionId === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
+  function characterText(id, character = companionId) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[character] : character === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
   function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp'; }
   function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
   function speakFeedback() { speak(feedbackSpeech()); }
@@ -176,8 +179,23 @@
     globalThis.NumberForestCompanion?.mount(main, { context, character: companionId, eventKey: context === 'home' ? 'home' : state.chapter.id + ':' + state.seed + ':' + state.round, mood: context === 'home' ? 'idle' : buddyState().mood, onTalk: talkToCompanion });
     updateSpeechLabels();
   }
-  function familyHtml() {
-    return '<section class="family-panel atlas-crew" aria-labelledby="family-title"><div class="family-heading"><h2 id="family-title">选一个学习伙伴</h2></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp" data-fallback-src="assets/companion/thumbnails/' + id + '.webp" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '</div><details class="atlas-relatives"><summary>认识松鼠爸爸妈妈</summary><div><div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp" data-fallback-src="assets/companion/thumbnails/mama.webp" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp" data-fallback-src="assets/companion/thumbnails/papa.webp" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></details></section>';
+  function forestBuddyShelf() {
+    const atlas = globalThis.ParkAtlas;
+    return atlas.buddyShelf(atlas.buddyCards(Object.values(companions), companionId, false), false);
+  }
+  function hearForestBuddy(id) {
+    if (previewBuddy === id) { stopVoice(); return; }
+    const text = characterText('welcome', id);
+    const speech = globalThis.NumberForestSpeech;
+    if (!text || !speech?.has(text, {character:id})) {
+      stopVoice();
+      announce(companions[id].name + '的声音暂时没准备好，可以再试一次。');
+      return;
+    }
+    speech.speak(text, {character:id});
+    // The single player stops any preceding sentence before starting this greeting.
+    if (lastSpeech.status === 'loading' || lastSpeech.status === 'playing') previewBuddy = id;
+    updateSpeechLabels();
   }
   function canReadTask(task) { return !!globalThis.NumberForestSpeech?.hasParts(questionParts(task), { character: companionId }); }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
@@ -270,31 +288,6 @@
       title: c.title, description: c.subtitle, detail: c.level || '', status: records[c.id]?.sessions ? '✓ 来过这里' : ''
     });
   }
-  function catalogResultsHtml() {
-    const groups = Catalog.groups(Core.chapters, { categoryId: homeFilter, query: homeQuery });
-    if (!groups.length) return '<div class="catalog-empty"><span aria-hidden="true">⌕</span><h3>没有找到匹配的知识点</h3><p>试试“加法”“单双数”或“时钟”，也可以换个主题。</p><div>' + (homeFilter !== 'all' ? '<button class="secondary-button" data-catalog-action="all">查看全部主题</button>' : '') + (homeQuery ? '<button class="secondary-button" data-catalog-action="clear">清空搜索</button>' : '') + '</div></div>';
-    return groups.map((group, index) => '<section class="catalog-group" data-catalog-group="' + esc(group.category.id) + '" aria-labelledby="catalog-heading-' + index + '"><div class="catalog-group-heading"><span class="catalog-mark" aria-hidden="true">' + esc(group.category.mark) + '</span><div><h3 id="catalog-heading-' + index + '">' + esc(group.category.title) + '</h3><p>' + esc(group.category.description) + '</p></div><span class="catalog-group-count">' + group.chapters.length + ' 个知识点</span></div><div class="chapter-grid">' + group.chapters.map(chapterCardHtml).join('') + '</div></section>').join('');
-  }
-  function catalogHtml() {
-    const categories = Catalog.categories(Core.chapters);
-    if (homeFilter !== 'all' && !categories.some(category => category.id === homeFilter)) homeFilter = 'all';
-    const filters = [{ id: 'all', title: '全部主题', count: Core.chapters.length, mark: '✦' }].concat(categories);
-    return '<section class="forest-trails course-catalog" id="forest-trails" aria-labelledby="chapters-title"><div class="section-heading"><div><h2 id="chapters-title">选一节课</h2></div><p id="trail-count" role="status" aria-live="polite"></p></div><div class="catalog-search"><label class="sr-only" for="course-search">搜索知识点</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="course-search" type="search" autocomplete="off" placeholder="搜索知识点，例如：加法、单双数、时钟" value="' + esc(homeQuery) + '"><button type="button" id="clear-course-search"' + (homeQuery ? '' : ' hidden') + '>清空</button></div><div class="catalog-filters" role="group" aria-label="按知识主题筛选">' + filters.map(category => '<button type="button" data-home-filter="' + esc(category.id) + '" aria-pressed="' + (homeFilter === category.id) + '"><span class="catalog-filter-mark" aria-hidden="true">' + esc(category.mark) + '</span><span>' + esc(category.title) + '</span><span class="catalog-filter-count">' + category.count + '</span></button>').join('') + '</div><div id="catalog-results">' + catalogResultsHtml() + '</div></section>';
-  }
-  function updateCatalog() {
-    main.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeFilter === homeFilter)));
-    const selected = Catalog.select(Core.chapters, { categoryId: homeFilter, query: homeQuery });
-    main.querySelector('#trail-count').textContent = (homeQuery ? '找到 ' : '共 ') + selected.length + ' 个知识点';
-    main.querySelector('#clear-course-search').hidden = !homeQuery;
-    main.querySelector('#catalog-results').innerHTML = catalogResultsHtml();
-    main.querySelectorAll('#catalog-results [data-chapter]').forEach(button => button.onclick = () => resumeOrStart(button.dataset.chapter));
-    main.querySelectorAll('[data-catalog-action]').forEach(button => button.onclick = () => {
-      if (button.dataset.catalogAction === 'all') homeFilter = 'all';
-      else { homeQuery = ''; main.querySelector('#course-search').value = ''; }
-      updateCatalog();
-      main.querySelector('#course-search').focus({ preventScroll: true });
-    });
-  }
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
@@ -310,8 +303,8 @@
       companion: '<div class="hero-companion"><span class="hero-hello">我是' + buddyName + '，一起出发吧！</span>' +
         '<button class="hero-companion-talk" data-companion-talk aria-label="听' + buddyName + '打招呼">' + companionStage() +
         '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + buddyName + '</span></span></button></div>'
-    }) + catalogHtml();
-    main.querySelector('.story-hero').insertAdjacentHTML('afterend', familyHtml());
+    }) + '<section id="forest-trails"></section>';
+    main.querySelector('.story-hero').insertAdjacentHTML('afterend', forestBuddyShelf());
     main.insertAdjacentHTML('beforeend', '<footer class="forest-record-tools"><button type="button" class="text-button reset-records-button" id="reset-records" title="家长操作：清除当前用户的数学记录">重置数学记录</button></footer>');
     main.insertAdjacentHTML('afterbegin', '<div class="game-topbar"><button type="button" class="back-button" id="return-park">← 返回幼小衔接园</button></div>');
     document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
@@ -320,36 +313,34 @@
     } else {
       document.getElementById('hero-start').onclick = () => start('bonds');
     }
-    main.querySelectorAll('[data-home-filter]').forEach(button => button.onclick = () => { homeFilter = button.dataset.homeFilter; updateCatalog(); });
-    const search = main.querySelector('#course-search');
-    function searchCourses(event) {
-      if (event?.isComposing || homeQuery === search.value) return;
-      homeQuery = search.value; updateCatalog();
-    }
-    search.addEventListener('input', searchCourses);
-    search.addEventListener('compositionend', searchCourses);
-    main.querySelector('#clear-course-search').onclick = () => { homeQuery = ''; search.value = ''; updateCatalog(); search.focus({ preventScroll: true }); };
-    updateCatalog();
+    const directory = main.querySelector('#forest-trails');
+    globalThis.ParkDirectory.mount(directory, {
+      groups: options => Catalog.groups(Core.chapters, options), state: homeDirectory,
+      renderCard: chapterCardHtml, placeholder: '搜索知识点，例如：加法、单双数、时钟'
+    });
+    directory.addEventListener('click', event => {
+      const card = event.target.closest('[data-chapter]');
+      if (card) resumeOrStart(card.dataset.chapter);
+    });
     document.getElementById('browse-trails').onclick = () => document.getElementById('forest-trails').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
     document.getElementById('reset-records').onclick = resetRecords;
-    main.querySelectorAll('[data-select-companion]').forEach(button => button.onclick = () => {
-      const next = button.dataset.selectCompanion;
+    main.querySelector('.atlas-crew').onclick = event => {
+      const button = event.target.closest('[data-buddy-action]');
+      if (!button) return;
+      const next = button.closest('[data-buddy]').dataset.buddy;
+      if (button.dataset.buddyAction === 'voice') { hearForestBuddy(next); return; }
       if (companionId === next) return;
       Learners.set('math.companion', next);
       stopVoice();
       companionId = next;
-      for (const choice of main.querySelectorAll('[data-select-companion]')) {
-        const selected = choice.dataset.selectCompanion === next;
-        choice.setAttribute('aria-pressed', String(selected));
-        choice.querySelector('.family-selection').textContent = selected ? '陪我探索 ✓' : '选我一起玩';
-      }
+      globalThis.ParkAtlas.selectBuddy(main, next, false);
       main.querySelector('.hero-hello').textContent = '我是' + companions[next].name + '，一起出发吧！';
       const talk = main.querySelector('[data-companion-talk]');
       talk.setAttribute('aria-label', '听' + companions[next].name + '打招呼');
       talk.querySelector('.companion-portrait').src = companionPicture('idle');
       mountCompanion('home');
       speak(characterText('welcome'));
-    });
+    };
     mountCompanion('home');
   }
   function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
@@ -803,7 +794,8 @@
   }
   function updateSpeechLabels() {
     const value = lastSpeech.status;
-    const isCharacter = lastSpeech.channel === 'character';
+    const isCharacter = lastSpeech.channel === 'character' && (!previewBuddy || previewBuddy === companionId);
+    if (state.screen === 'home') globalThis.ParkAtlas.showBuddyVoice(main, previewBuddy, value, false);
     const name = companions[companionId].name;
     main.querySelectorAll('[data-talk-label]').forEach(label => { label.textContent = isCharacter && value === 'loading' ? '准备声音…' : isCharacter && value === 'playing' ? name + '在说话' : '听' + name; });
     const read = document.getElementById('read-button');
@@ -816,6 +808,7 @@
   window.addEventListener('numberforest:speech', event => {
     if (!owner) return;
     lastSpeech = event.detail;
+    if (lastSpeech.channel !== 'character' || !['loading', 'playing'].includes(lastSpeech.status)) previewBuddy = null;
     updateSpeechLabels();
     if (lastSpeech.status === 'unavailable') announce('这段语音暂时无法播放，可以再点一次，或者请家长一起读题。');
   });
@@ -846,7 +839,7 @@
     owner = user.id;
     state.screen = 'home';
     storageAvailable = true;
-    homeFilter = 'all'; homeQuery = '';
+    homeDirectory.categoryId = 'all'; homeDirectory.query = '';
     if (id) resumeOrStart(id); else { renderHome(); focusMain(); }
   }
   globalThis.ForestMath = Object.freeze({

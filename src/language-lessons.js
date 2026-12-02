@@ -98,28 +98,36 @@
   ];
   const cargo = ['apple', 'boat', 'cat', 'dog'];
   const courseRows = [
-    ['chinese','hanzi-sun-moon','认识日月山水','char','识字','听字音，用图画认四个字。','日 · 月',characters],
-    ['chinese','hanzi-living-words','把字读成生活词','word','词语','拼出词语，听线索给画面挂牌。','日出',Object.keys(words)],
-    ['chinese','hanzi-seed-story','听故事：种子长大了','story','听故事','翻一翻图画，找出种子故事的先后。','小芽',Object.keys(storyPages)],
-    ['english','alphabet-signs','Spot the big letters','sign','Letter names','Listen for A, B, C and D on the signs by the sea.','A B',letters],
-    ['english','alphabet-a-d','Big and little letters','pair','Letter pairs','Help each big letter find its little partner.','Aa Bb',letters],
-    ['english','harbor-first-words','Listen at the docks','cargo','First words','Listen for an apple, a boat, a cat and a dog.','apple',cargo]
+    ['chinese','hanzi-sun-moon','认识日月山水','char','characters','听字音，用图画认四个字。','日 · 月',characters],
+    ['chinese','hanzi-living-words','把字读成生活词','word','words','拼出词语，听线索给画面挂牌。','日出',Object.keys(words)],
+    ['chinese','hanzi-seed-story','听故事：种子长大了','story','stories','翻一翻图画，找出种子故事的先后。','小芽',Object.keys(storyPages)],
+    ['english','alphabet-signs','Spot the big letters','sign','letter-names','Listen for A, B, C and D on the signs by the sea.','A B',letters],
+    ['english','alphabet-a-d','Big and little letters','pair','letter-pairs','Help each big letter find its little partner.','Aa Bb',letters],
+    ['english','harbor-first-words','Listen at the docks','cargo','first-words','Listen for an apple, a boat, a cat and a dog.','apple',cargo]
   ];
-  const extras = {
-    word:{ keywords:['组词','生活词','听解释','补字','词义'] },
-    story:{ keywords:['排序','图画故事','听故事','先后','理解','复述'] },
-    sign:{ keywords:['听辨','大写','字母名','字形','ABCD'] },
-    cargo:{ keywords:['单词','词汇','口语','听指令','英语听力'] }
+  const languageTopics = {
+    characters:{title:'识字', mark:'字'}, words:{title:'词语', mark:'词'}, stories:{title:'听故事', mark:'♫'},
+    'letter-names':{title:'Letter names', mark:'A'}, 'letter-pairs':{title:'Letter pairs', mark:'Aa'},
+    'first-words':{title:'First words', mark:'♫'}
+  };
+  const keywordsByMode = {
+    char:['听音','日','月','山','水','看图','认字','字形'],
+    word:['组词','生活词','听解释','补字','词义','日出','月亮','高山','河水'],
+    story:['排序','图画故事','先后','理解','复述','种子','浇水'],
+    sign:['字母','听辨','大写','字母名','字形','ABCD','alphabet','uppercase','capital letters','A–D'],
+    pair:['字母','英文','大小写','配对','ABCD','alphabet','match','matching','uppercase','lowercase','A–D'],
+    cargo:['单词','词汇','口语','听指令','英语听力','sounds','listening','vocabulary',...cargo]
   };
   function awardFields(subject, id) {
     const award = Badges.badge(subject, id, subject === 'english' ? 'en' : 'zh');
     return {badge: award.name, icon: award.glyph};
   }
   for (const [subject, lesson] of Object.entries(lessons)) Object.assign(lesson, awardFields(subject, lesson.id));
-  const coursesById = new Map(courseRows.map(([subject,id,title,mode,category,goal,sample,items]) => {
-    const base = lessons[subject], extra = extras[mode] || {};
-    return [id, {...base,...extra,...awardFields(subject,id),id,title,mode,category,goal,sample,items,subjectId:subject,
-      keywords:[...new Set([base.area,category,...base.keywords,...(extra.keywords || []),...(subject === 'english' ? ['英语','字母海湾'] : [])])]}];
+  const coursesById = new Map(courseRows.map(([subject,id,title,mode,categoryId,goal,sample,items], index) => {
+    const base = lessons[subject], category = languageTopics[categoryId].title;
+    return [id, {...base,...awardFields(subject,id),id,title,mode,categoryId,category,goal,sample,items,subjectId:subject,
+      curriculumOrder:index, description:goal, keywords:[base.area,category,...keywordsByMode[mode],
+        ...(subject === 'english' ? ['英语','字母海湾'] : ['语文','汉字'])]}];
   }));
   function courseFor(id) {
     const course = coursesById.get(id) || (Object.hasOwn(lessons,id) && coursesById.get(lessons[id].id));
@@ -257,7 +265,8 @@
     if (course.mode === 'story') return storyQuestions.some(([kind,target]) => kind === task.kind && target === task.target);
     return parts[course.mode].includes(task.kind);
   }
-  let subject = null, courseId = null, data = null, page = '', reviewing = false, switchingPal = false, filter = '';
+  let subject = null, courseId = null, data = null, page = '', reviewing = false, switchingPal = false;
+  const directoryState = {categoryId:'all', query:''};
   let startTime = null, dirty = false, paused = false, savedSnapshot = null, clueShown = false;
   function now() { return root.performance.now(); }
   function accrue() {
@@ -328,19 +337,9 @@
   }
   function actorArt(pal, pose) { return media + 'companions/' + pal.id + '-' + pose + '.webp'; }
   let greeting = null;
-  function choiceLabel(name, selected) { return selected ? copy('✓ 正在陪我', '✓ My buddy') : copy('选' + name + '陪我', 'Choose ' + name); }
   function palCards() {
-    const l = currentLesson(), active = selectedPal();
-    return '<div class="ll-roster">' + l.companions.map(p => {
-      const selected = p.id === active.id;
-      const portrait = '<img class="ll-portrait-art ll-portrait-actor" src="' + actorArt(p, 'wave') + '" alt="">' +
-        '<span class="ll-hear"><span class="ll-play-symbol" aria-hidden="true"></span><span class="ll-voice-label">' + copy('听介绍','Hear my voice') + '</span></span>';
-      return '<article class="ll-character ll-' + p.id + '" data-pal="' + p.id + '" data-chosen="' + selected + '">' +
-        button('pal-voice',portrait,'ll-portrait','data-value="' + p.id + '" data-name="' + p.name + '" aria-label="' + copy('听' + p.name + '自我介绍','Hear ' + p.name + ' say hello') + '" aria-pressed="false"') +
-        '<div class="ll-character-info"><h3>' + p.name + '</h3><b>' + p.about + '</b><p>' + p.prop + '</p>' +
-        button('pal',choiceLabel(p.name,selected),'ll-choose-pal','data-value="' + p.id + '" aria-label="' + copy('选' + p.name + '做学习伙伴','Choose ' + p.name + ' as your buddy') + '" aria-pressed="' + selected + '"') +
-        '</div></article>';
-    }).join('') + '</div>';
+    const buddies = currentLesson().companions.map(pal => ({...pal, fallback:actorArt(pal, 'wave')}));
+    return root.ParkAtlas.buddyCards(buddies, selectedPal().id, subject === 'english');
   }
   function palBar() {
     const pal = selectedPal();
@@ -357,7 +356,7 @@
     main.querySelector('[data-lang-action="pals"]').setAttribute('aria-expanded','true');
     dialog.oncancel = e => { e.preventDefault(); closePalDialog(); };
     dialog.showModal();
-    dialog.querySelector('[data-lang-action="pal"][aria-pressed="true"]').focus({preventScroll:true});
+    dialog.querySelector('[data-buddy-action="pick"][aria-pressed="true"]').focus({preventScroll:true});
   }
   function closePalDialog() {
     const dialog = main.querySelector('.ll-pal-dialog');
@@ -371,12 +370,7 @@
     restartTimer();
   }
   function paintGreeting(status) {
-    main.querySelectorAll('[data-lang-action="pal-voice"]').forEach(node => {
-      const active = node.dataset.value === greeting;
-      node.setAttribute('aria-pressed',String(active));
-      node.setAttribute('aria-label',copy((active ? '停止' : '听') + node.dataset.name + '自我介绍', (active ? 'Stop ' : 'Hear ') + node.dataset.name + '’s greeting'));
-      node.querySelector('.ll-voice-label').textContent = active ? status === 'loading' ? copy('准备中','Loading…') : copy('在说话','Speaking') : copy('听介绍','Hear my voice');
-    });
+    root.ParkAtlas.showBuddyVoice(main, greeting, status, subject === 'english');
   }
   function hearGreeting(id) {
     const notice = errorNotice();
@@ -385,19 +379,12 @@
     const status = document.documentElement.dataset.voice;
     if (status === 'loading' || status === 'playing') {
       greeting = id;
-      if (page === 'catalog') updateCompanion(currentLesson().companions.find(p => p.id === id));
     }
     paintGreeting(status);
   }
   function patchPals() {
     const pal = selectedPal();
-    main.querySelectorAll('.ll-character').forEach(card => {
-      const selected = card.dataset.pal === pal.id;
-      card.dataset.chosen = String(selected);
-      const button = card.querySelector('[data-lang-action="pal"]');
-      button.setAttribute('aria-pressed',String(selected));
-      button.textContent = choiceLabel(card.querySelector('h3').textContent,selected);
-    });
+    root.ParkAtlas.selectBuddy(main, pal.id, subject === 'english');
     const bar=main.querySelector('.ll-palbar');
     if (bar) bar.querySelector('.ll-pal-name').textContent = pal.name;
     updateCompanion();
@@ -415,20 +402,26 @@
     section.querySelector('.ll-content').innerHTML=content;
   }
   const courseArt = {char:'word-moon',word:'word-rising',story:'sprout',sign:'harbor-sign',pair:'harbor-pair',cargo:'boat'};
-  function courseCards() {
-    const catalogue = coursesOf(subject);
-    return catalogue.filter(l => !filter || l.category === filter).map(l => {
-      const record = dataFor(l.id), order = catalogue.indexOf(l) + 1;
-      const letters = l.mode === 'sign' ? ['A', 'B'] : l.mode === 'pair' ? ['A', 'a'] : [];
-      const sign = letters.length ? '<span class="atlas-sign atlas-sign-' + l.mode + '" aria-hidden="true"><b>' +
-        letters[0] + '</b><b>' + letters[1] + '</b></span>' : '';
-      return root.ParkAtlas.course({
-        classes: 'll-lesson', attributes: 'data-lang-action="start" data-course-id="' + l.id + '"',
-        art: '<img class="ll-picture" src="' + media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">' + sign,
-        title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
-        status: record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
-      });
-    }).join('');
+  function languageGroups({categoryId, query}) {
+    const rows = coursesOf(subject).filter(course => categoryId === 'all' || course.categoryId === categoryId);
+    const grouped = new Map();
+    for (const course of root.NumberForestCatalog.select(rows, {query})) {
+      if (!grouped.has(course.categoryId)) {
+        grouped.set(course.categoryId, {category:{id:course.categoryId, ...languageTopics[course.categoryId]}, chapters:[]});
+      }
+      grouped.get(course.categoryId).chapters.push(course);
+    }
+    return [...grouped.values()];
+  }
+  function courseCard(l, order) {
+    const record = dataFor(l.id);
+    return root.ParkAtlas.course({
+      classes: 'll-lesson', attributes: 'data-lang-action="start" data-course-id="' + l.id + '"',
+      art: '<img class="ll-picture" src="' + media + 'covers/' + l.id + '.webp" data-fallback-src="' +
+        media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">',
+      title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
+      status: record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
+    });
   }
   function catalog() {
     const l = currentLesson();
@@ -441,10 +434,7 @@
       actions: entry + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
       scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
       companion: companion()
-    }) + '<section class="atlas-crew" aria-labelledby="atlas-roster-title"><h2 id="atlas-roster-title" class="ll-roster-title">' +
-      copy('选一个学习伙伴','Choose your buddy') + '</h2>' + palCards() + '</section><section class="ll-catalog" id="ll-lesson-list"><div class="ll-catalog-head"><h2>' + copy('选一节课','Pick a lesson') + '</h2><div class="ll-filters" aria-label="' + copy('按知识点筛选','Filter by topic') + '">' +
-      ['',...coursesOf(subject).map(c => c.category)].map((v,i) => button('filter',v || copy('全部','All'),'ll-filter','data-i="' + i + '" aria-pressed="' + (filter === v) + '"')).join('') +
-      '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>';
+    }) + root.ParkAtlas.buddyShelf(palCards(), subject === 'english') + '<section id="ll-lesson-list"></section>';
   }
   function introArt(l,value) {
     switch(l.mode) {
@@ -618,6 +608,14 @@
       root.NumberForestCache.primeAudio(clips.map(clip => clip.url));
     }
     shell(page === 'catalog' ? catalog() : page === 'result' ? resultPage() : (page === 'intro' || reviewing) ? intro() : practice());
+    if (page === 'catalog') {
+      const order = new Map(coursesOf(subject).map((course, index) => [course.id, index + 1]));
+      root.ParkDirectory.mount(main.querySelector('#ll-lesson-list'), {
+        groups:languageGroups, state:directoryState, renderCard:course => courseCard(course, order.get(course.id)),
+        english:subject === 'english',
+        placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
+      });
+    }
     if (page === 'result') Badges.reveal(main.querySelector('.badge-reveal'));
   }
   function onError(err) {
@@ -642,27 +640,21 @@
     if (page === 'practice' && listenOn()) playTask();
   }
   function handle(e) {
-    const node=e.target.closest('button[data-lang-action]');
+    const node=e.target.closest('button[data-lang-action], button[data-buddy-action]');
     if (!node || node.disabled || !subject) return;
     const action=node.dataset.langAction, idx=Number(node.dataset.i), l=currentLesson(), r=data?.active;
     const a=r?.answers[r.index], t=r?.tasks[r.index];
     try {
       if (dirty) persist();
       if (action === 'map') { root.ParkShell.openMap(); return; }
-      if (action === 'catalog') { open(subject); return; }
-      if (action === 'filter') {
-        filter=['',...coursesOf(subject).map(c => c.category)][idx] || '';
-        main.querySelectorAll('[data-lang-action="filter"]').forEach(b => b.setAttribute('aria-pressed',String(b === node)));
-        main.querySelector('.ll-shelf').innerHTML=courseCards();
-        return;
-      }
+      if (action === 'catalog') { open(subject, null, {...directoryState}); return; }
       if (action === 'start') { stop(); start(node.dataset.courseId || courseId); return; }
       if (action === 'pals') { showPalDialog(); return; }
       if (action === 'pal-close') { closePalDialog(); return; }
-      if (action === 'pal' || action === 'pal-voice') {
-        const pal = l.companions.find(p => p.id === node.dataset.value);
+      if (node.dataset.buddyAction) {
+        const pal = l.companions.find(p => p.id === node.closest('[data-buddy]').dataset.buddy);
         if (!pal) return;
-        if (action === 'pal-voice') {
+        if (node.dataset.buddyAction === 'voice') {
           if (greeting === pal.id) stop(); else hearGreeting(pal.id);
           return;
         }
@@ -737,18 +729,20 @@
       }
     } catch (err) { onError(err); }
   }
-  function open(next,id) {
+  function open(next,id,returnDirectory) {
     if (!Object.hasOwn(lessons,next)) throw new Error('未知学科。');
     if (id && courseFor(id).subjectId !== next) throw new Error('这节课属于另一个园区。');
     leave();
-    subject=next; page='catalog'; filter=''; paused=false;
+    subject=next; page='catalog'; paused=false;
+    if (returnDirectory) Object.assign(directoryState, returnDirectory);
     if (id) start(id); else { render(); focus(); }
   }
   function resume(next,id) { open(next,id || recent(next)?.courseId || lessons[next].id); }
   function discard() {
     stop();
     subject=null; courseId=null; page=''; data=null; savedSnapshot=null; startTime=null;
-    dirty=false; reviewing=false; switchingPal=false; paused=false; filter='';
+    dirty=false; reviewing=false; switchingPal=false; paused=false;
+    directoryState.categoryId='all'; directoryState.query='';
   }
   function leave() {
     if (!subject) return;

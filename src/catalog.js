@@ -35,6 +35,7 @@
     var text = ['title', 'subtitle', 'description', 'level'].map(function (field) {
       return typeof chapter[field] === 'string' ? chapter[field] : '';
     });
+    if (registry.has(chapter.categoryId)) text.push(registry.get(chapter.categoryId).title);
     if (Array.isArray(chapter.keywords)) text = text.concat(chapter.keywords.filter(function (word) { return typeof word === 'string'; }));
     return normalize(text.join(' '));
   }
