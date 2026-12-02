@@ -36,13 +36,13 @@
   function overview() {
     const resume = '<button hidden type="button" class="park-resume" data-park-action="resume"><span class="park-resume-mark">' + icon('trail') + '</span><span><strong>继续上次</strong><small></small></span>' + icon('arrow') + '</button>';
     return '<section class="park-page park-overview" aria-labelledby="stage-title">' +
-      '<div class="park-heading"><div><p class="park-crumb">' + icon('compass') + '乐园总览</p><h1 id="stage-title">选择学习阶段</h1></div>' + resume + '</div>' +
+      '<div class="park-heading"><h1 id="stage-title">' + icon('compass') + '选择学习阶段</h1>' + resume + '</div>' +
       '<div class="park-gates"><button type="button" class="park-gate park-gate-open" data-park-action="enter" aria-labelledby="preschool-stage preschool-entry">' +
       '<span class="park-gate-art"><img src="' + mapArt + '" alt="" fetchpriority="high" width="1440" height="811"></span>' +
-      '<span class="park-gate-info"><span><strong class="park-gate-name" id="preschool-stage">幼小衔接园</strong><span class="park-gate-meta">数学思维 · 汉字识读 · 英语启蒙</span></span>' +
+      '<span class="park-gate-info"><span><strong class="park-gate-name" id="preschool-stage">幼小衔接园</strong><span class="park-gate-meta park-subjects"><span>' + icon('forest') + '数学思维</span><span>' + icon('book') + '汉字识读</span><span>' + icon('sail') + '英语启蒙</span></span></span>' +
       '<span class="park-gate-action" id="preschool-entry">进入幼小衔接园 ' + icon('arrow') + '</span></span></button>' +
-      '<section class="park-gate park-gate-future" aria-labelledby="primary-stage"><div class="park-gate-art"><img src="assets/storybook/forest-world.webp" alt="" width="1536" height="1024"><span class="park-future-lock">' + icon('lock') + ' 建设中</span></div>' +
-      '<div class="park-gate-info"><div><h2 class="park-gate-name" id="primary-stage">小学园</h2><p class="park-gate-meta">一年级至六年级</p></div></div></section></div></section>';
+      '<section class="park-gate park-gate-future" aria-labelledby="primary-stage"><div class="park-gate-art"><img src="assets/storybook/forest-world.webp" alt="" width="1536" height="1024"></div>' +
+      '<div class="park-gate-info"><div><h2 class="park-gate-name" id="primary-stage">小学园</h2><p class="park-gate-meta">一年级至六年级</p></div><span class="park-future-lock">' + icon('lock') + ' 建设中</span></div></section></div></section>';
   }
 
   const lands = [

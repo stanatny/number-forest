@@ -36,38 +36,58 @@ body:has(.park-page) {
 }
 .park-icon { width: 20px; height: 20px; display: inline-block; flex: 0 0 auto; vertical-align: middle; }
 .park-crumb .park-icon { width: 18px; height: 18px; }
+.park-overview {
+  width: min(100%, 1100px);
+  margin-inline: auto;
+  padding-top: clamp(14px, 2.6vh, 28px);
+}
+.park-overview .park-heading { margin-bottom: clamp(12px, 1.8vh, 20px); }
+#stage-title { display: flex; align-items: center; gap: 12px; font-size: clamp(28px, 3.2vw, 42px); }
+#stage-title .park-icon { width: .83em; height: .83em; color: #867148; }
 .park-gates {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-auto-rows: 1fr;
-  gap: clamp(14px, 2vh, 22px);
+  gap: clamp(15px, 2vh, 22px);
 }
 .park-gate {
+  --gate-ink: #fffbeb;
+  --gate-shade: 23, 55, 39;
   position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  min-width: 0;
-  border: 1px solid var(--park-edge);
-  border-radius: 24px;
-  padding: 7px;
-  color: var(--park-ink);
-  background: var(--park-paper);
+  align-items: center;
+  min-height: clamp(202px, 29vh, 320px);
+  padding: clamp(19px, 2.8vw, 38px);
+  border: 4px solid #fff9e6;
+  border-radius: 23px;
+  box-shadow: 0 0 0 1px #b9aa87, 0 4px 0 #c9b996, 0 9px 18px #5446261c;
+  background: rgb(var(--gate-shade));
   text-align: left;
-  box-shadow: 0 4px 0 #d8d7bf, 0 14px 28px #423e280d;
+  color: var(--gate-ink);
 }
-.park-gate-open { border-color: #b6b997; }
 .park-gate-art {
-  position: relative;
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 19px;
+  pointer-events: none;
+}
+.park-gate-art img {
   display: block;
   width: 100%;
-  min-height: clamp(164px, 23vh, 246px);
-  overflow: hidden;
-  isolation: isolate;
-  border-radius: 17px 8px 8px 17px;
-  background: #d1dcc2;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 24%;
 }
-.park-gate-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
-.park-gate-art::after, .park-atlas::after {
+.park-gate-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(var(--gate-shade), .98), rgba(var(--gate-shade), .88) 24%, rgba(var(--gate-shade), .73) max(32%, 270px), rgba(var(--gate-shade), .12) 57%, transparent 69%);
+}
+.park-atlas::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -76,15 +96,28 @@ body:has(.park-page) {
   pointer-events: none;
 }
 .park-gate-info {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 18px;
-  padding: clamp(16px, 2.5vw, 36px);
+  display: grid;
+  justify-items: start;
+  gap: clamp(14px, 2.3vh, 24px);
 }
-.park-gate-name { display: block; font-size: clamp(25px, 2.6vw, 38px); line-height: 1.2; letter-spacing: -.04em; font-weight: 870; }
-.park-gate-meta { display: block; margin-top: 7px; color: var(--park-muted); font-weight: 600; font-size: clamp(13px, 1.2vw, 16px); }
+.park-gate-name {
+  display: block;
+  color: var(--gate-ink);
+  font-size: clamp(30px, 3.3vw, 47px);
+  line-height: 1.18;
+  letter-spacing: .015em;
+  font-weight: 850;
+  text-shadow: 0 2px 4px #162d2440;
+}
+.park-gate-meta {
+  margin: 9px 0 0;
+  color: var(--gate-ink);
+  font-size: clamp(14px, 1.15vw, 17px);
+  font-weight: 650;
+}
+.park-subjects { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.park-subjects span { display: inline-flex; align-items: center; gap: 4px; }
+.park-subjects .park-icon { width: 1.05em; height: 1.05em; color: #ffe3a6; }
 .park-gate-action, .park-submit {
   display: inline-flex;
   align-items: center;
@@ -101,18 +134,21 @@ body:has(.park-page) {
   font-size: 16px;
   box-shadow: 0 3px 0 #173b2a;
 }
-.park-gate-future { background: #f4f3e9; box-shadow: 0 3px 0 #d8dac9; }
-.park-gate-future .park-gate-art { background: #dbe1d2; }
-.park-gate-future img { opacity: .54; filter: saturate(.22) blur(1px); object-position: 68% 50%; }
-.park-gate-future .park-gate-art::after {
-  background: repeating-linear-gradient(135deg, transparent 0 6px, #f8f9ed24 6px 8px);
+.park-gate-action {
+  border-color: #ffe4a5;
+  color: #3b3527;
+  background: #ffe29b;
+  box-shadow: 0 3px 0 #a7793c, 0 6px 12px #172a1d59;
 }
+.park-gate-future { --gate-shade: 46, 64, 68; border-color: #eeeee3; }
+.park-gate-future img { filter: saturate(.43) blur(.7px); opacity: .76; object-position: 50% 19%; }
 .park-future-lock, .park-ice {
-  position: absolute; display: inline-flex; align-items: center; gap: 6px; z-index: 1;
+  display: inline-flex; align-items: center; gap: 6px;
   padding: 6px 12px; border: 1px solid #b6c4ae; border-radius: 100px;
-  background: #f6f8ecdE; color: #455947; font-weight: 780; font-size: 14px;
+  background: #f6f8ecde; color: #455947; font-weight: 780; font-size: 14px;
 }
-.park-future-lock { left: 15px; bottom: 15px; }
+.park-ice { position: absolute; z-index: 1; }
+.park-future-lock { background: #33494a; border-color: #b8c8c0; color: #f4f4e9; }
 .park-future-lock .park-icon, .park-ice .park-icon { width: 17px; height: 17px; }
 .park-resume, .park-back {
   display: inline-flex; align-items: center; gap: 10px; max-width: 52%;
@@ -179,8 +215,9 @@ body:has(.park-page) {
 .park-ice { top: 6%; left: 71%; color: #415966; border-color: #a1b9c0; background: #f0f6f0e8; }
 .park-page .park-sign:not(:disabled):active { transform: translate(-50%, 2px); }
 @media (hover: hover) {
-  .park-gate-open:hover { box-shadow: 0 5px 0 #bcc4a2, 0 15px 35px #53492d19; border-color: #81997c; }
-  .park-gate-open:hover .park-gate-action, .park-submit:hover { background: #34664b; }
+  .park-gate-open:hover { box-shadow: 0 0 0 2px #9a8852, 0 4px 0 #c9b996, 0 12px 24px #5446262e; }
+  .park-gate-open:hover .park-gate-action { background: #fff0be; }
+  .park-submit:hover { background: #34664b; }
   .park-page .park-sign:hover { transform: translate(-50%, -2px); }
   .park-back:hover, .park-resume:hover, .park-add-profile:hover, .park-close:hover { background: #edf1dc; }
   .park-profile-row:hover { border-color: #839b77; }
@@ -226,6 +263,9 @@ dialog:has(.park-panel)::backdrop { background: #20362b77; }
 .site-header #park-map-button { min-height: 44px; }
 .site-header #home-button { min-height: 44px; }
 
+@media (min-width: 641px) and (orientation: portrait) {
+  .park-gate { min-height: clamp(265px, 33vh, 425px); }
+}
 @media (max-width: 1000px) {
   .park-atlas { aspect-ratio: 1.72; }
 }
@@ -233,10 +273,11 @@ dialog:has(.park-panel)::backdrop { background: #20362b77; }
   .park-page { padding-top: 18px; }
   .park-heading { align-items: flex-start; flex-wrap: wrap; }
   .park-resume { max-width: 100%; }
-  .park-gate { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); border-radius: 18px; padding: 5px; }
-  .park-gate-art { border-radius: 13px 6px 6px 13px; min-height: 146px; }
-  .park-gate-info { gap: 10px; padding: 12px; }
-  .park-gate-action { gap: 4px; padding: 8px; font-size: 13px; }
+  .park-gate { align-items: end; min-height: 216px; padding: 16px; border-radius: 19px; }
+  .park-gate-art { border-radius: 15px; }
+  .park-gate-art::after { background: linear-gradient(0deg, rgba(var(--gate-shade), .97), rgba(var(--gate-shade), .9) 18%, rgba(var(--gate-shade), .73) 43%, transparent 80%); }
+  .park-gate-info { gap: 10px; }
+  .park-gate-action { min-height: 44px; padding: 7px 13px; }
   .park-atlas { overflow: visible; aspect-ratio: auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; padding-bottom: 4px; }
   .park-atlas-art { grid-column: 1 / -1; aspect-ratio: 1.85; height: auto; border-radius: 17px 17px 9px 9px; }
   .park-sign { position: static; transform: none; flex-direction: column; gap: 4px; padding: 7px 2px; }
@@ -246,7 +287,7 @@ dialog:has(.park-panel)::backdrop { background: #20362b77; }
   .park-sign-copy strong { font-size: 16px; }
   .park-sign-icon { width: 32px; height: 32px; }
   .park-ice { top: 6%; left: auto; right: 5%; font-size: 11px; }
-  .park-gate-meta { font-size: 12px; }
+  .park-gate-meta { margin-top: 5px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .park-page *, .park-panel * { transition: none !important; animation: none !important; }
