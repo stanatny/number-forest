@@ -3,7 +3,7 @@
 
 importScripts('assets/image-cache.js');
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.5';
+const VERSION = '0.14.0-preview.7';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({

@@ -75,13 +75,15 @@
     var token = generation;
     var currentIndex = -1;
     var requestedGap = options && options.gapMs;
-    var gap = Number.isFinite(requestedGap) ? Math.max(0, Math.min(300, Math.round(requestedGap))) : 120;
+    var defaultGap = Number.isFinite(requestedGap) ? Math.max(0, Math.min(300, Math.round(requestedGap))) : 120;
     function current() { return token === generation; }
     function playPart(index) {
       if (!current()) return Promise.resolve(false);
       currentIndex = index;
       var ended = false;
-      currentChannel = selected[index].channel;
+      var item = selected[index];
+      var gap = Number.isFinite(item.pauseAfterMs) ? Math.max(0, item.pauseAfterMs) : defaultGap;
+      currentChannel = item.channel;
       status('loading');
       function currentPart() { return current() && currentIndex === index && !ended; }
       function fail() {
@@ -113,11 +115,11 @@
       player.onerror = fail;
       // The first play stays in the gesture. Later clauses reuse this same
       // authorized element; repeated digit URLs remain separate spoken parts.
-      // Keep the accepted companion recordings, with a little more time to
-      // hear each phrase. Restore the teacher's normal pace on every clause.
-      var rate = currentChannel === 'character' ? 0.9 : 1;
+      // Set both rates for each new source; this player also serves greetings and other subjects.
+      var rate = Number.isFinite(item.playbackRate) && item.playbackRate > 0
+        ? item.playbackRate : (currentChannel === 'character' ? 0.9 : 1);
       player.defaultPlaybackRate = rate;
-      player.src = selected[index].url;
+      player.src = item.url;
       player.playbackRate = rate;
       if ('preservesPitch' in player) player.preservesPitch = true;
       if ('webkitPreservesPitch' in player) player.webkitPreservesPitch = true;

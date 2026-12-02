@@ -33,7 +33,7 @@
       "name": "墨墨",
       "subject": "chinese",
       "locale": "zh-CN",
-      "instruction": "原创五六岁男孩的卡通角色声线。标准普通话，发音准确，童声温润明亮，说话从容，喜欢分享故事，像和同龄伙伴轻声聊天。",
+      "instruction": "标准普通话的小男孩，五六岁，童声圆润，声音温暖，有一点憨厚、羞涩的笑意。像一只慢悠悠的小乌龟，耐心陪好朋友讲故事。稍慢的自然语速，语义停顿清楚，咬字清晰，短句轻快收尾。",
       "greeting": "我是墨墨。来跟我一起读字吧。"
     }
   },
@@ -82,45 +82,45 @@
     },
     "momo-greeting": {
       "text": "我是墨墨。来跟我一起读字吧。",
-      "codecTokens": 35,
-      "sha256": "949c26c77b4fe0b68526ce1a26e1e6c2b310bc00dac972d022ff425e8dc99c75",
-      "seconds": 2.742
+      "codecTokens": 37,
+      "sha256": "dea62b8ea300016b1288bd0edd7140a2cad2266994b0229baa146785e71dce5e",
+      "seconds": 2.902
     },
     "momo-hint-char": {
       "text": "看一看笔画，再想一想图里画的是什么。",
-      "codecTokens": 45,
-      "sha256": "f85bef73b2840c6ea741e6e81cf32799b777489d3fbfd56e3a9e9b07c99e485d",
-      "seconds": 3.622
+      "codecTokens": 48,
+      "sha256": "3e7d9db1aa3d123442aec7005d352f0dfe0746c5a853b95da604f53608c985ec",
+      "seconds": 3.843
     },
     "momo-hint-word": {
       "text": "先听一听，再看看哪张图最合适。",
-      "codecTokens": 37,
-      "sha256": "90912f1f9c9ecde38a6d25d7770fe0810d0d53b4157fbd9e11eaa3ad8fef928d",
-      "seconds": 2.957
+      "codecTokens": 50,
+      "sha256": "d1cb5fbd5e2883c4f11706c441938fa322301b21464409b47f40ca8d0fc51ffd",
+      "seconds": 4.02
     },
     "momo-hint-story": {
       "text": "故事里，哪件事先发生？后来呢？",
-      "codecTokens": 41,
-      "sha256": "cb24e7cf5f424e62f8e2285ed0427cf2bb96386fbdc3da8ef8d57b3eef193ff8",
-      "seconds": 3.254
+      "codecTokens": 60,
+      "sha256": "3632948faf6e6c8e82df0339bf2d64e6483cbc8e3725356c2f85c19f06f6e949",
+      "seconds": 4.822
     },
     "momo-correct": {
       "text": "找到了！你看得真仔细！",
-      "codecTokens": 24,
-      "sha256": "ae830446dab3b93e9286a51266657888db205066d0d9033c408ad0e6d59cd304",
-      "seconds": 1.894
+      "codecTokens": 25,
+      "sha256": "4678632513f690079b340600c606bb54640a61f92441a5dc50a7b20b106a3340",
+      "seconds": 2.022
     },
     "momo-retry": {
       "text": "我们一起看看这道题吧。",
-      "codecTokens": 20,
-      "sha256": "e42f9226beb3454383bb2920cdb8b484bcc7fdd98882b687e3daf9268b1e327f",
-      "seconds": 1.542
+      "codecTokens": 23,
+      "sha256": "52bba49cc69fdb7138426dd37dabb58d721ce389009bf348a59764a4721cc1a1",
+      "seconds": 1.743
     },
     "momo-finish": {
       "text": "你拿到新徽章啦！",
-      "codecTokens": 19,
-      "sha256": "43ca89bc4d0a235a02150a52a11dc9a846874847f8d7801fcf71b090b6504e92",
-      "seconds": 1.463
+      "codecTokens": 22,
+      "sha256": "06d1d42f11d46ed1a4d64020c9558256370d10a4045642775fefac1eed1fda51",
+      "seconds": 1.779
     }
   }
 }

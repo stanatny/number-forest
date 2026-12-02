@@ -195,11 +195,20 @@
       corrected: answers.filter(a => a.corrected).length
     };
   }
+  // The two recorded voices speak the same instructions at different speeds.
+  const preschoolReadingRates = { fanfan: 0.84, paopao: 0.75 };
+  const listeningPauseMs = 650;
+
   // Older profiles keep their internal companion IDs when the displayed names change.
   function lessonClips(subject, palId, keys, character = false) {
-    return keys.map(key => {
+    return keys.map((key, index) => {
       const file = subject === 'english' || character ? palId + '-' + key : key;
-      return { url: media + 'voice/' + file + '.mp3', channel: character ? 'character' : 'narration' };
+      const clip = { url: media + 'voice/' + file + '.mp3', channel: character ? 'character' : 'narration' };
+      if (subject === 'english' && (!character || key.startsWith('hint-'))) {
+        clip.playbackRate = preschoolReadingRates[palId];
+        if (index + 1 < keys.length) clip.pauseAfterMs = listeningPauseMs;
+      }
+      return clip;
     });
   }
   const model = { lessons, coursesById, explainClips, tasksFor, questionClips, lessonClips, newRound, check, totals };

@@ -75,6 +75,33 @@ test('companion pace is 0.9 with pitch preservation and teacher pace is restored
   assert.equal(h.players.length, 1);
 });
 
+test('preschool English questions keep the selected voice pace, pitch and listening pause on replay', async () => {
+  const { lessonClips, questionClips } = require('../src/language-lessons.js');
+  const h = harness();
+  for (const [pal, rate] of [['fanfan', 0.84], ['paopao', 0.75]]) {
+    const plan = lessonClips('english', pal, questionClips({ kind: 'listen-upper', target: 'B' }));
+    for (let replay = 0; replay < 2; replay++) {
+      const start = h.api.playClips(plan);
+      const audio = h.players[0];
+      assert.equal(audio.playbackRate, rate);
+      assert.equal(audio.preservesPitch, true);
+      h.requests.at(-1).resolve();
+      await start;
+      audio.onended();
+      runTimer(h, 650);
+      assert.ok(audio.src.endsWith(pal + '-b.mp3'));
+      assert.equal(audio.defaultPlaybackRate, rate);
+      assert.equal(audio.playbackRate, rate);
+      h.requests.at(-1).resolve();
+      audio.onended();
+    }
+  }
+  const start = h.api.playClips(lessonClips('chinese', 'momo', ['greeting'], true));
+  assert.equal(h.players[0].playbackRate, 0.9);
+  h.requests.at(-1).resolve();
+  await start;
+});
+
 test('every mixed-plan clause chooses its own channel pace on the same player', async () => {
   const h = harness();
   const start = h.api.speakParts(['你好。', '读题。', '你好。'], { gapMs: 0 });

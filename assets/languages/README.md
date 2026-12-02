@@ -17,7 +17,7 @@ python scripts/generate-language-cast.py english --model PATH_TO_KOKORO \
   --stage .local/park-cast/english --install
 ```
 
-中文两位伙伴在项目已有的 Qwen3-TTS VoiceDesign 环境生成，每条使用角色专属普通话描述，按整句解码。教学录音单独使用 Qwen3-TTS CustomVoice 的 Serena。可用环境变量 `FFMPEG_BIN` 指定 FFmpeg 可执行文件。
+中文两位伙伴在项目已有的 Qwen3-TTS VoiceDesign 环境生成，每条使用角色专属普通话描述，按整句解码。墨墨是一只爱讲故事的小乌龟，声音设定为五六岁的男孩。问候时从容开口，陪孩子再试时带一点羞涩的笑意，整体保留憨厚、耐心和好奇。教学录音单独使用 Qwen3-TTS CustomVoice 的 Serena。可用环境变量 `FFMPEG_BIN` 指定 FFmpeg 可执行文件。
 
 ```sh
 .local/tts-research/.venv/bin/python scripts/generate-language-cast.py chinese \
