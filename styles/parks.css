@@ -36,11 +36,16 @@ body:has(.park-page) {
 }
 .park-icon { width: 20px; height: 20px; display: inline-block; flex: 0 0 auto; vertical-align: middle; }
 .park-crumb .park-icon { width: 18px; height: 18px; }
-.park-gates { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: clamp(14px, 2vw, 26px); }
+.park-gates {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+  gap: clamp(14px, 2vh, 22px);
+}
 .park-gate {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   min-width: 0;
   border: 1px solid var(--park-edge);
   border-radius: 24px;
@@ -55,14 +60,13 @@ body:has(.park-page) {
   position: relative;
   display: block;
   width: 100%;
-  min-height: 210px;
-  height: clamp(228px, 25.5vw, 342px);
+  min-height: clamp(164px, 23vh, 246px);
   overflow: hidden;
   isolation: isolate;
-  border-radius: 18px 18px 8px 8px;
+  border-radius: 17px 8px 8px 17px;
   background: #d1dcc2;
 }
-.park-gate-art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
+.park-gate-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 52%; }
 .park-gate-art::after, .park-atlas::after {
   content: "";
   position: absolute;
@@ -73,11 +77,11 @@ body:has(.park-page) {
 }
 .park-gate-info {
   display: flex;
-  flex: 1;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: clamp(18px, 2vw, 27px) clamp(12px, 1.6vw, 24px);
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  padding: clamp(16px, 2.5vw, 36px);
 }
 .park-gate-name { display: block; font-size: clamp(25px, 2.6vw, 38px); line-height: 1.2; letter-spacing: -.04em; font-weight: 870; }
 .park-gate-meta { display: block; margin-top: 7px; color: var(--park-muted); font-weight: 600; font-size: clamp(13px, 1.2vw, 16px); }
@@ -223,21 +227,15 @@ dialog:has(.park-panel)::backdrop { background: #20362b77; }
 .site-header #home-button { min-height: 44px; }
 
 @media (max-width: 1000px) {
-  .park-gates { grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); }
-  .park-gate-info { align-items: flex-start; }
-  .park-gate-open .park-gate-info { flex-direction: column; gap: 13px; }
   .park-atlas { aspect-ratio: 1.72; }
 }
 @media (max-width: 640px) {
   .park-page { padding-top: 18px; }
   .park-heading { align-items: flex-start; flex-wrap: wrap; }
   .park-resume { max-width: 100%; }
-  .park-gates { grid-template-columns: minmax(0, 1fr); }
-  .park-gate { border-radius: 18px; padding: 5px; }
-  .park-gate-art { border-radius: 14px 14px 6px 6px; height: clamp(140px, 43vw, 235px); min-height: 0; }
-  .park-gate-open .park-gate-info { flex-direction: row; align-items: center; }
-  .park-gate-future .park-gate-art { height: 105px; }
-  .park-gate-info { padding: 13px 8px; }
+  .park-gate { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); border-radius: 18px; padding: 5px; }
+  .park-gate-art { border-radius: 13px 6px 6px 13px; min-height: 146px; }
+  .park-gate-info { gap: 10px; padding: 12px; }
   .park-gate-action { gap: 4px; padding: 8px; font-size: 13px; }
   .park-atlas { overflow: visible; aspect-ratio: auto; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 4px; padding-bottom: 4px; }
   .park-atlas-art { grid-column: 1 / -1; aspect-ratio: 1.85; height: auto; border-radius: 17px 17px 9px 9px; }
