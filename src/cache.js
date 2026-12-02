@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  var version = '0.14.0-preview.2';
+  var version = '0.14.0-preview.3';
   var script = document.currentScript;
   var local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   var supported = 'serviceWorker' in navigator &&

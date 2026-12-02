@@ -13,13 +13,13 @@
   const lessons = {
     chinese: { id: 'hanzi-sun-moon', area: '汉字绿洲', subject: '语文', title: '认识日月山水',
       keywords: ['识字', '汉字', '听音', '日', '月', '山', '水'], items: characters, cover: 'oasis', badge: '绿洲识字章', icon: '☀', companions: [
-        { id: 'shasha', name: '沙沙', about: '爱画画的廓狐', hint: '看看笔画，再看看图。' },
-        { id: 'momo', name: '墨墨', about: '爱讲故事的小龟', hint: '想一想，这个字在故事里指什么？' }
+        { id: 'shasha', name: '沙沙', about: '爱画画的廓狐', prop: '随身带着速写本，遇见有趣的形状就画下来。', hint: '看看笔画，再看看图。' },
+        { id: 'momo', name: '墨墨', about: '爱讲故事的小龟', prop: '背着一本小书，总想知道下一页发生了什么。', hint: '想一想，这个字在故事里指什么？' }
       ] },
     english: { id: 'alphabet-a-d', area: '字母海湾', subject: '英语', title: '认识 A–D 大小写',
       keywords: ['字母', '大小写', '英文', '配对', 'ABCD', 'alphabet'], items: letters, cover: 'bay', badge: '海湾字母章', icon: '★', companions: [
-        { id: 'paopao', name: '泡泡', about: '爱收集声音的海獭', hint: '听清字母的名字，再看看形状。' },
-        { id: 'fanfan', name: '帆帆', about: '爱送信的海鹦', hint: '试着给字母找它的大小写伙伴。' }
+        { id: 'paopao', name: '泡泡', about: '爱收集声音的海獭', prop: '把贝壳贴在耳边，听听今天海湾里有什么声音。', hint: '听清字母的名字，再看看形状。' },
+        { id: 'fanfan', name: '帆帆', about: '爱送信的海鹦', prop: '围着条纹围巾，带着一封封信找字母朋友。', hint: '试着给字母找它的大小写伙伴。' }
       ] }
   };
   const directions = {
@@ -241,7 +241,7 @@
     startTime = null;
   }
   function restartTimer() {
-    if (page === 'practice' && !paused && !reviewing && data?.active && data.active.answers[data.active.index].first === null && !document.hidden && startTime === null) startTime = now();
+    if (page === 'practice' && !paused && !switchingPal && !reviewing && data?.active && data.active.answers[data.active.index].first === null && !document.hidden && startTime === null) startTime = now();
   }
   function persist(force) {
     if (!courseId || !dirty && !force) return;
@@ -264,9 +264,18 @@
     const clips = ids.map(id => ({ url: media + 'voice/' + id + '.mp3', channel: character ? 'character' : 'narration' }));
     root.NumberForestSpeech.playClips(clips);
   }
+  function errorNotice() {
+    return main.querySelector('.ll-pal-dialog[open] .ll-dialog-error') || main.querySelector('.ll > .ll-error');
+  }
   root.addEventListener('numberforest:speech', event => {
-    if (subject && event.detail?.status === 'unavailable') {
-      const notice = main.querySelector('.ll-error');
+    if (!subject) return;
+    const {channel, status} = event.detail;
+    if (greeting) {
+      if (channel !== 'character' || !['loading','playing'].includes(status)) greeting = null;
+      paintGreeting(status);
+    }
+    if (status === 'unavailable') {
+      const notice = errorNotice();
       if (notice) { notice.hidden = false; notice.textContent = '这段录音没有加载成功。请再点一次听音按钮，或回到学科地图。'; }
     }
   });
@@ -286,30 +295,78 @@
     return '<img class="ll-picture" src="' + media + file + (paintings.has(file) ? '.webp' : '.svg') + '" alt="' + alt + '">';
   }
   function palFace(pal) { return '<img class="ll-face" src="' + media + pal.id + '.webp" alt="">'; }
-  function palChoices(always = false) {
-    const active = selectedPal();
-    return '<div class="ll-pals' + (always ? ' ll-pals-large' : '') + '" aria-label="选择学习伙伴"' +
-      (!always && !switchingPal ? ' hidden' : '') + '>' + currentLesson().companions.map(p =>
-      button('pal', palFace(p) + '<span><b>' + p.name + '</b><small>' + p.about + '</small></span><i aria-hidden="true">✓</i>',
-        p.id === active.id ? 'is-current' : '', 'data-value="' + p.id + '" aria-pressed="' + (p.id === active.id) + '"')).join('') + '</div>';
+  let greeting = null;
+  function choiceLabel(name, selected) { return selected ? '✓ 正在陪我' : '选' + name + '陪我'; }
+  function palCards() {
+    const l = currentLesson(), active = selectedPal();
+    return '<div class="ll-roster">' + l.companions.map(p => {
+      const selected = p.id === active.id;
+      const portrait = '<img class="ll-portrait-art" src="' + media + l.cover + '.webp" alt="">' +
+        '<span class="ll-hear"><span class="ll-play-symbol" aria-hidden="true"></span><span class="ll-voice-label">听介绍</span></span>';
+      return '<article class="ll-character ll-' + p.id + '" data-pal="' + p.id + '" data-chosen="' + selected + '">' +
+        button('pal-voice',portrait,'ll-portrait','data-value="' + p.id + '" data-name="' + p.name + '" aria-label="听' + p.name + '自我介绍" aria-pressed="false"') +
+        '<div class="ll-character-info"><h3>' + p.name + '</h3><b>' + p.about + '</b><p>' + p.prop + '</p>' +
+        button('pal',choiceLabel(p.name,selected),'ll-choose-pal','data-value="' + p.id + '" aria-label="选' + p.name + '做学习伙伴" aria-pressed="' + selected + '"') +
+        '</div></article>';
+    }).join('') + '</div>';
   }
   function palBar() {
     const pal = selectedPal();
-    return '<div class="ll-pal-control"><div class="ll-palbar">' + palFace(pal) + '<b class="ll-pal-name">' + pal.name + '</b>' +
-      button('pals','换伙伴','ll-link','aria-expanded="' + switchingPal + '"') + '</div>' + palChoices() + '</div>';
+    return '<div class="ll-palbar">' + palFace(pal) + '<b class="ll-pal-name">' + pal.name + '</b>' +
+      button('pals','换伙伴','ll-link','aria-haspopup="dialog" aria-controls="ll-pal-dialog" aria-expanded="false"') +
+      '</div><dialog id="ll-pal-dialog" class="ll-pal-dialog" aria-labelledby="ll-dialog-title"></dialog>';
+  }
+  function showPalDialog() {
+    const dialog = main.querySelector('.ll-pal-dialog');
+    stop(); accrue(); switchingPal = true;
+    dialog.innerHTML = '<div class="ll-dialog-heading"><h2 id="ll-dialog-title">选一个学习伙伴</h2>' +
+      button('pal-close','返回练习','ll-link') + '</div>' + palCards() +
+      '<p class="ll-dialog-error ll-error" role="alert" hidden></p>';
+    main.querySelector('[data-lang-action="pals"]').setAttribute('aria-expanded','true');
+    dialog.oncancel = e => { e.preventDefault(); closePalDialog(); };
+    dialog.showModal();
+    dialog.querySelector('[data-lang-action="pal"][aria-pressed="true"]').focus({preventScroll:true});
+  }
+  function closePalDialog() {
+    const dialog = main.querySelector('.ll-pal-dialog');
+    if (!dialog?.open) return;
+    stop();
+    switchingPal = false;
+    dialog.close();
+    const trigger=main.querySelector('[data-lang-action="pals"]');
+    trigger.setAttribute('aria-expanded','false');
+    trigger.focus({preventScroll:true});
+    restartTimer();
+  }
+  function paintGreeting(status) {
+    main.querySelectorAll('[data-lang-action="pal-voice"]').forEach(node => {
+      const active = node.dataset.value === greeting;
+      node.setAttribute('aria-pressed',String(active));
+      node.setAttribute('aria-label',(active ? '停止' : '听') + node.dataset.name + '自我介绍');
+      node.querySelector('.ll-voice-label').textContent = active ? status === 'loading' ? '准备中' : '在说话' : '听介绍';
+    });
+  }
+  function hearGreeting(id) {
+    const notice = errorNotice();
+    if (notice) notice.hidden = true;
+    play([id],true);
+    const status = document.documentElement.dataset.voice;
+    if (status === 'loading' || status === 'playing') greeting = id;
+    paintGreeting(status);
   }
   function patchPals() {
     const pal = selectedPal();
-    main.querySelectorAll('[data-lang-action="pal"]').forEach(node => {
-      const selected = node.dataset.value === pal.id;
-      node.classList.toggle('is-current',selected); node.setAttribute('aria-pressed',String(selected));
+    main.querySelectorAll('.ll-character').forEach(card => {
+      const selected = card.dataset.pal === pal.id;
+      card.dataset.chosen = String(selected);
+      const button = card.querySelector('[data-lang-action="pal"]');
+      button.setAttribute('aria-pressed',String(selected));
+      button.textContent = choiceLabel(card.querySelector('h3').textContent,selected);
     });
     const bar=main.querySelector('.ll-palbar');
     if (bar) {
       bar.querySelector('img').src = media + pal.id + '.webp';
       bar.querySelector('.ll-pal-name').textContent = pal.name;
-      bar.querySelector('[data-lang-action="pals"]').setAttribute('aria-expanded',String(switchingPal));
-      bar.parentElement.querySelector('.ll-pals').hidden = !switchingPal;
     }
     const hint=main.querySelector('.ll-hint');
     if (hint) hint.textContent = pal.name + '：' + hintText();
@@ -339,9 +396,9 @@
   }
   function catalog() {
     const l = currentLesson();
-    return '<header class="ll-region"><img class="ll-panorama" src="' + media + l.cover + '.webp" alt=""><div class="ll-region-copy">' +
-      '<h1>' + l.area + '</h1><p>' + (subject === 'chinese' ? '跟着伙伴读字、组词、听故事。' : '跟着伙伴认门牌、送字母信、听英语。') +
-      '</p><h2>谁陪你一起学？</h2>' + palChoices(true) + '</div></header><section class="ll-catalog"><div class="ll-catalog-head"><h2>选一节课</h2><div class="ll-filters" aria-label="按知识点筛选">' +
+    return '<header class="ll-region"><div class="ll-region-heading"><div><h1>' + l.area + '</h1><p>' +
+      (subject === 'chinese' ? '跟着伙伴读字、组词、听故事。' : '跟着伙伴认门牌、送字母信、听英语。') +
+      '</p></div><h2>选一个学习伙伴</h2></div>' + palCards() + '</header><section class="ll-catalog"><div class="ll-catalog-head"><h2>选一节课</h2><div class="ll-filters" aria-label="按知识点筛选">' +
       ['',...coursesOf(subject).map(c => c.category)].map((v,i) => button('filter',v || '全部','ll-filter','data-i="' + i + '" aria-pressed="' + (filter === v) + '"')).join('') +
       '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>';
   }
@@ -451,7 +508,7 @@
     shell(page === 'catalog' ? catalog() : page === 'result' ? resultPage() : (page === 'intro' || reviewing) ? intro() : practice());
   }
   function onError(err) {
-    const node=main.querySelector('.ll-error');
+    const node=errorNotice();
     if (node) { node.hidden=false; node.textContent='这次记录未能保存，请留在这里重试。' + (err?.message || ''); }
   }
   function playTask() {
@@ -487,14 +544,18 @@
         return;
       }
       if (action === 'start') { start(node.dataset.courseId || courseId); return; }
-      if (action === 'pals') { switchingPal=!switchingPal; patchPals();
-        if (switchingPal) main.querySelector('.ll-pals .is-current')?.focus({preventScroll:true});
-        return; }
-      if (action === 'pal') {
-        if (!l.companions.some(p => p.id === node.dataset.value)) return;
-        stop(); store().set('pal.' + subject,node.dataset.value); switchingPal=false; patchPals();
-        main.querySelector('[data-lang-action="pals"]')?.focus({preventScroll:true});
-        if (listenOn()) play([node.dataset.value],true);
+      if (action === 'pals') { showPalDialog(); return; }
+      if (action === 'pal-close') { closePalDialog(); return; }
+      if (action === 'pal' || action === 'pal-voice') {
+        const pal = l.companions.find(p => p.id === node.dataset.value);
+        if (!pal) return;
+        if (action === 'pal-voice') {
+          if (greeting === pal.id) stop(); else hearGreeting(pal.id);
+          return;
+        }
+        store().set('pal.' + subject,pal.id);
+        stop(); patchPals(); closePalDialog();
+        if (listenOn()) hearGreeting(pal.id);
         return;
       }
       if (action === 'story' && l.mode === 'story') {
