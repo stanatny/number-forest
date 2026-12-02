@@ -10,6 +10,8 @@ test('Letter Bay binds each saved companion ID to its English name, accent and o
     const pal = lessons.english.companions.find(row => row.id === id);
     assert.equal(pal.name, name);
     assert.equal(pal.locale, locale);
+    assert.equal(pal.about, id === 'fanfan' ? 'Puffin boy · British English' : 'Otter girl · American English');
+    assert.equal(pal.greeting, cast[id].greeting);
     assert.deepEqual([cast[id].name, cast[id].locale], [name, locale]);
     assert.deepEqual(lessonClips('english',id,['greeting'],true), [{url:'assets/languages/voice/'+id+'-greeting.mp3',channel:'character'}]);
   }

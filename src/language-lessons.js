@@ -13,13 +13,15 @@
   const lessons = {
     chinese: { id: 'hanzi-sun-moon', area: '汉字绿洲', subject: '语文', title: '认识日月山水',
       keywords: ['识字', '汉字', '听音', '日', '月', '山', '水'], items: characters, cover: 'oasis', badge: '绿洲识字章', icon: '☀', companions: [
-        { id: 'shasha', name: '沙沙', about: '爱画画的廓狐', prop: '随身带着速写本，遇见有趣的形状就画下来。' },
-        { id: 'momo', name: '墨墨', about: '爱讲故事的小龟', prop: '背着一本小书，总想知道下一页发生了什么。' }
+        { id: 'shasha', name: '沙沙', greeting:'我是沙沙。来跟我一起看看图吧。', about: '爱画画的廓狐', prop: '随身带着速写本，遇见有趣的形状就画下来。' },
+        { id: 'momo', name: '墨墨', greeting:'我是墨墨。来跟我一起读字吧。', about: '爱讲故事的小龟', prop: '背着一本小书，总想知道下一页发生了什么。' }
       ] },
     english: { id: 'alphabet-a-d', area: 'Letter Bay', subject: 'English', title: 'Big and little letters',
       keywords: ['字母', '大小写', '英文', '配对', 'ABCD', 'alphabet'], items: letters, cover: 'bay', badge: 'Letter Friends Badge', icon: '★', companions: [
-        { id: 'paopao', name: 'Piper', locale: 'en-US', about: 'The otter with a listening shell', prop: 'Piper collects sounds in a seashell. Listen with her in American English.' },
-        { id: 'fanfan', name: 'Finn', locale: 'en-GB', about: 'The letter-carrying puffin', prop: 'Finn delivers letters across the bay. Join him in British English.' }
+        { id: 'paopao', name: 'Piper', locale: 'en-US', about: 'Otter girl · American English', prop: 'Piper collects sounds in her seashell.',
+          greeting: "Hi, I'm Piper. I'm from the United States. Let's go to the beach!" },
+        { id: 'fanfan', name: 'Finn', locale: 'en-GB', about: 'Puffin boy · British English', prop: 'Finn delivers letters across the bay.',
+          greeting: "Hello, I'm Finn. I'm from England. Let's post a letter!" }
       ] }
   };
   const directions = {
@@ -293,7 +295,10 @@
     }
     if (status === 'playing') { const notice = errorNotice(); if (notice?.dataset.error === 'audio') notice.hidden = true; }
     if (greeting) {
-      if (channel !== 'character' || !['loading','playing'].includes(status)) greeting = null;
+      if (channel !== 'character' || !['loading','playing'].includes(status)) {
+        greeting = null;
+        if (page === 'catalog') updateCompanion();
+      }
       paintGreeting(status);
     }
     if (status === 'unavailable') {
@@ -323,7 +328,7 @@
     return '<div class="ll-roster">' + l.companions.map(p => {
       const selected = p.id === active.id;
       const portrait = '<img class="ll-portrait-art ll-portrait-actor" src="' + actorArt(p, 'wave') + '" alt="">' +
-        '<span class="ll-hear"><span class="ll-play-symbol" aria-hidden="true"></span><span class="ll-voice-label">' + copy('听介绍','Say hello') + '</span></span>';
+        '<span class="ll-hear"><span class="ll-play-symbol" aria-hidden="true"></span><span class="ll-voice-label">' + copy('听介绍','Hear my voice') + '</span></span>';
       return '<article class="ll-character ll-' + p.id + '" data-pal="' + p.id + '" data-chosen="' + selected + '">' +
         button('pal-voice',portrait,'ll-portrait','data-value="' + p.id + '" data-name="' + p.name + '" aria-label="' + copy('听' + p.name + '自我介绍','Hear ' + p.name + ' say hello') + '" aria-pressed="false"') +
         '<div class="ll-character-info"><h3>' + p.name + '</h3><b>' + p.about + '</b><p>' + p.prop + '</p>' +
@@ -364,7 +369,7 @@
       const active = node.dataset.value === greeting;
       node.setAttribute('aria-pressed',String(active));
       node.setAttribute('aria-label',copy((active ? '停止' : '听') + node.dataset.name + '自我介绍', (active ? 'Stop ' : 'Hear ') + node.dataset.name + '’s greeting'));
-      node.querySelector('.ll-voice-label').textContent = active ? status === 'loading' ? copy('准备中','Loading…') : copy('在说话','Speaking') : copy('听介绍','Say hello');
+      node.querySelector('.ll-voice-label').textContent = active ? status === 'loading' ? copy('准备中','Loading…') : copy('在说话','Speaking') : copy('听介绍','Hear my voice');
     });
   }
   function hearGreeting(id) {
@@ -372,7 +377,10 @@
     if (notice) notice.hidden = true;
     play(['greeting'],true,id);
     const status = document.documentElement.dataset.voice;
-    if (status === 'loading' || status === 'playing') greeting = id;
+    if (status === 'loading' || status === 'playing') {
+      greeting = id;
+      if (page === 'catalog') updateCompanion(currentLesson().companions.find(p => p.id === id));
+    }
     paintGreeting(status);
   }
   function patchPals() {
@@ -496,22 +504,17 @@
       case 'cargo': return t.kind === 'cargo-initial' ? 'The first letter of ' + t.target + ' is ' + t.target[0] + '. Its big letter is ' + t.correct + '.' : 'Here is ' + (t.target === 'apple' ? 'an ' : 'a ') + t.target + '.';
     }
   }
-  const palGreetings = {
-    shasha:'我是沙沙。来跟我一起看看图吧。', momo:'我是墨墨。来跟我一起读字吧。',
-    fanfan:"Hello! I'm Finn. Help me deliver the letters!", paopao:"Hello! I'm Piper. Shall we listen to the sea?"
-  };
   const hints = {
     char:'看一看笔画，再想一想图里画的是什么。', word:'先听一听，再看看哪张图最合适。', story:'故事里，哪件事先发生？后来呢？',
     sign:'Look at the lines and curves. Which letter has the same shape?',
     pair:'Say the letter name. Its big and little shapes share that name.',
     cargo:'Listen to the word again. Picture it in your head.'
   };
-  function companionState() {
-    const pal = selectedPal();
+  function companionState(pal = selectedPal()) {
     if (page === 'result') {
       return {mood:'celebrate', pose:'happy', line:copy('你拿到新徽章啦！','We did it! You earned a badge!'), key:'finish'};
     }
-    if (page !== 'practice' || reviewing) return {mood:'ready', pose:'wave', line:palGreetings[pal.id], key:'greeting'};
+    if (page !== 'practice' || reviewing) return {mood:'ready', pose:'wave', line:pal.greeting, key:'greeting'};
     const r = data.active, a = r.answers[r.index], t = r.tasks[r.index];
     if (a.checked && a.draft === a.checked) {
       return a.checked === t.correct
@@ -535,10 +538,10 @@
       button('partner', art, 'll-actor', 'aria-label="' + actorLabel(pal,state) + '"') +
       '<p class="ll-bubble" aria-live="polite">' + state.line + '</p></div>';
   }
-  function updateCompanion() {
+  function updateCompanion(pal = selectedPal()) {
     const node = main.querySelector('.ll-companion');
     if (!node) return;
-    const pal=selectedPal(), state=companionState();
+    const state=companionState(pal);
     const image=node.querySelector('.ll-companion-art'), path=actorArt(pal,state.pose);
     if (new URL(image.src,document.baseURI).pathname !== new URL(path,document.baseURI).pathname) image.src = path;
     node.dataset.pal = pal.id;
@@ -636,7 +639,7 @@
         main.querySelector('.ll-shelf').innerHTML=courseCards();
         return;
       }
-      if (action === 'start') { start(node.dataset.courseId || courseId); return; }
+      if (action === 'start') { stop(); start(node.dataset.courseId || courseId); return; }
       if (action === 'pals') { showPalDialog(); return; }
       if (action === 'pal-close') { closePalDialog(); return; }
       if (action === 'pal' || action === 'pal-voice') {
@@ -668,6 +671,10 @@
       }
       if (action === 'listen') { playTask(); return; }
       if (action === 'partner') {
+        if (page === 'catalog') {
+          hearGreeting(node.closest('.ll-companion').dataset.pal);
+          return;
+        }
         const state = companionState();
         if (state.key.startsWith('hint-')) {
           clueShown = true;
