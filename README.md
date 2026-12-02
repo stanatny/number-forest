@@ -20,7 +20,7 @@
 
 从乐园总览、地图、各科练习或领奖页，都可以打开页首的「徽章册」。孩子可以翻看全部 18 枚、按学科筛选，或点一枚查看图案和获得条件。关闭收藏册会回到原来的位置，题上选好的答案也会保留。
 
-数感森林有 10 枚章节章。汉字绿洲和字母海湾各有 3 枚课程章，加上 1 枚园区首通章。第一次完成绿洲或海湾的一课，会同时获得课程章和园区首通章。每个孩子有自己的收藏，以前的完整通关记录也会点亮对应徽章。
+数感森林有 10 枚森林绘本徽章，每章一枚。汉字绿洲和字母海湾各有 3 枚课程章，加上 1 枚园区首通章。第一次完成绿洲或海湾的一课，会同时获得课程章和园区首通章。每个孩子有自己的收藏，以前的完整通关记录也会点亮对应徽章。
 
 ## 数感森林的十章课程
 
@@ -113,10 +113,10 @@ v0.2 升级到每轮 10 题后，旧版已完成的任务和探索次数仍累�
 - `scripts/practice-voice-corpus.cjs`：从真实四章生成器穷举题干/提示/引导，显式转换小数、负号与温度读法；密码用有限语段覆盖全部组合。
 - `src/chapters/remainder.js`、`src/remainder-view.js`、`styles/remainder.css`：余数章的有限题目分支、可选逐袋演示与数学场景。`scripts/remainder-voice-corpus.cjs` 穷举所有完整读题、提示和玩法语料。
 - `src/companion.js`、`assets/companion/`：栗栗和松松的透明绘本插画、六帧挥手动画、情绪、主动语音与可见性/减少动态效果控制；`src/home-motion.js` 保留为旧 SVG 动画实现，不再由首页加载。
-- `src/badge-art.js`：徽章原图的内嵌副本与解码准备，由 `node scripts/build-badge-art.mjs` 生成。修改 `assets/badges/` 后需重新生成。
+- `src/badge-art.js`：徽章原图的内嵌副本与解码准备，由 `node scripts/build-badge-art.mjs` 生成。更新 `assets/badges/forest/` 中的森林章面、背面或 `assets/badges/reverse.svg` 后需重新生成。
 - `src/cache.js`、`sw.js`：静态游戏与已播放语音的离线缓存，支持 GitHub Pages 子路径与音频分段请求。
 - `src/app.js`：页面状态、内置操作场景、答题反馈和家长记录。
-- `styles/main.css`、`styles/playful.css`、`styles/badges.css`、`styles/formulas.css`、`styles/assessment.css`、`assets/`：基础样式、绘本界面与有限互动动画、通关舞台；`assets/storybook/` 内含森林全景、留白题板及分物小伙伴插画，`assets/chapters/` 内含各课绘本封面和同图缩略预览，`assets/badges/` 内含各章徽章及共用的森林纹章背面。
+- `styles/main.css`、`styles/playful.css`、`styles/badges.css`、`styles/formulas.css`、`styles/assessment.css`、`assets/`：基础样式、绘本界面与有限互动动画、通关舞台；`assets/storybook/` 内含森林全景、留白题板及分物小伙伴插画，`assets/chapters/` 内含各课绘本封面和同图缩略预览，`assets/badges/forest/` 存放十枚数学徽章及森林专属背面，`assets/badges/park/` 存放语英课程徽章与全园收藏册封面。
 - `tests/`：题目生成、数学不变量与边界测试。
 - `scripts/build-site.mjs`：按白名单生成发布目录及版本信息。
 

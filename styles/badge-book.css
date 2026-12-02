@@ -64,6 +64,11 @@
   .book-sections[data-filter=all] .book-section ul { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .book-sections[data-filter=all] .book-section[data-badge-subject=math] ul { grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
+@media(min-width:650px) {
+  .book-sections[data-filter=math] .book-section ul { grid-template-columns:repeat(5,minmax(0,1fr)); row-gap:8px; }
+  .book-sections[data-filter=math] .book-medal-art { width:88px; height:88px; }
+  .book-sections[data-filter=math] .book-stamp-state { left:calc(50% + 23px); top:68px; }
+}
 .book-detail { text-align:center; padding:16px clamp(16px,5vw,55px) 36px; background:radial-gradient(ellipse at 50% 32%,#ffedbc,#fbf6e8 72%); }
 .book-detail-bar { display:flex; justify-content:space-between; align-items:center; }
 .book-detail-medal { width:clamp(120px,20vw,195px); margin:12px auto; aspect-ratio:1; }

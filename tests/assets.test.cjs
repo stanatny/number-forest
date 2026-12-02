@@ -85,17 +85,28 @@ test('every extension question, hint, instruction and password phrase has an ins
   }
 });
 
-test('all award faces and the reverse are embedded without stale artwork', () => {
+test('the ceremony embeds the album’s forest editions and uses each subject’s correct reverse', () => {
   class Image { decode() { return Promise.resolve(); } }
   const context = { Image };
   vm.runInNewContext(fs.readFileSync(path.join(root, 'src/badge-art.js'), 'utf8'), context);
-  const svgIds = ['bonds', 'arithmetic', 'groups', 'sharing', 'remainder', 'clock', 'reverse'];
-  const pngIds = ['decimal', 'negative', 'parity', 'negative-operations'];
-  for (const id of [...svgIds, ...pngIds]) {
-    const source = context.NumberForestBadgeArt.sources[id];
-    const svg = svgIds.includes(id);
-    assert.ok(source.startsWith(svg ? 'data:image/svg+xml;base64,' : 'data:image/png;base64,'));
-    const decoded = Buffer.from(source.split(',')[1], 'base64');
-    assert.deepEqual(decoded, fs.readFileSync(path.join(root, 'assets/badges', id + (svg ? '.svg' : '.png'))), 'Regenerate embedded badge art after editing ' + id);
+  const park = require('../src/park-badges.js')({ForestLearners:{current: () => null}, NumberForestBadgeArt:context.NumberForestBadgeArt});
+  const math = park.collection().filter(b => b.subject === 'math');
+  const sources = context.NumberForestBadgeArt.sources;
+  const files = Object.fromEntries(math.map(b => [b.courseId, b.image]));
+  files.forestReverse = 'assets/badges/forest/reverse.webp';
+  files.reverse = 'assets/badges/reverse.svg';
+  assert.deepEqual(Object.keys(sources).sort(), Object.keys(files).sort());
+  assert.deepEqual(Array.from(context.NumberForestBadgeArt.preloaded, image => image.src).sort(), Object.values(sources).sort());
+  for (const [id, filename] of Object.entries(files)) {
+    const source = sources[id];
+    const prefix = id === 'reverse' ? 'data:image/svg+xml;base64,' : 'data:image/webp;base64,';
+    assert.ok(source.startsWith(prefix), filename);
+    const decoded = Buffer.from(source.slice(prefix.length), 'base64');
+    assert.deepEqual(decoded, fs.readFileSync(path.join(root, filename)), 'Regenerate embedded badge art after editing ' + id);
+  }
+  for (const badge of park.collection()) {
+    const stage = park.awardStage(badge, 'Award', 'Complete');
+    assert.ok(stage.includes(badge.subject === 'math' ? sources[badge.courseId] : badge.image), badge.id);
+    assert.ok(stage.includes(badge.subject === 'math' ? sources.forestReverse : sources.reverse), badge.id);
   }
 });

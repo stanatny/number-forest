@@ -11,22 +11,22 @@
   function course(subject, courseId, zh, en, lessonZh, lessonEn, image, glyph) {
     catalogue.push({subject, courseId, zh, en, lessonZh, lessonEn, image, glyph});
   }
-  function forest(id, zh, en, lessonZh, lessonEn, extension) {
-    course('math', id, zh, en, lessonZh, lessonEn, 'assets/badges/' + id + '.' + extension, '✦');
+  function forest(id, zh, en, lessonZh, lessonEn) {
+    course('math', id, zh, en, lessonZh, lessonEn, 'assets/badges/forest/' + id + '.webp', '✦');
   }
   function language(subject, id, zh, en, lessonZh, lessonEn, glyph) {
     course(subject, id, zh, en, lessonZh, lessonEn, 'assets/badges/park/' + id + '.webp', glyph);
   }
-  forest('bonds', '松果小屋', 'Acorn Cottage', '分合、比较与规律', 'Number Bonds and Patterns', 'svg');
-  forest('arithmetic', '丰收果篮', 'Harvest Basket', '20以内加减法', 'Addition and Subtraction to 20', 'svg');
-  forest('groups', '阳光花园', 'Sunshine Garden', '乘法与分组', 'Multiplication and Groups', 'svg');
-  forest('sharing', '分享之星', 'Sharing Star', '除法与平均分', 'Division and Sharing', 'svg');
-  forest('remainder', '余数小发现', 'Remainder Explorer', '除法与余数', 'Division and Remainders', 'svg');
-  forest('clock', '滴答时光', 'Tick-Tock Clock', '认识时钟与时间', 'Clocks and Time', 'svg');
-  forest('decimal', '十分花朵', 'Tenths Blossom', '认识小数', 'Meet Decimals', 'png');
-  forest('negative', '零点雪峰', 'Zero Peak', '认识负数', 'Meet Negative Numbers', 'png');
-  forest('negative-operations', '雪地加减', 'Snow Trail', '负数加减法', 'Adding and Subtracting Negative Numbers', 'png');
-  forest('parity', '森林密钥', 'Forest Key', '奇偶数与密码', 'Odd, Even and Secret Codes', 'png');
+  forest('bonds', '松果小屋', 'Acorn Cottage', '分合、比较与规律', 'Number Bonds and Patterns');
+  forest('arithmetic', '丰收果篮', 'Harvest Basket', '20以内加减法', 'Addition and Subtraction to 20');
+  forest('groups', '阳光花园', 'Sunshine Garden', '乘法与分组', 'Multiplication and Groups');
+  forest('sharing', '分享之星', 'Sharing Star', '除法与平均分', 'Division and Sharing');
+  forest('remainder', '余数小发现', 'Remainder Explorer', '除法与余数', 'Division and Remainders');
+  forest('clock', '滴答时光', 'Tick-Tock Clock', '认识时钟与时间', 'Clocks and Time');
+  forest('decimal', '十分花朵', 'Tenths Blossom', '认识小数', 'Meet Decimals');
+  forest('negative', '零点雪峰', 'Zero Peak', '认识负数', 'Meet Negative Numbers');
+  forest('negative-operations', '雪地加减', 'Snow Trail', '负数加减法', 'Adding and Subtracting Negative Numbers');
+  forest('parity', '森林密钥', 'Forest Key', '奇偶数与密码', 'Odd, Even and Secret Codes');
 
   course('chinese', null, '绿洲书芽章', 'Oasis Book Sprout', '汉字绿洲', 'Hanzi Oasis', 'assets/languages/badge-oasis.webp', '芽');
   language('chinese', 'hanzi-sun-moon', '绿洲识字章', 'Oasis Reader', '认识日月山水', 'Sun, Moon, Mountain and Water', '☀');
@@ -90,8 +90,11 @@
   }
   function awardStage(item, eyebrow, description) {
     const embedded = park.NumberForestBadgeArt?.sources;
-    const front = item.subject === 'math' && embedded?.[item.courseId] || item.image;
-    const reverse = embedded?.reverse || 'assets/badges/reverse.svg';
+    const hasForestArt = item.subject === 'math' && item.image.startsWith('assets/badges/forest/');
+    const front = hasForestArt ? (embedded?.[item.courseId] || item.image) : item.image;
+    const reverse = item.subject === 'math'
+      ? (embedded?.forestReverse || 'assets/badges/forest/reverse.webp')
+      : (embedded?.reverse || 'assets/badges/reverse.svg');
     return '<section class="badge-reveal is-loading" data-award-subject="' + escape(item.subject) +
       '" data-badge-id="' + escape(item.id) + '" aria-label="' + escape(item.name) + '">' +
       '<p class="eyebrow">' + escape(eyebrow) + '</p><div class="badge-stage" aria-hidden="true">' +

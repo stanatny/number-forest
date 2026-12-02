@@ -40,6 +40,7 @@ test('every playable course has its own illustrated badge, with stable IDs acros
     assert.ok(fs.statSync(path.join(root, b.image)).isFile(), b.image);
     const ceremony = env.ParkBadges.awardStage(b, 'New badge', b.criteria);
     assert.ok(ceremony.includes(b.image) && ceremony.includes('badge-back') && ceremony.includes(b.name));
+    assert.ok(ceremony.includes(b.subject === 'math' ? 'assets/badges/forest/reverse.webp' : 'assets/badges/reverse.svg'));
   }
   assert.deepEqual(earnedIds(env), []);
 });
