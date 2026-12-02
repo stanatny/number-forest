@@ -48,7 +48,7 @@ if (!audio) {
   const launcher = path.join(root, 'src/open.html');
   const source = readFileSync(launcher, 'utf8');
   const motion = readFileSync(path.join(root, 'styles/arrival-motion.css'), 'utf8').trimEnd();
-  const artwork = 'assets/companion/arrival-poses.webp';
+  const artwork = 'assets/companion/arrival-relay.webp';
   const relativeURL = '../' + artwork;
   if (!motion.includes(relativeURL)) throw new Error('Arrival animation is missing its character artwork.');
   const poses = readFileSync(path.join(root, artwork)).toString('base64');

@@ -51,6 +51,7 @@ self.NUMBER_FOREST_IMAGES = {
   "assets/chapters/thumbnails/remainder.webp": "6bd0ac9fd0688557ed56cca6b92de3d09ae189bcd8fa8775b67dde01629920b1",
   "assets/chapters/thumbnails/sharing.webp": "5717f8d75fb83659676ca5a92265cc07f2f54a7b7a8ffd30291e6ffe2dff630f",
   "assets/companion/arrival-poses.webp": "9aa267dc1d95b6fb6c73c83a26f816e7061cb53335dd48b058ad42490885a3d0",
+  "assets/companion/arrival-relay.webp": "6c5ae8f30d220056b5f8190fe08a519d514782b7abd0c9b2be4b7c41b8b9977e",
   "assets/companion/lili-happy.webp": "8a590bd544456e88aaeae1241bdd6d99f06a6168d18f82590bf496e2db6dd4b1",
   "assets/companion/lili-idle.webp": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
   "assets/companion/lili-thinking.webp": "d908a5bf35f2cd6862c3c49f5a278a4bc78097cd5232fc81dd4a9c9e8b69d334",

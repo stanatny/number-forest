@@ -1,8 +1,8 @@
-/* Two poses from SongSong's game artwork share a baseline in a two-frame strip. */
+/* The sprite sheet holds SongSong, MoMo and Piper in rows; each has a grounded and airborne pose. */
 .arrival-trail {
   --buddy: clamp(58px, 7vw, 76px);
-  --stride: 820ms;
-  --travel: calc(5 * var(--stride));
+  --stride: 600ms;
+  --turn: calc(3 * var(--stride));
   position: relative;
   display: block;
   width: min(100%, 300px);
@@ -28,12 +28,12 @@
   width: calc(100% - var(--buddy));
   height: var(--buddy);
 }
-.arrival-squirrel {
+.arrival-character {
   display: block;
   width: var(--buddy);
   height: var(--buddy);
   transform-origin: 55% 90%;
-  background: url("../assets/companion/arrival-poses.webp") 0 50% / 200% 100% no-repeat;
+  background: url("../assets/companion/arrival-relay.webp") 0 0 / 200% 300% no-repeat;
 }
 .arrival-walker::before {
   content: "";
@@ -52,21 +52,40 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .arrival-walker {
-    animation: arrival-cross var(--travel) linear infinite;
+    animation: arrival-cross var(--turn) linear infinite;
   }
-  .arrival-squirrel {
+  .arrival-character {
     animation: arrival-hop var(--stride) ease-in-out infinite,
-      arrival-pose var(--stride) step-end infinite;
+      arrival-pose var(--stride) step-end infinite,
+      arrival-cast calc(3 * var(--turn)) step-end infinite;
   }
   .arrival-walker::before { animation: arrival-shadow var(--stride) ease-in-out infinite; }
 }
+@media (prefers-reduced-motion: reduce) {
+  .arrival-walker { width: 100%; display: flex; justify-content: center; }
+  .arrival-walker::before { display: none; }
+  .arrival-character { position: relative; width: min(var(--buddy), 30%); background-position-y: 50%; }
+  .arrival-character::before,
+  .arrival-character::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: inherit;
+  }
+  .arrival-character::before { transform: translateX(-110%); background-position-y: 0%; }
+  .arrival-character::after { transform: translateX(110%); background-position-y: 100%; }
+}
 @keyframes arrival-cross {
-  0%, 3% { transform: translateX(0); opacity: 1; }
-  17%, 23% { transform: translateX(25%); }
-  37%, 43% { transform: translateX(50%); }
-  57%, 63% { transform: translateX(75%); }
-  77%, 89% { transform: translateX(100%); opacity: 1; }
-  96%, 100% { transform: translateX(100%); opacity: 0; }
+  0%, 4% { transform: translateX(0); opacity: 1; }
+  27%, 37% { transform: translateX(33.333%); }
+  60%, 70% { transform: translateX(66.667%); }
+  94% { transform: translateX(100%); opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes arrival-cast {
+  0%, 100% { background-position-y: 0%; }
+  33.333333% { background-position-y: 50%; }
+  66.666667% { background-position-y: 100%; }
 }
 @keyframes arrival-hop {
   0%, 100% { transform: none; }
