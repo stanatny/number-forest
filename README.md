@@ -2,6 +2,8 @@
 
 **[🌳 在线试玩：数感森林](https://stanatny.github.io/number-forest/)** · [源代码](https://github.com/stanatny/number-forest)
 
+> 当前在线版本为 [数感森林 v0.13.0](https://github.com/stanatny/number-forest/tree/v0.13.0)。改版分支 `feat/multi-subject-worlds` 已进入规划阶段。方案让孩子先选阶段乐园，再选园内学科。首期拟开放幼小衔接乐园的数学、语文和英语，小学阶段各园和预留区域柔化配图并标“建设中”。每个孩子可分科选阶段、跨园续练同一课。[产品规划](docs/MULTI_SUBJECT_PLAN.md) · [课程样例与扩课规则](docs/MULTI_SUBJECT_CURRICULUM.md) · [技术方案](docs/MULTI_SUBJECT_ARCHITECTURE.md)
+
 一个无需安装的中文亲子数学游戏。孩子可以补齐松果、比较多少、找数字规律、合并果篮、沿数线跳跃、成组分装、算余数和观察时钟，也可以用十等份、数轴和密码练习小数、负数与奇偶推理。每次探索 10 个小任务，不限时、不排名，可以中途返回地图，之后继续。
 
 首页可以认识松鼠一家，选择小女孩“栗栗”或小男孩“松松”陪着探索；选择保存在当前浏览器。两位伙伴都有独立的表情、挥手动画和短句配音，松鼠爸爸妈妈则出现在家庭介绍中。角色设定见 [松鼠一家](docs/CHARACTERS.md)。

@@ -2,6 +2,15 @@
 
 An offline-capable, extensible Chinese number-sense game for early learners.
 
+## Multi-subject redesign planning
+
+- `v0.13.0` is the stable mathematics baseline. `feat/multi-subject-worlds` currently contains planning only: read `docs/MULTI_SUBJECT_PLAN.md`, `docs/MULTI_SUBJECT_ARCHITECTURE.md`, and `docs/MULTI_SUBJECT_CURRICULUM.md` before implementing the redesign. Do not describe proposed subjects, learner profiles, or migration as already available.
+- Start with a choice of stage parks, then show subject areas inside the selected park. The first release opens the preschool park with ten math lessons and one complete pilot each for English and Chinese. Show the three future primary parks and reserved areas with softened art and a crisp “建设中” label. Scope local course search to the park and offer a global search of open parks.
+- Track the last visited park per learner, stage recommendations per learner and subject, and lesson progress per learner and stable lesson ID. Reuse the same lesson when several parks offer it. Keep its search result, unfinished round and completion history together across park changes.
+- Preserve the existing runtime rules below until their owning implementation is deliberately migrated and verified. Mathematical formulas, quantity invariants, squirrel identities and math chapter registration apply to the mathematics area; new subjects require their own learning objects, characters and adapters rather than forced formulas or integer-encoded letters. Shared requirements for first answers, accessible controls, local records, narration, finite motion and static hosting continue across subjects.
+
+## Current mathematics runtime rules
+
 - Read README.md before changing behavior. Keep source independent of build tools and external CDNs. index.html must run via file:// as well as a static HTTP server.
 - Each chapter is registered through src/core.js. Keep lesson generation and answer checking independent of DOM/UI. Add chapters without changing existing learning rules.
 - Encourage understanding through visible quantity relationships. No default timers, punitive rewards, streak pressure, or forced multiplication memorization.
