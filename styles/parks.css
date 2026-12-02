@@ -253,3 +253,7 @@ dialog:has(.park-panel)::backdrop { background: #20362b77; }
 @media (prefers-reduced-motion: reduce) {
   .park-page *, .park-panel * { transition: none !important; animation: none !important; }
 }
+.park-avatars .avatar-group { display:block; margin:10px 0; }
+.avatar-group-title { display:block; font-weight:700; font-size:13px; color:#586856; margin-bottom:5px; }
+.avatar-options { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; }
+.avatar-options .park-avatar-choice span { width:100%; min-height:44px; font-size:25px; }

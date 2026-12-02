@@ -21,5 +21,10 @@
 .park-family button { margin:5px 6px 0 0; }
 .park-panel .park-import { display:block; margin:14px auto 0; background:transparent; }
 
+#main { animation:none; }
 #main:focus { outline:none; }
 .park-library select { min-height:44px; padding:7px 12px; border:1px solid #79917b; border-radius:12px; background:#fffdf4; color:#203a2c; font:inherit; }
+
+.park-resume[hidden] { display:none; }
+.park-reset-actions { display:flex; justify-content:flex-end; gap:10px; }
+.park-reset { color:#823623; border-color:#b77965; }

@@ -1,4 +1,4 @@
-"""Regenerate the two language pilots' bundled recordings with local Qwen3-TTS."""
+"""Regenerate bundled learning-park language recordings with local Qwen3-TTS."""
 import argparse
 import importlib.util
 import os
@@ -31,6 +31,43 @@ CHINESE = {
     'paopao': '我是泡泡。一起听听字母的名字吧。',
     'fanfan': '我是帆帆。来给字母找伙伴吧。'
 }
+# Keep expansion lines in independent batches to preserve the original recordings.
+NEW_CHINESE = {
+    'same-upper': '看一看门牌，帮它找到长得一样的大写字母。',
+    'word-picture': '听一听这个词，把词语送到它的图画上。',
+    'word-build': '听听要拼的词，选一个字，补在空格里。',
+    'word-rising': '日出，太阳升起来了。',
+    'word-moon': '月亮。夜晚的天空中挂着月亮。',
+    'word-mountain': '高山。远处有一座很高的山。',
+    'word-river': '河水。小河里的水哗哗地向前流。',
+    'say-rising': '日出。', 'say-moon': '月亮。', 'say-mountain':'高山。', 'say-river':'这个词是，河水。',
+    'guess-rising':'天刚亮，一个红红的太阳从远处升起来了。找找这个词。',
+    'guess-moon':'夜空中有一道弯弯的光，像一只小船。找找这个词。',
+    'guess-mountain':'从山脚仰起头，才能看见高高的山顶。找找这个词。',
+    'guess-river':'小河里，什么正哗哗地流着？找找这个词。',
+    'story-seed':'沙沙把一粒种子放进土里。', 'story-pour':'她拿起蓝色水壶，给种子浇水。',
+    'story-sprout':'过了一些天，土里钻出一棵小芽。', 'story-flower':'又过了好些天，花盆里开出了一朵花。',
+    'story-first':'故事刚开始，沙沙做了什么？', 'story-water':'沙沙拿起蓝水壶时在做什么？',
+    'story-shoot':'听到“钻出一棵小芽”时，你会翻到哪一页？',
+    'story-last':'故事讲完了。花盆最后变成了什么样子？',
+    'story-next-seed':'种子放进土里以后，沙沙接着做了什么？',
+    'story-before-flower':'开花以前，花盆里先长出了什么？',
+    'story-before-water':'沙沙拿水壶以前，先把什么放进土里了？',
+    'story-help':'泥土有点干，哪个动作能帮种子喝到水？',
+    'story-after-shoot':'小芽慢慢长大。故事的下一页是什么样子？',
+    'story-after-pour':'浇过水，又等了一些天，土里发生了什么变化？',
+    'cargo-hear':'听英语，选一幅图。',
+    'cargo-find':'听海湾来的留言，选中留言里提到的那幅图。',
+    'cargo-initial':'看图，听英语。这个词的开头是哪一个字母？',
+    'hint-word':'先听整个词，再看看图里发生了什么。',
+    'hint-story':'想一想，哪件事先发生，后来又发生了什么。',
+    'hint-cargo':'再听一遍英语，注意你听过的那个词。'
+}
+NEW_ENGLISH = {
+    'cargo-apple':'Apple.', 'cargo-boat':'Boat.', 'cargo-cat':'Cat.', 'cargo-dog':'Dog.',
+    'find-apple':'Find the apple.', 'find-boat':'Find the boat.',
+    'find-cat':'Point to the cat.', 'find-dog':'Find the dog.'
+}
 VOICE = {'Chinese':'Serena', 'English':'Ryan'}
 PALS = {'shasha': ('Vivian','好奇、温柔的女孩角色，用自然、清晰的普通话。'),
         'momo': ('Dylan','喜欢读书的男孩角色，用温暖清楚的普通话，声调轻快。'),
@@ -58,16 +95,22 @@ def generate(model_path, only):
     scratch.mkdir(parents=True,exist_ok=True)
     output=ROOT/'assets/languages/voice'
     output.mkdir(parents=True, exist_ok=True)
-    for lang, texts in [('Chinese', CHINESE), ('English', {s.lower():'The letter '+s+'.' for s in 'ABCD'})]:
+    # Run short utterances with accepted individual seeds to avoid filler or prolonged pauses.
+    retakes = {'cargo-boat':23,'say-rising':185,'say-river':78,'word-rising':28,'cargo-hear':79,'find-dog':24}
+    for lang, texts in [('Chinese', CHINESE), ('English', {s.lower():'The letter '+s+'.' for s in 'ABCD'}),
+                        ('Chinese', NEW_CHINESE), ('English', NEW_ENGLISH)]:
         rows=list(texts.items())
-        for offset in range(0,len(rows),4):
-            batch=rows[offset:offset+4]
+        batches=[(85+offset,rows[offset:offset+4]) for offset in range(0,len(rows),4)]
+        batches.extend((retakes[k],[(k,line)]) for k,line in rows if k in retakes)
+        for seed,batch in batches:
+            if not batch:
+                continue
             if only and not set(only).intersection(key for key,_ in batch):
                 continue
-            mx.random.seed(85+offset)
+            mx.random.seed(seed)
             results=existing.ordered_results(list(model.batch_generate(
                 texts=[line for _,line in batch],voices=[PALS.get(k,(VOICE[lang],STYLE[lang]))[0] for k,_ in batch],
-                instructs=[PALS.get(k,(VOICE[lang],STYLE[lang]))[1] for k,_ in batch],lang_code=lang,temperature=.5,max_tokens=170,stream=False
+                instructs=[('Read the supplied words clearly and naturally to a young child in American English.' if texts is NEW_ENGLISH else PALS.get(k,(VOICE[lang],STYLE[lang]))[1]) for k,_ in batch],lang_code=lang,temperature=.5,max_tokens=170,stream=False
             )),len(batch),170)
             for (key,line),result in zip(batch,results):
                 if only and key not in only:

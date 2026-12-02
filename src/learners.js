@@ -13,6 +13,22 @@
   const claim = prefix + 'legacy-claim';
   const observed = new Map();
   let activeId;
+  let boundReset;
+  function newId() {
+    return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+  }
+  function isProgress(key) {
+    return key.startsWith('course.') || key.startsWith('math.lesson.') || key === 'math.legacy' || key === 'math.reset';
+  }
+  function resetKey(id) { return prefix + 'reset:' + id; }
+  function generationPrefix(id, reset) {
+    return reset ? prefix + 'rounds:' + id + ':' + reset.id + ':' : data + id + ':';
+  }
+  function epoch(id) {
+    if (boundReset === undefined) boundReset = read(resetKey(id), null);
+    return boundReset;
+  }
+  function acceptReset() { boundReset = undefined; observed.clear(); }
 
   function read(key, fallback) {
     const raw = storage().getItem(key);
@@ -49,11 +65,11 @@
     if (!p || validate(p).id !== id) throw new Error('请选择这台设备上的用户。');
     storage().setItem(last, JSON.stringify(id));
     activeId = id;
-    observed.clear();
+    acceptReset();
     return p;
   }
   function create(name, avatar) {
-    const profile = validate({ id: globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2),
+    const profile = validate({ id: newId(),
       name: String(name || '').trim(), avatar: String(avatar || ''), createdAt: Date.now() });
     const store = storage();
     store.setItem(profiles + profile.id, JSON.stringify(profile));
@@ -64,14 +80,14 @@
     const p = current();
     if (!p) throw new Error('请先选择用户，再开始练习。');
     if (typeof key !== 'string' || !key || key.length > 180) throw new Error('学习记录标识无效。');
-    return data + p.id + ':' + key;
+    return (isProgress(key) ? generationPrefix(p.id, epoch(p.id)) : data + p.id + ':') + key;
   }
   function get(key, fallback = null) {
     const k = storageKey(key);
     const raw = storage().getItem(k);
     observed.set(k, raw);
     if (raw === null) {
-      if (key === 'math.legacy') {
+      if (key === 'math.legacy' && !epoch(activeId)?.skipLegacy) {
         const prior = read(claim, null);
         if (prior?.owner === activeId) return prior.snapshot;
       }
@@ -83,6 +99,9 @@
   function write(key, raw) {
     const k = storageKey(key);
     const store = storage();
+    if (isProgress(key) && (read(resetKey(activeId), null)?.id || null) !== (epoch(activeId)?.id || null)) {
+      throw new Error('这个用户的进度刚刚重置，请重新进入课程。');
+    }
     const before = store.getItem(k);
     if (before === raw) { observed.set(k, raw); return; }
     if (observed.has(k) && observed.get(k) !== before) throw new Error('另一页已更新这份记录。请先在当前页面刷新，重新读取进度。');
@@ -96,6 +115,27 @@
     write(key, raw);
   }
   function remove(key) { write(key, null); }
+  function setAvatar(avatar) {
+    const p = current();
+    if (!p) throw new Error('请先选择用户。');
+    const updated = validate({...p, avatar});
+    storage().setItem(profiles + p.id, JSON.stringify(updated));
+    return updated;
+  }
+  function resetProgress() {
+    const p = current();
+    if (!p) throw new Error('请选择要重置的用户。');
+    const previous = read(resetKey(p.id), null);
+    const oldPath = generationPrefix(p.id, previous);
+    const oldKeys = keys(oldPath).filter(k => isProgress(k.slice(oldPath.length)));
+    const reset = {id:newId(), skipLegacy:read(claim, null)?.owner === p.id};
+    // A single pointer write publishes the reset for every course at once.
+    storage().setItem(resetKey(p.id), JSON.stringify(reset));
+    acceptReset();
+    for (const k of oldKeys) {
+      try { storage().removeItem(k); } catch (_) { /* Retired generation is already hidden. */ }
+    }
+  }
   function legacySnapshot() {
     const records = read('number-forest-progress-v1', {});
     const session = read('number-forest-session-v1', null);
@@ -121,15 +161,22 @@
     storage().setItem(claim, JSON.stringify({ owner: p.id, snapshot }));
     return true;
   }
-  function exportBackup() {
-    const learner = current();
+  function snapshot(learner) {
     if (!learner) throw new Error('请先选择要导出的用户。');
     const start = data + learner.id + ':';
-    const entries = keys(start).map(k => [k.slice(start.length), read(k, null)]);
-    const legacy = get('math.legacy', null);
-    if (legacy && !entries.some(([k]) => k === 'math.legacy')) entries.push(['math.legacy', legacy]);
+    const reset = read(resetKey(learner.id), null);
+    const entries = keys(start).filter(k => !reset || !isProgress(k.slice(start.length))).map(k => [k.slice(start.length), read(k, null)]);
+    if (reset) {
+      const path = generationPrefix(learner.id, reset);
+      for (const k of keys(path)) entries.push([k.slice(path.length), read(k, null)]);
+    }
+    if (!reset?.skipLegacy && !entries.some(([k]) => k === 'math.legacy')) {
+      const legacy = read(claim, null);
+      if (legacy?.owner === learner.id) entries.push(['math.legacy', legacy.snapshot]);
+    }
     return { format: 'learning-parks-learner', version: 1, learner, entries };
   }
+  function exportBackup() { return snapshot(current()); }
   function importBackup(backup) {
     if (backup?.format !== 'learning-parks-learner' || backup.version !== 1 || !Array.isArray(backup.entries)) throw new Error('请选择学习乐园导出的用户备份。');
     const p = validate(backup.learner);
@@ -142,14 +189,9 @@
     const store = storage();
     const existing = read(profiles + p.id, null);
     if (existing) {
-      const previous = activeId;
-      let equal;
-      try {
-        activeId = p.id;
-        const snapshot = exportBackup();
-        equal = JSON.stringify(snapshot.learner) === JSON.stringify(p) && snapshot.entries.length === values.size &&
-          snapshot.entries.every(([k, value]) => values.get(k) === JSON.stringify(value));
-      } finally { activeId = previous; }
+      const saved = snapshot(validate(existing));
+      const equal = JSON.stringify(saved.learner) === JSON.stringify(p) && saved.entries.length === values.size &&
+        saved.entries.every(([k, value]) => values.get(k) === JSON.stringify(value));
       if (!equal) throw new Error('这份用户档案在本机已有不同进度，原记录已保留。');
       return select(p.id);
     }
@@ -167,5 +209,5 @@
       throw err;
     }
   }
-  return Object.freeze({ list, current, create, select, get, set, remove, storageKey, hasLegacy, claimLegacy, exportBackup, importBackup });
+  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey, hasLegacy, claimLegacy, exportBackup, importBackup });
 });

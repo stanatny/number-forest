@@ -313,9 +313,21 @@
     main.querySelectorAll('.family-member img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy.svg#still'; }, { once: true }));
     document.getElementById('reset-records').onclick = resetRecords;
     main.querySelectorAll('[data-select-companion]').forEach(button => button.onclick = () => {
-      Learners.set('math.companion', button.dataset.selectCompanion);
-      stopVoice(); companionId = button.dataset.selectCompanion;
-      renderHome(); main.querySelector('[data-select-companion="' + companionId + '"]')?.focus({ preventScroll: true });
+      const next = button.dataset.selectCompanion;
+      if (companionId === next) return;
+      Learners.set('math.companion', next);
+      stopVoice();
+      companionId = next;
+      for (const choice of main.querySelectorAll('[data-select-companion]')) {
+        const selected = choice.dataset.selectCompanion === next;
+        choice.setAttribute('aria-pressed', String(selected));
+        choice.querySelector('.family-selection').textContent = selected ? '陪我探索 ✓' : '选我一起玩';
+      }
+      main.querySelector('.hero-hello').textContent = '我是' + companions[next].name + '，一起出发吧！';
+      const talk = main.querySelector('[data-companion-talk]');
+      talk.setAttribute('aria-label', '听' + companions[next].name + '打招呼');
+      talk.querySelector('.companion-portrait').src = companionPicture('idle');
+      mountCompanion('home');
       speak(characterText('welcome'));
     });
     mountCompanion('home');
@@ -818,6 +830,11 @@
     pauseTime(); stopVoice();
     try { persistSession(true); }
     catch (error) { resumeTime(); throw error; }
+    discard();
+  }
+  function discard() {
+    pauseTime(); stopVoice();
+    pendingResult = false;
     globalThis.NumberForestCompanion?.stop();
     globalThis.NumberForestStoryInteractions?.stop();
     globalThis.NumberForestEffects?.clear();
@@ -839,7 +856,7 @@
     if (id) resumeOrStart(id); else { renderHome(); focusMain(); }
   }
   globalThis.ForestMath = Object.freeze({
-    open, leave, recent,
+    open, leave, discard, recent,
     pause() { if (owner) { pauseTime(); stopVoice(); } },
     resume() { if (owner) resumeTime(); },
     lastLesson: () => recent()?.chapterId || null,

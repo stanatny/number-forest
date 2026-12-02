@@ -16,7 +16,12 @@
     check: '<path d="m5 12 4.5 4.5L19 7"/>',
     save: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 7h8m-8 4h5"/>'
   };
-  const avatars = [['🌱', '小芽'], ['☀️', '太阳'], ['🌙', '月亮'], ['🍄', '蘑菇'], ['🐳', '小鲸'], ['🪁', '风筝']];
+  const avatarGroups = [
+    ['森林朋友', [['🐿️','松鼠'], ['🦊','狐狸'], ['🐼','熊猫'], ['🐰','兔子'], ['🐨','考拉'], ['🦉','猫头鹰']]],
+    ['海边朋友', [['🐳','小鲸'], ['🐬','海豚'], ['🐙','章鱼'], ['🐢','海龟'], ['🐧','企鹅'], ['🦦','海獭']]],
+    ['自然宝藏', [['🌱','小芽'], ['🍄','蘑菇'], ['🌻','向日葵'], ['🌵','仙人掌'], ['🐞','瓢虫'], ['🦋','蝴蝶']]],
+    ['天空探险', [['☀️','太阳'], ['🌙','月亮'], ['⭐','星星'], ['🌈','彩虹'], ['🪁','风筝'], ['🚀','火箭']]]
+  ];
 
   function esc(text) {
     return String(text ?? '').replace(/[&<>"']/g, char => ({
@@ -28,8 +33,8 @@
     return '<svg class="park-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
   }
 
-  function overview(profile, resumeLabel) {
-    const resume = profile && resumeLabel ? '<button type="button" class="park-resume" data-park-action="resume"><span class="park-resume-mark">' + icon('trail') + '</span><span><strong>继续上次</strong><small>' + esc(resumeLabel) + '</small></span>' + icon('arrow') + '</button>' : '';
+  function overview() {
+    const resume = '<button hidden type="button" class="park-resume" data-park-action="resume"><span class="park-resume-mark">' + icon('trail') + '</span><span><strong>继续上次</strong><small></small></span>' + icon('arrow') + '</button>';
     return '<section class="park-page park-overview" aria-labelledby="stage-title">' +
       '<div class="park-heading"><div><p class="park-crumb">' + icon('compass') + '乐园总览</p><h1 id="stage-title">选择学习阶段</h1></div>' + resume + '</div>' +
       '<div class="park-gates"><button type="button" class="park-gate park-gate-open" data-park-action="enter" aria-labelledby="preschool-stage preschool-entry">' +
@@ -70,17 +75,31 @@
     }).join('');
     const legacy = hasLegacy && activeId ? '<button type="button" class="park-legacy" data-park-action="claim">' + icon('save') + '认领旧数学记录</button>' : '';
     return '<section class="park-panel">' + panelHead('今天谁来玩？') + '<div class="park-profile-list">' + rows +
-      '</div><button type="button" class="park-add-profile" data-park-action="create">' + icon('plus') + '添加用户</button>' + legacy + '</section>';
+      '</div><button type="button" class="park-add-profile" data-park-action="create">' + icon('plus') + '添加用户</button>' + (activeId ? '<button type="button" class="park-legacy" data-park-action="avatar">更换我的头像</button>' : '') + legacy + '</section>';
   }
 
+  function avatarGrid(selected) {
+    return '<fieldset class="park-avatars"><legend>选择头像</legend>' + avatarGroups.map(([title, choices]) =>
+      '<div class="avatar-group"><span class="avatar-group-title">' + title + '</span><div class="avatar-options">' +
+      choices.map(([emoji,name]) => '<label class="park-avatar-choice" title="' + name + '"><input type="radio" name="avatar" value="' +
+        emoji + '" aria-label="' + name + '"' + (emoji === selected ? ' checked' : '') +
+        '><span aria-hidden="true">' + emoji + '</span></label>').join('') + '</div></div>').join('') + '</fieldset>';
+  }
+  function avatarEditor(profile) {
+    return '<section class="park-panel">' + panelHead('给' + esc(profile.name) + '换个头像') +
+      '<form id="avatar-form">' + avatarGrid(profile.avatar) + '<button class="park-submit" type="submit">保存头像</button></form></section>';
+  }
   function creator(hasProfiles) {
-    const choices = avatars.map(([emoji, name], index) => '<label class="park-avatar-choice"><input type="radio" name="avatar" value="' + emoji +
-      '" aria-label="' + name + '"' + (index === 0 ? ' checked' : '') + '><span aria-hidden="true">' + emoji + '</span></label>').join('');
     return '<section class="park-panel">' + panelHead(hasProfiles ? '添加用户' : '创建用户') + '<form id="profile-form">' +
       '<label class="park-field-label" for="park-nickname">昵称</label><input id="park-nickname" name="nickname" type="text" maxlength="16" value="小小探险家" autocomplete="off" required>' +
-      '<fieldset class="park-avatars"><legend>选择头像</legend><div>' + choices + '</div></fieldset><p class="park-local-note">' + icon('save') +
+      avatarGrid('🌱') + '<p class="park-local-note">' + icon('save') +
       '档案和进度保存在本机浏览器。</p><button class="park-submit" type="submit">创建并选园 ' + icon('arrow') + '</button></form></section>';
   }
-
-  root.ParkViews = { overview, map, picker, creator };
+  function resetConfirmation(profile) {
+    return '<section class="park-panel" data-reset-owner="' + esc(profile.id) + '">' + panelHead('重置' + esc(profile.name) + '的学习进度？') +
+      '<p>将清除这位孩子三门学科的成绩、勋章和未完成的练习。头像与伙伴会保留，其他孩子的记录也会保留。</p>' +
+      '<div class="park-reset-actions"><button class="text-button" data-park-action="close">保留进度</button>' +
+      '<button class="text-button park-reset" data-park-action="reset-confirm">确认重置</button></div></section>';
+  }
+  root.ParkViews = { overview, map, picker, creator, avatarEditor, resetConfirmation };
 })(globalThis);

@@ -12,8 +12,8 @@ for (const [subject, lesson] of Object.entries(lessons)) {
       assert.equal(lesson.items.length, 4);
       for (const item of lesson.items) assert.equal(tasks.slice(0, 8).filter(t => t.target === item).length, 2);
       assert.notEqual(tasks[8].target, tasks[9].target);
-      for (const t of tasks) {
-        assert.equal(new Set(t.choices).size, 4);
+      for (const [step,t] of tasks.entries()) {
+        assert.equal(new Set(t.choices).size, step < 2 ? 2 : step < 4 ? 3 : 4);
         assert.equal(t.choices.filter(v => v === t.correct).length, 1);
         if (t.kind.endsWith('-lower')) assert.ok(t.choices.every(v => v === v.toLowerCase()));
         if (t.kind.endsWith('-upper')) assert.ok(t.choices.every(v => v === v.toUpperCase()));
@@ -40,3 +40,41 @@ for (const [subject, lesson] of Object.entries(lessons)) {
     assert.deepEqual(totals(r.answers), { firstCorrect: 0, hinted: 0, corrected: 1 });
   });
 }
+
+const {coursesById,explainClips} = require('../src/language-lessons.js');
+const offline = require('../assets/languages/offline.json');
+test('every language course has ten gradable tasks and bundled audio in its own offline inventory', () => {
+  for (const course of coursesById.values()) {
+    const assets=new Set(offline[course.subjectId]);
+    const kinds=new Set();
+    for (let run=0;run<24;run++) {
+      const tasks=tasksFor(course.id);
+      assert.equal(tasks.length,10);
+      for (const task of tasks) {
+        kinds.add(task.kind);
+        assert.ok(task.choices.length>=2 && task.choices.length<=4);
+        assert.equal(new Set(task.choices).size,task.choices.length);
+        assert.equal(task.choices.filter(c=>c===task.correct).length,1);
+        for (const id of [...questionClips(task),...explainClips(course,task.target,task)]) {
+          assert.ok(assets.has('assets/languages/voice/'+id+'.mp3'),course.id+' '+id);
+        }
+      }
+    }
+    assert.ok(kinds.size>=2);
+    for (const item of course.items) assert.ok(tasksFor(course.id).some(t=>t.target===item));
+    for (const url of assets) assert.ok(fs.statSync(path.join(__dirname,'..',url)).size>0);
+  }
+});
+test('new readers start with two uppercase signs, then receive larger sets and meaningful matching tasks', () => {
+  const signs=tasksFor('alphabet-signs');
+  assert.deepEqual(new Set(signs[0].choices),new Set(['A','B']));
+  assert.equal(signs.at(-1).choices.length,4);
+  const words=tasksFor('hanzi-living-words');
+  for(const t of words.filter(t=>t.kind==='word-build')) assert.equal(t.correct,[...t.target][1]);
+  const cargo=tasksFor('harbor-first-words');
+  for(const t of cargo.filter(t=>t.kind==='cargo-initial')) assert.equal(t.correct,t.target[0].toUpperCase());
+  const story=tasksFor('hanzi-seed-story');
+  assert.equal(new Set(story.map(t=>t.kind)).size,10);
+  assert.equal(story.find(t=>t.kind==='story-first').correct,'seed');
+  assert.equal(story.find(t=>t.kind==='story-last').correct,'flower');
+});
