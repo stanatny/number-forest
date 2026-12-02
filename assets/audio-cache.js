@@ -71,7 +71,7 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/languages/voice/meaning-ri.mp3": "62470ae07bf0d90c2c718d469741fec687945cb0ad55764f5048086f4446d5c8",
   "assets/languages/voice/meaning-shan.mp3": "421bee6ca612f94bfba74665188931d7adea3edb8c70c2c5cb6d223b163522bb",
   "assets/languages/voice/meaning-shui.mp3": "af25f97aab6a429ebd9793c4bffd874d5e42e4a07b7a945b67f2e7b54d1403c1",
-  "assets/languages/voice/meaning-yue.mp3": "fec6ae44d4970842a5f3437e9e0b663ba43b6ba37c9b59232cd3835dc78d4ee7",
+  "assets/languages/voice/meaning-yue.mp3": "ecdc3f0e2deba3a7eef06ae916c8432265909c8ed2646536f5bc6e80fa02e749",
   "assets/languages/voice/momo-correct.mp3": "4678632513f690079b340600c606bb54640a61f92441a5dc50a7b20b106a3340",
   "assets/languages/voice/momo-finish.mp3": "06d1d42f11d46ed1a4d64020c9558256370d10a4045642775fefac1eed1fda51",
   "assets/languages/voice/momo-greeting.mp3": "dea62b8ea300016b1288bd0edd7140a2cad2266994b0229baa146785e71dce5e",
@@ -146,10 +146,11 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/languages/voice/word-picture.mp3": "b80990c4733836bab3d09b8501c237a25011872e10bb76af268d167028b4e304",
   "assets/languages/voice/word-rising.mp3": "fbe3bb7dbbb5484c2b6c5b3902d4e608ecb458d125e8a94e336d36d0c102c063",
   "assets/languages/voice/word-river.mp3": "b58679d7351aacfe96a559e0fd83d0716b2f3dd5c8880d75a3ef6ccd9013f25f",
-  "assets/languages/voice/yue.mp3": "2442097d2248b62481bea3002323a09108496f2b6db22b020c8b3c53c536fa41",
+  "assets/languages/voice/yue.mp3": "5c9eb5f717388b94a075561b173bc42d908e4884eaae925cb03de7aaa3491611",
   "assets/music/chinese.mp3": "15b800c6739fef6bdc0ce6d7741c02fe8e2e6dd241f086a29935906f2d943355",
   "assets/music/english.mp3": "2fdd0858535b7589d5a57a152dac8226c4ba02f63f2cbf837c4fcec668a6a30f",
   "assets/music/math.mp3": "d8bae8ffb015e892326d52108f6570071d0c49b70d45073daee621b26d7a5e16",
   "assets/music/park.mp3": "2e27145b185b87158dea1199422d3712568d6a32c08b042ef33d006408f3d4aa"
 };
+self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "d808ec851278af73d90c759f5174aee8c733cd538d48d13d1608ee441e201964";
 self.NUMBER_FOREST_MATH_AUDIO_REVISION = "c312d17c2e765010590bfb820a059a99efd8af98ad95c1336a55c596a9782ab4";

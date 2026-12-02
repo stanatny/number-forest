@@ -1,0 +1,80 @@
+{
+  "月亮出来了。": {
+    "url": "assets/preschool/teacher/d55f517cc8e81de5e5ef.mp3",
+    "sha256": "d55f517cc8e81de5e5ef3edd7fc3d759870ea8a1c38cb578132cdd54674f9a98",
+    "seconds": 1.036,
+    "profile": "c4f2feace571521fc15dc7aea73ebf78f314e3580511c132757f6f9895b8f762",
+    "codecTokens": 13,
+    "seed": 51,
+    "single": true,
+    "spoken": "月亮出来了。",
+    "temperature": 0.4,
+    "instruct": "用自然标准的普通话说一句话，读清第四声。",
+    "maxTokens": 150,
+    "checkedWord": "月亮",
+    "pinyin": "yuè liang",
+    "voicedWindowSeconds": [
+      0.09,
+      0.44
+    ],
+    "pitchContourHz": [
+      352,
+      365,
+      301,
+      214,
+      202
+    ]
+  },
+  "月亮": {
+    "url": "assets/preschool/teacher/e9f7418ac7c3cc0893e3.mp3",
+    "sha256": "e9f7418ac7c3cc0893e36332d02ccddd54c3b309c0d0161801e63b9ad6c8919d",
+    "seconds": 0.872,
+    "profile": "c4f2feace571521fc15dc7aea73ebf78f314e3580511c132757f6f9895b8f762",
+    "codecTokens": 11,
+    "seed": 51,
+    "single": true,
+    "spoken": "月亮。",
+    "temperature": 0.4,
+    "instruct": "用自然标准的普通话说一句话，读清第四声。",
+    "maxTokens": 150,
+    "checkedWord": "月亮",
+    "pinyin": "yuè liang",
+    "voicedWindowSeconds": [
+      0.09,
+      0.8
+    ],
+    "pitchContourHz": [
+      343,
+      310,
+      233,
+      205,
+      189
+    ]
+  },
+  "书里写的是「月亮出来了」。": {
+    "url": "assets/preschool/teacher/2392fc8d79bbd851e65c.mp3",
+    "sha256": "2392fc8d79bbd851e65cabe5d6c73a1621e6858dab5776472e8af0adc2e011e3",
+    "seconds": 2.639,
+    "profile": "c4f2feace571521fc15dc7aea73ebf78f314e3580511c132757f6f9895b8f762",
+    "codecTokens": 33,
+    "seed": 127,
+    "single": true,
+    "spoken": "书里写的是「月亮出来了」。",
+    "temperature": 0.4,
+    "instruct": "用自然标准的普通话说一句话，读清第四声。",
+    "maxTokens": 150,
+    "checkedWord": "月亮",
+    "pinyin": "yuè liang",
+    "voicedWindowSeconds": [
+      1.55,
+      2.0
+    ],
+    "pitchContourHz": [
+      396,
+      376,
+      305,
+      230,
+      214
+    ]
+  }
+}

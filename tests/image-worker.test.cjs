@@ -53,7 +53,7 @@ function makeDevice() {
   return device;
 }
 
-function startWorker(device, revisions, voices = {}, mathRevision) {
+function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory) {
   const events = {};
   const self = {
     registration: { scope, active:{postMessage() {}} },
@@ -68,6 +68,7 @@ function startWorker(device, revisions, voices = {}, mathRevision) {
       assert.equal(audio, 'assets/audio-cache.js');
       self.NUMBER_FOREST_AUDIO = voices;
       self.NUMBER_FOREST_MATH_AUDIO_REVISION = mathRevision;
+      self.NUMBER_FOREST_PRESCHOOL_INVENTORY = lessonInventory;
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
     },
@@ -137,7 +138,7 @@ test('warming a new image inventory transfers only the picture whose bytes chang
   const revisions = Object.fromEntries(files.map(file => [file, digest(oldImage)]));
   const device = makeDevice();
   await startWorker(device, revisions).warm();
-  assert.deepEqual(device.requests.slice().sort(), files.slice().sort());
+  assert.deepEqual(device.requests.slice().sort(), files.filter(file => !file.startsWith('assets/preschool/')).sort());
 
   device.requests.length = 0;
   device.bytes = file => file === picture ? newImage : oldImage;
@@ -230,6 +231,75 @@ test('both audio inventories match deployed recordings, with large math indices 
   const math = fs.readFileSync(path.resolve(__dirname,'../assets/math-audio-cache.json'));
   assert.equal(digest(math), manifest.self.NUMBER_FOREST_MATH_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(math)).length > 1000);
+});
+
+test('a new lesson warms only selected illustrations and clips; replacement bytes and ranges are verified offline', async () => {
+  const image = 'assets/preschool/reading/pier.webp', unused = 'assets/preschool/reading/museum.webp';
+  const original = 'first recording', next = 'new recording';
+  const clip = text => 'assets/preschool/fanfan/' + digest(text).slice(0,20) + '.mp3';
+  const pack = text => 'assets/preschool/voice-packs/pre-en-06-' + digest(text).slice(0,20) + '.js';
+  const catalog = 'assets/preschool/audio-inventory.json';
+  const text = '/* lesson map */';
+  const firstClip = clip(original), secondClip = clip(next), map = pack(text);
+  const input = {[image]:oldImage,[unused]:oldImage,[firstClip]:original,[secondClip]:'wrong bytes',[map]:text};
+  const device = makeDevice();
+  device.bytes = path => { if (!(path in input)) throw Error('offline'); return input[path]; };
+  const first = startWorker(device, {[image]:digest(oldImage), [unused]:digest(oldImage)});
+  await first.warm();
+  assert.deepEqual(device.requests, []);
+  await first.warm({type:'prime-lesson',map,audio:[firstClip],art:[image]});
+  assert.deepEqual(device.requests.slice().sort(), [image,firstClip,map].sort());
+  assert.equal(await (await first.fetch(map)).text(),text);
+  const range = await first.fetch(firstClip,{Range:'bytes=1-3'});
+  assert.equal(range.status,206);
+  assert.equal(await range.text(),'irs');
+  assert.equal(device.requests.length,3);
+
+  input[image]=newImage;
+  const inventory = JSON.stringify([secondClip,map]);
+  input[catalog]=inventory;
+  const updated = startWorker(device,{[image]:digest(newImage),[unused]:digest(oldImage)}, {}, null, digest(inventory));
+  await updated.warm();
+  assert.equal(await (await updated.fetch(image)).text(),newImage);
+  assert.equal((await updated.fetch(secondClip)).status,503);
+  input[secondClip]=next;
+  assert.equal(await (await updated.fetch(secondClip)).text(),next);
+  await updated.warm({type:'tidy-audio'});
+  const saved = (await (await device.caches.open('number-forest:/number-forest/:audio-v1')).keys()).map(x=>x.url);
+  assert.ok(saved.some(x=>x.includes(secondClip)));
+  assert.ok(saved.some(x=>x.includes(map)));
+  assert.ok(saved.some(x=>x.includes(firstClip)),'a previous edition that is still open can finish offline');
+  await updated.warm({type:'tidy-audio'});
+  assert.equal(await (await updated.fetch(firstClip)).text(),original);
+  const thirdInventory=JSON.stringify([map,secondClip]);
+  input[catalog]=thirdInventory;
+  const third=startWorker(device,{[image]:digest(newImage)}, {}, null, digest(thirdInventory));
+  await third.warm({type:'tidy-audio'});
+  const later=(await (await device.caches.open('number-forest:/number-forest/:audio-v1')).keys()).map(x=>x.url);
+  assert.ok(!later.some(x=>x.includes(firstClip)),'an orphan in two successive published inventories is reclaimed');
+  assert.ok(later.some(x=>x.includes(secondClip)));
+  assert.ok(!device.requests.includes(unused));
+});
+
+test('no lesson recording or per-course phrase map belongs to the startup inventories', () => {
+  const worker = {self:{}};
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../assets/audio-cache.js'),'utf8'),worker);
+  assert.ok(!Object.keys(worker.self.NUMBER_FOREST_AUDIO).some(x=>x.startsWith('assets/preschool/')));
+  const inventory=fs.readFileSync(path.resolve(__dirname,'../assets/preschool/audio-inventory.json'));
+  assert.equal(digest(inventory),worker.self.NUMBER_FOREST_PRESCHOOL_INVENTORY);
+  const files=new Set(JSON.parse(inventory));
+  const page={};
+  const index=fs.readFileSync(path.resolve(__dirname,'../assets/preschool/voice-index.js'));
+  assert.ok(index.length<5000);
+  vm.runInNewContext(index.toString(),page);
+  assert.equal(Object.keys(page.PreschoolVoicePacks).length,72);
+  for (const [id,pack] of Object.entries(page.PreschoolVoicePacks)) {
+    const name='assets/preschool/voice-packs/'+pack+'.js';
+    const data=fs.readFileSync(path.resolve(__dirname,'..',name));
+    assert.equal(pack,id+'-'+digest(data).slice(0,20));
+    assert.ok(files.has(name));
+  }
+  assert.doesNotMatch(fs.readFileSync(path.resolve(__dirname,'../index.html'),'utf8'),/voice-map\.js/);
 });
 
 const edition = require('../package.json').version;

@@ -28,6 +28,7 @@
     const fallback = image.dataset?.fallbackSrc;
     if (!fallback) return;
     delete image.dataset.fallbackSrc;
+    if (image.hasAttribute('srcset')) image.removeAttribute('srcset');
     if (image.getAttribute('src') !== fallback) image.src = fallback;
   }, true);
   const state = { screen: 'inactive', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
@@ -291,10 +292,12 @@
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
-    const saved = mostRecent(lessons);
+    const classic = mostRecent(lessons);
+    const advanced = globalThis.Preschool?.recent('math');
+    const saved = advanced && (!classic || advanced.updatedAt >= (classic.updatedAt || 0)) ? advanced : classic;
     const buddyName = companions[companionId].name;
     const entry = saved
-      ? '<button class="atlas-start" id="resume-button">继续' + esc(Core.getChapter(saved.chapterId).title) + ' →</button>'
+      ? '<button class="atlas-start" id="resume-button">继续' + esc(saved.title || Core.getChapter(saved.chapterId).title) + ' →</button>'
       : '<button class="atlas-start" id="hero-start">开始第一课 →</button>';
     main.innerHTML = globalThis.ParkAtlas.hero({
       subject: '数学思维', title: '数感森林', description: '和小松鼠分松果、拨时钟，一起发现数的秘密。',
@@ -309,14 +312,14 @@
     main.insertAdjacentHTML('afterbegin', '<div class="game-topbar"><button type="button" class="back-button" id="return-park">← 返回幼小衔接园</button></div>');
     document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
     if (saved) {
-      document.getElementById('resume-button').onclick = () => resumeOrStart(saved.chapterId);
+      document.getElementById('resume-button').onclick = () => saved.courseId ? globalThis.ParkShell.openCourse('math',saved.courseId) : resumeOrStart(saved.chapterId);
     } else {
-      document.getElementById('hero-start').onclick = () => start('bonds');
+      document.getElementById('hero-start').onclick = () => globalThis.Preschool?.list('math').length ? globalThis.ParkShell.openCourse('math',globalThis.Preschool.list('math')[0].id) : start('bonds');
     }
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
-      groups: options => Catalog.groups(Core.chapters, options), state: homeDirectory, subject:'math',
-      renderCard: chapterCardHtml, placeholder: '搜索知识点，例如：加法、单双数、时钟'
+      groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math',
+      renderCard: course => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course) : chapterCardHtml(course), placeholder: '搜索知识点，例如：加法、单双数、时钟'
     });
     directory.addEventListener('click', event => {
       const card = event.target.closest('[data-chapter]');
@@ -755,6 +758,15 @@
       card.querySelector('dl').insertAdjacentHTML('beforeend', '<div><dt>首答最快 · 10 题</dt><dd>' + (r?.bestMs ? formatTime(r.bestMs) : '还没完成一趟') + '</dd></div><div><dt>最近一趟首答用时</dt><dd>' + (r?.lastMs ? formatTime(r.lastMs) : '—') + '</dd></div>');
     });
     main.querySelector('.parent-explainer').insertAdjacentHTML('beforeend', '<p>“首答用时”累计每题第一次检查前的前台时间，包含读题、思考、摆放和主动查看提示；检查后的讲解、订正、地图和后台时间不计。旧版直到答对的用时另行保留，不与新记录比较。随机题目难度不同，用时不能单独当作口算速度。</p>');
+    const mainCourseRows=(globalThis.Preschool?.list('math') || []).flatMap(c=>{
+      const entry=globalThis.Preschool.record(c);
+      if(!entry.active && !entry.history.length)return [];
+      const last=entry.history.at(-1);
+      return '<article class="record-card"><h2>'+esc(c.title)+'</h2><p>'+ (entry.active?'学习中 · ':'')+
+        '已完成 '+entry.history.length+' 轮'+(last?' · 最近首答正确 '+last.firstCorrect+' / 10':'')+'</p></article>';
+    });
+    if(mainCourseRows.length)main.querySelector('.parent-explainer').insertAdjacentHTML('beforebegin',
+      '<h2>幼小衔接主线</h2><div class="record-grid">'+mainCourseRows.join('')+'</div>');
     document.getElementById('reset-records').onclick = resetRecords;
     focusMain();
   }
@@ -767,7 +779,7 @@
       Learners.set(RESET_KEY, { id: Date.now().toString(36) + Math.random().toString(36).slice(2), skipLegacy: !!(previous?.skipLegacy || Learners.get('math.legacy', null)) });
     } catch (_) { announce('没有完成清除，请检查本地存储后重试。'); return; }
     // Old rows are inaccessible after the switch. Remove them for compact backups.
-    for (const c of Core.chapters) {
+    for (const c of [...Core.chapters, ...(globalThis.Preschool?.list('math') || [])]) {
       try { Learners.remove(courseKey(c.id, previous?.id)); } catch (_) { /* Old generation remains hidden. */ }
     }
     const nextScreen = state.screen;

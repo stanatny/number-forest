@@ -232,7 +232,7 @@ test('loading timeout cancels without throwing or allowing a late playback callb
   const promise = h.api.speak('你好。');
   const playing = h.players[0].onplaying;
   const timeout = [...h.timers.values()][0];
-  assert.equal(timeout.delay, 12000);
+  assert.equal(timeout.delay, 35000);
   timeout.fn();
   assert.equal(h.status().status, 'unavailable');
   const count = h.events.length;
@@ -240,6 +240,33 @@ test('loading timeout cancels without throwing or allowing a late playback callb
   h.requests[0].resolve();
   assert.equal(await promise, false);
   assert.equal(h.events.length, count);
+});
+
+test('slow first bytes and subsequent media progress extend startup until playback or its overall deadline', async () => {
+  const h = harness();
+  let elapsed = 0;
+  h.root.Date = { now: () => elapsed };
+  h.api.speak('读题。');
+  const audio = h.players[0];
+  const initialTimer = [...h.timers.keys()][0];
+  elapsed = 14000;
+  audio.onloadedmetadata();
+  assert.equal(h.timers.has(initialTimer), false);
+  elapsed = 45000;
+  audio.onprogress();
+  assert.equal(h.status().status, 'loading');
+  elapsed = 75000;
+  audio.onprogress();
+  assert.equal([...h.timers.values()][0].delay, 15000);
+  audio.onplaying();
+  audio.onprogress();
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.status().status, 'playing');
+  h.api.speak('你好。');
+  elapsed += 90001;
+  audio.onprogress();
+  assert.equal(h.status().status, 'unavailable');
+  assert.equal(h.timers.size, 0);
 });
 
 test('the same dialogue selects Lili or Songsong explicitly, with one player and narration priority intact', async () => {
@@ -440,7 +467,7 @@ test('a later part error or loading timeout stops the entire plan with a narrati
     h.players[0].onended(); runTimer(h, 120);
     const staleEnded = h.players[0].onended;
     if (failure === 'error') h.players[0].onerror();
-    else if (failure === 'timeout') runTimer(h, 12000);
+    else if (failure === 'timeout') runTimer(h, 35000);
     else { h.requests[1].reject(new Error('second file unavailable')); await new Promise(setImmediate); }
     assert.equal(h.status().status, 'unavailable');
     assert.equal(h.status().channel, 'narration');
@@ -478,4 +505,29 @@ test('preparing an entire plan deduplicates downloads while missing and file pla
   h.api.prepareParts(['问规则。', '缺一段']);
   assert.deepEqual(fetched, ['prefix.mp3', 'zero.mp3', 'one.mp3'], 'an incomplete plan is not partially prepared');
   assert.equal(h.players.length, 0);
+});
+
+test('a listening story completes only on the final audible segment and never after cancellation', () => {
+  const h=harness();
+  const clip=url=>({url,channel:'narration',pauseAfterMs:0});
+  let finished=0;
+  const start=()=>h.api.playClips([clip('begin.mp3'),clip('end.mp3')],{onComplete(){finished++;}});
+  start();
+  const audio=h.players[0];
+  const stoppedEnd=audio.onended;
+  h.api.stop();
+  stoppedEnd();
+  assert.equal(finished,0);
+  start();
+  audio.onended();
+  assert.equal(finished,0);
+  const staleFinal=audio.onended;
+  h.api.speak('你好。');
+  staleFinal();
+  assert.equal(finished,0);
+  start();
+  audio.onended();
+  const final=audio.onended;
+  final();final();
+  assert.equal(finished,1);
 });

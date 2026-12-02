@@ -1,0 +1,91 @@
+/* Approved preschool curriculum. The old chapter and pilot record formats remain readable. */
+(function (root) {
+  'use strict';
+  const byId = new Map();
+  const topics = new Map();
+  const areas = {math:'数感森林',chinese:'汉字绿洲',english:'Letter Bay'};
+  const subjectSearch = {math:['数学','数感森林'],chinese:['语文','汉字绿洲','识字'],english:['英语','字母海湾','听力','English']};
+  const badges = {
+    math:['森林数学章','Forest Maths','assets/badges/forest/groups.webp','✦'],
+    chinese:['绘本阅读章','Story Reader','assets/languages/badge-oasis.webp','✿'],
+    english:['港湾探索章','Harbour Explorer','assets/languages/badge-bay.webp','★']
+  };
+  for (const raw of root.PreschoolCourses || []) {
+    if (byId.has(raw.id)) throw Error('Duplicate course ' + raw.id);
+    const order = Number(raw.id.slice(-2));
+    const unit = Math.ceil(order/4);
+    const topicId = 'preschool-' + raw.subject + '-' + unit;
+    const course = {...raw, area:areas[raw.subject], curriculumOrder:order, order, categoryId:topicId,
+      category:raw.topic, description:raw.goal, keywords:[...subjectSearch[raw.subject],raw.topic,...raw.keywords || []]};
+    topics.set(topicId, {id:topicId,title:raw.topic,order:unit,mark:['✦','◇','❀','◈','✧','★'][unit-1]});
+    byId.set(raw.id,course);
+  }
+  const list = subject => [...byId.values()].filter(c=>!subject || c.subject===subject).sort((a,b)=>a.order-b.order);
+  const esc = text => String(text ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+  function recordKey(c) {
+    if(c.subject!=='math') return 'course.'+c.id;
+    const gen=root.ForestLearners.get('math.reset')?.id;
+    return 'math.lesson.'+(gen?gen+'.':'')+c.id;
+  }
+  function record(c) {
+    const data=root.ForestLearners.get(recordKey(c),{version:1,active:null,history:[]});
+    if(data?.version!==1 || !Array.isArray(data.history)) throw Error('无法读取本地课程记录。');
+    return data;
+  }
+  function recent(subject) {
+    let best=null;
+    for(const c of list(subject)){
+      const a=record(c).active;
+      if(a && (!best || a.updatedAt>best.updatedAt)) best={courseId:c.id,subject:c.subject,title:c.title,round:a.phase==='quiz'?a.index+1:0,updatedAt:a.updatedAt};
+    }
+    return best;
+  }
+  function groups(subject,state) {
+    const grouped=new Map();
+    const filtered=list(subject).filter(c=>state.categoryId==='all'||state.categoryId===c.categoryId);
+    for(const c of root.NumberForestCatalog.select(filtered,{query:state.query})){
+      if(!grouped.has(c.categoryId)) grouped.set(c.categoryId,{category:topics.get(c.categoryId),chapters:[]});
+      grouped.get(c.categoryId).chapters.push(c);
+    }
+    return [...grouped.values()];
+  }
+  function cover(c) {return 'assets/preschool/covers/'+c.id+'.webp';}
+  function coverThumbnail(c){return 'assets/preschool/covers/thumbnails/'+c.id+'.webp';}
+  const scenery={math:'assets/storybook/forest-world.webp',chinese:'assets/languages/oasis-scene.webp',english:'assets/languages/bay-scene.webp'};
+  function card(c) {
+    const en=c.subject==='english',s=record(c);
+    return root.ParkAtlas.course({classes:'pre-card',attributes:'data-course-subject="'+c.subject+'" data-course="'+c.id+'"',
+      art:'<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
+      title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+c.order+(en?'':' 课')+' · '+c.topic,
+      status:s.active?(en?'Continue':'继续学习'):s.history.length?(en?'✓ Finished':'✓ 学过') : ''});
+  }
+  function skill(c,q) {
+    if(q.skill)return q.skill;
+    if(c.subject==='english')return q.listen?'Listening':'Word reading';
+    if(c.subject==='chinese')return q.interaction?'梳理顺序':q.passage?'读句找依据':'阅读理解';
+    if(c.order>=21)return '逻辑与推理';
+    if(c.order>=17)return '乘除应用';
+    if(c.order===16)return '打乱提取与逆推';
+    if(c.order>=9)return q.visual?'借图推导':'口诀与应用';
+    return ['数与运算','空间与生活量'][Math.floor((c.order-1)/4)];
+  }
+  function evidenceGroups(c,h) {
+    const groups=new Map();
+    (h?.evidence || []).forEach((answer,index)=>{
+      if(typeof answer.first!=='boolean' || !c.questions[index])return;
+      const key=answer.skill || skill(c,c.questions[index]);
+      const g=groups.get(key) || {name:key,total:0,firstCorrect:0,hinted:0,corrected:0};
+      g.total++;
+      if(answer.first)g.firstCorrect++;
+      if(answer.hinted)g.hinted++;
+      if(answer.corrected)g.corrected++;
+      groups.set(key,g);
+    });
+    return [...groups.values()];
+  }
+  function award(c) {
+    const [zh,en,image,glyph]=badges[c.subject];
+    return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn:c.subject==='english'?c.title:(c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+c.order,zh:zh+' · '+c.order,en:en+' '+c.order,image,glyph};
+  }
+  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
+})(globalThis);

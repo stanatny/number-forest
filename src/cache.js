@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.22';
+  const version = '0.14.0-preview.24';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -38,10 +38,70 @@
 
   let subject = null;
   let upcoming = [];
+  let lessonPlan = null;
+  const recordingMaps = new Map();
+  function loadLessonSpeech(id) {
+    const pack = root.PreschoolVoicePacks?.[id];
+    if (!pack || !/^pre-(?:en|ma|zh)-\d{2}-[a-f0-9]{20}$/.test(pack)) return Promise.reject(Error('Unknown lesson voice map'));
+    if (!recordingMaps.has(pack)) {
+      recordingMaps.set(pack, new Promise((resolve,reject) => {
+        const tag = document.createElement('script');
+        tag.src = new URL('assets/preschool/voice-packs/' + pack + '.js', base).href;
+        tag.onload = () => { tag.remove(); resolve(); };
+        tag.onerror = () => {
+          tag.remove(); recordingMaps.delete(pack); reject(Error('Lesson voice map unavailable'));
+        };
+        document.head.append(tag);
+      }));
+    }
+    return recordingMaps.get(pack);
+  }
+  function primeLesson(course, speaker, pane, round) {
+    const current = pane === 'quiz' ? round?.index : pane === 'book' ? round?.leaf : round?.page;
+    const key = [course.id, speaker, pane, current].join('/');
+    if (lessonPlan?.key === key) return;
+    const plan = {key, map:'assets/preschool/voice-packs/' + root.PreschoolVoicePacks?.[course.id] + '.js', audio:[], art:[]};
+    lessonPlan = plan;
+    loadLessonSpeech(course.id).then(() => {
+      if (!supported || lessonPlan !== plan || navigator.connection?.saveData) return;
+      const texts = [];
+      const images = [];
+      function addQuestion(q, includeChoices) {
+        if (!q) return;
+        if (!q.silentPrompt) texts.push(q.prompt, q.listen);
+        if (includeChoices) {
+          if (!q.silentOptions && !q.interaction) texts.push(...q.options);
+          texts.push(q.explain);
+        }
+        images.push(...q.optionArt || []);
+        for (const card of q.interaction?.cards || []) images.push(card.art);
+        for (const step of q.interaction?.steps || []) {
+          for (const choice of step.choices) images.push(choice.art);
+        }
+      }
+      if (pane === 'teach' || pane === 'book') {
+        const pages = pane === 'teach' ? course.pages : course.reading;
+        for (const page of pages.slice(current, current + 2)) {
+          if (pane !== 'book' || !['pre-zh-23','pre-zh-24'].includes(course.id)) texts.push(page.text);
+          images.push(page.art || root.Preschool.cover(course));
+        }
+      } else if (pane === 'quiz') {
+        addQuestion(course.questions[current], true);
+        addQuestion(course.questions[current + 1], false);
+      } else if (pane === 'result') {
+        texts.push(course.transfer);
+      }
+      const table = root.PreschoolAudio?.[speaker] || {};
+      plan.audio = [...new Set(texts.filter(Boolean).flatMap(text => table[text] || []))].slice(0,12);
+      plan.art = [...new Set(images.filter(Boolean))].slice(0,8);
+      post({type:'prime-lesson', map:plan.map, audio:plan.audio, art:plan.art});
+    }).catch(() => { if (lessonPlan === plan) lessonPlan = null; });
+  }
   function post(data) {
     if (supported) navigator.serviceWorker.controller?.postMessage(data);
   }
   function visitSubject(id) {
+    if (lessonPlan) { lessonPlan = null; post({type:'prime-lesson', audio:[], art:[]}); }
     subject = id;
     upcoming = [];
     post({type:'visit-subject', subject});
@@ -187,6 +247,7 @@
       lastWarm = now;
       if (upcoming.length) post({type:'prime-audio', paths:upcoming});
       if (subject) post({type:'visit-subject', subject});
+      if (lessonPlan) post({type:'prime-lesson', map:lessonPlan.map, audio:lessonPlan.audio, art:lessonPlan.art});
       worker.postMessage({type:'warm-images'});
     }
 
@@ -224,6 +285,6 @@
     });
   }
 
-  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, checkRelease, ready:supported ? connect() : Promise.resolve(null)});
+  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, primeLesson, loadLessonSpeech, checkRelease, ready:supported ? connect() : Promise.resolve(null)});
   root.dispatchEvent(new Event('numberforest:cache-ready'));
 })(window);

@@ -11,6 +11,7 @@
     '</span><span>' + escape(topic.title) + '</span><small>' + count + '</small></button>';
 
   const unfinishedByLearner = new Set();
+  let activeProgressFilter = null;
   function progressControl(english = false) {
     return '<label class="sd-progress"><input type="checkbox" data-unfinished-only><span>' +
       (english ? 'Show unfinished lessons' : '只看未学') + '</span></label>';
@@ -21,6 +22,7 @@
     control.checked = unfinishedByLearner.has(learnerId);
     // Keep repeated searches on an open catalogue from re-reading each saved round.
     const completed = new Map();
+    activeProgressFilter = {control, learnerId, completed, onChange};
     control.addEventListener('change', () => {
       if (control.checked) unfinishedByLearner.add(learnerId);
       else unfinishedByLearner.delete(learnerId);
@@ -30,9 +32,32 @@
     return (subject, id) => {
       if (!control.checked) return true;
       const key = subject + ':' + id;
-      if (!completed.has(key)) completed.set(key, root.ParkBadges.courseCompleted(subject, id));
-      return !completed.get(key);
+      if (!completed.has(key)) completed.set(key, {subject, id, done:root.ParkBadges.courseCompleted(subject, id)});
+      return !completed.get(key).done;
     };
+  }
+
+  function refreshProgress(storageKey) {
+    const filter = activeProgressFilter;
+    if (!filter) return;
+    if (!filter.control.isConnected) { activeProgressFilter = null; return; }
+    const learners = root.ForestLearners;
+    if (!storageKey || !filter.control.checked || learners.current()?.id !== filter.learnerId) return;
+    const coursePrefix = learners.storageKey('course.');
+    const mathPrefix = learners.storageKey('math.lesson.');
+    const mathChanged = storageKey.startsWith(mathPrefix);
+    const allMath = storageKey === learners.storageKey('math.reset') || storageKey === learners.storageKey('math.legacy');
+    if (!mathChanged && !allMath && !storageKey.startsWith(coursePrefix)) return;
+    for (const {subject, id, done} of filter.completed.values()) {
+      // Both original and generation-scoped mathematics records end in the course ID.
+      const relevant = subject === 'math' ? allMath || (mathChanged && storageKey.endsWith('.' + id))
+        : storageKey === coursePrefix + id;
+      if (relevant && done !== root.ParkBadges.courseCompleted(subject, id)) {
+        filter.completed.clear();
+        filter.onChange();
+        return;
+      }
+    }
   }
 
   function mount(host, {groups, state, subject, renderCard, english = false, placeholder}) {
@@ -160,5 +185,5 @@
     });
     update();
   }
-  root.ParkDirectory = Object.freeze({mount, progressControl, bindProgressFilter});
+  root.ParkDirectory = Object.freeze({mount, progressControl, bindProgressFilter, refreshProgress});
 })(globalThis);

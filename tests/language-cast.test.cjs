@@ -48,3 +48,21 @@ test('the English bank binds each child to one distinct, original regional voice
     assert.equal(crypto.createHash('sha256').update(ref).digest('hex'), role.reference.sha256);
   }
 });
+
+test('both Hanzi Oasis companions use the checked fourth-tone 月 for cards, feedback and questions', () => {
+  const {coursesById, explainClips, questionClips, lessonClips} = require('../src/language-lessons.js');
+  const lesson = coursesById.get('hanzi-sun-moon');
+  const task = {kind:'listen-char',target:'月'};
+  const patched = require('../scripts/mandarin-teacher-retakes.json');
+  const keys = [...explainClips(lesson,'月',task), ...questionClips(task)];
+  assert.deepEqual(keys, ['meaning-yue','yue']);
+  for (const {id} of lesson.companions) {
+    lessonClips('chinese', id, keys).forEach(({url, channel}, i) => {
+      const verified = patched[keys[i]];
+      assert.equal(channel, 'narration');
+      assert.equal(verified.pinyin, 'yuè');
+      const bytes = fs.readFileSync(path.join(__dirname, '..', url));
+      assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), verified.sha256);
+    });
+  }
+});

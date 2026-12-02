@@ -425,12 +425,14 @@
   }
   function catalog() {
     const l = currentLesson();
-    const saved = recent(subject), first = coursesOf(subject)[0];
+    const previous = recent(subject), advanced = root.Preschool?.recent(subject);
+    const saved = advanced && (!previous || advanced.updatedAt >= previous.updatedAt) ? advanced : previous;
+    const first = root.Preschool?.list(subject)[0] || coursesOf(subject)[0];
     const entry = button('start', saved ? copy('继续学习 →','Continue →') : copy('开始第一课 →','Start lesson one →'),
       'atlas-start', 'data-course-id="' + (saved?.courseId || first.id) + '"');
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
-      description: copy('和绿洲伙伴看图识字、组词，再听一个小故事。','Read the signs, match letters and find words by the sea.'),
+      description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
       actions: entry + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
       scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
       companion: companion()
@@ -611,7 +613,7 @@
     if (page === 'catalog') {
       const order = new Map(coursesOf(subject).map((course, index) => [course.id, index + 1]));
       root.ParkDirectory.mount(main.querySelector('#ll-lesson-list'), {
-        groups:languageGroups, state:directoryState, subject, renderCard:course => courseCard(course, order.get(course.id)),
+        groups: options => [...(root.Preschool?.groups(subject,options) || []),...languageGroups(options)], state:directoryState, subject, renderCard:course => root.Preschool?.get(course.id) ? root.Preschool.card(course) : courseCard(course,order.get(course.id)),
         english:subject === 'english',
         placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
       });
@@ -648,7 +650,7 @@
       if (dirty) persist();
       if (action === 'map') { root.ParkShell.openMap(); return; }
       if (action === 'catalog') { open(subject, null, {...directoryState}); return; }
-      if (action === 'start') { stop(); start(node.dataset.courseId || courseId); return; }
+      if (action === 'start') { const id=node.dataset.courseId || courseId; if(root.Preschool?.get(id)) root.ParkShell.openCourse(subject,id); else { stop(); start(id); } return; }
       if (action === 'pals') { showPalDialog(); return; }
       if (action === 'pal-close') { closePalDialog(); return; }
       if (node.dataset.buddyAction) {

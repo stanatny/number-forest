@@ -75,7 +75,7 @@
   }
   function courseList() {
     const mathCourses = root.NumberForestCore.chapters.map(c => ({...c, subject:'math', area:'数感森林'}));
-    return mathCourses.concat(languages.courses());
+    return mathCourses.concat(languages.courses(), root.Preschool?.list() || []);
   }
   function latest() {
     const recent = math.recent();
@@ -84,9 +84,12 @@
       const info = languages.recent(subject);
       if (info) runs.push({...info, subject});
     }
+    const newer = root.Preschool?.recent();
+    if (newer) runs.push(newer);
     return runs.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
   }
   function leave() {
+    if (root.PreschoolPlayer?.active()) { root.PreschoolPlayer.leave(); return; }
     if (screen === 'math') math.leave();
     else if (screen === 'chinese' || screen === 'english') languages.leave();
     root.NumberForestSpeech.stop();
@@ -127,7 +130,8 @@
   function showDialog(html) {
     if (!dialog.open) {
       previousFocus = document.activeElement;
-      if (screen === 'math') math.pause();
+      if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.pause();
+      else if (screen === 'math') math.pause();
       else if (screen === 'english' || screen === 'chinese') languages.pause();
     }
     dialog.innerHTML = html;
@@ -142,7 +146,8 @@
     if (event.target.matches?.('.book-medal-art img')) event.target.remove();
   }, true);
   dialog.addEventListener('close', () => {
-    if (screen === 'math') math.resume();
+    if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.unpause();
+    else if (screen === 'math') math.resume();
     else if (screen === 'english' || screen === 'chinese') languages.unpause();
     if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
     previousFocus = null;
@@ -208,7 +213,9 @@
       delete main.dataset.motion;
       delete main.dataset.outcome;
     }
-    if (subject === 'math') math.open(chapterId);
+    const advanced = root.Preschool?.get(chapterId);
+    if (advanced && advanced.subject === subject) { main.dataset.screen=subject; delete main.dataset.chapter; root.PreschoolPlayer.open(advanced); }
+    else if (subject === 'math') math.open(chapterId);
     else if (resume) languages.resume(subject,chapterId);
     else languages.open(subject,chapterId);
     updateHeader();
@@ -273,8 +280,22 @@
       const s = languages.summary(c.subject,c.id);
       return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题</div></section>';
     }).join('');
-    const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0);
-    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+reviews+
+    const advancedReviews = (root.Preschool?.list() || []).flatMap(c => {
+      const rec = root.Preschool.record(c), last = rec.history.at(-1);
+      if (!last && !rec.active) return [];
+      const note = last && ['独立完成','在帮助下完成','下次再试'][last.observation];
+      const details=last ? root.Preschool.evidenceGroups(c,last).map(g=>'<li>'+esc(g.name)+' · 首答正确 '+g.firstCorrect+'/'+g.total+
+        (g.hinted?' · 回看示范 '+g.hinted+' 题':'')+(g.corrected?' · 订正 '+g.corrected+' 题':'')+'</li>').join('') : '';
+      const practice=['大小写配对','看图读词'].flatMap((label,i)=>{
+        const attempts=(last?.wordCards || []).filter((v,j)=>typeof v==='boolean' && j%2===i);
+        return attempts.length?['<li>'+label+' · 教学小卡首次答对 '+attempts.filter(Boolean).length+'/'+attempts.length+'</li>']:[];
+      }).join('');
+      return '<section><h2>'+esc(c.title)+'</h2><div>'+ (rec.active ? '学习中 · ' : '')+'已完成 '+rec.history.length+' 轮'+
+        (last ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
+        (note ? ' · 家庭观察：'+note : '')+'</div>'+(details||practice?'<details><summary>分项表现</summary><ul>'+details+practice+'</ul></details>':'')+(last?.note?'<blockquote>'+esc(last.note)+'</blockquote>':'')+'</section>';
+    }).join('');
+    const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
+    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+reviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
   }
   function backup() {
@@ -392,7 +413,21 @@
   root.addEventListener('storage', event => {
     const profile = learners.current();
     if (!profile) return;
-    if (event.key !== learners.resetKey(profile.id)) return;
+    const advanced=root.PreschoolPlayer?.active();
+    if(advanced && event.key!==learners.resetKey(profile.id) &&
+       (event.key===learners.storageKey(root.Preschool.recordKey(advanced)) ||
+        (advanced.subject==='math' && event.key===learners.storageKey('math.reset')))){
+      root.PreschoolPlayer.discard();
+      closeDialog();
+      openCourse(advanced.subject);
+      notify(advanced.subject==='english' ? 'This lesson changed in another tab. Your latest progress is ready.' : '另一页已更新这门课，已读取最新进度。');
+      return;
+    }
+    if (event.key !== learners.resetKey(profile.id)) {
+      root.ParkDirectory.refreshProgress(event.key);
+      return;
+    }
+    root.PreschoolPlayer?.discard();
     if (screen === 'math') math.discard();
     if (screen === 'english' || screen === 'chinese') languages.discard();
     root.NumberForestSpeech.stop();
@@ -414,7 +449,7 @@
   }
   root.addEventListener('numberforest:music', updateMusicButton);
   root.addEventListener('numberforest:readaloud', updateReadAloud);
-  root.ParkShell=Object.freeze({openMap});
+  root.ParkShell=Object.freeze({openMap,openCourse});
   try { overview(); }
   catch(error) {
     main.innerHTML=views.overview();

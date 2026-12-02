@@ -1,0 +1,228 @@
+{
+  "fanfan": {
+    "On Monday morning, Finn put on his red hat and walked to the boat with Piper. The wind blew his hat into the water. Piper caught it with her net.": {
+      "url": "assets/preschool/fanfan/cb8e0443305736193f32.mp3",
+      "seconds": 17.8115,
+      "sha256": "cb8e0443305736193f320b2eb79bfe7a81b376712bf9a92795a4a7f6ef268bf1",
+      "profile": "3f91dcf2a761622550d96d6e86e22d203444391c99e4715704195558232ddda8",
+      "seed": 43,
+      "batch": "677cc4af1fc99775ff13c58d53402b595cbad4e704c548c0349bb08077e91b5b",
+      "codecTokens": 119,
+      "pacing": {
+        "sourceSha256": "cfa1413eb299565ada61f583b71054099518584b83b9e69fd17be86269145525",
+        "sourceSeconds": 9.366,
+        "cutPoints": [
+          0.0,
+          4.859999999999999,
+          7.3,
+          9.366
+        ],
+        "tempo": 0.6065181174510621,
+        "extraPauseSeconds": 0.7979999999999999,
+        "nativePlaybackRate": 0.84
+      },
+      "storyId": "pre-en-23"
+    },
+    "Finn went back to the boat to get a towel. Together they dried the hat and set off again.": {
+      "url": "assets/preschool/fanfan/3fcd3865942a74135e32.mp3",
+      "seconds": 8.3572,
+      "sha256": "3fcd3865942a74135e327ac373bee44ab56ed020eed9228c39b4fb7d720e180f",
+      "profile": "3f91dcf2a761622550d96d6e86e22d203444391c99e4715704195558232ddda8",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 58,
+      "pacing": {
+        "sourceSha256": "e1e96157f39ea3c5134d299436e154ea6c1fa082fba4f864fa8a26abf643d31b",
+        "sourceSeconds": 4.614,
+        "cutPoints": [
+          0.0,
+          1.9900000000000002,
+          4.614
+        ],
+        "tempo": 0.6065181174510621,
+        "extraPauseSeconds": 0.7979999999999999,
+        "nativePlaybackRate": 0.84
+      },
+      "storyId": "pre-en-23"
+    },
+    "Finn and Piper took a basket to the harbour for a picnic. They put their blanket under a tree.": {
+      "url": "assets/preschool/fanfan/20cbc8ce467fdfcfc6ba.mp3",
+      "seconds": 9.2493,
+      "sha256": "20cbc8ce467fdfcfc6ba96daabb5b28a8fb82cd57fe6489a84957dccfe51d1aa",
+      "profile": "3f91dcf2a761622550d96d6e86e22d203444391c99e4715704195558232ddda8",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 65,
+      "pacing": {
+        "sourceSha256": "3f3c656c8b51a4a39e28581c696f63cc2d47a394491b89538bbdac687c918d00",
+        "sourceSeconds": 5.121,
+        "cutPoints": [
+          0.0,
+          3.05,
+          5.121
+        ],
+        "tempo": 0.6670549594238392,
+        "extraPauseSeconds": 0.7979999999999999,
+        "nativePlaybackRate": 0.84
+      },
+      "storyId": "pre-en-24"
+    },
+    "Before they could eat, a small puppy ran up, carrying an empty bowl. Piper poured some water into the bowl.": {
+      "url": "assets/preschool/fanfan/845ae1319176d8b48ced.mp3",
+      "seconds": 11.0828,
+      "sha256": "845ae1319176d8b48cede19a8a98903ee80f2590461c04d4087a5e2f0a23eabf",
+      "profile": "3f91dcf2a761622550d96d6e86e22d203444391c99e4715704195558232ddda8",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 80,
+      "pacing": {
+        "sourceSha256": "52656140174f544127bdc59a23a3ee2b5e3ea795a8e6fea1a34e74e58e776b95",
+        "sourceSeconds": 6.337,
+        "cutPoints": [
+          0.0,
+          4.14,
+          6.337
+        ],
+        "tempo": 0.6670549594238392,
+        "extraPauseSeconds": 0.7979999999999999,
+        "nativePlaybackRate": 0.84
+      },
+      "storyId": "pre-en-24"
+    },
+    "Finn moved their sandwiches onto the bench. The puppy drank, wagged its tail and ran back home.": {
+      "url": "assets/preschool/fanfan/7956c6b27f9d52d082e9.mp3",
+      "seconds": 9.308,
+      "sha256": "7956c6b27f9d52d082e93963b6874bbe59a0cfbb54ef22973d021eef55a383bf",
+      "profile": "3f91dcf2a761622550d96d6e86e22d203444391c99e4715704195558232ddda8",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 72,
+      "pacing": {
+        "sourceSha256": "01e708695cd8f98c9bb748f2a105f37d5356a7d0a7b80e468d53d8d65813b551",
+        "sourceSeconds": 5.683,
+        "cutPoints": [
+          0.0,
+          2.38,
+          5.683
+        ],
+        "tempo": 0.6670549594238392,
+        "extraPauseSeconds": 0.7979999999999999,
+        "nativePlaybackRate": 0.84
+      },
+      "storyId": "pre-en-24"
+    }
+  },
+  "paopao": {
+    "On Monday morning, Finn put on his red hat and walked to the boat with Piper. The wind blew his hat into the water. Piper caught it with her net.": {
+      "url": "assets/preschool/paopao/53e4abcd410c42c4a714.mp3",
+      "seconds": 15.7922,
+      "sha256": "53e4abcd410c42c4a7146fba577633d65c3476a5b8cf5ec2607796e9e9adff6d",
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "seed": 43,
+      "batch": "677cc4af1fc99775ff13c58d53402b595cbad4e704c548c0349bb08077e91b5b",
+      "codecTokens": 124,
+      "pacing": {
+        "sourceSha256": "60e0bf262482d860f754befd18588c65f57898d749fdeb08c980a64d69d7eb91",
+        "sourceSeconds": 9.437,
+        "cutPoints": [
+          0.0,
+          4.699999999999999,
+          7.43,
+          9.437
+        ],
+        "tempo": 0.68955296404276,
+        "extraPauseSeconds": 0.7124999999999999,
+        "nativePlaybackRate": 0.75
+      },
+      "storyId": "pre-en-23"
+    },
+    "Finn went back to the boat to get a towel. Together they dried the hat and set off again.": {
+      "url": "assets/preschool/paopao/4cd0482fb652d991c7e4.mp3",
+      "seconds": 7.5819,
+      "sha256": "4cd0482fb652d991c7e4396b38d65de238a0ed512e58fe6966eb1727c034b093",
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 64,
+      "pacing": {
+        "sourceSha256": "d8c96eca3d25c1e5c9c48689395057bb5bd0a96e9cd5d5a2d2f77cdc65b5e794",
+        "sourceSeconds": 4.754,
+        "cutPoints": [
+          0.0,
+          2.23,
+          4.754
+        ],
+        "tempo": 0.68955296404276,
+        "extraPauseSeconds": 0.7124999999999999,
+        "nativePlaybackRate": 0.75
+      },
+      "storyId": "pre-en-23"
+    },
+    "Finn and Piper took a basket to the harbour for a picnic. They put their blanket under a tree.": {
+      "url": "assets/preschool/paopao/c8d5a05fd803947785d7.mp3",
+      "seconds": 7.7453,
+      "sha256": "c8d5a05fd803947785d7a10135fc251d74cf55fffd3589b9e9cc0e777d129f53",
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 70,
+      "pacing": {
+        "sourceSha256": "b107df0c7fd21b0b6f1c40ca176460a7a5ae20e12a2af18473e68dfd9beb7f39",
+        "sourceSeconds": 5.183,
+        "cutPoints": [
+          0.0,
+          3.02,
+          5.183
+        ],
+        "tempo": 0.8214586662792387,
+        "extraPauseSeconds": 0.7124999999999999,
+        "nativePlaybackRate": 0.75
+      },
+      "storyId": "pre-en-24"
+    },
+    "Before they could eat, a small puppy ran up, carrying an empty bowl. Piper poured some water into the bowl.": {
+      "url": "assets/preschool/paopao/e1c6a8116ffcc5f69c5c.mp3",
+      "seconds": 10.3806,
+      "sha256": "e1c6a8116ffcc5f69c5c707a9f02c5d5d958192c79f6ac5158324744450493c1",
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 98,
+      "pacing": {
+        "sourceSha256": "daded254e01038039b1984e442742319b070dfb9a637d17348b17430e7115e7c",
+        "sourceSeconds": 7.376,
+        "cutPoints": [
+          0.0,
+          5.01,
+          7.376
+        ],
+        "tempo": 0.8214586662792387,
+        "extraPauseSeconds": 0.7124999999999999,
+        "nativePlaybackRate": 0.75
+      },
+      "storyId": "pre-en-24"
+    },
+    "Finn moved their sandwiches onto the bench. The puppy drank, wagged its tail and ran back home.": {
+      "url": "assets/preschool/paopao/ea717d0946ea3f885384.mp3",
+      "seconds": 8.3527,
+      "sha256": "ea717d0946ea3f88538470ee8d1843e28b66c4b270bb04d36bcfc26105bbf6e6",
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "seed": 43,
+      "batch": "541b586a79e373f27cc5ed58fcc5ca849517b0b3f3b02d13a3b00741442cab2c",
+      "codecTokens": 83,
+      "pacing": {
+        "sourceSha256": "03380c614d35ce99e018ba31b746973e504a7452bc8b62b440d73b7748213aea",
+        "sourceSeconds": 6.288,
+        "cutPoints": [
+          0.0,
+          2.5999999999999996,
+          6.288
+        ],
+        "tempo": 0.8214586662792387,
+        "extraPauseSeconds": 0.7124999999999999,
+        "nativePlaybackRate": 0.75
+      },
+      "storyId": "pre-en-24"
+    }
+  }
+}

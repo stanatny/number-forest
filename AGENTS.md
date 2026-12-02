@@ -4,8 +4,8 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 
 ## Multi-subject redesign planning
 
-- `v0.13.0` is the stable mathematics baseline. `feat/multi-subject-worlds` implements the preschool park, local learner profiles and language pilots. Read `docs/MULTI_SUBJECT_PLAN.md`, `docs/MULTI_SUBJECT_ARCHITECTURE.md`, and `docs/MULTI_SUBJECT_CURRICULUM.md` for the design and long-term curriculum. Keep the primary park marked under construction until it has real lessons.
-- The overview opens on “选择学习阶段” with two park cards. “进入幼小衔接园” leads to the preschool subject map, with ten math lessons and three playable lessons each for English and Chinese. The primary park covers grades 1–6 in one map. Mark it and unfinished subject areas “建设中”, with softened art, crisp labels and no course entry until content is ready. Keep “换个乐园” accessible. Scope local search to the selected park and offer a separate search of open parks.
+- `v0.13.0` is the stable mathematics baseline. `feat/multi-subject-worlds` implements the preschool park, local learner profiles and the three-subject preschool curriculum. Read `docs/MULTI_SUBJECT_PLAN.md`, `docs/MULTI_SUBJECT_ARCHITECTURE.md`, and `docs/MULTI_SUBJECT_CURRICULUM.md` for the design and long-term curriculum. Keep the primary park marked under construction until it has real lessons.
+- The overview opens on “选择学习阶段” with two park cards. “进入幼小衔接园” leads to the preschool subject map, with 24 main lessons per subject plus the original ten maths and six language lessons. The primary park covers grades 1–6 in one map. Mark it and unfinished subject areas “建设中”, with softened art, crisp labels and no course entry until content is ready. Keep “换个乐园” accessible. Scope local search to the selected park and offer a separate search of open parks.
 - Preschool has no grade control. Once primary opens, each subject catalogue starts at “全部年级”, with individual choices from “一年级” through “六年级”. Filter published courses by their `gradeLevels`; a multi-grade lesson keeps one ID. Offer a reset in empty results. Apply grade selection to the current catalogue view only. Changing parks or learners clears it. A filter must never change learner profiles, subject recommendations or a saved round.
 - Track the last visited park per learner, stage recommendations per learner and subject, and lesson progress per learner and stable lesson ID. Reuse the same lesson when several parks offer it. Keep its search result, unfinished round and completion history together across park changes.
 - Support multiple browser-local profiles. At the park overview, offer nickname and preset avatar creation before the first practice. Keep the active avatar, nickname and “切换用户” at the top right throughout play. The picker can add another learner. Save the outgoing learner’s session before switching to the selected learner’s overview. On save failure retain the draft and original identity. Bind each tab and its pending writes to the owning learner. The last-used learner is a return preference. A learning companion is a separate choice.
@@ -19,10 +19,15 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 - 新主题使用 `src/subject-atlas.js` 和 `styles/subject-atlas.css` 展示绘本场景、伙伴、课程卡和答题进度。学科内容、角色形象与练习操作体现各自的教学目标。每门课的奖章在 `src/park-badges.js` 登记稳定课程 ID、中英文名称、插画和通关条件，由同一孩子的课程记录驱动领奖和全园徽章册。打开、筛选及关闭收藏册都应保留题目与已选答案。
 - 所有主题沿用数感森林的绘本伙伴交互。每个开放主题至少有一位男孩和一位女孩。进入主题、认识图卡、每一道练习和领取徽章时，孩子都能看到并点听自己选的角色。角色用姿势和短句回应求助、答错、答对与完成。减少动态效果时也要能从静态姿势读懂反馈。
 - 全站中文配音使用标准普通话，禁止使用中国方言。覆盖角色、教学旁白、提示和反馈。录制前检查音色本身的语言与口音，录制后核对实际音频。
+- 教孩子认单字时，检查目标音节、声调和停顿。像「月」这样的单字可用「月亮的月」录制；同时核对字卡和听辨题的真实播放路径。对合成录音做时长、停顿和内容筛查，复核被标出的片段，换音后更新缓存清单。
 - 英语主题使用英文角色名。孩子看到的课程、题干、选项、提示、解释和结果，以及听到的问候、读题和角色对白，全部使用英语。海鹦男孩 **Finn**（存档 ID `fanfan`）使用英式英语 `en-GB`，海獭女孩 **Piper**（`paopao`）使用美式英语 `en-US`。切换伙伴后，同一道题、重听和后续回应都使用新伙伴的声音。录音失败时保留重听入口，禁止回退到中文、方言或另一角色的声线。
 - 幼小衔接的 Finn 和 Piper 听起来应像五六岁的小伙伴。生成新台词时沿用各自的合成参考音，同时抽听问候和同一道题，核对年龄感、口音与字母发音。幼小衔接英语的自动读题与点听重播采用同一慢速，保留原音高。现有录音中 Finn 的教学朗读用 0.84 倍、Piper 用 0.75 倍，分段指令与目标字母或单词之间留 650 毫秒。换声线或制作下一阶段课程时，按实际录音重新核对节奏。用同一道两段题验收两位伙伴的自动读题和重听。
 - 汉字绿洲的墨墨是一只爱讲故事的小乌龟。角色配音采用五六岁、憨厚温和的男孩声，说标准普通话。用问候和孩子答错后的陪伴台词核对人物性格。
 - 增加题型或台词时，同时补齐两位英语伙伴的本地录音和离线清单，用同一道题验收两种声线。每位伙伴至少核对一段自我介绍及一条教学指令。保留孩子当前答案、首次结果与进度。
+
+## 幼小衔接主线课程
+
+三科各有 24 节主线，目标与顺序见 [三科教学大纲](docs/PRESCHOOL_THREE_SUBJECT_SYLLABUS.md)。以稳定的课程 ID 关联目录、进度、徽章及配音。每节有可跳过的示范、十个短任务和一个家庭迁移活动，首答、订正与家庭观察分别记录。初见独立阅读保留翻书找证据；纯听力先隐藏原文；乘法鼓励用点阵推导后再抽卡回忆。现有学习档案继续按原 ID 读取。
 
 ## Current mathematics runtime rules
 

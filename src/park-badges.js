@@ -58,11 +58,15 @@
   function badge(subject, courseId, locale = 'zh') {
     const definition = catalogue.find(item => item.subject === subject && item.courseId === courseId);
     if (definition) return describe(definition, locale);
+    const advanced=park.Preschool?.get(courseId);
+    if(advanced?.subject===subject) return describe(park.Preschool.award(advanced),locale);
     const chapter = subject === 'math' && park.NumberForestCore?.getChapter(courseId);
     return chapter ? describe(genericForestBadge(chapter), locale) : null;
   }
   function courseCompleted(subject, courseId) {
     if (!park.ForestLearners.current()) return false;
+    const advanced=park.Preschool?.get(courseId);
+    if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length>0;
     const count = subject === 'math' ? park.ForestMath.record(courseId)?.sessions
       : park.ForestLanguages.summary(subject, courseId).rounds;
     return count > 0;
@@ -71,7 +75,8 @@
     const earnedSubjects = new Set();
     const knownMath = new Set(catalogue.filter(item => item.subject === 'math').map(item => item.courseId));
     const moreMath = (park.NumberForestCore?.chapters || []).filter(chapter => !knownMath.has(chapter.id)).map(genericForestBadge);
-    const items = [...catalogue, ...moreMath].map(definition => {
+    const advanced=(park.Preschool?.list() || []).map(c=>park.Preschool.award(c));
+    const items = [...catalogue, ...advanced, ...moreMath].map(definition => {
       const item = describe(definition, locale);
       const earned = Boolean(item.courseId) && courseCompleted(item.subject, item.courseId);
       if (earned) earnedSubjects.add(item.subject);

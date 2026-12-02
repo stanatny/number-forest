@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, '.local', 'site');
 const runtime = ['index.html', 'src', 'styles', 'assets', 'sw.js', 'LICENSE'];
-const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'scripts/image-cache.mjs'];
+const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'scripts/image-cache.mjs', 'scripts/preschool-cache.mjs'];
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('package.json must contain a valid release version.');
 function checkVersion(location, actual) {

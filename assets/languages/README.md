@@ -6,6 +6,8 @@
 
 Finn 是递信的海鹦男孩，说英式英语。Piper 是收集声音的海獭女孩，说美式英语。英语区的题目、字母名、物品名、提示、反馈与问候都有两套英文录音。学习者选哪位伙伴，就听哪位伙伴的版本。存档和文件沿用原角色 ID `fanfan`、`paopao`。语文区的沙沙和墨墨用标准普通话交流，识字、组词和种子故事的教学录音沿用 Serena。
 
+识字卡单字和问答中的目标字要分别核对。检查普通话读音时，把目标字放进孩子熟悉的词里，再单独读一次目标字。遇到拖音，核对音节在录音中的实际时长及声调走势，连同完整台词、上下文、自动读题和点听重播一起复查。首批「月」字卡示范“这是月亮的月”，听题提示“请找出月亮的月”；两位语文伙伴都使用这一组普通话教师音。检查通过的文件指纹见[普通话识字重录清单](../../scripts/mandarin-teacher-retakes.json)。
+
 ### 本地生成
 
 角色台词和语种集中在[角色台词表](../../scripts/language-cast.json)。[角色配音工具](../../scripts/generate-language-cast.py)将 WAV 写入工程内的 `.local`，将每个 MP3 完整解码检查，通过后按学科安装。每位伙伴有独立的问候、提示、答对、订正和通关录音。英语字母名称使用完整引导语 “The letter A.” 等，帮助孩子听清字母名。实际台词、使用的声线、运行版本和文件 SHA-256 见[英语录音清单](voice-english.json)和[普通话角色录音清单](voice-chinese.json)。
@@ -41,3 +43,23 @@ FFMPEG_BIN=/opt/homebrew/bin/ffmpeg \
 字母门牌和大小写信件课的封面取景于同一个海湾。英语听力课使用苹果、帆船、小猫、小狗四张原创物品卡；语文故事课依次展示播种、浇水、发芽、开花四幅画。生活词的四张图突出日出、月亮、高山、河水，避免在同一幅山水图中出现两个都说得通的答案。图画用 GPT 图像生成制作，采用儿童绘本的水粉笔触和清晰主体，每张输出为 420 × 420 WebP。卡片标签和字母由网页绘制，方便阅读与辅助技术识别。
 
 新增静态 MP3 包括词义与线索、完整四页种子故事及提问、英语实物名与短指令。故事可以整本重播，也可以逐页点听。课程不依赖浏览器安装的语音。新增教学音频或插图后运行 `node scripts/language-offline.cjs` 更新两个学科各自的离线清单，再用 `node scripts/language-offline.cjs --check` 校验。
+
+## 幼小衔接课程的逐句配音
+
+课程源文件内的教学页、读本、听力材料、题干、选项、解释与家庭活动都进入[课程配音工具](../../scripts/generate-preschool-voice.py)。语文和数学由普通话教师朗读。英语使用 Finn 和 Piper 各自经过确认的声线，字母 Z 分别读作 *zed* 和 *zee*。用完整音频路径关联原文，长故事和乘法口诀按标点分段，播放时按原文顺序衔接。
+
+在本机 MLX 配音环境选择一个角色增量生成，全部就绪后导出浏览器索引。参考音频、模型权重和成品都校验 SHA-256。更新后的音频使用新文件名，旧浏览器缓存也能区分版本。
+
+```sh
+export FFMPEG_BIN=/opt/homebrew/bin/ffmpeg
+.local/tts-research/.venv/bin/python scripts/generate-preschool-voice.py \
+  --speaker teacher --model .local/tts-research/models/qwen3-1.7b-custom-8bit
+.local/tts-research/.venv/bin/python scripts/generate-preschool-voice.py \
+  --speaker fanfan --model .local/tts-research/models/qwen3-1.7b-base-8bit
+.local/tts-research/.venv/bin/python scripts/generate-preschool-voice.py \
+  --speaker paopao --model .local/tts-research/models/qwen3-1.7b-base-8bit
+.local/tts-research/.venv/bin/python scripts/pace-preschool-stories.py
+python3 scripts/pace-preschool-prompts.py --require-complete
+python3 scripts/generate-preschool-voice.py --export --require-complete
+npm run cache:audio
+```

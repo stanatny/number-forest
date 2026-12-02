@@ -84,6 +84,8 @@
       if (!current()) return Promise.resolve(false);
       currentIndex = index;
       var ended = false;
+      var started = false;
+      var startupDeadline = Date.now() + 90000;
       var item = selected[index];
       var gap = Number.isFinite(item.pauseAfterMs) ? Math.max(0, item.pauseAfterMs) : defaultGap;
       currentChannel = item.channel;
@@ -94,8 +96,20 @@
         var channel = currentChannel;
         stop(); currentChannel = channel; status('unavailable'); currentChannel = null;
       }
+      // WebKit may make several range requests before its first playing event.
+      // Allow new data to extend the wait while still releasing a stalled player.
+      function waitForData() {
+        if (!currentPart() || started) return;
+        clearTimeout(loadingTimer);
+        var remaining = startupDeadline - Date.now();
+        if (remaining <= 0) { fail(); return; }
+        loadingTimer = setTimeout(fail, Math.min(35000, remaining));
+      }
+      player.onprogress = waitForData;
+      player.onloadedmetadata = waitForData;
       player.onplaying = function () {
         if (!currentPart()) return;
+        started = true;
         clearTimeout(loadingTimer); loadingTimer = null;
         duck(true); status('playing');
       };
@@ -106,6 +120,7 @@
         player.pause();
         if (index + 1 === selected.length) {
           duck(false); status('idle'); currentChannel = null;
+          if (current() && typeof options?.onComplete === 'function') options.onComplete();
         } else if (gap === 0) {
           playPart(index + 1);
         } else {
@@ -126,7 +141,7 @@
       player.playbackRate = rate;
       if ('preservesPitch' in player) player.preservesPitch = true;
       if ('webkitPreservesPitch' in player) player.webkitPreservesPitch = true;
-      loadingTimer = setTimeout(fail, 12000);
+      waitForData();
       var attempt;
       try { attempt = player.play(); } catch (_) { fail(); return Promise.resolve(false); }
       return Promise.resolve(attempt).then(function () { return current(); }, function () { fail(); return false; });

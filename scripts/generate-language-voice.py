@@ -62,6 +62,10 @@ NEW_CHINESE = {
 
 STYLE = '用温暖清楚的标准普通话，像亲切的儿童老师一样自然地说话。不要拖长音节。'
 
+# Preserve the original sentences in CHINESE for the other recordings that
+# shared their seeded batches. These two keys are replaced by single takes.
+PRONUNCIATION_RETAKES = json.loads((ROOT/'scripts/mandarin-teacher-retakes.json').read_text())
+
 def generate(model_path, only):
     os.environ['HF_HUB_OFFLINE']='1'
     os.environ['TRANSFORMERS_OFFLINE']='1'
@@ -84,6 +88,19 @@ def generate(model_path, only):
     output.mkdir(parents=True, exist_ok=True)
     # Preserve the individual retake seeds for the short, ambiguity-prone teacher lines.
     retakes = {'say-rising':185,'say-river':78,'word-rising':28}
+    def install_clip(key, result):
+        raw=np.array(result.audio)
+        if raw.size==0 or not np.isfinite(raw).all():
+            raise ValueError(key)
+        wav=scratch/(key+'.wav')
+        sf.write(wav,raw,result.sample_rate)
+        candidate=scratch/(key+'.mp3')
+        subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-af',
+            'silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7',
+            '-ar','24000','-ac','1','-codec:a','libmp3lame','-b:a','64k',str(candidate)],check=True)
+        subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(candidate),'-f','null','-'],check=True)
+        candidate.replace(output/(key+'.mp3'))
+        print(key,round(raw.size/result.sample_rate,2),flush=True)
     for texts in [CHINESE, NEW_CHINESE]:
         rows=list(texts.items())
         batches=[(85+offset,rows[offset:offset+4]) for offset in range(0,len(rows),4)]
@@ -91,7 +108,7 @@ def generate(model_path, only):
         for seed,batch in batches:
             if not batch:
                 continue
-            if only and not set(only).intersection(key for key,_ in batch):
+            if not any(key not in PRONUNCIATION_RETAKES and (not only or key in only) for key,_ in batch):
                 continue
             mx.random.seed(seed)
             results=existing.ordered_results(list(model.batch_generate(
@@ -99,20 +116,20 @@ def generate(model_path, only):
                 instructs=[STYLE] * len(batch),lang_code='Chinese',temperature=.5,max_tokens=170,stream=False
             )),len(batch),170)
             for (key,line),result in zip(batch,results):
-                if only and key not in only:
-                    continue
-                raw=np.array(result.audio)
-                if raw.size==0 or not np.isfinite(raw).all():
-                    raise ValueError(key)
-                wav=scratch/(key+'.wav')
-                sf.write(wav,raw,result.sample_rate)
-                dest=output/(key+'.mp3')
-                candidate=scratch/(key+'.mp3')
-                subprocess.run(['ffmpeg','-hide_banner','-loglevel','error','-y','-i',str(wav),'-af',
-                    'silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7',
-                    '-ar','24000','-ac','1','-codec:a','libmp3lame','-b:a','64k',str(candidate)],check=True)
-                candidate.replace(dest)
-                print(key,round(raw.size/result.sample_rate,2),flush=True)
+                if key not in PRONUNCIATION_RETAKES and (not only or key in only):
+                    install_clip(key, result)
+    selected = [(key,entry['text']) for key,entry in PRONUNCIATION_RETAKES.items() if not only or key in only]
+    if selected:
+        spec=importlib.util.spec_from_file_location('single',ROOT/'scripts/repair-voice.py')
+        single=importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(single)
+        with single.observe_decoder(model,single.single_api_identity()) as calls:
+            for key,line in selected:
+                calls.clear()
+                mx.random.seed(43)
+                result=single.one_result(list(model.generate(text=line,voice='Serena',instruct=STYLE,
+                    lang_code='Chinese',temperature=.5,max_tokens=170,stream=False)),calls,170)
+                install_clip(key,result)
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
