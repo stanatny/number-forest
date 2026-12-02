@@ -1,0 +1,273 @@
+(function (root) {
+  'use strict';
+  const learners = root.ForestLearners;
+  const math = root.ForestMath;
+  const languages = root.ForestLanguages;
+  const views = root.ParkViews;
+  const main = document.getElementById('main');
+  const dialog = document.getElementById('park-dialog');
+  const toolsMenu = document.getElementById('park-tools');
+  const notice = document.getElementById('park-notice');
+  const subjects = { math: '数学', chinese: '语文', english: '英语' };
+  let screen = 'overview';
+  let resumeTarget = null;
+  let previousFocus;
+
+  function esc(value) {
+    return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
+  }
+  function errorMessage(error) {
+    return error?.name === 'QuotaExceededError' ? '本机存储空间不足，练习仍在此页。请释放空间后再试。' :
+      error?.name === 'SecurityError' ? '浏览器暂未允许本地存储。请允许本站存储后再试。' : error.message || '操作未完成，请重试。';
+  }
+  function notify(message) {
+    if (dialog.open) {
+      let p = dialog.querySelector('.park-dialog-error');
+      if (!p) {
+        p = document.createElement('p');
+        p.className = 'park-dialog-error';
+        p.setAttribute('role','alert');
+        dialog.append(p);
+      }
+      p.textContent = message;
+    } else {
+      notice.textContent = message;
+      notice.hidden = false;
+    }
+  }
+  function clearNotice() { notice.hidden = true; dialog.querySelector('.park-dialog-error')?.remove(); }
+  function updateHeader() {
+    const profile = learners.current();
+    const b = document.getElementById('profile-button');
+    b.textContent = profile ? profile.avatar + ' ' + profile.name + ' · 切换用户' : '创建用户';
+    document.getElementById('park-map-button').hidden = ['overview','map','chinese','english'].includes(screen);
+    document.body.dataset.parkScreen = screen;
+  }
+  function courseList() {
+    const mathCourses = root.NumberForestCore.chapters.map(c => ({...c, subject:'math', area:'数感森林'}));
+    return mathCourses.concat(languages.courses());
+  }
+  function latest() {
+    const recent = math.recent();
+    const runs = recent ? [{...recent, round:recent.round + 1, subject:'math', title:root.NumberForestCore.getChapter(recent.chapterId)?.title}] : [];
+    for (const c of languages.courses()) {
+      const info = languages.recent(c.subject);
+      if (info) runs.push({...info, subject:c.subject, title:c.title});
+    }
+    return runs.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
+  }
+  function leave() {
+    if (screen === 'math') math.leave();
+    else if (screen === 'chinese' || screen === 'english') languages.leave();
+    root.NumberForestSpeech.stop();
+  }
+  function showPage(name, html) {
+    screen = name;
+    main.dataset.screen = name;
+    delete main.dataset.chapter;
+    delete main.dataset.motion;
+    delete main.dataset.outcome;
+    main.innerHTML = html;
+    updateHeader();
+    main.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  function overview() {
+    leave();
+    const p = learners.current();
+    resumeTarget = p ? latest() : null;
+    const label = resumeTarget ? subjects[resumeTarget.subject] + ' · ' + resumeTarget.title + (resumeTarget.round ? ' · 第 ' + resumeTarget.round + ' 题' : ' · 认识卡片') : '';
+    showPage('overview', views.overview(p,label));
+  }
+  function showDialog(html) {
+    if (!dialog.open) {
+      previousFocus = document.activeElement;
+      if (screen === 'math') math.pause();
+      else if (screen === 'english' || screen === 'chinese') languages.pause();
+    }
+    dialog.innerHTML = html;
+    if (!dialog.open) dialog.showModal();
+    if (dialog.querySelector('#park-nickname')) dialog.querySelector('#park-nickname').select();
+    else dialog.querySelector('[data-profile-id], button')?.focus();
+  }
+  function closeDialog() {
+    if (dialog.open) dialog.close();
+  }
+  dialog.addEventListener('close', () => {
+    if (screen === 'math') math.resume();
+    else if (screen === 'english' || screen === 'chinese') languages.unpause();
+    if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
+    previousFocus = null;
+  });
+  const importButton = '<button class="text-button park-import" type="button" data-park-action="import">从备份导入用户</button>';
+  function profiles(create = false) {
+    const all = learners.list();
+    const html = create || !all.length ? views.creator(Boolean(all.length)) : views.picker(all,learners.current()?.id,learners.hasLegacy());
+    showDialog(html.replace('</section>', importButton + '</section>'));
+  }
+  function requireProfile() {
+    if (learners.current()) return true;
+    profiles();
+    return false;
+  }
+  function openMap() {
+    if (!requireProfile()) return;
+    leave();
+    showPage('map', views.map());
+  }
+  function openCourse(subject, chapterId, resume = false) {
+    if (!requireProfile()) return;
+    leave();
+    screen = subject;
+    root.NumberForestCache.ready.then(reg => reg?.active?.postMessage({type:'visit-subject',subject}));
+    if (subject !== 'math') {
+      main.dataset.screen = subject;
+      delete main.dataset.chapter;
+      delete main.dataset.motion;
+      delete main.dataset.outcome;
+    }
+    if (subject === 'math') math.open(chapterId);
+    else if (resume) languages.resume(subject);
+    else languages.open(subject);
+    updateHeader();
+    window.scrollTo(0,0);
+  }
+  function switchTo(select) {
+    const original = learners.current();
+    const originalScreen = screen;
+    leave();
+    try { select(); }
+    catch (error) {
+      if (original && learners.current()?.id === original.id) {
+        if (originalScreen === 'math') math.open(math.lastLesson() || undefined);
+        if (originalScreen === 'chinese' || originalScreen === 'english') {
+          if (languages.lastLesson(originalScreen)) languages.resume(originalScreen);
+          else languages.open(originalScreen);
+        }
+      }
+      throw error;
+    }
+    screen = 'overview';
+    closeDialog();
+    overview();
+  }
+  function searchResults() {
+    const results = root.ParkCatalog.create(courseList()).list({
+      query: main.querySelector('#library-query').value,
+      subject: main.querySelector('#library-subject').value || undefined
+    });
+    document.getElementById('library-results').innerHTML = results.length ? results.map(c =>
+      '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area)+'</small></button>').join('') : '<p>没有找到课程，试试「字母」「时钟」或「识字」。</p>';
+  }
+  function search() {
+    leave();
+    showPage('search','<section class="park-library"><h1>全站找课</h1><label for="library-query">课程或知识点</label><input id="library-query" type="search" placeholder="试试「加法」或「字母」" autocomplete="off"><label for="library-subject">学科</label><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option></select><div id="library-results" class="park-results" aria-live="polite"></div></section>');
+    searchResults();
+    main.querySelector('input').focus();
+  }
+  function parent() {
+    if (!requireProfile()) return;
+    leave();
+    const p = learners.current();
+    const reviews = languages.courses().map(c => {
+      const s = languages.summary(c.subject);
+      return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题</div></section>';
+    }).join('');
+    const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0);
+    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+reviews+
+      '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+'</section></section>');
+  }
+  function backup() {
+    const payload = learners.exportBackup();
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload)],{type:'application/json'}));
+    const a = document.createElement('a');
+    a.href=url; a.download='学习乐园-'+payload.learner.name.replace(/[\\/:*?"<>|]/g,'_')+'.json';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url),30000);
+  }
+  async function action(id) {
+    switch (id) {
+    case 'overview': overview(); break;
+    case 'enter': case 'map': openMap(); break;
+    case 'math': case 'chinese': case 'english': openCourse(id); break;
+    case 'profiles': profiles(); break;
+    case 'create': profiles(true); break;
+    case 'close': closeDialog(); break;
+    case 'resume':
+      if (resumeTarget) openCourse(resumeTarget.subject,resumeTarget.chapterId,true);
+      break;
+    case 'search': search(); break;
+    case 'parent': parent(); break;
+    case 'claim':
+      if (!learners.current()) return profiles();
+      if (!confirm('将本机旧版数学记录认领给「'+learners.current().name+'」？')) return;
+      if (!learners.claimLegacy()) return notify('当前没有可认领的旧记录。');
+      closeDialog(); parent(); break;
+    case 'export': backup(); break;
+    case 'import': document.getElementById('park-import-file').click(); break;
+    case 'math-records':
+      leave(); screen='math'; math.parent(); updateHeader(); break;
+    case 'sound':
+      math.setSound(!math.soundEnabled());
+      if (!math.soundEnabled()) root.NumberForestSpeech.stop();
+      break;
+    case 'music': {
+      const b=document.getElementById('music-button');
+      b.disabled=true;
+      try { await root.NumberForestAudio.setEnabled(!root.NumberForestAudio.isEnabled()); }
+      finally { b.disabled=false; }
+      break;
+    }
+    }
+  }
+  document.addEventListener('click', async e => {
+    const button=e.target.closest('[data-park-action], [data-profile-id], [data-course-subject]');
+    if (!toolsMenu.contains(e.target)) toolsMenu.open=false;
+    if (!button) return;
+    clearNotice();
+    try {
+      if (button.hasAttribute('data-profile-id')) {
+        if (learners.current()?.id === button.dataset.profileId) closeDialog();
+        else switchTo(() => learners.select(button.dataset.profileId));
+      } else if (button.dataset.courseSubject) {
+        openCourse(button.dataset.courseSubject,button.dataset.courseSubject === 'math' ? button.dataset.course : undefined);
+      } else {
+        if (!['sound','music'].includes(button.dataset.parkAction)) toolsMenu.open=false;
+        await action(button.dataset.parkAction);
+      }
+    } catch(error) { notify(errorMessage(error)); }
+  });
+  document.addEventListener('input', e => { if (e.target.id==='library-query') searchResults(); });
+  document.addEventListener('change', e => { if (e.target.id==='library-subject') searchResults(); });
+  dialog.addEventListener('submit', e => {
+    if (e.target.id !== 'profile-form') return;
+    e.preventDefault();
+    const form = new FormData(e.target);
+    const name = String(form.get('nickname') || '').trim();
+    if (!name) return notify('给新用户取一个昵称吧。');
+    try { switchTo(() => learners.create(name,form.get('avatar'))); }
+    catch(error) { notify(errorMessage(error)); }
+  });
+  const importInput = document.createElement('input');
+  importInput.id='park-import-file'; importInput.type='file'; importInput.accept='.json,application/json'; importInput.hidden=true;
+  document.body.append(importInput);
+  importInput.addEventListener('change',async () => {
+    const file=importInput.files[0]; importInput.value='';
+    if (!file) return;
+    try {
+      const backup=JSON.parse(await file.text());
+      switchTo(() => learners.importBackup(backup));
+    } catch(error) { notify(errorMessage(error)); }
+  });
+  root.addEventListener('numberforest:music', () => {
+    const enabled = root.NumberForestAudio.isEnabled();
+    const b = document.getElementById('music-button');
+    b.textContent='音乐：'+(enabled?'开':'关'); b.setAttribute('aria-pressed',String(enabled));
+  });
+  root.ParkShell=Object.freeze({openMap});
+  try { overview(); }
+  catch(error) {
+    main.innerHTML=views.overview(null,null);
+    notify(errorMessage(error));
+  }
+})(window);

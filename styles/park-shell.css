@@ -1,0 +1,25 @@
+.site-header { position:relative; z-index:4; }
+.site-header .header-actions { align-items:center; }
+.site-header [hidden], #park-notice[hidden] { display:none; }
+.park-tools { position:relative; }
+.park-tools summary { display:flex; gap:.4em; align-items:center; min-height:44px; padding:0 15px; border:1px solid #bdc7ac; border-radius:30px; background:#fffcf1; color:#324c3d; cursor:pointer; font-weight:750; list-style:none; }
+.park-tools summary::-webkit-details-marker { display:none; }
+.park-tools summary::after { content:'▾'; }
+.park-tools-menu { position:absolute; right:0; top:calc(100% + 6px); z-index:10; background:#fffdf2; padding:8px; min-width:140px; border:1px solid #a8b192; border-radius:17px; box-shadow:0 8px 28px #23442c2e; }
+.park-tools-menu button { display:block; width:100%; margin:2px 0; min-height:44px; }
+#park-notice, .park-dialog-error { color:#692917; background:#fff3dc; border:1px solid #bc865b; padding:12px 20px; border-radius:12px; }
+#park-notice { position:fixed; max-width:min(560px,94vw); left:50%; bottom:24px; transform:translateX(-50%); z-index:10; }
+.park-library, .park-family { max-width:980px; margin:20px auto; padding:clamp(20px,4vw,46px); border:1px solid #cdd1b5; border-radius:24px; background:#fffdf2; color:#294a39; }
+.park-library h1, .park-family h1 { font-size:clamp(30px,4vw,44px); margin:0 0 .55em; }
+.park-library label { display:block; font-weight:750; }
+.park-library input { width:100%; padding:13px 16px; margin:.4em 0; border:1px solid #79917b; border-radius:12px; color:#203a2c; background:#fff; font-size:18px; }
+.park-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:10px; margin:18px 0; }
+.park-results button, .park-family section { text-align:left; padding:16px 18px; background:#f0f3e4; border:1px solid #cbd3ba; border-radius:15px; color:#254737; }
+.park-results small, .park-family small { display:block; margin-top:.35em; color:#51624e; }
+.park-family section { margin:16px 0; }
+.park-family h2 { font-size:21px; margin:0 0 8px; }
+.park-family button { margin:5px 6px 0 0; }
+.park-panel .park-import { display:block; margin:14px auto 0; background:transparent; }
+
+#main:focus { outline:none; }
+.park-library select { min-height:44px; padding:7px 12px; border:1px solid #79917b; border-radius:12px; background:#fffdf4; color:#203a2c; font:inherit; }

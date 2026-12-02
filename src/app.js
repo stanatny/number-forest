@@ -4,9 +4,13 @@
   const Catalog = globalThis.NumberForestCatalog;
   const Assessment = globalThis.NumberForestAssessment;
   const main = document.getElementById('main');
-  const KEY = 'number-forest-progress-v1';
-  const SESSION_KEY = 'number-forest-session-v1';
-  const RESET_KEY = 'number-forest-reset-v1';
+  const Learners = globalThis.ForestLearners;
+  const RESET_KEY = 'math.reset';
+  function courseKey(id, generation) { return 'math.lesson.' + (generation ? generation + '.' : '') + id; }
+  let mathReset = null;
+  let owner = null;
+  let lessons = new Map();
+  let pendingResult = false;
   const ROUND_COUNT = 10;
   const badges = { bonds: '松果小屋', arithmetic: '丰收果篮', groups: '阳光花园', sharing: '分享之星', remainder: '余数小发现', clock: '滴答时光', decimal: '十分花朵', negative: '零点雪峰', parity: '森林密钥', 'negative-operations': '雪地加减' };
   const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations', 'remainder']);
@@ -14,17 +18,16 @@
   function legacyChapterPicture(id) { return badges[id] ? 'assets/chapters/' + id + '.svg' : 'assets/playful/hero.svg'; }
   function chapterPicture(id) { return globalThis.NumberForestChapterArt?.sources[id] || legacyChapterPicture(id); }
   function badgeImage(id) { return globalThis.NumberForestBadgeArt?.sources[id] || (practiceChapters.has(id) && id !== 'remainder' ? 'assets/badges/' + id + '.png' : badges[id] || id === 'reverse' ? 'assets/badges/' + id + '.svg' : 'assets/acorn.svg'); }
-  const state = { screen: 'home', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
+  const state = { screen: 'inactive', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
   function currentOutcome() { return state.outcomes[state.round] || null; }
   let storageAvailable = true;
-  let records = readRecords();
+  let records = {};
   let timerStarted = null;
   let elapsedMs = 0;
   let homeFilter = 'all';
   let homeQuery = '';
   const companions = { lili: { name: '栗栗', description: '好奇的小探险家' }, songsong: { name: '松松', description: '爱试一试的小伙伴' } };
   let companionId = 'lili';
-  try { const saved = localStorage.getItem('number-forest-companion-v1'); if (companions[saved]) companionId = saved; } catch (_) {}
   let lastSpeech = { status: 'idle', channel: null };
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icons = {
@@ -46,26 +49,65 @@
     };
     return '<svg class="play-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (drawings[action] || drawings.add) + '</svg>';
   }
-  function readRecords() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-      const clean = {};
-      for (const chapter of Core.chapters) {
-        const row = raw[chapter.id];
-        if (!row || typeof row !== 'object') continue;
-        clean[chapter.id] = Object.fromEntries(['completed', 'independent', 'assisted', 'retries', 'sessions', 'firstCorrect', 'incorrect', 'corrected'].map(k => [k, Number.isSafeInteger(row[k]) && row[k] >= 0 ? row[k] : 0]));
-        for (const k of ['bestMs', 'lastMs', 'legacyBestMs', 'legacyLastMs', 'legacyTenBestMs', 'legacyTenLastMs']) clean[chapter.id][k] = Number.isFinite(row[k]) && row[k] > 0 ? row[k] : null;
-        if (row.timingRounds !== ROUND_COUNT) { clean[chapter.id].legacyBestMs = clean[chapter.id].bestMs; clean[chapter.id].legacyLastMs = clean[chapter.id].lastMs; clean[chapter.id].bestMs = null; clean[chapter.id].lastMs = null; }
-        else if (row.timingMode !== 'first-answer') { clean[chapter.id].legacyTenBestMs = clean[chapter.id].bestMs; clean[chapter.id].legacyTenLastMs = clean[chapter.id].lastMs; clean[chapter.id].bestMs = null; clean[chapter.id].lastMs = null; }
-        clean[chapter.id].timingRounds = ROUND_COUNT;
-        clean[chapter.id].timingMode = 'first-answer';
-      }
-      return clean;
-    } catch (_) { storageAvailable = false; return {}; }
+  const counts = ['completed', 'independent', 'assisted', 'retries', 'sessions', 'firstCorrect', 'incorrect', 'corrected'];
+  function normalizeRecord(row) {
+    if (!row || typeof row !== 'object') return null;
+    const result = Object.fromEntries(counts.map(k => [k, Number.isSafeInteger(row[k]) && row[k] >= 0 ? row[k] : 0]));
+    for (const k of ['bestMs', 'lastMs', 'legacyBestMs', 'legacyLastMs', 'legacyTenBestMs', 'legacyTenLastMs']) {
+      result[k] = Number.isFinite(row[k]) && row[k] > 0 ? row[k] : null;
+    }
+    if (row.timingRounds !== ROUND_COUNT || row.timingMode !== 'first-answer') {
+      const short = row.timingRounds !== ROUND_COUNT;
+      result[short ? 'legacyBestMs' : 'legacyTenBestMs'] = result.bestMs;
+      result[short ? 'legacyLastMs' : 'legacyTenLastMs'] = result.lastMs;
+      result.bestMs = result.lastMs = null;
+    }
+    result.timingMode = 'first-answer';
+    result.timingRounds = ROUND_COUNT;
+    return result;
   }
-  function saveRecords() {
-    try { localStorage.setItem(KEY, JSON.stringify(records)); } catch (_) { storageAvailable = false; }
+  function combineRecords(old, current) {
+    if (!old || !current) return current || old;
+    const result = { ...current };
+    for (const k of counts) result[k] += old[k];
+    for (const k of ['bestMs', 'legacyBestMs', 'legacyTenBestMs']) {
+      result[k] = current[k] && old[k] ? Math.min(current[k], old[k]) : current[k] || old[k];
+    }
+    for (const k of ['lastMs', 'legacyLastMs', 'legacyTenLastMs']) result[k] ||= old[k];
+    return result;
+  }
+  function readLesson(id, legacy, reset) {
+    const saved = Learners.get(courseKey(id, reset?.id), null);
+    const old = !saved?.legacyIncluded && legacy;
+    const oldSession = old?.session?.chapterId === id ? old.session : null;
+    return {
+      original: JSON.stringify(saved),
+      record: combineRecords(normalizeRecord(old?.records?.[id]), normalizeRecord(saved?.record)),
+      session: saved?.session || oldSession,
+      pendingSession: saved?.pendingSession || (saved?.session && oldSession) || null,
+      legacyIncluded: !!(old || saved?.legacyIncluded),
+      updatedAt: saved?.updatedAt || 0
+    };
+  }
+  function loadLessons() {
+    mathReset = Learners.get(RESET_KEY, null);
+    const legacySnapshot = Learners.get('math.legacy', null);
+    const legacy = !mathReset?.skipLegacy && legacySnapshot;
+    lessons = new Map(Core.chapters.map(c => [c.id, readLesson(c.id, legacy, mathReset)]));
+    records = Object.fromEntries([...lessons].filter(([, item]) => item.record).map(([id, item]) => [id, item.record]));
+    const chosen = Learners.get('math.companion', legacySnapshot?.companion);
+    companionId = Object.hasOwn(companions, chosen) ? chosen : 'lili';
+  }
+  function writeLesson(id, session, pendingSession) {
+    if (Learners.current()?.id !== owner) throw new Error('请回到正在学习的档案后再保存。');
+    const item = lessons.get(id);
+    if ((Learners.get(RESET_KEY, null)?.id || null) !== (mathReset?.id || null)) throw new Error('当前用户的数学记录刚刚重置，请重新进入。');
+    const key = courseKey(id, mathReset?.id);
+    if (JSON.stringify(Learners.get(key, null)) !== item.original) throw new Error('另一页已更新这节课，请刷新页面以读取进度。');
+    const row = { session, pendingSession, record: records[id] || null, updatedAt: Date.now(), legacyIncluded: item.legacyIncluded };
+    Learners.set(key, row);
+    Object.assign(item, row, { original: JSON.stringify(row) });
+    storageAvailable = true;
   }
   function chapterRecord() {
     return records[state.chapter.id] ||= { completed: 0, independent: 0, assisted: 0, retries: 0, sessions: 0, firstCorrect: 0, incorrect: 0, corrected: 0, timingMode: 'first-answer', timingRounds: ROUND_COUNT };
@@ -131,22 +173,35 @@
   function formatTime(ms) { const sec = Math.max(1, Math.round(ms / 1000)); return Math.floor(sec / 60) + ' 分 ' + String(sec % 60).padStart(2, '0') + ' 秒'; }
   function tickTime() { if (timerStarted !== null) { const now = performance.now(); elapsedMs += Math.max(0, now - timerStarted); timerStarted = now; } }
   function pauseTime() { tickTime(); timerStarted = null; }
-  function resumeTime() { if (timerStarted === null && state.screen === 'game' && !currentOutcome() && !document.hidden) timerStarted = performance.now(); }
+  function resumeTime() {
+    if (timerStarted === null && state.screen === 'game' && !currentOutcome() && !document.hidden && !document.querySelector('dialog[open]')) timerStarted = performance.now();
+  }
   function seeded(seed) { let x = seed >>> 0; return () => { x += 0x6D2B79F5; let t = x; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function persistSession() {
-    if (state.screen !== 'game') return;
+  function persistSession(strict = false) {
+    if (!owner || (state.screen !== 'game' && !pendingResult)) return;
+    const item = lessons.get(state.chapter.id);
     tickTime();
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ version: 3, chapterId: state.chapter.id, round: state.round, seed: state.seed, selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, elapsedMs }));
-    } catch (_) { storageAvailable = false; }
+      if (pendingResult) {
+        writeLesson(state.chapter.id, item.pendingSession, null);
+        pendingResult = false;
+        return;
+      }
+      const session = { version: 3, chapterId: state.chapter.id, round: state.round, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, elapsedMs };
+      writeLesson(state.chapter.id, session, item.pendingSession);
+    } catch (error) {
+      storageAvailable = false;
+      if (strict) throw error;
+      announce('这次记录还没存好。请保留本页并重试。');
+    }
   }
-  function readSession() {
+  function validateSession(s) {
     try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
       if (!s || ![2, 3].includes(s.version) || !Core.getChapter(s.chapterId) || !Number.isInteger(s.round) || s.round < 0 || s.round >= ROUND_COUNT || !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 4294967295 || !Number.isFinite(s.elapsedMs) || s.elapsedMs < 0) return null;
       const outcomes = Assessment.restore(s, ROUND_COUNT);
       if (!outcomes) return null;
       const task = Core.createTask(s.chapterId, { round: s.round, random: seeded(s.seed) });
+      if (s.taskSignature && s.taskSignature !== JSON.stringify(task)) return null;
       if (s.selected !== null && Core.answerText(task, s.selected) === undefined) return null;
       if (task.codeLength && (typeof s.codeDraft !== 'string' || /[^0-9]/.test(s.codeDraft) || s.codeDraft.length > task.codeLength ||
           s.selected !== (s.codeDraft.length === task.codeLength ? Number(s.codeDraft) : null))) return null;
@@ -162,20 +217,40 @@
       return { ...s, task, outcomes, completed: Assessment.summarize(outcomes).answered, timingMode: s.version === 2 ? 'legacy-practice' : s.timingMode === 'first-answer' ? 'first-answer' : 'legacy-practice' };
     } catch (_) { return null; }
   }
-  function resumeSession() {
+  function mostRecent(courses) {
+    for (const [id, lesson] of [...courses].sort((a, b) => b[1].updatedAt - a[1].updatedAt)) {
+      const session = validateSession(lesson.session);
+      if (session) return { chapterId: id, round: session.round, updatedAt: lesson.updatedAt };
+    }
+    return null;
+  }
+  function recent() {
+    if (!Learners.current()) return null;
+    const reset = Learners.get(RESET_KEY, null);
+    const legacy = !reset?.skipLegacy && Learners.get('math.legacy', null);
+    return mostRecent(Core.chapters.map(c => [c.id, readLesson(c.id, legacy, reset)]));
+  }
+  function resumeOrStart(id) {
+    const draft = lessons.get(id)?.session;
+    const s = validateSession(draft);
+    if (s) { resumeSession(s); return; }
+    if (draft?.version >= 2) throw new Error('这份数学进度暂时无法恢复，原来的记录已保留。');
+    start(id);
+  }
+  function resumeSession(s) {
     stopVoice();
-    const s = readSession(); if (!s) { home(); return; }
     pauseTime(); elapsedMs = s.elapsedMs;
     const custom = s.task.kind === 'negative-operation' && s.operationStage !== undefined ? { stage: s.operationStage } : {};
+    if (Number.isInteger(s.remainderStep) && s.remainderStep >= 0 && s.remainderStep <= (s.task.model.groups || 0) + 1) custom.remainderStep = s.remainderStep;
     Object.assign(state, s, { screen: 'game', chapter: Core.getChapter(s.chapterId), custom, codeDraft: s.codeDraft || '', feedback: s.solved ? s.task.success : '' });
     // Old completed questions already contributed to records. Only an unfinished
     // old wrong question has a known outcome that was never counted before.
-    if (s.version === 2 && !s.solved && currentOutcome() === 'incorrect') { const r = chapterRecord(); r.completed++; r.incorrect++; saveRecords(); }
+    if (s.version === 2 && !s.solved && currentOutcome() === 'incorrect') { const r = chapterRecord(); r.completed++; r.incorrect++; }
     if (!s.solved && s.feedbackSelected != null) state.feedback = globalThis.NumberForestFeedback.describe(s.task, s.feedbackSelected, s).message;
     persistSession();
     renderGame(); focusMain();
   }
-  function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(); state.screen = 'home'; renderHome(); focusMain(); }
+  function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
   function chapterCardHtml(c, index) {
     return '<button class="chapter-card" data-chapter="' + esc(c.id) + '" style="--accent:' + esc(c.accent || '#63856c') + '"><span class="chapter-art-frame"><img class="chapter-picture" src="' + chapterPicture(c.id) + '" width="400" height="260" loading="lazy" decoding="async" alt=""><span class="chapter-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</span>' + (records[c.id]?.sessions ? '<span class="visited-mark"><span aria-hidden="true">✓</span> 来过这里</span>' : '') + '</span><span class="chapter-card-copy"><span class="chapter-card-title">' + esc(c.title) + '</span><span class="chapter-card-description">' + esc(c.subtitle) + '</span><span class="chapter-meta">' + esc(c.level || '') + '</span><span class="chapter-play" aria-hidden="true"><span>去探索</span><b>↗</b></span></span></button>';
   }
@@ -196,7 +271,7 @@
     main.querySelector('#trail-count').textContent = (homeQuery ? '找到 ' : '共 ') + selected.length + ' 个知识点';
     main.querySelector('#clear-course-search').hidden = !homeQuery;
     main.querySelector('#catalog-results').innerHTML = catalogResultsHtml();
-    main.querySelectorAll('#catalog-results [data-chapter]').forEach(button => button.onclick = () => start(button.dataset.chapter));
+    main.querySelectorAll('#catalog-results [data-chapter]').forEach(button => button.onclick = () => resumeOrStart(button.dataset.chapter));
     main.querySelectorAll('#catalog-results .chapter-picture').forEach(image => image.addEventListener('error', () => {
       image.dataset.fallback = 'true';
       image.src = legacyChapterPicture(image.closest('[data-chapter]').dataset.chapter);
@@ -211,14 +286,15 @@
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
-    const saved = readSession();
+    const saved = mostRecent(lessons);
     main.innerHTML = '<section class="hero story-hero"><div class="hero-copy"><div class="eyebrow"><span class="tiny-leaf" aria-hidden="true"></span>小松鼠的数学游乐场</div><h1>一起去森林，<br><em>发现数的秘密。</em></h1><p>数一数、摆一摆，再试一试。<br>每一条小路，都藏着一个新发现。</p><div class="hero-actions">' + (saved ? '<button class="primary-button resume-button" id="resume-button">继续刚才的' + esc(Core.getChapter(saved.chapterId).title) + ' · 第 ' + (saved.round + 1) + ' 关 <span aria-hidden="true">↗</span></button>' : '<button class="primary-button hero-start" id="hero-start"><span class="start-triangle" aria-hidden="true"></span>从分合与规律开始</button>') + '<button class="hero-browse" id="browse-trails">看看所有小路 <span aria-hidden="true">↓</span></button></div><div class="hero-note"><span aria-hidden="true">◷</span>每次 10 个小任务 · 不限时，慢慢来</div></div><div class="hero-world"><img class="hero-landscape" src="assets/storybook/forest-world.webp" width="1536" height="1024" fetchpriority="high" alt="纸艺森林里的松果小屋、花园、野餐草地和时钟树屋"><div class="hero-world-label"><span aria-hidden="true">✦</span>' + Core.chapters.length + ' 个知识点，慢慢发现</div><div class="hero-companion"><span class="hero-hello">我是' + companions[companionId].name + '，一起出发吧！</span><button class="hero-companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '打招呼">' + companionStage() + '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></span></button></div></div></section>' +
       catalogHtml();
     main.querySelector('.story-hero').insertAdjacentHTML('afterend', familyHtml());
-    main.insertAdjacentHTML('beforeend', '<section class="keepsake-shelf badge-shelf"><div class="section-heading"><div><div class="eyebrow">一点发现，慢慢长大</div><h2>我的森林徽章</h2><p>完成一趟探索，把小发现带回家</p></div><button class="text-button reset-records-button" id="reset-records" title="家长操作：重置当前浏览器的通关和练习记录"><span aria-hidden="true">↺</span> 重置通关记录</button></div><div class="keepsake-items badge-collection">' + Core.chapters.map(c => '<div class="keepsake ' + (records[c.id]?.sessions ? 'earned' : '') + '" data-badge="' + c.id + '" aria-label="' + esc(badgeName(c.id)) + '：' + (records[c.id]?.sessions ? '已点亮' : '完成' + esc(c.title) + '后点亮') + '"><img class="collection-badge" src="' + badgeImage(c.id) + '" alt="' + esc(badgeName(c.id)) + '徽章"><span class="keepsake-name">' + esc(badgeName(c.id)) + '</span><span class="keepsake-status">' + (records[c.id]?.sessions ? '已点亮' : '等你来发现') + '</span></div>').join('') + '</div></section>');
-    try { if (JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')?.version === 1) main.querySelector('.hero-copy').insertAdjacentHTML('beforeend', '<p class="upgrade-note">小路升级为每趟 10 个任务啦。旧版已完成的记录保留，请从新的一趟出发。</p>'); } catch (_) {}
+    main.insertAdjacentHTML('beforeend', '<section class="keepsake-shelf badge-shelf"><div class="section-heading"><div><div class="eyebrow">一点发现，慢慢长大</div><h2>我的森林徽章</h2><p>完成一趟探索，把小发现带回家</p></div><button class="text-button reset-records-button" id="reset-records" title="家长操作：清除当前用户的数学记录"><span aria-hidden="true">↺</span> 重置通关记录</button></div><div class="keepsake-items badge-collection">' + Core.chapters.map(c => '<div class="keepsake ' + (records[c.id]?.sessions ? 'earned' : '') + '" data-badge="' + c.id + '" aria-label="' + esc(badgeName(c.id)) + '：' + (records[c.id]?.sessions ? '已点亮' : '完成' + esc(c.title) + '后点亮') + '"><img class="collection-badge" src="' + badgeImage(c.id) + '" alt="' + esc(badgeName(c.id)) + '徽章"><span class="keepsake-name">' + esc(badgeName(c.id)) + '</span><span class="keepsake-status">' + (records[c.id]?.sessions ? '已点亮' : '等你来发现') + '</span></div>').join('') + '</div></section>');
+    main.insertAdjacentHTML('afterbegin', '<div class="game-topbar"><button type="button" class="back-button" id="return-park">← 返回幼小衔接园</button></div>');
+    document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
     if (saved) {
-      document.getElementById('resume-button').onclick = resumeSession;
+      document.getElementById('resume-button').onclick = () => resumeOrStart(saved.chapterId);
     } else {
       document.getElementById('hero-start').onclick = () => start('bonds');
     }
@@ -237,14 +313,14 @@
     main.querySelectorAll('.family-member img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy.svg#still'; }, { once: true }));
     document.getElementById('reset-records').onclick = resetRecords;
     main.querySelectorAll('[data-select-companion]').forEach(button => button.onclick = () => {
+      Learners.set('math.companion', button.dataset.selectCompanion);
       stopVoice(); companionId = button.dataset.selectCompanion;
-      try { localStorage.setItem('number-forest-companion-v1', companionId); } catch (_) {}
       renderHome(); main.querySelector('[data-select-companion="' + companionId + '"]')?.focus({ preventScroll: true });
       speak(characterText('welcome'));
     });
     mountCompanion('home');
   }
-  function start(id) { stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
+  function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
   function nextTask() {
     state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, random: seeded(state.seed) });
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
@@ -601,14 +677,13 @@
     } else r.retries++;
     if (!diagnosis.correct) {
       state.feedback = diagnosis.message;
-      saveRecords(); renderGame(); revealFeedback(); announce('本题已记为错题。' + state.feedback); speakFeedback(); return;
+      renderGame(); revealFeedback(); announce('本题已记为错题。' + state.feedback); speakFeedback(); return;
     }
     pauseTime(); state.solved = true;
     const independent = assessment.first && !state.hints;
     if (independent) { state.independent++; r.independent++; } else r.assisted++;
     if (assessment.outcome === 'incorrect') r.corrected++;
     state.feedback = state.task.success || '你发现了这些数之间的关系！';
-    saveRecords(); persistSession();
     if (state.round === ROUND_COUNT - 1) {
       finish(); focusMain(); announce('完成十个任务，首次作答结果已经保留，获得' + badgeName(state.chapter.id) + '徽章。');
       speak(characterText('complete') || (state.task.practice ? feedbackSpeech() : '答对啦！这趟探索完成了。看看你的' + badgeName(state.chapter.id) + '徽章！')); return;
@@ -627,8 +702,8 @@
     r.sessions++; r.timingRounds = ROUND_COUNT; r.timingMode = 'first-answer';
     if (state.timingMode === 'first-answer') { r.lastMs = elapsedMs; r.bestMs = r.bestMs ? Math.min(r.bestMs, elapsedMs) : elapsedMs; }
     else { r.legacyTenLastMs = elapsedMs; r.legacyTenBestMs = r.legacyTenBestMs ? Math.min(r.legacyTenBestMs, elapsedMs) : elapsedMs; }
-    saveRecords();
-    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    pendingResult = true;
+    persistSession();
     const id = state.chapter.id;
     main.innerHTML = '<section class="result-panel badge-result"><section class="badge-reveal is-loading" aria-label="获得' + esc(badgeName(id)) + '徽章"><p class="eyebrow">' + (firstBadge ? '探索完成 · 点亮专属徽章' : '再次完成 · 你的徽章闪闪发光') + '</p><div class="badge-stage"><div class="badge-beams" aria-hidden="true"></div><div class="badge-orbits" aria-hidden="true"><i></i><i></i></div><div class="badge-charge" aria-hidden="true"></div><div class="badge-shockwave" aria-hidden="true"></div><div class="badge-floor" aria-hidden="true"></div><div class="badge-aura" aria-hidden="true"></div><div class="badge-stars" aria-hidden="true">' + Array.from({ length: 12 }, () => '<span>✦</span>').join('') + '</div><span class="badge-fallback" aria-hidden="true">✦</span><div class="badge-coin"><div class="badge-edge" aria-hidden="true"></div><div class="badge-face badge-front"><img src="' + badgeImage(id) + '" alt="' + esc(badgeName(id)) + '徽章"></div><div class="badge-face badge-back" aria-hidden="true"><img src="' + badgeImage('reverse') + '" alt=""></div></div></div><h1 class="badge-title">' + esc(badgeName(id)) + '</h1><p class="badge-description">' + esc(state.chapter.title) + '的 10 个任务，全部完成！<br>' + (firstBadge ? '这枚徽章已经放进你的森林收藏。' : '同一枚徽章，记住又一次新的发现。') + '</p></section><div class="result-actions"><button class="primary-button" id="result-home">看看我的徽章 →</button><button class="secondary-button" id="replay">再探索一次</button></div>' + resultScoreHtml(score) + formulaHtml(state.task, true, true, !state.solved) + '<div class="stat-row"><div class="stat-item"><strong>10</strong><span>次小发现</span></div><div class="stat-item"><strong>' + Object.values(records).filter(row => row.sessions > 0).length + '</strong><span>枚森林徽章</span></div><div class="stat-item"><strong class="time-stat">' + formatTime(elapsedMs) + '</strong><span>' + (state.timingMode === 'first-answer' ? '这趟首答用时' : '含旧进度的练习用时') + '</span></div></div><details class="last-discovery"><summary>再看看最后一题的发现</summary><p>' + esc(state.feedback) + '</p><div class="equation-strip">' + state.task.relations.map(rel => '<span class="equation">' + esc(rel) + '</span>').join('') + '</div></details><div class="offline-idea"><strong>离开屏幕，也能玩</strong><p>' + offlineIdea(id) + '</p></div><p class="result-note">今天也可以到这里，明天再来。</p></section>';
     document.getElementById('result-home').onclick = home;
@@ -672,7 +747,7 @@
     globalThis.NumberForestStoryInteractions?.stop();
     globalThis.NumberForestCompanion?.stop();
     globalThis.NumberForestEffects?.clear();
-    stopVoice(); pauseTime(); persistSession(); state.screen = 'parent'; main.dataset.screen = 'parent'; main.dataset.motion = 'enter';
+    stopVoice(); pauseTime(); persistSession(true); state.screen = 'parent'; main.dataset.screen = 'parent'; main.dataset.motion = 'enter';
     main.innerHTML = '<section class="parent-panel"><div class="parent-head"><div><div class="eyebrow">观察，比排名更有帮助</div><h1>家长小记</h1><p>这些记录描述练习经历，不代表已经掌握。可以在生活中换个情境，再观察一次。</p></div><button class="back-button" id="parent-back">← 回到森林</button></div><div class="record-grid">' + Core.chapters.map(c => { const r = records[c.id] || { completed: 0, firstCorrect: 0, incorrect: 0, corrected: 0, sessions: 0 }; const graded = r.firstCorrect + r.incorrect; const legacy = Math.max(0, r.completed - graded); return '<article class="record-card"><div class="chapter-icon"><img src="' + chapterPicture(c.id) + '" width="64" height="52" alt=""></div><h2>' + esc(c.title) + '</h2><p>' + esc(c.subtitle) + '</p><dl><div><dt>首答正确</dt><dd data-record="correct">' + r.firstCorrect + '</dd></div><div><dt>首答错误</dt><dd data-record="incorrect">' + r.incorrect + '</dd></div><div><dt>错题中已订正</dt><dd data-record="corrected">' + r.corrected + '</dd></div><div><dt>首次正确率</dt><dd>' + (graded ? Math.round(r.firstCorrect / graded * 100) + '%' : '—') + '</dd></div>' + (legacy ? '<div><dt>旧版已完成 · 未评分</dt><dd>' + legacy + '</dd></div>' : '') + '<div><dt>完整探索</dt><dd>' + r.sessions + ' 次</dd></div></dl></article>'; }).join('') + '</div><div class="parent-explainer"><strong>怎么看这些数字？</strong><p>第一次点击“检查答案”后就保留结果，订正不会抹掉错题；点过提示但首次提交正确，仍记为首答正确。平均分时，开始摆放后尚未分完或不均分也计为未通过，画面会说明是操作还未完成。旧版记录无法推算首答对错，因此单独保留，不计入正确率。这些数字不等于脱离实物的口算能力。</p><p>所有记录只保存在当前浏览器，换设备不会同步。' + (storageAvailable ? '清除浏览器数据也会清除记录。' : '当前浏览器无法保存记录，这次浏览结束后记录可能丢失。') + '</p></div><div class="settings-row"><button class="text-button" id="reset-records">重置通关记录</button><span>不影响任何章节的使用</span></div></section>';
     document.getElementById('parent-back').onclick = home;
     main.querySelectorAll('.record-card').forEach((card, i) => {
@@ -685,43 +760,41 @@
     document.getElementById('reset-records').onclick = resetRecords;
     focusMain();
   }
-  function clearRecordState(screen, clearSaved = true) {
-    pauseTime(); stopVoice(); globalThis.NumberForestEffects?.clear();
-    records = {}; elapsedMs = 0;
-    // Leave the game before any render or lifecycle callback can save again.
-    Object.assign(state, { screen, chapter: null, task: null, round: 0, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', solved: false, selected: null, feedback: '', feedbackSelected: null });
-    let saved = true;
-    for (const key of clearSaved ? [KEY, SESSION_KEY] : []) {
-      try { localStorage.removeItem(key); } catch (_) { saved = false; storageAvailable = false; }
-    }
-    return saved;
-  }
-  function showResetNotice(message) {
-    main.querySelector('.badge-shelf, .settings-row').insertAdjacentHTML('afterend', '<p class="reset-notice" role="status">' + esc(message) + '</p>');
-    announce(message);
-  }
   function resetRecords() {
-    if (!window.confirm('确定重置当前浏览器的所有通关记录吗？\n\n徽章、通关次数、最快用时和练习统计都会清空，未完成的探索也会清除。\n此操作不能撤销，所有章节仍可重新探索。')) return;
-    const screen = state.screen === 'parent' ? 'parent' : 'home';
-    const saved = clearRecordState(screen);
-    // Notify other open game tabs so their periodic saves cannot restore old progress.
-    let synchronized = true;
-    try { localStorage.setItem(RESET_KEY, Date.now() + ':' + Math.random()); } catch (_) { synchronized = false; storageAvailable = false; }
-    if (screen === 'parent') parent(); else renderHome();
-    document.getElementById('reset-records').focus({ preventScroll: true });
-    showResetNotice(saved ? ('记录已重置，所有徽章可以重新收集啦。' + (synchronized ? '' : '其他已打开页面尚未同步，请刷新它们。')) : '当前页面的记录已重置，但浏览器未允许清除保存的数据；刷新后可能仍有旧记录。');
+    if (!window.confirm('确定清除当前用户的全部数学徽章、练习进度和用时记录吗？')) return;
+    const previous = Learners.get(RESET_KEY, null);
+    try {
+      // A single generation switch makes every old row invisible together, even
+      // if storage becomes full or another tab has a stale draft open.
+      Learners.set(RESET_KEY, { id: Date.now().toString(36) + Math.random().toString(36).slice(2), skipLegacy: !!(previous?.skipLegacy || Learners.get('math.legacy', null)) });
+    } catch (_) { announce('没有完成清除，请检查本地存储后重试。'); return; }
+    // Old rows are inaccessible after the switch. Remove them for compact backups.
+    for (const c of Core.chapters) {
+      try { Learners.remove(courseKey(c.id, previous?.id)); } catch (_) { /* Old generation remains hidden. */ }
+    }
+    const nextScreen = state.screen;
+    pendingResult = false;
+    state.screen = 'home';
+    loadLessons();
+    if (nextScreen === 'parent') parent(); else renderHome();
+    announce('当前用户的数学记录已清除。');
   }
   window.addEventListener('storage', event => {
-    if (event.key !== RESET_KEY || !event.newValue || event.storageArea !== localStorage) return;
-    // A delayed notification must not delete progress created after the reset.
-    clearRecordState('home', false);
-    records = readRecords();
-    renderHome(); focusMain();
-    showResetNotice('另一页已重置记录，回到森林重新探索吧。');
+    if (!owner || Learners.current()?.id !== owner || event.key !== Learners.storageKey(RESET_KEY)) return;
+    pauseTime(); stopVoice(); pendingResult = false;
+    state.screen = 'home';
+    loadLessons();
+    renderHome(); focusMain(); announce('另一页已清除当前用户的数学记录。');
   });
-  function updateSound() { const b = document.getElementById('sound-button'); b.textContent = state.sound ? '朗读：开' : '朗读：关'; b.setAttribute('aria-pressed', String(state.sound)); }
-  function updateMusic() { const b = document.getElementById('music-button'), enabled = globalThis.NumberForestAudio.isEnabled(); b.textContent = enabled ? '音乐：开' : '音乐：关'; b.setAttribute('aria-pressed', String(enabled)); }
-  window.addEventListener('numberforest:music', updateMusic);
+  function setSound(enabled) {
+    state.sound = !!enabled;
+    updateSound();
+    if (!state.sound && owner) stopVoice();
+  }
+  function updateSound() {
+    const b = document.getElementById('sound-button');
+    if (b) { b.textContent = state.sound ? '朗读：开' : '朗读：关'; b.setAttribute('aria-pressed', String(state.sound)); }
+  }
   function updateSpeechLabels() {
     const value = lastSpeech.status;
     const isCharacter = lastSpeech.channel === 'character';
@@ -735,33 +808,55 @@
     }
   }
   window.addEventListener('numberforest:speech', event => {
+    if (!owner) return;
     lastSpeech = event.detail;
     updateSpeechLabels();
     if (lastSpeech.status === 'unavailable') announce('这段语音暂时无法播放，可以再点一次，或者请家长一起读题。');
   });
-  document.getElementById('home-button').onclick = home;
-  document.getElementById('parent-button').onclick = parent;
-  document.getElementById('sound-button').onclick = () => {
-    if (!globalThis.NumberForestSpeech) { announce('这个浏览器不支持朗读，仍然可以正常探索。'); return; }
-    state.sound = !state.sound; updateSound(); if (state.sound) speak(characterText('welcome') || '欢迎来到数感森林。慢慢来，一起发现数的秘密。'); else stopVoice();
-  };
-  document.getElementById('music-button').onclick = async () => {
-    const b = document.getElementById('music-button');
-    b.disabled = true;
-    try {
-      const enabled = await globalThis.NumberForestAudio.setEnabled(!globalThis.NumberForestAudio.isEnabled());
-      updateMusic();
-      if (!enabled) announce('背景音乐已关闭。');
-    } catch (_) { announce('暂时无法播放音乐，仍然可以正常探索。'); }
-    finally { b.disabled = false; }
-  };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseTime(); persistSession(); stopVoice(); main.querySelector('.badge-reveal')?.classList.add('is-settled'); } else resumeTime(); });
-  window.addEventListener('pagehide', () => { pauseTime(); persistSession(); });
-  window.addEventListener('pageshow', resumeTime);
+  function leave() {
+    if (!owner) return;
+    pauseTime(); stopVoice();
+    try { persistSession(true); }
+    catch (error) { resumeTime(); throw error; }
+    globalThis.NumberForestCompanion?.stop();
+    globalThis.NumberForestStoryInteractions?.stop();
+    globalThis.NumberForestEffects?.clear();
+    state.screen = 'inactive';
+    state.chapter = state.task = null;
+    elapsedMs = 0;
+    owner = null;
+  }
+  function open(id) {
+    leave();
+    const user = Learners.current();
+    if (!user) throw new Error('请先创建或选择用户。');
+    if (id && !Core.getChapter(id)) throw new Error('找不到这节数学课。');
+    loadLessons();
+    owner = user.id;
+    state.screen = 'home';
+    storageAvailable = true;
+    homeFilter = 'all'; homeQuery = '';
+    if (id) resumeOrStart(id); else { renderHome(); focusMain(); }
+  }
+  globalThis.ForestMath = Object.freeze({
+    open, leave, recent,
+    pause() { if (owner) { pauseTime(); stopVoice(); } },
+    resume() { if (owner) resumeTime(); },
+    lastLesson: () => recent()?.chapterId || null,
+    record(id) {
+      if (!Learners.current() || !Core.getChapter(id)) return null;
+      const reset = Learners.get(RESET_KEY, null);
+      return readLesson(id, !reset?.skipLegacy && Learners.get('math.legacy', null), reset).record;
+    },
+    parent() { if (!owner) open(); parent(); },
+    setSound, soundEnabled: () => state.sound
+  });
+  document.addEventListener('visibilitychange', () => { if (!owner) return; if (document.hidden) { pauseTime(); persistSession(); stopVoice(); main.querySelector('.badge-reveal')?.classList.add('is-settled'); } else resumeTime(); });
+  window.addEventListener('pagehide', () => { if (!owner) return; pauseTime(); persistSession(); });
+  window.addEventListener('pageshow', () => { if (owner) resumeTime(); });
   setInterval(persistSession, 15000);
   document.addEventListener('keydown', e => {
-    if (state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey || ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (!owner || document.querySelector('dialog[open]') || state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey || ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; if (state.solved || (currentOutcome() && state.feedback)) main.querySelector('[data-next]')?.click(); else checkAnswer(); }
   });
-  renderHome();
 })();

@@ -133,7 +133,7 @@
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
   root.addEventListener('pagehide', stop);
   root.NumberForestSpeech = Object.freeze({
-    speak: speak, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); },
+    speak: speak, playClips: playClips, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); },
     speakParts: speakParts, prepareParts: prepareParts, hasParts: function (texts, options) { return !!parts(texts, options); }, normalize: key
   });
 })(window);

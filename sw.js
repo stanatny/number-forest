@@ -1,7 +1,7 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.13.0';
+const VERSION = '0.14.0-preview.1';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -10,7 +10,8 @@ const CACHES = Object.freeze({
   audio: PREFIX + VERSION + ':audio'
 });
 const SHELL = [
-  'index.html',
+  'index.html', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
+  'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
@@ -62,9 +63,20 @@ const ART = [
   'assets/playful/friend-fox.svg', 'assets/playful/friend-rabbit.svg',
   'assets/playful/friend-bear.svg', 'assets/playful/friend-hedgehog.svg'
 ];
+const PARK_ART = ['assets/parks/preschool.webp', 'assets/acorn.svg', 'assets/storybook/forest-world.webp'];
+const LANGUAGES = {
+  english: {
+    images: ['bay.webp', 'fanfan.webp', 'paopao.webp'],
+    clips: ['a', 'b', 'c', 'd', 'fanfan', 'paopao', 'hint-en', 'listen-lower', 'listen-upper', 'match-lower', 'match-upper', 'twin']
+  },
+  chinese: {
+    images: ['oasis.webp', 'momo.webp', 'shasha.webp', 'daybreak.svg', 'nightfall.svg', 'mountain.svg', 'moon.svg', 'sun.svg', 'valley.svg', 'water.svg'],
+    clips: ['hint-cn', 'listen-char', 'meaning-ri', 'meaning-shan', 'meaning-shui', 'meaning-yue', 'momo', 'pick-moon', 'pick-mountain', 'pick-picture', 'pick-sun', 'pick-water', 'ri', 'shan', 'shasha', 'shui', 'yue']
+  }
+};
 const INDEX = new URL('index.html', SCOPE).href;
 const SHELL_SET = new Set(SHELL);
-const ART_SET = new Set(ART);
+const ART_SET = new Set([...ART, ...PARK_ART, ...Object.values(LANGUAGES).flatMap(unit => unit.images.map(file => 'assets/languages/' + file))]);
 
 function relativePath(url) {
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return null;
@@ -83,7 +95,7 @@ function kindOf(url) {
   if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js' || path === 'assets/remainder/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (ART_SET.has(path)) return 'art';
-  if (/^assets\/(?:voice|companion\/voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
+  if (/^assets\/(?:voice|companion\/voice|narration\/voice|remainder\/voice|languages\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
   return null;
 }
 
@@ -115,15 +127,20 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     // Fetch every required file before changing the caches. A missing release
     // resource fails installation and leaves the previous active worker intact.
-    const entries = await Promise.all([...SHELL, ...ART].map(async path => {
-      const url = new URL(path, SCOPE).href;
-      const response = await fetch(new Request(url, { cache: 'reload' }));
-      if (!cacheable(response)) throw new Error('Offline asset unavailable: ' + path);
-      // Drain a clone now. Holding many unread HTTP/1 response streams until
-      // Promise.all settles can exhaust the host connection pool during install.
-      await response.clone().arrayBuffer();
-      return { path, url, response };
-    }));
+    const queue = [...SHELL, ...PARK_ART];
+    const entries = [];
+    async function fetchShell() {
+      while (queue.length) {
+        const path = queue.shift();
+        const url = new URL(path, SCOPE).href;
+        const response = await fetch(new Request(url, { cache: 'reload' }));
+        if (!cacheable(response)) throw new Error('Offline asset unavailable: ' + path);
+        await response.clone().arrayBuffer();
+        entries.push({ path, url, response });
+      }
+    }
+    // Keep connections available for a child's first picture and spoken prompt.
+    await Promise.all(Array.from({length:3}, fetchShell));
     const shell = await caches.open(CACHES.shell);
     const art = await caches.open(CACHES.art);
     await Promise.all(entries.map(entry =>
@@ -131,6 +148,36 @@ self.addEventListener('install', event => {
     ));
     await self.skipWaiting();
   })());
+});
+
+// Download a subject's illustrations and the language pilot's complete set of
+// clips on entry, so a child can finish that lesson after going offline.
+const warming = new Map();
+async function warmSubject(subject) {
+  const unit = LANGUAGES[subject];
+  const paths = subject === 'math' ? ART :
+    [...unit.images.map(f => 'assets/languages/' + f), ...unit.clips.map(f => 'assets/languages/voice/' + f + '.mp3')];
+  const art = await caches.open(CACHES.art);
+  const voice = await caches.open(CACHES.audio);
+  const queue = paths.slice();
+  async function fill() {
+    while (queue.length) {
+      const path = queue.shift();
+      const audio = path.endsWith('.mp3');
+      const cache = audio ? voice : art;
+      const url = new URL(path, SCOPE).href;
+      if (await cache.match(url)) continue;
+      const response = await fetch(url);
+      if (audio ? audioResponse(response) : cacheable(response)) await cache.put(url, response);
+    }
+  }
+  await Promise.all(Array.from({length:4}, fill));
+}
+self.addEventListener('message', event => {
+  const subject = event.data?.subject;
+  if (event.data?.type !== 'visit-subject' || !['math','english','chinese'].includes(subject)) return;
+  if (!warming.has(subject)) warming.set(subject, warmSubject(subject).catch(() => {}).finally(() => warming.delete(subject)));
+  event.waitUntil(warming.get(subject));
 });
 
 self.addEventListener('activate', event => {
