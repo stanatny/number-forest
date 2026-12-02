@@ -5,14 +5,23 @@
 #main .sd-heading h2 { color:var(--atlas-ink); margin:0; font-size:clamp(23px,2.2vw,29px); font-weight:800; line-height:1.3; }
 .sd-heading { margin-bottom:16px; }
 .sd-count,.sd-group-count { margin-left:auto; color:var(--atlas-ink); font-size:14px; }
+.sd-tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-bottom:16px; }
 .sd-search {
-  display:flex; align-items:center; gap:12px; max-width:720px; min-height:54px; margin-bottom:16px;
+  display:flex; align-items:center; gap:12px; flex:1 1 280px; min-width:0; max-width:720px; min-height:54px;
   padding:3px 8px 3px 16px; border:1px solid var(--atlas-rule); border-radius:16px; background:#fffef9;
   box-shadow:0 3px 0 var(--atlas-edge);
 }
 .sd-search:focus-within { outline:2px solid var(--atlas-accent); outline-offset:2px; }
 .sd-search svg { flex:0 0 22px; width:22px; height:22px; fill:none; stroke:var(--atlas-accent); stroke-width:2; stroke-linecap:round; }
 #main .sd-search input { flex:1; min-width:0; padding:8px 0; border:0; background:transparent; color:var(--atlas-ink); font:inherit; outline:0; }
+#main .sd-progress {
+  display:inline-flex; align-items:center; gap:9px; min-height:44px; padding:6px 10px;
+  color:var(--atlas-ink, #294a39); font:inherit; font-weight:700; cursor:pointer;
+}
+#main .sd-progress input {
+  flex:none; width:20px; height:20px; padding:0; margin:0; accent-color:var(--atlas-accent, #365c41); cursor:pointer;
+}
+#main .sd-progress:focus-within { outline:3px solid var(--atlas-accent, #365c41); outline-offset:2px; border-radius:8px; }
 .sd-filters { display:flex; align-items:start; flex-wrap:wrap; gap:9px; margin-bottom:24px; }
 .sd-filters button,.sd-more summary,.sd-empty button,.sd-search button {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:45px; padding:7px 12px;

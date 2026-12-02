@@ -315,7 +315,7 @@
     }
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
-      groups: options => Catalog.groups(Core.chapters, options), state: homeDirectory,
+      groups: options => Catalog.groups(Core.chapters, options), state: homeDirectory, subject:'math',
       renderCard: chapterCardHtml, placeholder: '搜索知识点，例如：加法、单双数、时钟'
     });
     directory.addEventListener('click', event => {

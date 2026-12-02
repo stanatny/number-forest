@@ -10,7 +10,32 @@
     '" aria-pressed="' + (topic.id === active) + '"><span class="sd-mark" aria-hidden="true">' + escape(topic.mark || '✦') +
     '</span><span>' + escape(topic.title) + '</span><small>' + count + '</small></button>';
 
-  function mount(host, {groups, state, renderCard, english = false, placeholder}) {
+  const unfinishedByLearner = new Set();
+  function progressControl(english = false) {
+    return '<label class="sd-progress"><input type="checkbox" data-unfinished-only><span>' +
+      (english ? 'Show unfinished lessons' : '只看未学') + '</span></label>';
+  }
+  function bindProgressFilter(host, onChange) {
+    const control = host.querySelector('[data-unfinished-only]');
+    const learnerId = root.ForestLearners.current()?.id ?? null;
+    control.checked = unfinishedByLearner.has(learnerId);
+    // Keep repeated searches on an open catalogue from re-reading each saved round.
+    const completed = new Map();
+    control.addEventListener('change', () => {
+      if (control.checked) unfinishedByLearner.add(learnerId);
+      else unfinishedByLearner.delete(learnerId);
+      completed.clear();
+      onChange();
+    });
+    return (subject, id) => {
+      if (!control.checked) return true;
+      const key = subject + ':' + id;
+      if (!completed.has(key)) completed.set(key, root.ParkBadges.courseCompleted(subject, id));
+      return !completed.get(key);
+    };
+  }
+
+  function mount(host, {groups, state, subject, renderCard, english = false, placeholder}) {
     const say = (zh, en) => english ? en : zh;
     const countLabel = n => english ? n + (n === 1 ? ' lesson' : ' lessons') : n + ' 节课';
     const full = groups({categoryId:'all', query:''});
@@ -30,17 +55,19 @@
     host.setAttribute('aria-labelledby', 'directory-title');
     host.innerHTML = '<div class="sd-heading"><h2 id="directory-title">' + say('选一节课','Pick a lesson') +
       '</h2><span class="sd-count" role="status" aria-live="polite"></span></div>' +
-      '<div class="sd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>' +
+      '<div class="sd-tools"><div class="sd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>' +
       '<label class="sr-only" for="course-search">' + say('搜索课程和知识点','Search lessons and skills') +
       '</label><input id="course-search" type="search" autocomplete="off" placeholder="' + escape(placeholder) +
       '" value="' + escape(state.query) + '"><button type="button" data-directory-action="clear">' + say('清空','Clear') +
-      '</button></div><div class="sd-filters" role="group" aria-label="' + say('按知识主题筛选','Filter by topic') + '">' +
+      '</button></div>' + progressControl(english) + '</div><div class="sd-filters" role="group" aria-label="' + say('按知识主题筛选','Filter by topic') + '">' +
       buttons(quick) + overflow + '</div><div class="sd-results"></div>';
 
     const input = host.querySelector('#course-search');
     const results = host.querySelector('.sd-results');
     const more = host.querySelector('.sd-more');
     const topicSearch = more?.querySelector('input');
+    const progress = host.querySelector('[data-unfinished-only]');
+    const include = bindProgressFilter(host, update);
 
     function renderGroup(category, chapters) {
       return '<section class="sd-group" data-catalog-group="' + escape(category.id) + '"><div class="sd-group-heading">' +
@@ -50,12 +77,19 @@
         '<div class="sd-grid">' + chapters.map(renderCard).join('') + '</div></section>';
     }
     function update() {
-      const selected = groups(state);
+      const matches = groups(state);
+      const selected = progress.checked
+        ? matches.map(group => ({...group, chapters:group.chapters.filter(c => include(subject, c.id))})).filter(group => group.chapters.length)
+        : matches;
       const count = countLessons(selected);
       host.querySelector('.sd-count').textContent = (state.query.trim() ? say('找到 ', 'Found ') : say('共 ', '')) + countLabel(count);
       host.querySelector('.sd-search button').hidden = !state.query;
+      const counts = new Map(full.map(group => [group.category.id,
+        progress.checked ? group.chapters.filter(c => include(subject, c.id)).length : group.chapters.length]));
+      counts.set('all', [...counts.values()].reduce((sum, n) => sum + n, 0));
       for (const button of host.querySelectorAll('[data-home-filter]')) {
         button.setAttribute('aria-pressed', String(button.dataset.homeFilter === state.categoryId));
+        button.querySelector('small').textContent = counts.get(button.dataset.homeFilter);
       }
       if (more) {
         const current = extra.find(topic => topic.id === state.categoryId);
@@ -63,7 +97,11 @@
         more.dataset.selected = String(Boolean(current));
       }
       if (!count) {
-        results.innerHTML = '<div class="sd-empty"><h3>' + say('没有找到匹配的课程','No matching lessons') + '</h3>' +
+        const finished = progress.checked && matches.length > 0;
+        results.innerHTML = '<div class="sd-empty"><h3>' + (finished ? say('这里的课都学过啦！','You’ve finished these lessons!') :
+          say('没有找到匹配的课程','No matching lessons')) + '</h3>' +
+          (progress.checked ? '<button type="button" data-directory-action="include-finished">' +
+            say('也看已学课程','Show finished lessons too') + '</button>' : '') +
           (state.categoryId === 'all' ? '' : '<button type="button" data-directory-action="all">' +
             say('查看全部主题','Show all topics') + '</button>') +
           (state.query ? '<button type="button" data-directory-action="clear">' + say('清空搜索','Clear search') + '</button>' : '') + '</div>';
@@ -109,6 +147,11 @@
           if (more.contains(button)) more.querySelector('summary').focus({preventScroll:true});
         }
       } else if (button.dataset.directoryAction) {
+        if (button.dataset.directoryAction === 'include-finished') {
+          progress.click();
+          progress.focus({preventScroll:true});
+          return;
+        }
         if (button.dataset.directoryAction === 'all') state.categoryId = 'all';
         else state.query = input.value = '';
         input.focus({preventScroll:true});
@@ -117,5 +160,5 @@
     });
     update();
   }
-  root.ParkDirectory = Object.freeze({mount});
+  root.ParkDirectory = Object.freeze({mount, progressControl, bindProgressFilter});
 })(globalThis);

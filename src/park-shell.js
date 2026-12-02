@@ -233,19 +233,37 @@
     closeDialog();
     overview();
   }
-  function searchResults() {
-    const results = root.ParkCatalog.create(courseList()).list({
-      query: main.querySelector('#library-query').value,
-      subject: main.querySelector('#library-subject').value || undefined
-    });
-    document.getElementById('library-results').innerHTML = results.length ? results.map(c =>
-      '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area)+'</small></button>').join('') : '<p>没有找到课程，试试「字母」「时钟」或「识字」。</p>';
-  }
   function search() {
     leave();
-    showPage('search','<section class="park-library"><h1>全站找课</h1><label for="library-query">课程或知识点</label><input id="library-query" type="search" placeholder="试试「加法」或「字母」" autocomplete="off"><label for="library-subject">学科</label><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option></select><div id="library-results" class="park-results" aria-live="polite"></div></section>');
-    searchResults();
-    main.querySelector('input').focus();
+    showPage('search','<section class="park-library"><h1>全站找课</h1><label for="library-query">课程或知识点</label><input id="library-query" type="search" placeholder="试试「加法」或「字母」" autocomplete="off">' +
+      '<label for="library-subject">学科</label><div class="sd-tools"><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option></select>' +
+      root.ParkDirectory.progressControl() + '</div><div id="library-results" class="park-results" aria-live="polite"></div></section>');
+    const catalog = root.ParkCatalog.create(courseList());
+    const query = main.querySelector('#library-query');
+    const subject = main.querySelector('#library-subject');
+    const results = main.querySelector('#library-results');
+    const progress = main.querySelector('[data-unfinished-only]');
+    const include = root.ParkDirectory.bindProgressFilter(main, update);
+    function update() {
+      const matches = catalog.list({query:query.value, subject:subject.value || undefined});
+      const visible = matches.filter(c => include(c.subject, c.id));
+      if (visible.length) {
+        results.innerHTML = visible.map(c => '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area)+'</small></button>').join('');
+      } else {
+        results.innerHTML = '<div class="sd-empty"><p>' + (matches.length ? '这里的课都学过啦！' : '没有找到课程，试试「字母」「时钟」或「识字」。') + '</p>' +
+          (progress.checked ? '<button type="button" data-directory-action="include-finished">也看已学课程</button>' : '') + '</div>';
+      }
+    }
+    results.addEventListener('click', event => {
+      if (event.target.closest('[data-directory-action="include-finished"]')) {
+        progress.click();
+        progress.focus({preventScroll:true});
+      }
+    });
+    query.addEventListener('input', update);
+    subject.addEventListener('change', update);
+    update();
+    query.focus();
   }
   function parent() {
     if (!requireProfile()) return;
@@ -342,8 +360,6 @@
       else showBadgeBook(button.dataset.badgeFilter);
     } catch (error) { notify(errorMessage(error)); }
   });
-  document.addEventListener('input', e => { if (e.target.id==='library-query') searchResults(); });
-  document.addEventListener('change', e => { if (e.target.id==='library-subject') searchResults(); });
   dialog.addEventListener('submit', e => {
     if (e.target.id === 'avatar-form') {
       e.preventDefault();

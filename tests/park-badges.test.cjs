@@ -20,7 +20,7 @@ function park() {
     setInterval() {}, addEventListener() {}});
   env.window = env;
   for (const script of ['learners', 'core', 'assessment', 'chapters/remainder', 'chapters/decimal', 'chapters/negative',
-    'chapters/negative-operations', 'chapters/parity', 'park-badges', 'app', 'language-lessons']) {
+    'chapters/negative-operations', 'chapters/parity', 'park-badges', 'subject-directory', 'app', 'language-lessons']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'src', script + '.js'), 'utf8'), env, {filename: script + '.js'});
   }
   return env;
@@ -86,4 +86,44 @@ test('a newly registered math chapter keeps a collectible default award until ar
   env.ForestLearners.create('圆圆', '⭐');
   env.ForestLearners.set('math.lesson.test-maths', {record: {sessions: 1}});
   assert.deepEqual(earnedIds(env), [badge.id]);
+});
+
+test('the unfinished filter uses full rounds across subjects and remembers only the active learner’s choice', () => {
+  const env = park(), store = env.ForestLearners;
+  function openFilter() {
+    const toggle = new EventTarget();
+    const visible = env.ParkDirectory.bindProgressFilter({querySelector: () => toggle}, () => {});
+    return {visible, toggle, enable() { toggle.checked = true; toggle.dispatchEvent(new Event('change')); }};
+  }
+  const guest = openFilter();
+  guest.enable();
+  assert.equal(guest.visible('english', 'alphabet-a-d'), true);
+
+  const first = store.create('小溪', '🌱');
+  env.localStorage.setItem('number-forest-progress-v1', JSON.stringify({clock:{completed:10,sessions:1}, bonds:{completed:3}}));
+  store.claimLegacy();
+  const history = [{firstCorrect:0, corrected:0, hinted:0}];
+  store.set('course.hanzi-sun-moon', {version:1, active:null, history});
+  store.set('course.alphabet-a-d', {version:1, active:null, history});
+  const maths = openFilter();
+  assert.equal(maths.toggle.checked, false);
+  assert.equal(maths.visible('math', 'clock'), true);
+  maths.enable();
+  assert.equal(maths.visible('math', 'clock'), false);
+  assert.equal(maths.visible('math', 'bonds'), true);
+  const languages = openFilter();
+  assert.equal(languages.toggle.checked, true);
+  assert.equal(languages.visible('chinese', 'hanzi-sun-moon'), false);
+  assert.equal(languages.visible('english', 'alphabet-a-d'), false);
+
+  store.create('小雨', '🌻');
+  const other = openFilter();
+  assert.equal(other.toggle.checked, false);
+  other.enable();
+  assert.equal(other.visible('english', 'alphabet-a-d'), true);
+  store.select(first.id);
+  assert.equal(openFilter().visible('chinese', 'hanzi-sun-moon'), false);
+  store.resetProgress();
+  assert.equal(openFilter().visible('chinese', 'hanzi-sun-moon'), true);
+  assert.equal(openFilter().visible('math', 'clock'), true);
 });

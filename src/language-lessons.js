@@ -611,7 +611,7 @@
     if (page === 'catalog') {
       const order = new Map(coursesOf(subject).map((course, index) => [course.id, index + 1]));
       root.ParkDirectory.mount(main.querySelector('#ll-lesson-list'), {
-        groups:languageGroups, state:directoryState, renderCard:course => courseCard(course, order.get(course.id)),
+        groups:languageGroups, state:directoryState, subject, renderCard:course => courseCard(course, order.get(course.id)),
         english:subject === 'english',
         placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
       });
