@@ -55,7 +55,14 @@ export function preschoolCache(root, audioRevisions) {
   }
   const index = '/* Generated local lesson recording maps. */\nglobalThis.PreschoolVoicePacks = ' + JSON.stringify(packs) + ';\n';
   outputs.push([path.join(root, 'assets/preschool/voice-index.js'), index]);
-  // Consult this list only to tidy previously cached lesson material on an upgrade.
+  // Shelf recordings share the park's immutable media cache and upgrade grace period.
+  // An audio digest in the filename keeps this growing catalogue off the startup path.
+  for (const [file, hash] of Object.entries(audioRevisions)) {
+    if (!file.startsWith('assets/library/voice/')) continue;
+    if (file !== 'assets/library/voice/' + hash.slice(0,24) + '.mp3') throw Error('Library audio filename must match its bytes: ' + file);
+    activeClips.add(file);
+    delete audioRevisions[file];
+  }
   const inventory = JSON.stringify([...activeClips, ...Object.values(packs).map(id => packDir + '/' + id + '.js')].sort()) + '\n';
   outputs.push([path.join(root, 'assets/preschool/audio-inventory.json'), inventory]);
   const keep = new Set(Object.values(packs).map(id => id + '.js'));

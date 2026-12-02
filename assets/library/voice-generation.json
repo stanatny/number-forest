@@ -1,0 +1,1037 @@
+{
+  "schema": 1,
+  "profiles": {
+    "fanfan": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit",
+      "revision": "e7dd0585652209fa0d7783659aad4e8a324de11c",
+      "modelSha256": "b965c581ccf6aa852a4124feeb7a8a111542ee7b213139368b4cc7ba7fd4728b",
+      "tokenizerSha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 180,
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "soundfile": "0.14.0"
+      },
+      "decoding": "One observed whole decode of the fixed synthetic reference and the new line.",
+      "companion": {
+        "name": "Finn",
+        "subject": "english",
+        "locale": "en-GB",
+        "greeting": "Hello, I'm Finn. I'm from England. Let's post a letter!",
+        "instruction": "An original five-year-old boy, from the south of England, with a clear modern standard British English accent. He is a small puffin who loves delivering letters to his friends. Sound like a real little boy speaking to a playmate: small, light, bright boyish resonance, rounded vowels, a playful lift then a soft landing. Non-rhotic British vowels and consonants. Speak clearly at an easy conversational pace with natural short phrase breaks.",
+        "reference": {
+          "file": "fanfan.flac",
+          "text": "The last letter is in the garden. Shall we have a look after tea?",
+          "sha256": "e07121a7e41bc9429c11fb03adc27172b9b3d46e0407da8b48db73d31c324a14",
+          "designModel": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+          "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+          "seed": 43,
+          "temperature": 0.7,
+          "designInstruction": "纯正的英国伦敦南部标准英音 RP，一个五六岁英国小男孩的声音。男孩童声清亮，有点顽皮，很自然地用地道英音说英语。英式长元音，park、garden、last 有 ah 长音，词尾 r 不卷舌。",
+          "regionalArticulation": {
+            "model": "Kokoro-82M v1.0 ONNX",
+            "voices": {
+              "bm_fable": 0.55,
+              "bm_lewis": 0.45
+            },
+            "phonemizer": "en-gb",
+            "formantRatio": 1.15,
+            "pitchContour": "Time-normalised voiced pitch contour from the synthetic VoiceDesign reading of the same text."
+          }
+        }
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "paopao": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit",
+      "revision": "e7dd0585652209fa0d7783659aad4e8a324de11c",
+      "modelSha256": "b965c581ccf6aa852a4124feeb7a8a111542ee7b213139368b4cc7ba7fd4728b",
+      "tokenizerSha256": "836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258",
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 180,
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "soundfile": "0.14.0"
+      },
+      "decoding": "One observed whole decode of the fixed synthetic reference and the new line.",
+      "companion": {
+        "name": "Piper",
+        "subject": "english",
+        "locale": "en-US",
+        "greeting": "Hi, I'm Piper. I'm from the United States. Let's go to the beach!",
+        "instruction": "An original six-year-old girl with a natural General American English accent. She is a little sea otter who collects sounds with her friends. Sound like a real kindergarten girl speaking to a playmate: a small, bright, gently lilting, delighted young voice, with clear words, warm curiosity and natural American r sounds. Speak at an easy conversational pace with natural short phrase breaks.",
+        "reference": {
+          "file": "paopao.flac",
+          "text": "Look at this uppercase letter. Find its lowercase partner.",
+          "sha256": "9e3bb28b87a48ab2c3f8e1f29e6b52594dc8b4cb10e1b81cd3449d5201ed2dc7",
+          "designModel": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+          "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+          "seed": 43,
+          "temperature": 0.7
+        }
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "teacher": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit",
+      "revision": "41d3337e8b7f2843a75841595fc14e4b9a7a4b96",
+      "modelSha256": "b696f4bf45f54497b6de758981e76f1410bd68af05a657477dee466b0202df1a",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.5,
+      "maxTokens": 170,
+      "speaker": "Serena",
+      "style": "温暖自然的标准普通话。给五六岁的小朋友示范古诗，咬字清楚，轻柔地说，保持诗句的节奏和声调。",
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "momo": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+      "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+      "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 300,
+      "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio.",
+      "companion": {
+        "name": "墨墨",
+        "subject": "chinese",
+        "locale": "zh-CN",
+        "instruction": "标准普通话的小男孩，五六岁，童声圆润，声音温暖，有一点憨厚、羞涩的笑意。像一只慢悠悠的小乌龟，耐心陪好朋友讲故事。稍慢的自然语速，语义停顿清楚，咬字清晰，短句轻快收尾。",
+        "greeting": "我是墨墨。来跟我一起读字吧。"
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "shasha": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+      "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+      "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 300,
+      "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio.",
+      "companion": {
+        "name": "沙沙",
+        "subject": "chinese",
+        "locale": "zh-CN",
+        "instruction": "原创五六岁女孩的卡通角色声线。标准普通话，发音准确，声音清亮圆润，热情好奇，说话轻快，给同龄伙伴留出思考的节奏。",
+        "greeting": "我是沙沙。来跟我一起看看图吧。"
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    }
+  },
+  "senseVoiceWeightsSha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
+  "clips": {
+    "fanfan": {
+      "One fold, two folds. Look, Piper! I made a boat.": {
+        "codecTokens": 50,
+        "decodedWithReference": 97,
+        "sha256": "ac7988517c346c009f8670efcf5653b2bb63bc6517e3384fc253675a09be22b5",
+        "seconds": 3.926,
+        "key": "2d409024611ba5d6c664484b",
+        "spoken": "One fold, two folds. Look, Piper! I made a boat.",
+        "tempo": 1.0,
+        "playerRate": 0.84,
+        "senseVoice": "one fold two folds look piper i made a boat",
+        "similarity": 1.0
+      },
+      "I blow from here. Piper, blow from there!": {
+        "codecTokens": 34,
+        "decodedWithReference": 81,
+        "sha256": "e82fcb395db52bb47479cd81f74163fbd96ea22ac7548eabbcf51c6d554ae9ed",
+        "seconds": 3.092,
+        "key": "e7c7acfe2a401f99e5162844",
+        "spoken": "I blow from here. Piper, blow from there!",
+        "tempo": 0.7559,
+        "playerRate": 0.84,
+        "senseVoice": "i blow from here piper blow from there",
+        "similarity": 1.0
+      },
+      "Listen to my tin cup. Ping, ping, ping!": {
+        "codecTokens": 31,
+        "decodedWithReference": 78,
+        "sha256": "d60fd3b95256e7ce88ee896d200775436e4d1a4cf6c7e4b36d63104884e88c7b",
+        "seconds": 3.099,
+        "key": "51a1824a1a46e2229db70cc7",
+        "spoken": "Listen to my tin cup. Ping, ping, ping!",
+        "tempo": 0.7986,
+        "playerRate": 0.84,
+        "senseVoice": "listen to my tin cup ping ping ping",
+        "similarity": 1.0
+      },
+      "Ping and tok! Our rain band has a new singer.": {
+        "codecTokens": 34,
+        "decodedWithReference": 81,
+        "sha256": "4711bb36141d8d00207a8621c92b61dc4fd24468395df4eefbbca3c3550f4815",
+        "seconds": 3.841,
+        "key": "d4050ddf99447c707a48d6f0",
+        "spoken": "Ping and tok! Our rain band has a new singer.",
+        "tempo": 0.7065,
+        "playerRate": 0.84,
+        "senseVoice": "ping in talk our rain band has a new singer",
+        "similarity": 0.882,
+        "whisper": "Ping and Tok. Our rain band has a new singer.",
+        "secondSimilarity": 1.0
+      },
+      "The shell is gone! Look at that little trail.": {
+        "codecTokens": 32,
+        "decodedWithReference": 79,
+        "sha256": "80a464b4df41d76cd67349b1d4690b2a86cd96b68cf9d2b4b0c613fc45d8be8c",
+        "seconds": 3.511,
+        "key": "38c26b30b3bc6133fc1a9b81",
+        "spoken": "The shell is gone! Look at that little trail.",
+        "tempo": 0.7236,
+        "playerRate": 0.84,
+        "senseVoice": "the sheller's gone look at that little trail",
+        "similarity": 0.958,
+        "whisper": "The shell is gone. Look at that little trail.",
+        "secondSimilarity": 1.0
+      },
+      "Keep your little house, crab. We can draw a shell in the sand!": {
+        "codecTokens": 45,
+        "decodedWithReference": 92,
+        "sha256": "09b469a9c12f92a2d1eda8809843ac24b3ff9fc3db9526037fcf49d5fb56574e",
+        "seconds": 4.982,
+        "key": "3b3467b3bbe1ba9adbd474f3",
+        "spoken": "Keep your little house, crab. We can draw a shell in the sand!",
+        "tempo": 0.7065,
+        "playerRate": 0.84,
+        "senseVoice": "keep your little house crab we can draw a shell in the sand",
+        "similarity": 1.0
+      }
+    },
+    "paopao": {
+      "I push it out. Oh! Our boat is stuck on a stick.": {
+        "codecTokens": 55,
+        "decodedWithReference": 105,
+        "sha256": "063be90a5b6bfeba127d5e1038dd36e4c4b581dad2acfb0fcfdd6afccf80b2ab",
+        "seconds": 4.164,
+        "key": "8c4998257bbe2ccdadb1384e",
+        "spoken": "I push it out. Oh! Our boat is stuck on a stick.",
+        "tempo": 0.9238,
+        "playerRate": 0.75,
+        "senseVoice": "i push it out oh our boat is stuck on a stick",
+        "similarity": 1.0
+      },
+      "It floats! Move over, Finn. I want to sail my leaf beside it.": {
+        "codecTokens": 58,
+        "decodedWithReference": 108,
+        "sha256": "7e27a27fb441eeb7ed11ebc5ddeadf1a8987d983903900cb10ee0929dd348164",
+        "seconds": 4.442,
+        "key": "e362fa0e35213dfcb5cd710a",
+        "spoken": "It floats! Move over, Finn. I want to sail my leaf beside it.",
+        "tempo": 0.9639,
+        "playerRate": 0.75,
+        "senseVoice": "it floats move over finn i want to sail my leaf beside it",
+        "similarity": 1.0
+      },
+      "Tap, tap. What is tapping on my roof?": {
+        "codecTokens": 52,
+        "decodedWithReference": 102,
+        "sha256": "6b7a959b7707b13c6d77452a2acd774d6d0ee82881939ca7a1cd4e6552552331",
+        "seconds": 3.404,
+        "key": "f4f0fe36eeff0c9ad6aa3ee2",
+        "spoken": "Tap, tap. What is tapping on my roof?",
+        "tempo": 1.0,
+        "playerRate": 0.75,
+        "senseVoice": "tap tap what is tapping on my roof",
+        "similarity": 1.0
+      },
+      "My wooden box goes tok, tok, tok. Play with me!": {
+        "codecTokens": 64,
+        "decodedWithReference": 114,
+        "sha256": "811cc247a187f45e455de3ed3295baa51f1cecc086925f680f2982d0f158c903",
+        "seconds": 4.715,
+        "key": "d48f60a69ee84a6758f324a4",
+        "spoken": "My wooden box goes tok, tok, tok. Play with me!",
+        "tempo": 1.0,
+        "playerRate": 0.75,
+        "senseVoice": "my wooden box goes talk talk talk play with me",
+        "similarity": 0.873,
+        "whisper": "My wooden box goes talk, talk, talk. Play with me.",
+        "secondSimilarity": 0.873
+      },
+      "I found a curly shell. I will leave it right here.": {
+        "codecTokens": 49,
+        "decodedWithReference": 99,
+        "sha256": "b0ec8b5460705d9af7725335cd98766ed14514b4307fe15c5ef867eebe50febb",
+        "seconds": 3.73,
+        "key": "a6475d2d55f6dfc7ce080d59",
+        "spoken": "I found a curly shell. I will leave it right here.",
+        "tempo": 0.8977,
+        "playerRate": 0.75,
+        "senseVoice": "i found a curly shell i will leave it right here",
+        "similarity": 1.0
+      },
+      "There it is, behind the log. Wait! It has legs!": {
+        "codecTokens": 52,
+        "decodedWithReference": 102,
+        "sha256": "ec4d68952e85266d80ba5a0dcdd62e0f2ceb865e5a53ac76c2d0dac983c27084",
+        "seconds": 3.787,
+        "key": "1bb543a7bd59cb623688a10c",
+        "spoken": "There it is, behind the log. Wait! It has legs!",
+        "tempo": 1.0,
+        "playerRate": 0.75,
+        "senseVoice": "there it is behind the log wait it has legs",
+        "similarity": 1.0
+      }
+    },
+    "teacher": {
+      "咏鹅": {
+        "decoderCalls": [
+          {
+            "codecTokens": 12,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 12,
+        "seed": 43,
+        "sha256": "6063cfd7e1b93f0ce25f7fa3a0ff8126fce4150759cc70c9815e43ee16a24079",
+        "seconds": 0.894,
+        "key": "bfc9e3b38f646896f3a852aa",
+        "spoken": "咏鹅",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "咏鹅",
+        "similarity": 1.0
+      },
+      "唐，骆宾王。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 28,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 28,
+        "seed": 43,
+        "sha256": "5714d3a8f3e085a70e8703369ab0e749d891cf3cfed653ad0ac36359d4c58728",
+        "seconds": 2.217,
+        "key": "ca1d8c89a0c0cd0206499cf9",
+        "spoken": "唐，洛彬王。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "唐骆宾王",
+        "similarity": 1.0
+      },
+      "鹅，鹅，鹅，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 36,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 36,
+        "seed": 43,
+        "sha256": "3e3fc4306aa3fb4092ac04bfe19034d46b113c7fb7773fef06362a4046efbdaa",
+        "seconds": 2.845,
+        "key": "092aeeacf3f46e598ee45fa3",
+        "spoken": "鹅，鹅，鹅，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "鹅鹅鹅",
+        "similarity": 1.0
+      },
+      "曲项向天歌。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 33,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 33,
+        "seed": 43,
+        "sha256": "dbd2c6d324db9fa87297bd37d43565f1ded85d08f7f85ad151fa9ed7b2447bc0",
+        "seconds": 2.621,
+        "key": "2d873ff25ca6d11e01134571",
+        "spoken": "屈项向天歌。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "曲项向天歌",
+        "similarity": 1.0
+      },
+      "白毛浮绿水，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 23,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 23,
+        "seed": 43,
+        "sha256": "e47c911c27dbf58927cb8c83124798af6ef5b88b17d58dea8c09bae3d1e93f31",
+        "seconds": 1.81,
+        "key": "bcc089fe8bee613ac0ba46a9",
+        "spoken": "白毛浮绿水，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "白毛浮绿水",
+        "similarity": 1.0
+      },
+      "红掌拨清波。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 14,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 14,
+        "seed": 43,
+        "sha256": "4200eaf2c2296e08403a6ab4230d6aad8503203dc26989414963e8ef0885c2c6",
+        "seconds": 1.747,
+        "key": "ab20f32588a39d53a1ee13e6",
+        "spoken": "红掌拨清波。",
+        "tempo": 0.6097,
+        "playerRate": 1,
+        "senseVoice": "红掌拨清波",
+        "similarity": 1.0
+      },
+      "春晓": {
+        "decoderCalls": [
+          {
+            "codecTokens": 10,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 10,
+        "seed": 43,
+        "sha256": "572146268c9434209ffe9fa975dab5b579a4ac096ebbc1cbceb2a0082acc54d9",
+        "seconds": 0.783,
+        "key": "2ce648d70574414abfda252e",
+        "spoken": "春晓",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "春晓",
+        "similarity": 1.0
+      },
+      "唐，孟浩然。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 24,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 24,
+        "seed": 43,
+        "sha256": "1e22ba6647e3975838a7e20e28fec257cc99c7967472abb8e61065e662016426",
+        "seconds": 1.882,
+        "key": "d26cb7af0e1a88771dca3a16",
+        "spoken": "唐，孟浩然。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "唐孟浩然",
+        "similarity": 1.0
+      },
+      "春眠不觉晓，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 25,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 25,
+        "seed": 43,
+        "sha256": "21ae6bf04e6b985409b750a971d55872bd4cf4f8205e32edb2152c92d287226b",
+        "seconds": 1.964,
+        "key": "559f0f07beb9641eb7994711",
+        "spoken": "春眠不觉晓，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "春眠不觉晓",
+        "similarity": 1.0
+      },
+      "处处闻啼鸟。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 18,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 18,
+        "seed": 43,
+        "sha256": "fc730b5460eb68f5294a76343abac16aa17ac60fa1011004c937bf3330920d37",
+        "seconds": 1.673,
+        "key": "8ca561f17df384ae7e412d18",
+        "spoken": "处处闻啼鸟。",
+        "tempo": 0.8401,
+        "playerRate": 1,
+        "senseVoice": "处处闻啼鸟",
+        "similarity": 1.0
+      },
+      "夜来风雨声，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 27,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 27,
+        "seed": 43,
+        "sha256": "5000478cea79caeabbec250b0387f42f760f8aebf91cc0a5c7564bfb20935f1c",
+        "seconds": 2.109,
+        "key": "400fb07b4892a7179d0d9521",
+        "spoken": "夜来风雨声，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "夜来风雨声",
+        "similarity": 1.0
+      },
+      "花落知多少？": {
+        "decoderCalls": [
+          {
+            "codecTokens": 18,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 18,
+        "seed": 43,
+        "sha256": "732ecb0961a4d2a4120c93474af6c8525a00b6fc29c4ce9e521115f1bf5263ae",
+        "seconds": 1.679,
+        "key": "7f91b43c89ca162de5f1181a",
+        "spoken": "花落知多少？",
+        "tempo": 0.8344,
+        "playerRate": 1,
+        "senseVoice": "花落知多少",
+        "similarity": 1.0
+      },
+      "静夜思": {
+        "decoderCalls": [
+          {
+            "codecTokens": 14,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 14,
+        "seed": 43,
+        "sha256": "b13571527510a2cf79ad979caa1288552cc6528bf070209e267e9e36420d57fd",
+        "seconds": 1.1,
+        "key": "b806a4cba490940372369dda",
+        "spoken": "静夜思",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "静夜思",
+        "similarity": 1.0
+      },
+      "唐，李白。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 43,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 43,
+        "seed": 43,
+        "sha256": "460bae32713846fe15d64a05f7cf4ffb9a423932dbc0c23b7a1b32c9bd4d9156",
+        "seconds": 3.412,
+        "key": "f52a4e932738409321f5b6b5",
+        "spoken": "唐，李白。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "唐李白",
+        "similarity": 1.0
+      },
+      "床前明月光，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 23,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 23,
+        "seed": 43,
+        "sha256": "66297ce219c16b4e34df6e7da0eb1b3fa4df8c73f4532d0816c7caca713bb996",
+        "seconds": 1.81,
+        "key": "eab127e0f7a3f94562543d60",
+        "spoken": "床前明月光，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "床前明月光",
+        "similarity": 1.0
+      },
+      "疑是地上霜。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 26,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 26,
+        "seed": 43,
+        "sha256": "a6aafe191b530aec7f9afd3b2c540da745bcfb611b27f65dea1e039e7a1a6805",
+        "seconds": 2.013,
+        "key": "4ffcf711610ea8e3564644f6",
+        "spoken": "疑是地上霜。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "疑是地上霜",
+        "similarity": 1.0
+      },
+      "举头望明月，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 42,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 42,
+        "seed": 43,
+        "sha256": "56fe3e3408d3c49c510d5e5cd7e8bbefd04e5a06004170b1518fa6440d796967",
+        "seconds": 3.342,
+        "key": "2d30b9913e8e780387244478",
+        "spoken": "举头望明月，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "举头望明月",
+        "similarity": 1.0
+      },
+      "低头思故乡。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 31,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 31,
+        "seed": 43,
+        "sha256": "c9f4188009713ad0a84b07b3e51b2f98200fe2352d290f2b5e9731c392bd4b06",
+        "seconds": 2.447,
+        "key": "be69f977cb76d8289c4a9a61",
+        "spoken": "低头思故乡。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "低头思故乡",
+        "similarity": 1.0
+      },
+      "小池": {
+        "decoderCalls": [
+          {
+            "codecTokens": 12,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 12,
+        "seed": 43,
+        "sha256": "8ec296ad2ab2ada00cfcf316d1f81d8783a5580e2571e7577698d6c36439b4e6",
+        "seconds": 0.937,
+        "key": "ed9dcb73afc2f49dd1f0107f",
+        "spoken": "小池",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "小池",
+        "similarity": 1.0
+      },
+      "宋，杨万里。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 18,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 18,
+        "seed": 43,
+        "sha256": "f9b7bc76ff7b3a56dffbc2f6a6ecbf19ed14d87b6b0305c46b09eae1138f55c8",
+        "seconds": 1.4,
+        "key": "f2a96279f8340f2ec9ab4861",
+        "spoken": "宋，杨万里。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "宋杨万里",
+        "similarity": 1.0
+      },
+      "泉眼无声惜细流，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 40,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 40,
+        "seed": 43,
+        "sha256": "f8d0886384e1f7a48eae2f0c9fc308075dfc664d2079af86b292f422a3e91b3f",
+        "seconds": 3.156,
+        "key": "1409642710e87893374d555d",
+        "spoken": "泉眼无声惜细流，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "泉眼无声惜细流",
+        "similarity": 1.0
+      },
+      "树阴照水爱晴柔。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 42,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 42,
+        "seed": 43,
+        "sha256": "982fe7b085c00cc846484b2dacf607e5056fa6278429b5653c9b90f1c0663307",
+        "seconds": 3.341,
+        "key": "f23049224bd42d0cf9509ec4",
+        "spoken": "树阴照水爱晴柔。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "树阴照水爱晴柔",
+        "similarity": 1.0
+      },
+      "小荷才露尖尖角，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 22,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 22,
+        "seed": 43,
+        "sha256": "22fc24b86e298e1b739f4b7ee9a1a90f795e9d2be04d17396723b044ba49b72e",
+        "seconds": 2.343,
+        "key": "20d5283ba8389410a1606d9b",
+        "spoken": "小荷才露尖尖角，",
+        "tempo": 0.732,
+        "playerRate": 1,
+        "senseVoice": "小荷才露尖尖角",
+        "similarity": 1.0
+      },
+      "早有蜻蜓立上头。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 27,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 27,
+        "seed": 43,
+        "sha256": "ef1cc0b82886401ca650f1aceb34772bcd555e8ec97b21340eff365b7bd24b5d",
+        "seconds": 2.338,
+        "key": "dc67923def481ad1940b47cc",
+        "spoken": "早有蜻蜓立上头。",
+        "tempo": 0.912,
+        "playerRate": 1,
+        "senseVoice": "早有蜻蜓立上头",
+        "similarity": 1.0
+      },
+      "梅花": {
+        "decoderCalls": [
+          {
+            "codecTokens": 11,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 11,
+        "seed": 43,
+        "sha256": "d0b8da607246b44e9c7c70678c1705883febe39b0ef03a0a81eac582ea6c138d",
+        "seconds": 0.853,
+        "key": "80ff349e56973de2f6a831f3",
+        "spoken": "梅花",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "梅花",
+        "similarity": 1.0
+      },
+      "宋，王安石。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 20,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 20,
+        "seed": 43,
+        "sha256": "80954d9f57fc16838eed5f1b4b4a1cf509edfb8688b40234140d0d5f6af8ff8c",
+        "seconds": 1.576,
+        "key": "86124d61ffd2b57b6df70e21",
+        "spoken": "宋，王安石。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "宋王安石",
+        "similarity": 1.0
+      },
+      "墙角数枝梅，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 25,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 25,
+        "seed": 43,
+        "sha256": "2e334210fd354896f2db324559969889625ad4633002c1fcd5deda68172ed728",
+        "seconds": 1.978,
+        "key": "fef9da9d5d90bcc084892bb2",
+        "spoken": "墙角数枝梅，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "墙角数枝梅",
+        "similarity": 1.0
+      },
+      "凌寒独自开。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 21,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 21,
+        "seed": 43,
+        "sha256": "3ae0387c8ed8eb8517762096d145cdcac605451796bd690eed043dfee2e60460",
+        "seconds": 1.692,
+        "key": "5985b44bb2f8c18027ec983e",
+        "spoken": "凌寒独自开。",
+        "tempo": 0.9703,
+        "playerRate": 1,
+        "senseVoice": "凌寒独自开",
+        "similarity": 1.0
+      },
+      "遥知不是雪，": {
+        "decoderCalls": [
+          {
+            "codecTokens": 32,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 32,
+        "seed": 43,
+        "sha256": "c9aad1b91a24a79962dbf39c0cdf57c2066cc411176ce5539786183a7c0cae02",
+        "seconds": 2.501,
+        "key": "d17fca7f00ab0abc0241cf33",
+        "spoken": "遥知不是雪，",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "遥知不是雪",
+        "similarity": 1.0
+      },
+      "为有暗香来。": {
+        "decoderCalls": [
+          {
+            "codecTokens": 23,
+            "chunkSize": 300,
+            "leftContextSize": 25,
+            "chunks": 1
+          }
+        ],
+        "codecTokens": 23,
+        "seed": 43,
+        "sha256": "e97de44e4d6dcb5c2851fcb15918b72cd11aa7aa06b5fb1d403deaaa1c44ee13",
+        "seconds": 1.815,
+        "key": "e378e4c9cd6a11ec0f63b2ca",
+        "spoken": "为有暗香来。",
+        "tempo": 1.0,
+        "playerRate": 1,
+        "senseVoice": "为有暗香来",
+        "similarity": 1.0
+      }
+    },
+    "momo": {
+      "我蹲在岸边，看见白鹅的红脚丫在水下划呀划。": {
+        "codecTokens": 60,
+        "sha256": "d7f079e7285ee21c29cabb0fc77a6df2cf658ea2b77a8b5def3b6348f3cda06a",
+        "seconds": 4.819,
+        "key": "cc44939dfe73f5c13281dfda",
+        "spoken": "我蹲在岸边，看见白鹅的红脚丫在水下划呀划。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "我蹲在岸边看见白鹅的红脚丫在水下滑呀滑",
+        "similarity": 1.0
+      },
+      "白鹅用什么拨开水波？用手学一学它划水的样子。": {
+        "codecTokens": 55,
+        "sha256": "adfe5a6e8fff6feb85e330f09da7e065cdbb7351088b5e9066ffac669a21c176",
+        "seconds": 4.389,
+        "key": "ff7fe96eeb877d3633d15244",
+        "spoken": "白鹅用什么拨开水波？用手学一学它划水的样子。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "白鹅用什么拨开水波用手学一学它划水的样子",
+        "similarity": 1.0
+      },
+      "我看见床前一片白，抬起头，窗外挂着圆圆的月亮。": {
+        "codecTokens": 90,
+        "sha256": "de7f2e47de35c9a9ccda1118107fc1635d11a207eaa89e9ccec436b786bf0290",
+        "seconds": 7.138,
+        "key": "82bfadfc0d6ac4f58e1b2841",
+        "spoken": "我看见床前一片白，抬起头，窗外挂着圆圆的月亮。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "我看见床前一片白抬起头窗外挂着圆圆的月亮",
+        "similarity": 1.0
+      },
+      "和墨墨一起做两个动作，哪一句要抬头，哪一句要低头？": {
+        "codecTokens": 80,
+        "sha256": "bc3aebf40efb358602119b7ef724835dd9fb45ac7f720c987b9970e146bb7bc8",
+        "seconds": 6.313,
+        "key": "fd40db3d127129b65faa3f76",
+        "spoken": "和墨墨一起做两个动作，哪一句要抬头，哪一句要低头？",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "和默默一起做两个动作哪一句要抬头哪一句要低头",
+        "similarity": 1.0
+      },
+      "我还没走到墙角，就闻到了一点点花香。": {
+        "codecTokens": 69,
+        "sha256": "bf8a1c01cc88921cf6918a9f3d78ccacb1f135c85ef6d60dc8e52b78a1957d11",
+        "seconds": 5.525,
+        "key": "efc2a9550544b2e83921cafc",
+        "spoken": "我还没走到墙角，就闻到了一点点花香。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "我还没走到墙角就闻到了一点点花香",
+        "similarity": 1.0
+      },
+      "隔着一段路，诗人怎么知道那是梅花？最后一句藏着线索。": {
+        "codecTokens": 84,
+        "sha256": "9186e63d4ed0825e069c10475a5e8a89a5b95af7d32c2dfa9d6e62096182ab2b",
+        "seconds": 6.66,
+        "key": "b65a4fd185ec82e423f19540",
+        "spoken": "隔着一段路，诗人怎么知道那是梅花？最后一句藏着线索。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "隔着一段路诗人怎么知道那是梅花最后一句藏着线索",
+        "similarity": 1.0
+      }
+    },
+    "shasha": {
+      "我还没推开窗，就听见树上的小鸟在叫了。": {
+        "codecTokens": 46,
+        "sha256": "d651bda40db3ed14093f76f9ac3aacbded29be07107d02f55ab8a9df5f0b0879",
+        "seconds": 3.691,
+        "key": "0c77379eaf289139a2bad3d9",
+        "spoken": "我还没推开窗，就听见树上的小鸟在叫了。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "我还没推开窗就听见树上的小鸟在叫啦",
+        "similarity": 0.941,
+        "whisper": "我还没推开窗,就听见树上的小鸟在叫啦",
+        "secondSimilarity": 0.941
+      },
+      "昨夜下过雨，院子里留下了什么？去诗里找一找。": {
+        "codecTokens": 56,
+        "sha256": "55a1fc7d5bd9b638857f8228301a1b7f7dce9e86e4081b62261078af79e0ff88",
+        "seconds": 4.49,
+        "key": "018a231316dfcbeaf2906978",
+        "spoken": "昨夜下过雨，院子里留下了什么？去诗里找一找。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "昨夜下过雨院子里留下了什么去市里找一找",
+        "similarity": 1.0
+      },
+      "我轻轻蹲在池边，一只蜻蜓刚刚停稳。": {
+        "codecTokens": 51,
+        "sha256": "78c824030060b664fa3060ac60d64dbf8085b46276f991694905041aa800af44",
+        "seconds": 4.096,
+        "key": "c37361098d09d423f4345db6",
+        "spoken": "我轻轻蹲在池边，一只蜻蜓刚刚停稳。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "我轻轻蹲在池边一只蜻蜓刚刚停稳",
+        "similarity": 1.0
+      },
+      "蜻蜓停在哪里？用手指找出图里的荷尖，再读一遍最后两句。": {
+        "codecTokens": 85,
+        "sha256": "5051467bc8ec6e894629a1e7626c1f60db04fab6e9b7b11b42521b8cac990d35",
+        "seconds": 6.752,
+        "key": "80125daa420c5c114da98fd0",
+        "spoken": "蜻蜓停在哪里？用手指找出图里的荷尖，再读一遍最后两句。",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "蜻蜓停在哪里用手指找出图里的河尖再读一遍最后两句",
+        "similarity": 1.0
+      }
+    }
+  }
+}

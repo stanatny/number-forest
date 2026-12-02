@@ -109,9 +109,11 @@
       player.onloadedmetadata = waitForData;
       player.onplaying = function () {
         if (!currentPart()) return;
+        var firstPlaying = !started;
         started = true;
         clearTimeout(loadingTimer); loadingTimer = null;
         duck(true); status('playing');
+        if (firstPlaying && typeof options?.onPartStart === 'function') options.onPartStart(index);
       };
       player.onended = function () {
         if (!currentPart()) return;

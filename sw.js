@@ -7,7 +7,7 @@ const MATH_INDEX = 'assets/math-audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.24';
+const VERSION = '0.14.0-preview.25';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -21,6 +21,7 @@ const SHELL = [
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/preschool-math.js', 'src/preschool-chinese.js', 'src/preschool-english.js', 'src/preschool.js', 'src/preschool-interact.js', 'src/preschool-word-dock.js', 'src/preschool-player.js', 'src/preschool-math-tools.js', 'assets/preschool/voice-index.js', 'styles/preschool-interact.css', 'styles/preschool.css',
+  'src/reading-library-english.js', 'src/reading-library-poetry.js', 'assets/library/voice-map.js', 'src/reading-library.js', 'styles/reading-library.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
   'src/story-interactions.js', 'src/companion.js', 'assets/companion/manifest.js', 'assets/companion/voice/manifest.js', 'src/cache.js', 'src/app.js',
@@ -50,7 +51,7 @@ function kindOf(url) {
   if (SHELL_SET.has(path)) return 'shell';
   if (Object.hasOwn(IMAGES, path)) return 'art';
   if (lessonPackRevision(path)) return 'lesson-pack';
-  if (Object.hasOwn(AUDIO, path) || isMathAudio(path) || lessonAudioRevision(path)) return 'audio';
+  if (Object.hasOwn(AUDIO, path) || isMathAudio(path) || immutableAudioRevision(path)) return 'audio';
   return null;
 }
 
@@ -173,7 +174,7 @@ function warmImages() {
     // Illustrations for 72 lessons follow the child. Refresh visited material
     // in the background, and keep the original park's offline artwork available.
     const urls = [...new Set([...FIRST_IMAGES, ...Object.keys(IMAGES)])]
-      .filter(path => Object.hasOwn(IMAGES, path) && (!path.startsWith('assets/preschool/') || previous.has(path)));
+      .filter(path => Object.hasOwn(IMAGES, path) && ((!path.startsWith('assets/preschool/') && !path.startsWith('assets/library/')) || previous.has(path)));
     const queue = urls.filter(path => !cached.has(mediaKey(path, IMAGES[path])));
     const retry = [];
     let storageFull = false;
@@ -260,8 +261,9 @@ function warmFirstImages() {
   })();
 }
 
-function lessonAudioRevision(path) {
-  return /^assets\/preschool\/(?:teacher|fanfan|paopao)\/([a-f0-9]{20})\.mp3$/.exec(path)?.[1];
+function immutableAudioRevision(path) {
+  return /^assets\/preschool\/(?:teacher|fanfan|paopao)\/([a-f0-9]{20})\.mp3$/.exec(path)?.[1] ||
+    /^assets\/library\/voice\/([a-f0-9]{24})\.mp3$/.exec(path)?.[1];
 }
 function lessonPackRevision(path) {
   return /^assets\/preschool\/voice-packs\/pre-(?:en|ma|zh)-\d{2}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
@@ -309,7 +311,7 @@ async function loadAudio(path, background = false) {
   let job = fetchingAudio.get(path);
   if (!job) {
     job = (async () => {
-      const hash = lessonAudioRevision(path) || AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      const hash = immutableAudioRevision(path) || AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
       if (!hash) throw new Error('Unknown audio');
       const key = mediaKey(path, hash);
       let cache, response;
@@ -317,7 +319,7 @@ async function loadAudio(path, background = false) {
         cache = await caches.open(CACHES.audio);
         const saved = await cache.match(key);
         if (saved) return saved;
-        if (!lessonAudioRevision(path)) response = await verifiedOldAudio(path, hash, await oldAudioCaches());
+        if (!immutableAudioRevision(path)) response = await verifiedOldAudio(path, hash, await oldAudioCaches());
       } catch (_) {}
       if (!response) {
         response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'high'});
@@ -345,7 +347,7 @@ const audioQueue = new Map();
 let warmingAudio;
 function warmAudio(paths, priority) {
   for (const path of paths) {
-    if (typeof path === 'string' && (Object.hasOwn(AUDIO, path) || isMathAudio(path) || lessonAudioRevision(path))) {
+    if (typeof path === 'string' && (Object.hasOwn(AUDIO, path) || isMathAudio(path) || immutableAudioRevision(path))) {
       audioQueue.set(path, Math.min(audioQueue.get(path) ?? priority, priority));
     }
   }
@@ -410,7 +412,7 @@ function warmLesson(source, data) {
   // paging quickly. Finish at most the downloads already in flight.
   state.latest = {
     map:lessonPackRevision(data.map) ? data.map : null,
-    audio:[...new Set(data.audio || [])].filter(path => lessonAudioRevision(path)).slice(0,12),
+    audio:[...new Set(data.audio || [])].filter(path => immutableAudioRevision(path)).slice(0,12),
     art:[...new Set(data.art || [])].filter(path => Object.hasOwn(IMAGES, path)).slice(0,8)
   };
   if (state.running) return state.running;
@@ -478,7 +480,7 @@ async function tidyAudio() {
   const retained = [];
   for (const request of await cache.keys()) {
     const path = relativePath(new URL(request.url));
-    if (lessonAudioRevision(path) || lessonPackRevision(path)) {
+    if (immutableAudioRevision(path) || lessonPackRevision(path)) {
       // Offline upgrades can continue using their known content-addressed files.
       published ??= publishedLessonFiles(cache).catch(() => null);
       const allowed = await published;
@@ -635,7 +637,7 @@ self.addEventListener('fetch', event => {
     const fallbackURL = relativePath(url) === 'src/open.html' ? new URL('src/open.html', SCOPE).href : INDEX;
     event.respondWith(navigate(request, fallbackURL));
   }
-  else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}));
+  else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(null, {status:503})));
   else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));
   else if (kind === 'lesson-pack') event.respondWith(lessonPack(relativePath(url)));
   else if (kind === 'audio') event.respondWith(voice(request, relativePath(url)));

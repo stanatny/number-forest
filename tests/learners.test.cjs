@@ -241,3 +241,23 @@ test('backup from a stale tab reflects the live post-reset generation and cannot
   assert.equal(restored.get('pal.english'), 'paopao');
   assert.deepEqual(restored.importBackup(backup), learner);
 });
+
+test('reading bookmarks stay with the child across backup, reset and switching', () => {
+  const device = browser(), store = createStore(() => device);
+  const first = store.create('大宝','🌱');
+  const key = 'reading.bay-little-boat';
+  store.set(key,{page:2});
+  const backup = store.exportBackup();
+  const second = store.create('小宝','☀️');
+  assert.equal(store.get(key), null);
+  store.set(key,{page:0,finished:true});
+  store.select(first.id);
+  assert.equal(store.get(key).page,2);
+  store.resetProgress();
+  assert.equal(store.get(key),null);
+  store.select(second.id);
+  assert.equal(store.get(key).finished,true);
+  const otherDevice = browser(), imported = createStore(() => otherDevice);
+  imported.importBackup(backup);
+  assert.equal(imported.get(key).page,2);
+});

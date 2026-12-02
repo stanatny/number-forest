@@ -138,7 +138,7 @@ test('warming a new image inventory transfers only the picture whose bytes chang
   const revisions = Object.fromEntries(files.map(file => [file, digest(oldImage)]));
   const device = makeDevice();
   await startWorker(device, revisions).warm();
-  assert.deepEqual(device.requests.slice().sort(), files.filter(file => !file.startsWith('assets/preschool/')).sort());
+  assert.deepEqual(device.requests.slice().sort(), files.filter(file => !file.startsWith('assets/preschool/') && !file.startsWith('assets/library/')).sort());
 
   device.requests.length = 0;
   device.bytes = file => file === picture ? newImage : oldImage;
@@ -233,6 +233,26 @@ test('both audio inventories match deployed recordings, with large math indices 
   assert.ok(Object.keys(JSON.parse(math)).length > 1000);
 });
 
+test('shelf narration uses its filename digest for warming, offline replay and byte ranges', async () => {
+  const device = makeDevice();
+  const recording = 'a little paper boat', hash = digest(recording).slice(0,24);
+  const clip = 'assets/library/voice/' + hash + '.mp3';
+  const inventoryPath = 'assets/preschool/audio-inventory.json';
+  const inventory = JSON.stringify([clip]);
+  device.bytes = path => path === inventoryPath ? inventory : 'wrong edition';
+  const worker = startWorker(device, {}, {}, undefined, digest(inventory));
+  assert.equal((await worker.fetch(clip)).status,503);
+  device.bytes = path => path === inventoryPath ? inventory : recording;
+  await worker.warm({type:'prime-audio',paths:[clip]});
+  await worker.warm({type:'tidy-audio'});
+  device.bytes = () => { throw Error('offline'); };
+  const range = await worker.fetch(clip, {Range:'bytes=2-7'});
+  assert.equal(range.status,206);
+  assert.equal(await range.text(), 'little');
+  assert.equal(await (await worker.fetch(clip)).text(),recording);
+  assert.equal((await worker.fetch('src/release.json')).status,503);
+});
+
 test('a new lesson warms only selected illustrations and clips; replacement bytes and ranges are verified offline', async () => {
   const image = 'assets/preschool/reading/pier.webp', unused = 'assets/preschool/reading/museum.webp';
   const original = 'first recording', next = 'new recording';
@@ -288,6 +308,11 @@ test('no lesson recording or per-course phrase map belongs to the startup invent
   const inventory=fs.readFileSync(path.resolve(__dirname,'../assets/preschool/audio-inventory.json'));
   assert.equal(digest(inventory),worker.self.NUMBER_FOREST_PRESCHOOL_INVENTORY);
   const files=new Set(JSON.parse(inventory));
+  for (const name of fs.readdirSync(path.resolve(__dirname,'../assets/library/voice'))) {
+    const clip = 'assets/library/voice/' + name;
+    assert.ok(files.has(clip));
+    assert.ok(!Object.hasOwn(worker.self.NUMBER_FOREST_AUDIO, clip));
+  }
   const page={};
   const index=fs.readFileSync(path.resolve(__dirname,'../assets/preschool/voice-index.js'));
   assert.ok(index.length<5000);
@@ -333,7 +358,9 @@ test('a slow online navigation keeps waiting for new HTML; offline still opens i
   // A release probe cannot mistake an offline cache for the server's release.
   for (const probe of ['src/release.json', 'version.json']) {
     await installed.put(new URL(probe, scope).href, new Response('{"version":"stale"}'));
-    await assert.rejects(worker.fetch(probe), /offline/);
+    const unavailable = await worker.fetch(probe);
+    assert.equal(unavailable.status,503);
+    assert.equal(await unavailable.text(),'');
   }
 });
 

@@ -433,7 +433,7 @@
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
       description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
-      actions: entry + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
+      actions: entry + button('library',copy('诗词书架','Picture books'),'library-entry') + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
       scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
       companion: companion()
     }) + root.ParkAtlas.buddyShelf(palCards(), subject === 'english') + '<section id="ll-lesson-list"></section>';
@@ -650,6 +650,13 @@
       if (dirty) persist();
       if (action === 'map') { root.ParkShell.openMap(); return; }
       if (action === 'catalog') { open(subject, null, {...directoryState}); return; }
+      if (action === 'library') {
+        stop();
+        page = 'library';
+        shell('<div class="reading-library"></div>');
+        root.ParkReadingLibrary.mount(main.querySelector('.reading-library'), subject);
+        return;
+      }
       if (action === 'start') { const id=node.dataset.courseId || courseId; if(root.Preschool?.get(id)) root.ParkShell.openCourse(subject,id); else { stop(); start(id); } return; }
       if (action === 'pals') { showPalDialog(); return; }
       if (action === 'pal-close') { closePalDialog(); return; }
@@ -741,6 +748,7 @@
   }
   function resume(next,id) { open(next,id || recent(next)?.courseId || lessons[next].id); }
   function discard() {
+    root.ParkReadingLibrary?.close();
     stop();
     subject=null; courseId=null; page=''; data=null; savedSnapshot=null; startTime=null;
     dirty=false; reviewing=false; switchingPal=false; paused=false;

@@ -18,7 +18,7 @@
     return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
   }
   function isProgress(key) {
-    return key.startsWith('course.') || key.startsWith('math.lesson.') || key === 'math.legacy' || key === 'math.reset';
+    return key.startsWith('course.') || key.startsWith('reading.') || key.startsWith('math.lesson.') || key === 'math.legacy' || key === 'math.reset';
   }
   function resetKey(id) { return prefix + 'reset:' + id; }
   function generationPrefix(id, reset) {

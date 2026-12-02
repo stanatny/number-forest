@@ -1,0 +1,140 @@
+{
+  "model": {
+    "outputs": "Independent Mandarin pinyin CTC with tone numbers (1–5); no poem or expected syllables provided at decoding time.",
+    "networkSha256": "ed3c7db2468b99fd3811578fff6000c990875c22b1e93abcd08f9c05bc61a93a",
+    "vocabularySha256": "8f9060fab8b31dec4920132d9d2aebde3fa77b4d6ff815ef2d1e59cf4b3d2ddf",
+    "cmvnSha256": "29b3c740a2c0cfc6b308126d31d7f265fa2be74f3bb095cd2f143ea970896ae5"
+  },
+  "lines": {
+    "咏鹅": {
+      "sha256": "6063cfd7e1b93f0ce25f7fa3a0ff8126fce4150759cc70c9815e43ee16a24079",
+      "recognized": "yong3 e2"
+    },
+    "唐，骆宾王。": {
+      "sha256": "5714d3a8f3e085a70e8703369ab0e749d891cf3cfed653ad0ac36359d4c58728",
+      "recognized": "tang2 luo4 bin1 wang2",
+      "original": "tang2 luo4 bing1 wang2",
+      "target": "bīn",
+      "targetProbability": 0.971
+    },
+    "鹅，鹅，鹅，": {
+      "sha256": "3e3fc4306aa3fb4092ac04bfe19034d46b113c7fb7773fef06362a4046efbdaa",
+      "recognized": "e2 e2",
+      "comment": "Repeated-syllable CTC collapsed one é. Word ASR recovered three. Three separated voiced groups in Praat at 0.05–0.56 s, 1.17–1.69 s and 2.25–2.80 s each have a rising vowel."
+    },
+    "曲项向天歌。": {
+      "sha256": "dbd2c6d324db9fa87297bd37d43565f1ded85d08f7f85ad151fa9ed7b2447bc0",
+      "recognized": "qu1 xiang4 xiang4 tian1 ge1",
+      "original": "qu3 xiang4 xiang4 tian1 ge1",
+      "target": "qū",
+      "targetProbability": 1.0,
+      "acousticCheck": "Original qu3 falls from 225 Hz to 170 Hz during its voiced vowel. In the new file the central vowel stays between 234 and 243 Hz (0.32–0.42 s), alongside a blind qu1 prediction."
+    },
+    "白毛浮绿水，": {
+      "sha256": "e47c911c27dbf58927cb8c83124798af6ef5b88b17d58dea8c09bae3d1e93f31",
+      "recognized": "bai2 mao2 fu2 lv4 shui3"
+    },
+    "红掌拨清波。": {
+      "sha256": "4200eaf2c2296e08403a6ab4230d6aad8503203dc26989414963e8ef0885c2c6",
+      "recognized": "hong2 zhang3 bo1 qing1 bo1"
+    },
+    "春晓": {
+      "sha256": "572146268c9434209ffe9fa975dab5b579a4ac096ebbc1cbceb2a0082acc54d9",
+      "recognized": "chun1 xiao3"
+    },
+    "唐，孟浩然。": {
+      "sha256": "1e22ba6647e3975838a7e20e28fec257cc99c7967472abb8e61065e662016426",
+      "recognized": "tang2 meng4 hao4 ran2"
+    },
+    "春眠不觉晓，": {
+      "sha256": "21ae6bf04e6b985409b750a971d55872bd4cf4f8205e32edb2152c92d287226b",
+      "recognized": "chun1 mian2 bu4 jue2 xiao3"
+    },
+    "处处闻啼鸟。": {
+      "sha256": "fc730b5460eb68f5294a76343abac16aa17ac60fa1011004c937bf3330920d37",
+      "recognized": "chu4 chu4 wen2 ti2 niao3"
+    },
+    "夜来风雨声，": {
+      "sha256": "5000478cea79caeabbec250b0387f42f760f8aebf91cc0a5c7564bfb20935f1c",
+      "recognized": "ye4 lai2 feng1 yu3 sheng1"
+    },
+    "花落知多少？": {
+      "sha256": "732ecb0961a4d2a4120c93474af6c8525a00b6fc29c4ce9e521115f1bf5263ae",
+      "recognized": "hua1 luo4 zhi1 duo1 shao3"
+    },
+    "静夜思": {
+      "sha256": "b13571527510a2cf79ad979caa1288552cc6528bf070209e267e9e36420d57fd",
+      "recognized": "jing4 ye4 si1"
+    },
+    "唐，李白。": {
+      "sha256": "460bae32713846fe15d64a05f7cf4ffb9a423932dbc0c23b7a1b32c9bd4d9156",
+      "recognized": "tang2 li3 bai2"
+    },
+    "床前明月光，": {
+      "sha256": "66297ce219c16b4e34df6e7da0eb1b3fa4df8c73f4532d0816c7caca713bb996",
+      "recognized": "chuang2 qian2 ming2 yue4 guang1",
+      "acousticCheck": "The 明月 transition rises into 月, then falls from 242 Hz at 1.15 s to 154 Hz at 1.35 s; blind syllable recognition outputs yue4."
+    },
+    "疑是地上霜。": {
+      "sha256": "a6aafe191b530aec7f9afd3b2c540da745bcfb611b27f65dea1e039e7a1a6805",
+      "recognized": "yi2 shi4 di4 shang4 shuang1"
+    },
+    "举头望明月，": {
+      "sha256": "56fe3e3408d3c49c510d5e5cd7e8bbefd04e5a06004170b1518fa6440d796967",
+      "recognized": "ju3 tou2 wang4 ming2 yue4",
+      "acousticCheck": "In the line-final 月 the pitch falls from 303 Hz at 2.93 s to 237 Hz at 3.08 s; blind syllable recognition outputs yue4."
+    },
+    "低头思故乡。": {
+      "sha256": "c9f4188009713ad0a84b07b3e51b2f98200fe2352d290f2b5e9731c392bd4b06",
+      "recognized": "di1 tou2 si1 gu4 xiang1"
+    },
+    "小池": {
+      "sha256": "8ec296ad2ab2ada00cfcf316d1f81d8783a5580e2571e7577698d6c36439b4e6",
+      "recognized": "xiao3 chi2"
+    },
+    "宋，杨万里。": {
+      "sha256": "f9b7bc76ff7b3a56dffbc2f6a6ecbf19ed14d87b6b0305c46b09eae1138f55c8",
+      "recognized": "song4 yang2 wan4 li3"
+    },
+    "泉眼无声惜细流，": {
+      "sha256": "f8d0886384e1f7a48eae2f0c9fc308075dfc664d2079af86b292f422a3e91b3f",
+      "recognized": "quan2 yan3 wu2 sheng1 xi1 xi4 liu2"
+    },
+    "树阴照水爱晴柔。": {
+      "sha256": "982fe7b085c00cc846484b2dacf607e5056fa6278429b5653c9b90f1c0663307",
+      "recognized": "shu4 yin1 zhao4 shui3 ai4 qing2 rou2"
+    },
+    "小荷才露尖尖角，": {
+      "sha256": "22fc24b86e298e1b739f4b7ee9a1a90f795e9d2be04d17396723b044ba49b72e",
+      "recognized": "xiao3 he2 cai2 lu4 jian1 jian1 jiao3"
+    },
+    "早有蜻蜓立上头。": {
+      "sha256": "ef1cc0b82886401ca650f1aceb34772bcd555e8ec97b21340eff365b7bd24b5d",
+      "recognized": "zao3 you3 qing1 ting2 li4 shang4 tou2"
+    },
+    "梅花": {
+      "sha256": "d0b8da607246b44e9c7c70678c1705883febe39b0ef03a0a81eac582ea6c138d",
+      "recognized": "mei2 hua1"
+    },
+    "宋，王安石。": {
+      "sha256": "80954d9f57fc16838eed5f1b4b4a1cf509edfb8688b40234140d0d5f6af8ff8c",
+      "recognized": "song4 wang2 an1 shi2"
+    },
+    "墙角数枝梅，": {
+      "sha256": "2e334210fd354896f2db324559969889625ad4633002c1fcd5deda68172ed728",
+      "recognized": "qiang2 jiao3 shu4 zhi1 mei2"
+    },
+    "凌寒独自开。": {
+      "sha256": "3ae0387c8ed8eb8517762096d145cdcac605451796bd690eed043dfee2e60460",
+      "recognized": "ling2 han2 du2 zi4 kai1"
+    },
+    "遥知不是雪，": {
+      "sha256": "c9aad1b91a24a79962dbf39c0cdf57c2066cc411176ce5539786183a7c0cae02",
+      "recognized": "yao2 zhi1 bu4 shi4 xue3"
+    },
+    "为有暗香来。": {
+      "sha256": "e97de44e4d6dcb5c2851fcb15918b72cd11aa7aa06b5fb1d403deaaa1c44ee13",
+      "recognized": "wei4 you3 an4 xiang1 lai2"
+    }
+  }
+}

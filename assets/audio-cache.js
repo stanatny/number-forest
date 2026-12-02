@@ -147,10 +147,19 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/languages/voice/word-rising.mp3": "fbe3bb7dbbb5484c2b6c5b3902d4e608ecb458d125e8a94e336d36d0c102c063",
   "assets/languages/voice/word-river.mp3": "b58679d7351aacfe96a559e0fd83d0716b2f3dd5c8880d75a3ef6ccd9013f25f",
   "assets/languages/voice/yue.mp3": "5c9eb5f717388b94a075561b173bc42d908e4884eaae925cb03de7aaa3491611",
+  "assets/library/sounds/bird.mp3": "7b7e2164f1f2dc819fc303af97ba9f01bc14a87abc8806af72bc5458f2a42a4b",
+  "assets/library/sounds/chime.mp3": "efd40376e51129b93eb9767dcb2cbd989bfd9d3e31fe294107583f59af6bffac",
+  "assets/library/sounds/knock.mp3": "fa9db3e3c926767cbcf0f63381487a32d9565a1cb36cdab19e23225e1aa8bbe3",
+  "assets/library/sounds/rain.mp3": "848d4b6b69967ff096b8dfbb8ca45cb69670e0a4b5338b80afd053012137c18f",
+  "assets/library/sounds/rustle.mp3": "06bebaa6b390c6ce339444b163535b1ba7af0017c269af641821978e4c6727dd",
+  "assets/library/sounds/tap.mp3": "ad3bb2c93091fcdf8db5fa6786819dc343ab99bb3b244b728873854efec8bdbe",
+  "assets/library/sounds/water.mp3": "33cf95062dd164f2cf55af2e7973b3ffa9160d8af4a5d7e3aacd3e0409c9557c",
+  "assets/library/sounds/wave.mp3": "d223e45ef37d66664b8784b3af0be21e53a5b7e85ef11c911c145d16ef8bf4ad",
+  "assets/library/sounds/wind.mp3": "8d38bb4b47566f3dd870e5d142001084f10de302c887fe44ef18368f2fd5ed86",
   "assets/music/chinese.mp3": "15b800c6739fef6bdc0ce6d7741c02fe8e2e6dd241f086a29935906f2d943355",
   "assets/music/english.mp3": "2fdd0858535b7589d5a57a152dac8226c4ba02f63f2cbf837c4fcec668a6a30f",
   "assets/music/math.mp3": "d8bae8ffb015e892326d52108f6570071d0c49b70d45073daee621b26d7a5e16",
   "assets/music/park.mp3": "2e27145b185b87158dea1199422d3712568d6a32c08b042ef33d006408f3d4aa"
 };
-self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "d808ec851278af73d90c759f5174aee8c733cd538d48d13d1608ee441e201964";
+self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "b1a788779da83d4f413fa16a12a0e56d193c4d30da747a55ebc8aef9964777e8";
 self.NUMBER_FOREST_MATH_AUDIO_REVISION = "c312d17c2e765010590bfb820a059a99efd8af98ad95c1336a55c596a9782ab4";
