@@ -5,7 +5,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../src/companion.js'), 'utf8');
-const FALLBACK = 'assets/playful/buddy.svg#still';
+const FALLBACK = 'assets/companion/thumbnails/lili.webp';
 
 class Target {
   constructor() { this.listeners = new Map(); }

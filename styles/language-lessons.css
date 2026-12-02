@@ -293,3 +293,20 @@
   .ll .ll-stage,.ll .ll-guide-row { grid-template-columns:1fr 1fr; }
   .ll .ll-stage .ll-options,.ll .ll-guide-row .ll-cards { grid-column:1/-1; }
 }
+
+.ll .ll-collectible {
+  display:flex; align-items:center; gap:14px; padding:10px 16px; margin:18px 0 0;
+  border:1px solid var(--ll-line); border-radius:18px; background:var(--ll-paper);
+  color:var(--ll-ink); text-align:start;
+}
+.ll .ll-collectible img { width:68px; height:68px; object-fit:contain; border-radius:12px; }
+.ll .ll-collectible figcaption { display:grid; gap:3px; }
+.ll .ll-collectible strong { color:var(--ll-accent); font-size:1.12rem; }
+.ll .ll-collectible[data-earned="false"] img { filter:grayscale(1); opacity:.53; }
+.ll .ll-result .ll-collectible { width:fit-content; max-width:100%; margin:1rem auto; }
+.ll .ll-result .ll-new-award { display:grid; justify-items:center; padding:0; margin:0; text-align:center; border:0; background:transparent; }
+.ll .ll-new-award figcaption { gap:.25rem; }
+.ll .ll-new-award strong { font-size:clamp(1.4rem,2.8vw,2rem); }
+.ll .ll-medal-illustrated { width:clamp(112px,15vw,156px); height:clamp(112px,15vw,156px); margin:0; }
+.ll .ll-medal-illustrated span:first-child { background:transparent; border:0; }
+.ll .ll-collectible .ll-medal-illustrated img { width:100%; height:100%; border-radius:26%; }

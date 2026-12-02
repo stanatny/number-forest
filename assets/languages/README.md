@@ -1,6 +1,6 @@
 # 学科样课素材
 
-汉字绿洲和字母海湾的封面、四位伙伴头像均裁自本仓库已确认的[角色概念图](../../docs/design/park-companions/character-concepts.webp)。日、月、山、水及迁移练习使用本目录的独立情境插图，字形和大小写由界面字体呈现。
+汉字绿洲和字母海湾的封面、四位伙伴头像均裁自本仓库已确认的[角色概念图](../../docs/design/park-companions/character-concepts.webp)。日、月、山、水及迁移练习使用本目录的绘本 WebP 图卡。太阳、弯月、山峰和水滴各有独立图卡，读图迁移使用日出、夜月和山谷河流三个场景。两枚学科收藏章使用独立的书芽和贝壳插图。汉字字形和大小写由界面字体呈现。
 
 ## 伙伴的声音
 
@@ -8,12 +8,16 @@ Finn 是递信的海鹦男孩，说英式英语。Piper 是收集声音的海獭
 
 ### 本地生成
 
-角色台词和语种集中在[角色台词表](../../scripts/language-cast.json)。[角色配音工具](../../scripts/generate-language-cast.py)将 WAV 写入工程内的 `.local`，将每个 MP3 完整解码检查，通过后按学科安装。每位伙伴有独立的问候、提示、答对、订正和通关录音。英语字母名称使用完整引导语 “The letter A.” 等，并明确标记四个字母的音素。实际台词、使用的声线、运行版本和文件 SHA-256 见[英语录音清单](voice-english.json)和[普通话角色录音清单](voice-chinese.json)。
+角色台词和语种集中在[角色台词表](../../scripts/language-cast.json)。[角色配音工具](../../scripts/generate-language-cast.py)将 WAV 写入工程内的 `.local`，将每个 MP3 完整解码检查，通过后按学科安装。每位伙伴有独立的问候、提示、答对、订正和通关录音。英语字母名称使用完整引导语 “The letter A.” 等，帮助孩子听清字母名。实际台词、使用的声线、运行版本和文件 SHA-256 见[英语录音清单](voice-english.json)和[普通话角色录音清单](voice-chinese.json)。
 
-英语使用 Kokoro v1.0，Finn 配 `bm_george` 和 `en-gb` 音素，Piper 配 `af_bella` 和 `en-us` 音素。两位伙伴的基础声线分别上调 14% 和 7%，同时补偿语速。两种读法在 *letter* 的词尾、*dog* 的元音上可以听出区别。制作环境用 `kokoro-onnx==0.5.0`、`soundfile` 和 FFmpeg；模型目录中需要完整精度 `kokoro-v1.0.onnx` 与 `voices-v1.0.bin`。[模型声线表](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) · [固定版本权重](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0)
+Finn 的声音设计为五岁的英国海鹦男孩，Piper 为六岁的美国海獭女孩。Piper 的参考音频由 Qwen3-TTS VoiceDesign 按角色描述生成。Finn 的参考音频采用 VoiceDesign 生成的男童语调，用 Kokoro 的两款英式声线混合生成发音，按男童的音高起伏重新合成，并调整共鸣。两份无损参考均为原创合成音频。角色台词表记录了参考原文、制作参数及 SHA-256。[无损声线参考](../../scripts/language-voice-references/)
+
+录新台词时，Qwen3-TTS Base 使用同一角色的固定参考生成整句。工具会验证模型、参考音频及每条成品，修剪首尾静音并统一响度。网页负责分句留白和保音调慢放。以下命令使用带有 MLX-Audio 的 Python 环境、本地 Base 模型和 FFmpeg。本次生成使用 FFmpeg 9.1，可通过 `FFMPEG_BIN` 选择对应的可执行文件。
 
 ```sh
-python scripts/generate-language-cast.py english --model PATH_TO_KOKORO \
+FFMPEG_BIN=/opt/homebrew/bin/ffmpeg \
+  .local/tts-research/.venv/bin/python scripts/generate-language-cast.py english \
+  --model .local/tts-research/models/qwen3-1.7b-base-8bit \
   --stage .local/park-cast/english --install
 ```
 
@@ -28,7 +32,7 @@ python scripts/generate-language-cast.py english --model PATH_TO_KOKORO \
   --model .local/tts-research/models/qwen3-1.7b-custom-8bit --only ri yue
 ```
 
-本版两套英语共 56 段，普通话角色共 14 段，安装时全部完整解码。使用本地 Whisper-small 逐段独立转写，56 段英文在忽略标点、大小写和空格后与英文台词一致。普通话转写中出现“墨墨／默默”等同音替字。口音和音色可在园内角色台分别点播对照。
+本版两套英语共 56 段，普通话角色共 14 段，安装时全部完整解码。本地 Whisper-small 对 56 段英文逐段独立转写，包括八条字母名录音；忽略标点、空格和大小写后，56 段都与台词一致。普通话转写中出现“墨墨／默默”等同音替字。口音和音色可在园内角色台分别点播对照。
 
 角色工具支持只做小样。例如把 `--install` 换为 `--only fanfan-greeting paopao-greeting`，即可在临时目录比较两段英语问候。普通浏览器直接播放本地 MP3。
 

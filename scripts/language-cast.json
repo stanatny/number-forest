@@ -41,17 +41,44 @@
       "name": "Finn",
       "subject": "english",
       "locale": "en-GB",
-      "voice": "bm_george",
       "greeting": "Hello! I'm Finn. Help me deliver the letters!",
-      "pitchRatio": 1.14
+      "instruction": "An original five-year-old boy, from the south of England, with a clear modern standard British English accent. He is a small puffin who loves delivering letters to his friends. Sound like a real little boy speaking to a playmate: small, light, bright boyish resonance, rounded vowels, a playful lift then a soft landing. Non-rhotic British vowels and consonants. Speak clearly at an easy conversational pace with natural short phrase breaks.",
+      "reference": {
+        "file": "fanfan.flac",
+        "text": "The last letter is in the garden. Shall we have a look after tea?",
+        "sha256": "e07121a7e41bc9429c11fb03adc27172b9b3d46e0407da8b48db73d31c324a14",
+        "designModel": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+        "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+        "seed": 43,
+        "temperature": 0.7,
+        "designInstruction": "纯正的英国伦敦南部标准英音 RP，一个五六岁英国小男孩的声音。男孩童声清亮，有点顽皮，很自然地用地道英音说英语。英式长元音，park、garden、last 有 ah 长音，词尾 r 不卷舌。",
+        "regionalArticulation": {
+          "model": "Kokoro-82M v1.0 ONNX",
+          "voices": {
+            "bm_fable": 0.55,
+            "bm_lewis": 0.45
+          },
+          "phonemizer": "en-gb",
+          "formantRatio": 1.15,
+          "pitchContour": "Time-normalised voiced pitch contour from the synthetic VoiceDesign reading of the same text."
+        }
+      }
     },
     "paopao": {
       "name": "Piper",
       "subject": "english",
       "locale": "en-US",
-      "voice": "af_bella",
       "greeting": "Hello! I'm Piper. Shall we listen to the sea?",
-      "pitchRatio": 1.07
+      "instruction": "An original six-year-old girl with a natural General American English accent. She is a little sea otter who collects sounds with her friends. Sound like a real kindergarten girl speaking to a playmate: a small, bright, gently lilting, delighted young voice, with clear words, warm curiosity and natural American r sounds. Speak at an easy conversational pace with natural short phrase breaks.",
+      "reference": {
+        "file": "paopao.flac",
+        "text": "Look at this uppercase letter. Find its lowercase partner.",
+        "sha256": "9e3bb28b87a48ab2c3f8e1f29e6b52594dc8b4cb10e1b81cd3449d5201ed2dc7",
+        "designModel": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+        "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+        "seed": 43,
+        "temperature": 0.7
+      }
     },
     "shasha": {
       "name": "沙沙",

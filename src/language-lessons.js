@@ -34,7 +34,7 @@
     'pick-mountain': '小河旁边，哪张字牌表示高高的山峰？',
     'pick-water': '山脚下，哪张字牌表示流动的河水？'
   };
-  const contexts = { 日: 'daybreak', 月: 'nightfall', 山: 'valley', 水: 'valley' };
+  const contexts = { 日: 'word-rising', 月: 'word-moon', 山: 'valley', 水: 'valley' };
   const meaning = { 日: '日，在这里表示太阳。', 月: '月，在这里表示月亮。', 山: '山，指高高的山峰。', 水: '水，小河里流动着水。' };
 
   function shuffle(array, random) {
@@ -312,9 +312,8 @@
   function button(action, label, css = '', attrs = '') {
     return '<button type="button" data-lang-action="' + action + '" class="ll-btn ' + css + '" ' + attrs + '>' + label + '</button>';
   }
-  const paintings = new Set([...Object.keys(storyPages),...cargo,...Object.values(words).map(w => w.art)]);
   function picture(file, alt = '') {
-    return '<img class="ll-picture" src="' + media + file + (paintings.has(file) ? '.webp' : '.svg') + '" alt="' + alt + '">';
+    return '<img class="ll-picture" src="' + media + file + '.webp" alt="' + alt + '">';
   }
   function actorArt(pal, pose) { return media + 'companions/' + pal.id + '-' + pose + '.webp'; }
   let greeting = null;
@@ -412,6 +411,21 @@
         button('start',hasRound ? copy('继续学习 →','Continue →') : copy('开始学习 →','Start →'),'ll-enter','data-course-id="' + l.id + '" aria-label="' + (hasRound ? copy('继续','Continue ') : copy('开始','Start ')) + l.title + '"') + '</article>';
     }).join('');
   }
+  function collectionBadge(firstAward = false, rounds = summary(subject).rounds) {
+    const earned = rounds > 0;
+    const name = copy('绿洲书芽章', 'Seashell Scout');
+    let caption = copy('完成绿洲里的任意一课，点亮书芽。', 'Finish any lesson in Letter Bay to unlock it.');
+    if (earned) {
+      caption = firstAward ? copy('新徽章，已放进你的收藏！', 'New badge! It’s in your collection.')
+        : copy('已收入我的徽章收藏', 'In my badge collection');
+    }
+    const illustration = copy('badge-oasis.webp', 'badge-bay.webp');
+    const image = '<img src="' + media + illustration + '" width="156" height="156" alt="">';
+    const art = firstAward ? '<div class="ll-medal ll-medal-illustrated" aria-hidden="true"><div><span>' +
+      image + '</span><span>' + copy('芽', '★') + '</span></div></div>' : image;
+    return '<figure class="ll-collectible' + (firstAward ? ' ll-new-award' : '') + '" data-earned="' + earned + '">' + art +
+      '<figcaption><strong>' + name + '</strong><span>' + caption + '</span></figcaption></figure>';
+  }
   function catalog() {
     const l = currentLesson();
     return '<header class="ll-region"><div class="ll-region-heading"><div><h1>' + l.area + '</h1><p>' +
@@ -421,7 +435,7 @@
       '<h2 class="ll-roster-title">' + copy('选一个学习伙伴','Choose your buddy') + '</h2>' + palCards() +
       '</header><section class="ll-catalog" id="ll-lesson-list"><div class="ll-catalog-head"><h2>' + copy('选一节课','Pick a lesson') + '</h2><div class="ll-filters" aria-label="' + copy('按知识点筛选','Filter by topic') + '">' +
       ['',...coursesOf(subject).map(c => c.category)].map((v,i) => button('filter',v || copy('全部','All'),'ll-filter','data-i="' + i + '" aria-pressed="' + (filter === v) + '"')).join('') +
-      '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>';
+      '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>' + collectionBadge();
   }
   function introArt(l,value) {
     switch(l.mode) {
@@ -568,14 +582,22 @@
   }
   function resultPage() {
     const l=currentLesson(), last=data.history.at(-1);
-    return '<div class="ll-result"><div class="ll-medal" role="img" aria-label="' + l.badge + '"><div><span>' + l.icon + '</span><span>' + (subject === 'english' ? 'Aa' : '山') +
-      '</span></div></div><h1>' + copy('获得' + l.badge + '！','You earned the ' + l.badge + '!') + '</h1>' +
+    const rounds = summary(subject).rounds;
+    const award = rounds === 1 ? collectionBadge(true, rounds) : '<div class="ll-medal" role="img" aria-label="' + l.badge + '"><div><span>' + l.icon + '</span><span>' + (subject === 'english' ? 'Aa' : '山') +
+      '</span></div></div>';
+    return '<div class="ll-result">' + award + '<h1>' + copy('获得' + l.badge + '！','You earned the ' + l.badge + '!') + '</h1>' +
       companion() + '<p>' + copy('完成 10 题 · 首次答对 ' + last.firstCorrect + ' 题', '10 questions finished · ' + last.firstCorrect + ' right on your first try') + '</p>' +
       (last.hinted || last.corrected ? '<p>' + copy('用过提示 ' + last.hinted + ' 题 · 订正 ' + last.corrected + ' 题',
         'Hints used: ' + last.hinted + ' · Corrections: ' + last.corrected) + '</p>' : '') +
-      '<div class="ll-actions">' + button('start',copy('再玩一轮','Play again')) + button('map',copy('回到学科地图 →','Back to the map →'),'ll-primary') + '</div></div>';
+      (rounds > 1 ? collectionBadge(false, rounds) : '') + '<div class="ll-actions">' + button('start',copy('再玩一轮','Play again')) + button('map',copy('回到学科地图 →','Back to the map →'),'ll-primary') + '</div></div>';
   }
   function render() {
+    if ((page === 'intro' || page === 'practice') && data?.active && root.NumberForestCache?.supported) {
+      const round = data.active;
+      const keys = round.tasks.slice(round.index, round.index + 2).flatMap(questionClips);
+      const clips = lessonClips(subject, selectedPal().id, keys);
+      root.NumberForestCache.primeAudio(clips.map(clip => clip.url));
+    }
     shell(page === 'catalog' ? catalog() : page === 'result' ? resultPage() : (page === 'intro' || reviewing) ? intro() : practice());
   }
   function onError(err) {

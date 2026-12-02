@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.7';
+  const version = '0.14.0-preview.8';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -36,6 +36,23 @@
     });
   }
 
+  let subject = null;
+  let upcoming = [];
+  function post(data) {
+    if (supported) navigator.serviceWorker.controller?.postMessage(data);
+  }
+  function visitSubject(id) {
+    subject = id;
+    upcoming = [];
+    post({type:'visit-subject', subject});
+  }
+  function primeAudio(paths) {
+    if (!supported) return;
+    const next = [...new Set(paths)].slice(0, 24);
+    if (next.length === upcoming.length && next.every((path, index) => path === upcoming[index])) return;
+    upcoming = next;
+    post({type:'prime-audio', paths:upcoming});
+  }
   function connect() {
     const manager = navigator.serviceWorker;
     let registration;
@@ -48,8 +65,8 @@
     let lastCheck = 0;
     let checking = false;
     const backgrounds = {
-      'assets/acorn.svg': '--park-acorn-image',
-      'assets/forest-glade.svg': '--park-glade-image',
+      'assets/storybook/acorn.webp': '--park-acorn-image',
+      'assets/storybook/forest-glade.webp': '--park-glade-image',
       'assets/languages/harbor-sign.webp': '--park-sign-image',
       'assets/languages/harbor-pair.webp': '--park-pair-image',
       'assets/languages/bay-scene.webp': '--park-bay-scene',
@@ -117,6 +134,8 @@
       if (worker === lastWarmWorker && now - lastWarm < 1000) return;
       lastWarmWorker = worker;
       lastWarm = now;
+      if (upcoming.length) post({type:'prime-audio', paths:upcoming});
+      if (subject) post({type:'visit-subject', subject});
       worker.postMessage({type:'warm-images'});
     }
 
@@ -149,10 +168,10 @@
             resolve(registration);
           }).catch(() => resolve(null));
       }
-      if (document.readyState === 'complete') register();
-      else root.addEventListener('load', register, {once:true});
+      register();
     });
   }
 
-  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, ready:supported ? connect() : Promise.resolve(null)});
+  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, ready:supported ? connect() : Promise.resolve(null)});
+  root.dispatchEvent(new Event('numberforest:cache-ready'));
 })(window);

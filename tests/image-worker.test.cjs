@@ -52,7 +52,7 @@ function makeDevice() {
   return device;
 }
 
-function startWorker(device, revisions) {
+function startWorker(device, revisions, voices = {}, mathRevision) {
   const events = {};
   const self = {
     registration: { scope },
@@ -60,7 +60,10 @@ function startWorker(device, revisions) {
   };
   vm.runInNewContext(source, {
     self, URL, Response, Request, Headers, crypto: webcrypto, caches: device.caches,
-    importScripts(file) {
+    importScripts(file, audio) {
+      assert.equal(audio, 'assets/audio-cache.js');
+      self.NUMBER_FOREST_AUDIO = voices;
+      self.NUMBER_FOREST_MATH_AUDIO_REVISION = mathRevision;
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
     },
@@ -68,21 +71,21 @@ function startWorker(device, revisions) {
       const url = new URL(typeof input === 'string' ? input : input.url);
       const asset = url.pathname.slice(new URL(scope).pathname.length);
       device.requests.push(asset);
-      return new Response(device.bytes(asset), { headers: { 'Content-Type': 'image/svg+xml' } });
+      return new Response(device.bytes(asset), { headers: { 'Content-Type': asset.endsWith('.mp3') ? 'audio/mpeg' : asset.endsWith('.json') ? 'application/json' : 'image/svg+xml' } });
     }
   });
   return {
-    fetch(relative) {
+    fetch(relative, headers) {
       let result;
-      events.fetch({ request: new Request(new URL(relative, scope)), respondWith(promise) { result = promise; } });
+      events.fetch({ request: new Request(new URL(relative, scope), {headers}), respondWith(promise) { result = promise; } });
       assert.ok(result, 'SW should handle ' + relative);
       return result;
     },
-    warm() {
-      let result;
-      events.message({ data: {type:'warm-images'}, waitUntil(promise) { result = promise; } });
-      assert.ok(result, 'SW should keep image preloading alive');
-      return result;
+    warm(data = {type:'warm-images'}) {
+      const jobs = [];
+      events.message({data, waitUntil(promise) { jobs.push(promise); }});
+      assert.ok(jobs.length, 'SW should keep background work alive');
+      return Promise.all(jobs);
     }
   };
 }
@@ -146,4 +149,74 @@ test('upgrading a legacy art cache keeps a same-name replacement usable during a
   device.bytes = () => newImage;
   await update.warm();
   assert.equal(await (await update.fetch(picture)).text(), newImage);
+});
+
+const hello = 'assets/languages/voice/fanfan-greeting.mp3';
+const music = 'assets/music/park.mp3';
+const q = 'assets/voice/serena-test.mp3';
+const mathIndex = 'assets/math-audio-cache.json';
+
+test('startup primes common voices, not the math library; cached foreground ranges are network-free', async () => {
+  const device = makeDevice(), abc = 'audio-0123456789';
+  device.bytes = () => abc;
+  const worker = startWorker(device, {}, { [hello]: digest(abc), [music]: digest(abc) });
+  const [, range] = await Promise.all([worker.warm(), worker.fetch(hello, {Range:'bytes=0-1'})]);
+  assert.equal(range.status, 206);
+  assert.equal(range.headers.get('Content-Range'), 'bytes 0-1/' + abc.length);
+  assert.equal(await range.text(), 'au');
+  assert.deepEqual(device.requests.sort(), [hello,music].sort());
+  device.bytes = () => { throw new Error('offline'); };
+  assert.equal(await (await worker.fetch(hello, {Range:'bytes=-3'})).text(), '789');
+  assert.equal((await worker.fetch(hello, {Range:'bytes=999-'})).status, 416);
+  assert.equal(await (await worker.fetch(music+'?v=past')).text(), abc);
+  assert.equal(device.requests.length, 2);
+});
+
+test('updates keep unchanged audio and math indices; refuse old voice bytes and resume interrupted downloads', async () => {
+  const device = makeDevice(), index = JSON.stringify({[q]:digest('question')});
+  const voices = { [hello]: digest('voice-1'), [music]: digest('park') };
+  const audio = { [hello]:'voice-1', [music]:'park', [q]:'question', [mathIndex]:index };
+  device.bytes = path => audio[path];
+  const a = startWorker(device, {}, voices, digest(index));
+  await a.warm();
+  assert.deepEqual(device.requests.slice().sort(), [hello,music].sort());
+  await a.warm({type:'prime-audio',paths:[q,q]});
+  assert.equal(await (await a.fetch(q)).text(),'question');
+  assert.deepEqual(device.requests.slice(-2), [mathIndex,q]);
+  device.requests.length = 0;
+  const b = startWorker(device, {}, {...voices, [hello]:digest('voice-2')}, digest(index));
+  assert.equal((await b.fetch(hello)).status, 503);
+  assert.equal(await (await b.fetch(music)).text(), 'park');
+  assert.equal(await (await b.fetch(q)).text(), 'question');
+  audio[hello] = 'voice-2';
+  await b.warm(); await b.warm({type:'tidy-audio'});
+  assert.equal(await (await b.fetch(hello)).text(),'voice-2');
+  assert.deepEqual(device.requests, [hello,hello]);
+});
+
+test('verified legacy recordings migrate offline without deleting another project cache', async () => {
+  const device = makeDevice(), names = ['number-forest:/number-forest/:preview.7:audio','number-forest:/separate/:preview.7:audio'];
+  for (const name of names) {
+    const cache = await device.caches.open(name);
+    await cache.put(new URL(music, scope).href, new Response('park', {headers:{'Content-Type':'audio/mpeg'}}));
+  }
+  const worker = startWorker(device, {}, {[music]:digest('park')});
+  device.bytes = () => { throw new Error('offline'); };
+  await worker.warm({type:'tidy-audio'});
+  assert.equal(await (await worker.fetch(music)).text(), 'park');
+  assert.deepEqual(device.requests, []);
+  assert.ok((await device.caches.keys()).includes(names[1]));
+  assert.ok(!(await device.caches.keys()).includes(names[0]));
+});
+
+test('both audio inventories match deployed recordings, with large math indices off the startup path', () => {
+  require('node:child_process').execFileSync(process.execPath, ['scripts/image-cache.mjs','--audio','--check'], {cwd:path.resolve(__dirname,'..')});
+  const manifest = { self:{} };
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../assets/audio-cache.js'),'utf8'), manifest);
+  assert.ok(manifest.self.NUMBER_FOREST_AUDIO[hello]);
+  assert.ok(manifest.self.NUMBER_FOREST_AUDIO[music]);
+  assert.ok(Object.keys(manifest.self.NUMBER_FOREST_AUDIO).length < 200);
+  const math = fs.readFileSync(path.resolve(__dirname,'../assets/math-audio-cache.json'));
+  assert.equal(digest(math), manifest.self.NUMBER_FOREST_MATH_AUDIO_REVISION);
+  assert.ok(Object.keys(JSON.parse(math)).length > 1000);
 });

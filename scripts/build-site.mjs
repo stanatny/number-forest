@@ -10,6 +10,7 @@ const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'sc
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('package.json must contain a valid release version.');
 execFileSync(process.execPath, ['scripts/image-cache.mjs', '--check'], { cwd: root, stdio: 'inherit' });
+execFileSync(process.execPath, ['scripts/image-cache.mjs', '--audio', '--check'], { cwd: root, stdio: 'inherit' });
 const changes = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', ...releaseInputs], { cwd: root, encoding: 'utf8' });
 if (changes.trim()) throw new Error('Commit the runtime files before preparing a release snapshot.');
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();

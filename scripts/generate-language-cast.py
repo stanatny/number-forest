@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Render the selected subject's role-owned recordings locally, then install checked files."""
 import argparse
-from contextlib import nullcontext
+from contextlib import contextmanager
 import hashlib
-import importlib.metadata
 import importlib.util
 import json
 import os
@@ -14,9 +13,6 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 TEXTS = ROOT / 'scripts/language-cast.json'
 BANK = ROOT / 'assets/languages/voice'
-# Official model-files-v1.0 release, full precision. The archive holds both regional voices.
-EN_MODEL = '7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5'
-EN_VOICES = 'bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d'
 LEVEL = ('silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,'
          'areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,'
          'areverse,loudnorm=I=-18:TP=-2:LRA=7')
@@ -27,39 +23,6 @@ FFMPEG = os.environ.get('FFMPEG_BIN', 'ffmpeg')
 def sha(path):
     with path.open('rb') as handle:
         return hashlib.file_digest(handle, 'sha256').hexdigest()
-
-
-def versions(*packages):
-    return {p: importlib.metadata.version(p) for p in packages}
-
-
-def english_engine(folder):
-    import onnxruntime as ort
-    from kokoro_onnx import Kokoro
-    model, voices = folder / 'kokoro-v1.0.onnx', folder / 'voices-v1.0.bin'
-    if sha(model) != EN_MODEL or sha(voices) != EN_VOICES:
-        raise ValueError('Unexpected Kokoro weights or voice data.')
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = 4
-    session = ort.InferenceSession(str(model), options, providers=['CPUExecutionProvider'])
-    engine = Kokoro.from_session(session, str(voices))
-
-    def render(pal, key, text):
-        region = pal['locale'].lower()
-        if (region, pal['voice']) not in {('en-gb', 'bm_george'), ('en-us', 'af_bella')}:
-            raise ValueError('Unreviewed regional English voice')
-        phones = engine.tokenizer.phonemize(text, region)
-        # Read a school letter by name. In a sentence eSpeak can reduce A to an article.
-        letter_names = {'a': 'ˈeɪ', 'b': 'bˈiː', 'c': 'sˈiː', 'd': 'dˈiː'}
-        if key in letter_names:
-            phones = engine.tokenizer.phonemize('The letter', region) + ' ' + letter_names[key] + '.'
-        audio, rate = engine.create(phones, voice=pal['voice'], lang=region, is_phonemes=True, speed=.91)
-        return audio, rate, {'phonemes': phones}
-
-    info = {'model': 'Kokoro-82M v1.0 ONNX', 'modelSha256': EN_MODEL, 'voicesSha256': EN_VOICES,
-            'versions': versions('kokoro-onnx', 'onnxruntime', 'espeakng-loader', 'phonemizer-fork'),
-            'speed': .91, 'provider': 'CPUExecutionProvider'}
-    return nullcontext(), render, info
 
 
 def chinese_engine(folder):
@@ -85,7 +48,6 @@ def chinese_engine(folder):
                                      temperature=.7, max_tokens=300, stream=False)), calls, 300)
         return result.audio, result.sample_rate, {'codecTokens': result.token_count}
 
-    from contextlib import contextmanager
     @contextmanager
     def observing():
         nonlocal calls
@@ -99,7 +61,63 @@ def chinese_engine(folder):
     return observing(), render, info
 
 
-def encode(stage, name, waveform, rate, pitch=1.0):
+def english_engine(folder):
+    # Each fictional character has one lossless synthetic reference. Feeding it
+    # to the Base model keeps the actor consistent across independently read lines.
+    os.environ['HF_HUB_OFFLINE'] = '1'
+    os.environ['TRANSFORMERS_OFFLINE'] = '1'
+    import importlib.metadata
+    import mlx.core as mx
+    from mlx_audio.tts.utils import load_model
+    from unittest.mock import patch
+
+    weights = 'b965c581ccf6aa852a4124feeb7a8a111542ee7b213139368b4cc7ba7fd4728b'
+    tokenizer_weights = '836b7b357f5ea43e889936a3709af68dfe3751881acefe4ecf0dbd30ba571258'
+    if sha(folder / 'model.safetensors') != weights or sha(folder / 'speech_tokenizer/model.safetensors') != tokenizer_weights:
+        raise ValueError('Unexpected English voice model or tokenizer weights.')
+    model = load_model(str(folder))
+    if model.config.tts_model_type != 'base' or not model.speech_tokenizer.has_encoder:
+        raise ValueError('Expected a Base model with reference audio support.')
+    decoder = model.speech_tokenizer.decoder.chunked_decode.__self__
+    decode = type(decoder).chunked_decode
+    calls = []
+
+    def observed(receiver, codes, chunk_size=300, left_context_size=25):
+        if receiver is decoder:
+            tokens = int(codes.shape[-1])
+            if not 0 < tokens <= chunk_size == 300 or left_context_size != 25:
+                raise ValueError('Expected one whole reference-plus-line decode.')
+            calls.append(tokens)
+        return decode(receiver, codes, chunk_size=chunk_size, left_context_size=left_context_size)
+
+    def render(pal, key, text):
+        if pal['locale'] not in {'en-GB', 'en-US'}:
+            raise ValueError('Expected a regional English voice')
+        ref = pal['reference']
+        source = ROOT / 'scripts/language-voice-references' / ref['file']
+        if sha(source) != ref['sha256']:
+            raise ValueError('Unexpected synthetic reference for ' + pal['name'])
+        calls.clear()
+        mx.random.seed(43)
+        results = list(model.generate(text=text, ref_audio=str(source), ref_text=ref['text'],
+                                      lang_code='English', stream=False, temperature=.7, max_tokens=180))
+        if len(results) != 1 or results[0].is_streaming_chunk or not 0 < results[0].token_count < 179:
+            raise ValueError('Incomplete English utterance for ' + key)
+        result = results[0]
+        if len(calls) != 1 or calls[0] <= result.token_count:
+            raise ValueError('Expected one complete decode including the reference.')
+        return result.audio, result.sample_rate, {'codecTokens': result.token_count, 'decodedWithReference': calls[0]}
+
+    info = {'model': 'mlx-community/Qwen3-TTS-12Hz-1.7B-Base-8bit',
+            'revision': 'e7dd0585652209fa0d7783659aad4e8a324de11c',
+            'modelSha256': weights, 'tokenizerSha256': tokenizer_weights,
+            'seedPerUtterance': 43, 'temperature': .7, 'maxTokens': 180,
+            'versions': {p: importlib.metadata.version(p) for p in ('mlx-audio', 'mlx', 'mlx-metal', 'soundfile')},
+            'decoding': 'One observed whole decode of the fixed synthetic reference and the new line.'}
+    return patch.object(type(decoder), 'chunked_decode', observed), render, info
+
+
+def encode(stage, name, waveform, rate):
     import numpy as np
     import soundfile as sf
     waveform = np.asarray(waveform)
@@ -107,9 +125,7 @@ def encode(stage, name, waveform, rate, pitch=1.0):
         raise ValueError('Invalid raw audio: ' + name)
     source, dest = stage / (name + '.wav'), stage / (name + '.mp3')
     sf.write(source, waveform, rate, subtype='PCM_16')
-    # Lift the character resonance gently while retaining the model's speaking pace.
-    layer = f'asetrate={rate * pitch:g},aresample={rate},atempo={1 / pitch:.8f},' if pitch != 1 else ''
-    subprocess.run([FFMPEG, '-v', 'error', '-nostdin', '-y', '-i', str(source), '-af', layer + LEVEL, '-ar', '24000',
+    subprocess.run([FFMPEG, '-v', 'error', '-nostdin', '-y', '-i', str(source), '-af', LEVEL, '-ar', '24000',
                     '-ac', '1', '-map_metadata', '-1', '-codec:a', 'libmp3lame', '-b:a', '64k', str(dest)], check=True)
     pcm = subprocess.check_output([FFMPEG, '-v', 'error', '-xerror', '-i', str(dest), '-f', 'f32le', '-'])
     decoded = np.frombuffer(pcm, '<f4')
@@ -135,7 +151,7 @@ def main():
     stage.mkdir(parents=True, exist_ok=True)
     texts = json.loads(TEXTS.read_text())
     cast = {k:v for k,v in texts['companions'].items() if v['subject'] == args.subject}
-    observer, render, info = (english_engine if args.subject == 'english' else chinese_engine)(args.model)
+    observer, render, info = english_engine(args.model) if args.subject == 'english' else chinese_engine(args.model)
     receipt = {'subject': args.subject, 'engine': info, 'postprocessing': LEVEL,
                'ffmpeg': subprocess.check_output([FFMPEG, '-version'], text=True).splitlines()[0],
                'cast': cast, 'clips': {}}
@@ -147,7 +163,7 @@ def main():
                     continue
                 phrase = pal.get(key, phrase)
                 waveform, rate, details = render(pal, key, phrase)
-                encoded = encode(stage, name, waveform, rate, pal.get('pitchRatio', 1.0))
+                encoded = encode(stage, name, waveform, rate)
                 receipt['clips'][name] = {'text': phrase, **details, **encoded}
                 print(name, encoded['seconds'], flush=True)
     if args.only and set(args.only) != set(receipt['clips']):

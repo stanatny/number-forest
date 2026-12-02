@@ -17,10 +17,10 @@ BEATS = 32
 PRIMER_BEATS = 8
 # tempo, seed, written MIDI key, GM programs, upper-voice motif (eighths, scale degrees)
 THEMES = {
-    "park": (114, 12036, 60, [10, 45, 32], [0, 2, 4, None, 2, 1, 4, None]),
-    "math": (118, 35618, 62, [12, 24, 33], [0, None, 2, 1, 4, None, 2, 0]),
-    "chinese": (98, 82718, 65, [73, 107, 43], [0, None, 2, 4, None, 5, 4, None]),
-    "english": (110, 52472, 67, [11, 24, 32], [2, 4, None, 2, 1, None, 4, 5]),
+    "park": (116, 73302, 60, [8, 45, 32], [4, None, 2, 4, 5, None, 4, 1]),
+    "math": (112, 50127, 60, [12, 71, 32], [0, 2, None, 4, None, 1, 3, None]),
+    "chinese": (102, 31167, 62, [73, 107, 24], [2, None, 1, 0, 4, None, 2, None]),
+    "english": (108, 91432, 65, [79, 24, 32], [0, None, 4, 2, None, 3, 1, 0]),
 }
 
 

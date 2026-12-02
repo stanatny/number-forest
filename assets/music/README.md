@@ -4,14 +4,14 @@
 
 | 音乐 | 速度 | 主要音色 | 长度 | 生成种子 | 保留音符 |
 | --- | ---: | --- | ---: | ---: | ---: |
-| park · 乐园入口 | 114 BPM | 八音盒、拨弦、原声低音 | 16.84 秒 | 12036 | 96 |
-| math · 数感森林 | 118 BPM | 马林巴、尼龙弦吉他、电贝司 | 16.27 秒 | 35618 | 96 |
-| chinese · 汉字绿洲 | 98 BPM | 长笛、拨弦筝、低音提琴 | 19.59 秒 | 82718 | 88 |
-| english · 字母海湾 | 110 BPM | 颤音琴、尼龙弦吉他、原声低音 | 17.45 秒 | 52472 | 108 |
+| park · 乐园入口 | 116 BPM | 钢片琴、拨弦弦乐、原声低音 | 16.55 秒 | 73302 | 100 |
+| math · 数感森林 | 112 BPM | 马林巴、单簧管、原声低音 | 17.14 秒 | 50127 | 88 |
+| chinese · 汉字绿洲 | 102 BPM | 长笛、拨弦筝、尼龙弦吉他 | 18.82 秒 | 31167 | 87 |
+| english · 字母海湾 | 108 BPM | 排箫、尼龙弦吉他、原声低音 | 17.78 秒 | 91432 | 120 |
 
 ## 生成与复现
 
-音符用 SkyTNT 的 Hugging Face MIDI Event Transformer 本地生成。每首输入两小节原创动机、速度和配器，保留模型续写的后八小节。MIDI 谱在 `scripts/music-scores/`。长笛和颤音琴的主旋律在混音时低八度，给读题语音留出空间。[模型权重与 Apache 2.0 许可](https://huggingface.co/skytnt/midi-model/tree/94f8dc5af7e744da32913dea85d720c7be148091) · [推理代码版本](https://github.com/SkyTNT/midi-model/tree/f504d5cb58f769ab0f2909c679238f6621034573)
+音符用 SkyTNT 的 Hugging Face MIDI Event Transformer 本地生成。每首输入两小节原创动机、速度和配器，保留模型续写的后八小节。MIDI 谱在 `scripts/music-scores/`。长笛和排箫的主旋律在混音时低八度，给读题语音留出空间。[模型权重与 Apache 2.0 许可](https://huggingface.co/skytnt/midi-model/tree/94f8dc5af7e744da32913dea85d720c7be148091) · [推理代码版本](https://github.com/SkyTNT/midi-model/tree/f504d5cb58f769ab0f2909c679238f6621034573)
 
 器乐使用 S. Christian Collins 的 GeneralUser GS 2.0.3。其许可允许使用此音色库制作和发布音乐。仓库提供生成的谱面与录音。[音色库](https://github.com/mrbumpy409/GeneralUser-GS/tree/684543d5e5efaef08d02be50dcda8d552478fa60) · [音乐制作许可](https://github.com/mrbumpy409/GeneralUser-GS/blob/684543d5e5efaef08d02be50dcda8d552478fa60/documentation/LICENSE.txt)
 

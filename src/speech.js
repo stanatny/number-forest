@@ -65,7 +65,10 @@
   function prepare(text, options) { prepareUrl(source(text, options)); }
   function prepareParts(texts, options) {
     var selected = parts(texts, options);
-    if (selected) selected.forEach(function (item) { prepareUrl(item.url); });
+    if (!selected) return;
+    if (root.NumberForestCache?.supported) {
+      root.NumberForestCache.primeAudio(selected.map(function (item) { return item.url; }));
+    } else selected.forEach(function (item) { prepareUrl(item.url); });
   }
   function playClips(selected, options) {
     stop();

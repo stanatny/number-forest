@@ -21,7 +21,8 @@ test('every companion recording matches the current language, script and install
         assert.equal(clip.text, pal[key] || text, name);
         if (subject === 'english') {
           assert.doesNotMatch(clip.text, /\p{Script=Han}/u, name);
-          assert.ok(clip.phonemes.length > 0, name);
+          assert.ok(clip.codecTokens > 0 && clip.codecTokens < clip.decodedWithReference, name);
+          assert.ok(clip.decodedWithReference <= 300, name);
         }
         const bytes = fs.readFileSync(path.join(media, 'voice', name + '.mp3'));
         assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), clip.sha256, name);
@@ -35,10 +36,15 @@ test('every companion recording matches the current language, script and install
   for (const id of Object.keys(regions)) assert.equal(fs.existsSync(path.join(media,'voice',id+'.mp3')),false);
 });
 
-test('regional voice and phoneme selection travel together for the same letter name', () => {
-  const {cast: roles, clips} = require('../assets/languages/voice-english.json');
-  assert.equal(roles.fanfan.voice,'bm_george');
-  assert.equal(roles.paopao.voice,'af_bella');
-  assert.match(clips['paopao-a'].phonemes,/ɚ.*eɪ/);
-  assert.match(clips['fanfan-a'].phonemes,/tə.*eɪ/);
+test('the English bank binds each child to one distinct, original regional voice reference', () => {
+  const {cast: roles, engine} = require('../assets/languages/voice-english.json');
+  assert.match(engine.model, /Qwen3-TTS.*Base/);
+  assert.notEqual(roles.fanfan.reference.sha256, roles.paopao.reference.sha256);
+  assert.match(roles.fanfan.instruction, /five-year-old boy.*standard British English/i);
+  assert.match(roles.paopao.instruction, /six-year-old girl.*General American English/i);
+  for (const role of [roles.fanfan, roles.paopao]) {
+    assert.match(role.reference.designModel, /VoiceDesign/);
+    const ref = fs.readFileSync(path.join(__dirname, '../scripts/language-voice-references', role.reference.file));
+    assert.equal(crypto.createHash('sha256').update(ref).digest('hex'), role.reference.sha256);
+  }
 });

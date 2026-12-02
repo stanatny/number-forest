@@ -1,15 +1,17 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-importScripts('assets/image-cache.js');
+importScripts('assets/image-cache.js', 'assets/audio-cache.js');
+const AUDIO = self.NUMBER_FOREST_AUDIO;
+const MATH_INDEX = 'assets/math-audio-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.7';
+const VERSION = '0.14.0-preview.8';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
   shell: PREFIX + VERSION + ':shell',
   art: PREFIX + 'images-v1',
-  audio: PREFIX + VERSION + ':audio'
+  audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
   'index.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
@@ -25,7 +27,7 @@ const SHELL = [
 ];
 const INDEX = new URL('index.html', SCOPE).href;
 const SHELL_SET = new Set(SHELL);
-const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/acorn.svg', 'assets/storybook/forest-world.webp',
+const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/storybook/acorn.webp', 'assets/storybook/forest-world.webp',
   'assets/languages/oasis.webp', 'assets/languages/bay.webp', 'assets/companion/lili-idle.webp'];
 
 function relativePath(url) {
@@ -45,7 +47,7 @@ function kindOf(url) {
   if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js' || path === 'assets/remainder/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
   if (Object.hasOwn(IMAGES, path)) return 'art';
-  if (/^assets\/(?:music|voice|companion\/voice|narration\/voice|remainder\/voice|languages\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
+  if (Object.hasOwn(AUDIO, path) || isMathAudio(path)) return 'audio';
   return null;
 }
 
@@ -73,32 +75,43 @@ async function remember(cache, key, response) {
   catch (_) { /* A full storage quota must not interrupt the game or playback. */ }
 }
 
-function imageKey(path, revision = IMAGES[path]) {
+function mediaKey(path, revision) {
   const url = new URL(path, SCOPE);
   url.searchParams.set('rev', revision);
   return url.href;
 }
 
-async function imageDigest(response) {
+async function contentDigest(response) {
   const bytes = await response.clone().arrayBuffer();
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
 const fetchingImages = new Map();
-async function loadImage(path, background = false) {
+async function loadImage(path, background = false, firstVisit = false) {
   let job = fetchingImages.get(path);
   if (!job) {
     job = (async () => {
-      const key = imageKey(path);
+      const key = mediaKey(path, IMAGES[path]);
       let cache;
       try {
         cache = await caches.open(CACHES.art);
         const saved = await cache.match(key);
         if (saved) return {response:saved, stored:true};
       } catch (_) { /* The network remains usable when browser storage is unavailable. */ }
-      const response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'auto'});
-      if (!cacheable(response) || await imageDigest(response) !== IMAGES[path]) throw new Error('Image revision unavailable: ' + path);
+      let response;
+      if (firstVisit) {
+        // The uncontrolled HTML may already have loaded this exact image. Reuse
+        // its HTTP cache entry if its bytes match the current edition.
+        try {
+          const candidate = await fetch(new URL(path, SCOPE).href, {mode:'same-origin', cache:'only-if-cached', priority:'low'});
+          if (cacheable(candidate) && await contentDigest(candidate) === IMAGES[path]) response = candidate;
+        } catch (_) {}
+      }
+      if (!response) {
+        response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'auto'});
+        if (!cacheable(response) || await contentDigest(response) !== IMAGES[path]) throw new Error('Image revision unavailable: ' + path);
+      }
       try {
         if (cache) {
           await cache.put(key, response.clone());
@@ -141,13 +154,13 @@ async function migrateImages(cache, oldCaches) {
     for (const request of await old.keys()) {
       const path = relativePath(new URL(request.url));
       if (!Object.hasOwn(IMAGES, path)) continue;
-      const key = imageKey(path);
+      const key = mediaKey(path, IMAGES[path]);
       if (await cache.match(key)) continue;
       const saved = await old.match(request);
       if (!cacheable(saved) || !/^image\//i.test(saved.headers.get('Content-Type') || '')) continue;
       // Old releases used bare URLs. Preserve their actual digest, including a
       // changed picture that may be the only working copy during an outage.
-      const migratedKey = imageKey(path, await imageDigest(saved));
+      const migratedKey = mediaKey(path, await contentDigest(saved));
       if (!await cache.match(migratedKey)) await cache.put(migratedKey, saved);
     }
   }
@@ -163,7 +176,7 @@ function warmImages() {
     const existing = await cache.keys();
     const cached = new Set(existing.map(request => request.url));
     const urls = [...new Set([...FIRST_IMAGES.filter(path => Object.hasOwn(IMAGES, path)), ...Object.keys(IMAGES)])];
-    const queue = urls.filter(path => !cached.has(imageKey(path)));
+    const queue = urls.filter(path => !cached.has(mediaKey(path, IMAGES[path])));
     const retry = [];
     let storageFull = false;
     async function fill(paths, failed) {
@@ -180,7 +193,7 @@ function warmImages() {
     // entries from the starting snapshot; another worker may be warming new art.
     for (const request of existing) {
       const path = relativePath(new URL(request.url));
-      if (!Object.hasOwn(IMAGES, path) || (request.url !== imageKey(path) && await cache.match(imageKey(path)))) {
+      if (!Object.hasOwn(IMAGES, path) || (request.url !== mediaKey(path, IMAGES[path]) && await cache.match(mediaKey(path, IMAGES[path])))) {
         await cache.delete(request);
       }
     }
@@ -192,46 +205,197 @@ function warmImages() {
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
+    // These small, low-priority downloads overlap shell installation. Activation
+    // and the page retry anything interrupted without waiting on optional media.
+    if (!self.registration.active) {
+      warmFirstImages();
+      warmAudio(START_AUDIO, 1);
+    }
     const shell = await caches.open(CACHES.shell);
     const queue = SHELL.slice();
     async function fetchShell() {
       while (queue.length) {
-        const url = new URL(queue.shift(), SCOPE).href;
+        const path = queue.shift();
+        const url = new URL(path, SCOPE).href;
         if (await shell.match(url)) continue;
-        const response = await fetch(new Request(url, {cache:'reload'}));
+        // Match the script and stylesheet URLs already fetched by this page.
+        // A new release changes the URL, while index and unversioned data refresh.
+        const versioned = /\.(?:js|css)$/.test(path);
+        const source = versioned ? url + '?v=' + VERSION : url;
+        const response = await fetch(source, {cache:versioned ? 'force-cache' : 'reload', priority:'low'});
         if (!cacheable(response)) throw new Error('Offline shell unavailable: ' + url);
         await shell.put(url, response);
       }
     }
-    await Promise.all(Array.from({length:3}, fetchShell));
+    // Devices with downloaded math questions need their verification index
+    // before switching workers, even if they go offline immediately afterward.
+    const names = (await caches.keys()).filter(name => name === CACHES.audio || legacyAudio(name));
+    const preserveMath = async () => {
+      for (const name of names) {
+        const keys = await (await caches.open(name)).keys();
+        if (keys.some(request => isMathAudio(relativePath(new URL(request.url))))) {
+          await getMathIndex();
+          return;
+        }
+      }
+    };
+    await Promise.all([...Array.from({length:3}, fetchShell), preserveMath()]);
     await self.skipWaiting();
   })());
 });
 
-// Pictures warm independently. Only a visited subject downloads its audio pack.
-const warming = new Map();
-async function warmSubject(subject) {
-  let paths = [];
-  if (subject !== 'math') {
-    const shell = await caches.open(CACHES.shell);
-    const url = new URL('assets/languages/offline.json', SCOPE).href;
-    const response = await shell.match(url) || await fetch(url);
-    paths = (await response.json())[subject].filter(path => path.endsWith('.mp3'));
+function warmFirstImages() {
+  return (async () => {
+    for (const path of FIRST_IMAGES) {
+      if (Object.hasOwn(IMAGES, path)) await loadImage(path, true, true).catch(() => {});
+    }
+  })();
+}
+
+function isMathAudio(path) {
+  return /^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path);
+}
+let mathIndex;
+function getMathIndex() {
+  if (!mathIndex) mathIndex = (async () => {
+    const hash = self.NUMBER_FOREST_MATH_AUDIO_REVISION;
+    const url = mediaKey(MATH_INDEX, hash);
+    let cache;
+    try {
+      cache = await caches.open(CACHES.audio);
+      const saved = await cache.match(url);
+      if (saved) return await saved.json();
+    } catch (_) {}
+    const response = await fetch(url, {cache:'no-cache'});
+    if (!cacheable(response) || await contentDigest(response) !== hash) throw new Error('Mathematics audio index unavailable');
+    if (cache) await remember(cache, url, response);
+    return response.json();
+  })().catch(error => { mathIndex = null; throw error; });
+  return mathIndex;
+}
+
+function legacyAudio(name) {
+  return name.startsWith(PREFIX) && name.endsWith(':audio');
+}
+async function verifiedOldAudio(path, revision, names) {
+  for (const name of names) {
+    const old = await caches.open(name);
+    const response = await old.match(new URL(path, SCOPE).href, {ignoreSearch:true});
+    if (audioResponse(response) && await contentDigest(response) === revision) return response;
   }
-  paths.push('assets/music/' + subject + '.mp3');
-  const cache = await caches.open(CACHES.audio);
-  async function fill() {
-    while (paths.length) {
-      const url = new URL(paths.shift(), SCOPE).href;
-      if (await cache.match(url)) continue;
-      const response = await fetch(url, {cache:'reload'});
-      if (audioResponse(response)) await cache.put(url, response);
+}
+let legacyAudioNames;
+function oldAudioCaches() {
+  if (!legacyAudioNames) legacyAudioNames = caches.keys().then(names => names.filter(legacyAudio));
+  return legacyAudioNames;
+}
+
+const fetchingAudio = new Map();
+async function loadAudio(path, background = false) {
+  let job = fetchingAudio.get(path);
+  if (!job) {
+    job = (async () => {
+      const hash = AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      if (!hash) throw new Error('Unknown audio');
+      const key = mediaKey(path, hash);
+      let cache, response;
+      try {
+        cache = await caches.open(CACHES.audio);
+        const saved = await cache.match(key);
+        if (saved) return saved;
+        response = await verifiedOldAudio(path, hash, await oldAudioCaches());
+      } catch (_) {}
+      if (!response) {
+        response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'high'});
+        if (!audioResponse(response) || await contentDigest(response) !== hash) throw new Error('Audio revision unavailable');
+      }
+      if (cache) await remember(cache, key, response);
+      return response;
+    })().finally(() => fetchingAudio.delete(path));
+    fetchingAudio.set(path, job);
+  }
+  const response = await job;
+  if (!background) return response.clone();
+}
+
+const voiceDir = 'assets/languages/voice/';
+const START_AUDIO = [
+  'assets/music/park.mp3',
+  ...['shasha-greeting','momo-greeting','fanfan-greeting','paopao-greeting',
+    'ri','pick-picture','listen-char','fanfan-same-upper','paopao-same-upper',
+    'fanfan-a','paopao-a'].map(name => voiceDir + name + '.mp3'),
+  ...Object.keys(AUDIO).filter(path => path.includes('-age6-welcome-')),
+  ...['chinese','english','math'].map(subject => 'assets/music/' + subject + '.mp3')
+];
+const audioQueue = new Map();
+let warmingAudio;
+function warmAudio(paths, priority) {
+  for (const path of paths) {
+    if (typeof path === 'string' && (Object.hasOwn(AUDIO, path) || isMathAudio(path))) {
+      audioQueue.set(path, Math.min(audioQueue.get(path) ?? priority, priority));
     }
   }
-  await Promise.all(Array.from({length:4}, fill));
+  if (warmingAudio) return warmingAudio;
+  async function fill() {
+    while (audioQueue.size) {
+      let next, rank = Infinity;
+      for (const [path, value] of audioQueue) {
+        if (value < rank) { next = path; rank = value; }
+      }
+      audioQueue.delete(next);
+      try { await loadAudio(next, true); } catch (_) { /* Retry on revisit or reconnect. */ }
+    }
+  }
+  warmingAudio = Promise.all([fill(), fill()]).finally(() => { warmingAudio = null; });
+  return warmingAudio;
 }
+async function warmSubject(subject) {
+  if (subject === 'math') {
+    return warmAudio(Object.keys(AUDIO).filter(path => path.includes('-age6-')), 2);
+  }
+  const shell = await caches.open(CACHES.shell);
+  const url = new URL('assets/languages/offline.json', SCOPE).href;
+  const response = await shell.match(url) || await fetch(url);
+  await warmAudio((await response.json())[subject].filter(path => path.endsWith('.mp3')), 2);
+}
+
+// Keep already-downloaded math recordings available offline across an upgrade.
+// Stale voice bytes are never served under a new content revision.
+async function tidyAudio() {
+  const cache = await caches.open(CACHES.audio);
+  for (const name of await oldAudioCaches()) {
+    const old = await caches.open(name);
+    for (const request of await old.keys()) {
+      const path = relativePath(new URL(request.url));
+      const revision = AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      if (!revision) continue;
+      const key = mediaKey(path, revision);
+      if (await cache.match(key)) continue;
+      const response = await old.match(request);
+      if (audioResponse(response) && await contentDigest(response) === revision) await cache.put(key, response);
+    }
+    await caches.delete(name);
+  }
+  legacyAudioNames = Promise.resolve([]);
+  for (const request of await cache.keys()) {
+    const path = relativePath(new URL(request.url));
+    const revision = path === MATH_INDEX ? self.NUMBER_FOREST_MATH_AUDIO_REVISION :
+      AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+    if (!revision || request.url !== mediaKey(path, revision)) await cache.delete(request);
+  }
+}
+
 self.addEventListener('message', event => {
+  if (event.data?.type === 'tidy-audio') {
+    event.waitUntil(tidyAudio().catch(() => {}));
+    return;
+  }
+  if (event.data?.type === 'prime-audio' && Array.isArray(event.data.paths)) {
+    event.waitUntil(warmAudio(event.data.paths.slice(0, 24), 0));
+    return;
+  }
   if (event.data?.type === 'warm-images') {
+    event.waitUntil(warmAudio(START_AUDIO, 1));
     event.waitUntil((async () => {
       await warmImages();
       if (event.source?.type !== 'window') return;
@@ -240,7 +404,7 @@ self.addEventListener('message', event => {
       try {
         const cache = await caches.open(CACHES.art);
         const saved = new Set((await cache.keys()).map(request => request.url));
-        const available = Object.fromEntries(Object.entries(IMAGES).filter(([path]) => saved.has(imageKey(path))));
+        const available = Object.fromEntries(Object.entries(IMAGES).filter(([path]) => saved.has(mediaKey(path, IMAGES[path]))));
         event.source.postMessage({type:'image-revisions', images:available});
       } catch (_) { /* Storage can be revoked or the client can have closed. */ }
     })());
@@ -248,18 +412,18 @@ self.addEventListener('message', event => {
   }
   const subject = event.data?.subject;
   if (event.data?.type !== 'visit-subject' || !['math','english','chinese'].includes(subject)) return;
-  if (!warming.has(subject)) warming.set(subject, warmSubject(subject).catch(() => {}).finally(() => warming.delete(subject)));
-  event.waitUntil(warming.get(subject));
+  event.waitUntil(warmSubject(subject).catch(() => {}));
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keep = new Set(Object.values(CACHES));
-    const stale = (await caches.keys()).filter(name => name.startsWith(PREFIX) && !keep.has(name) && !legacyArt(name));
+    const stale = (await caches.keys()).filter(name => name.startsWith(PREFIX) && !keep.has(name) && !legacyArt(name) && !legacyAudio(name));
     await Promise.all(stale.map(name => caches.delete(name)));
     await self.clients.claim();
     // A separate message event lets fetch run while the optional artwork warms.
     self.registration.active?.postMessage({type:'warm-images'});
+    self.registration.active?.postMessage({type:'tidy-audio'});
   })());
 });
 
@@ -321,26 +485,16 @@ async function byteRange(response, range) {
   return new Response(body.slice(start, end + 1), { status: 206, statusText: 'Partial Content', headers });
 }
 
-async function voice(request, key) {
-  const cache = await caches.open(CACHES.audio);
-  const range = request.headers.get('Range');
-  let response = await cache.match(key);
-  if (!response) {
-    // Safari may request a small range before any full-file request. Fetch the
-    // complete file once so later playback and ranges work without a network.
-    const headers = new Headers(request.headers);
-    headers.delete('Range');
-    headers.delete('If-Range');
-    try {
-      response = await fetch(new Request(request, { headers, cache:'reload' }));
-      if (audioResponse(response)) await remember(cache, key, response);
-    } catch (_) {
-      return new Response('This voice has not been downloaded yet.', { status: 503 });
-    }
+async function voice(request, path) {
+  try {
+    // Fetch and verify a complete clip once, including when Safari asks for its
+    // first two bytes. Warming and playback share the same in-flight response.
+    const response = await loadAudio(path);
+    const range = request.headers.get('Range');
+    return range ? byteRange(response, range) : response;
+  } catch (_) {
+    return new Response('This recording is not available yet.', {status:503});
   }
-  // Never treat a partial upstream response as a complete cached audio file.
-  if (range && audioResponse(response)) return byteRange(response, range);
-  return response;
 }
 
 self.addEventListener('fetch', event => {
@@ -352,6 +506,6 @@ self.addEventListener('fetch', event => {
   if (kind === 'document') event.respondWith(networkFirst(request, INDEX));
   else if (kind === 'version' || kind === 'manifest') event.respondWith(networkFirst(request, keyOf(url)));
   else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));
-  else if (kind === 'audio') event.respondWith(voice(request, keyOf(url)));
+  else if (kind === 'audio') event.respondWith(voice(request, relativePath(url)));
   else event.respondWith(staleWhileRevalidate(event, CACHES[kind], keyOf(url)));
 });

@@ -1,17 +1,17 @@
-/* Unified GPT picture-book course covers; generated assets, fixed local paths. */
+/* Generated picture-book chapter covers. See illustrated/generation.json. */
 window.NumberForestChapterArt = {
-  "version": "0.13.0",
+  "version": "storybook-2026-12-02",
   "sources": {
-    "bonds": "assets/chapters/illustrated/bonds-a276f0cfd77d.webp",
-    "arithmetic": "assets/chapters/illustrated/arithmetic-b7e73dfaca62.webp",
-    "groups": "assets/chapters/illustrated/groups-c1f33bebbfef.webp",
-    "sharing": "assets/chapters/illustrated/sharing-e7fa1760c748.webp",
-    "clock": "assets/chapters/illustrated/clock-1dc04015b78e.webp",
-    "decimal": "assets/chapters/illustrated/decimal-3ac48b2e977c.webp",
-    "negative": "assets/chapters/illustrated/negative-b8d3be501e9a.webp",
-    "negative-operations": "assets/chapters/illustrated/negative-operations-b91a462959e2.webp",
-    "remainder": "assets/chapters/illustrated/remainder-ee3742224679.webp",
-    "parity": "assets/chapters/illustrated/parity-2891a1563381.webp"
+    "bonds": "assets/chapters/illustrated/bonds-587e2c2f1148.webp",
+    "arithmetic": "assets/chapters/illustrated/arithmetic-5fb2f70c6edb.webp",
+    "groups": "assets/chapters/illustrated/groups-e0eba1d94d0f.webp",
+    "sharing": "assets/chapters/illustrated/sharing-4076a5e65f4b.webp",
+    "clock": "assets/chapters/illustrated/clock-1f694e40d435.webp",
+    "decimal": "assets/chapters/illustrated/decimal-dc2c0041759e.webp",
+    "negative": "assets/chapters/illustrated/negative-3a1d7c23da4f.webp",
+    "negative-operations": "assets/chapters/illustrated/negative-operations-0ff2c048ccaf.webp",
+    "parity": "assets/chapters/illustrated/parity-c3afad524473.webp",
+    "remainder": "assets/chapters/illustrated/remainder-f00b8f26dc78.webp"
   },
   "displayWidth": 400,
   "displayHeight": 260

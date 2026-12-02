@@ -168,7 +168,10 @@
     if (!requireProfile()) return;
     leave();
     screen = subject;
-    root.NumberForestCache.ready.then(reg => reg?.active?.postMessage({type:'visit-subject',subject}));
+    if (root.NumberForestCache) root.NumberForestCache.visitSubject(subject);
+    else root.addEventListener('numberforest:cache-ready', () => {
+      if (screen === subject) root.NumberForestCache.visitSubject(subject);
+    }, {once:true});
     if (subject !== 'math') {
       main.dataset.screen = subject;
       delete main.dataset.chapter;

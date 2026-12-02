@@ -1,3 +1,5 @@
+> 历史素材。现行数学主题在 `assets/storybook/` 和 `assets/companion/` 使用重绘后的透明 WebP 及轻量预览。以下记录对应改版前的 SVG。
+
 # Forest companions
 
 `friend-fox.svg`, `friend-rabbit.svg`, `friend-bear.svg` and `friend-hedgehog.svg` are original transparent paper-style portraits for the equal-sharing activity. All use a `120 × 114` viewBox and are designed for the current **54 × 51 CSS px** display size.

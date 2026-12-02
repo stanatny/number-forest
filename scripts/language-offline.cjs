@@ -5,20 +5,18 @@ const root = path.resolve(__dirname,'..');
 const media = 'assets/languages/';
 const config = {
   chinese:{
-    pictures:['oasis','oasis-scene','shasha','momo','seed','pour','sprout','flower','word-rising','word-moon','word-mountain','word-river'],
-    diagrams:['sun','moon','mountain','water','daybreak','nightfall','valley'],
+    pictures:['oasis','oasis-scene','shasha','momo','seed','pour','sprout','flower','word-rising','word-moon','word-mountain','word-river','sun','moon','mountain','water','valley','badge-oasis'],
     companions:['shasha','momo'],
     recordings:/^(?:ri|yue|shan|shui|listen-char|hint-(?:cn|word|story)|(?:pick|meaning|word|say|guess|story)-.+)$/
   },
   english:{
-    pictures:['bay','bay-scene','paopao','fanfan','apple','boat','cat','dog','harbor-sign','harbor-pair'],
-    diagrams:[],
+    pictures:['bay','bay-scene','paopao','fanfan','apple','boat','cat','dog','harbor-sign','harbor-pair','badge-bay'],
     companions:['fanfan','paopao']
   }
 };
 const clips=fs.readdirSync(path.join(root,media,'voice')).filter(f => f.endsWith('.mp3')).sort();
 const manifest=Object.fromEntries(Object.entries(config).map(([subject,c]) => [subject,[
-  ...c.pictures.map(p => media+p+'.webp'), ...c.diagrams.map(d => media+d+'.svg'),
+  ...c.pictures.map(p => media+p+'.webp'),
   ...c.companions.flatMap(id => ['wave','thinking','happy'].map(pose => media+'companions/'+id+'-'+pose+'.webp')),
   ...clips.filter(f => c.companions.some(id => f.startsWith(id+'-')) || c.recordings?.test(f.slice(0,-4))).map(f => media+'voice/'+f)
 ]]));

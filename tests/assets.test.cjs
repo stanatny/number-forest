@@ -32,6 +32,12 @@ test('all registered course covers resolve to distinct, fingerprinted local WebP
     assert.equal(digest, receipt.artwork[id].sha256);
     assert(filename.includes(digest.slice(0, 12)));
     assert.equal(worker.self.NUMBER_FOREST_IMAGES[filename], digest, 'Offline artwork revision: ' + id);
+    const thumbnail = 'assets/chapters/thumbnails/' + id + '.webp';
+    const small = fs.readFileSync(path.join(root, thumbnail));
+    assert.equal(small.subarray(8,12).toString(), 'WEBP');
+    assert(small.length < bytes.length, 'Lightweight backup: ' + id);
+    assert.equal(crypto.createHash('sha256').update(small).digest('hex'), receipt.artwork[id].thumbnailSha256);
+    assert.equal(worker.self.NUMBER_FOREST_IMAGES[thumbnail], receipt.artwork[id].thumbnailSha256);
   }
 });
 
