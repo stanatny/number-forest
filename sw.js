@@ -5,7 +5,7 @@ importScripts('assets/image-cache.js', 'assets/audio-cache.js');
 const AUDIO = self.NUMBER_FOREST_AUDIO;
 const MATH_INDEX = 'assets/math-audio-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.9';
+const VERSION = '0.14.0-preview.10';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -15,7 +15,7 @@ const CACHES = Object.freeze({
 });
 const SHELL = [
   'index.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
-  'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
+  'styles/badge-book.css', 'styles/subject-atlas.css', 'src/park-badges.js', 'src/subject-atlas.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',

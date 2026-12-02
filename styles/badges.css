@@ -393,3 +393,20 @@
   main[data-screen="home"] .badge-shelf .section-heading { flex-wrap: wrap; gap: 12px; }
   .badge-shelf .reset-records-button { font-size: 12px; }
 }
+
+.forest-record-tools {
+  display: flex;
+  justify-content: flex-end;
+  margin: 1rem auto;
+}
+.ll-result > .badge-reveal { width: 100%; box-sizing: border-box; }
+.badge-reveal[data-award-subject="chinese"]::after,
+.badge-reveal[data-award-subject="english"]::after {
+  inset: 0;
+  height: auto;
+  opacity: .17;
+  background-position: center;
+  background-size: cover;
+}
+.badge-reveal[data-award-subject="chinese"]::after { background-image: url("../assets/languages/oasis-scene.webp"); }
+.badge-reveal[data-award-subject="english"]::after { background-image: url("../assets/languages/bay-scene.webp"); }

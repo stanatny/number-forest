@@ -110,5 +110,56 @@
       '<div class="park-reset-actions"><button class="text-button" data-park-action="close">保留进度</button>' +
       '<button class="text-button park-reset" data-park-action="reset-confirm">确认重置</button></div></section>';
   }
-  root.ParkViews = { overview, map, picker, creator, avatarEditor, resetConfirmation };
+  const bookSubjects = {
+    math: ['数感森林', 'Number Forest', 'forest'],
+    chinese: ['汉字绿洲', 'Hanzi Oasis', 'book'],
+    english: ['字母海湾', 'Letter Bay', 'sail']
+  };
+
+  function medalPicture(badge) {
+    const art = badge.image ? '<img src="' + esc(badge.image) + '" alt="" width="84" height="84">' : '';
+    return '<span class="book-medal-art">' + art + '<span aria-hidden="true">' + esc(badge.glyph) + '</span></span>';
+  }
+
+  function badgeBook(badges, profile, filter, en) {
+    const title = en ? 'My badge book' : '我的徽章册';
+    const total = badges.filter(badge => badge.earned).length;
+    const collected = en ? total + ' of ' + badges.length + ' collected' : '已收集 ' + total + ' / ' + badges.length + ' 枚';
+    const groups = Object.entries(bookSubjects);
+    const nav = [['all', en ? 'All' : '全部'], ...groups.map(([key, labels]) => [key, labels[en ? 1 : 0]])];
+    const sections = groups.filter(([key]) => filter === 'all' || filter === key).map(([key, labels]) => {
+      const items = badges.filter(badge => badge.subject === key);
+      const cards = items.map(badge => {
+        const status = badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'Locked' : '待点亮');
+        return '<li><button type="button" class="book-stamp" data-badge-id="' + esc(badge.id) + '" data-earned="' + badge.earned +
+          '" aria-label="' + esc(badge.name) + ' · ' + status + '">' + medalPicture(badge) +
+          '<span class="book-stamp-state" aria-hidden="true">' + icon(badge.earned ? 'check' : 'lock') + '</span><strong>' + esc(badge.name) + '</strong></button></li>';
+      }).join('');
+      return '<section class="book-section" data-badge-subject="' + key + '"><div class="book-section-heading"><h3>' +
+        icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</h3><span>' + items.filter(badge => badge.earned).length +
+        ' / ' + items.length + '</span></div><ul>' + cards + '</ul></section>';
+    }).join('');
+    const owner = profile ? '<span class="book-owner">' + esc(profile.avatar) + ' ' + esc(profile.name) + '</span>' : '';
+    return '<section class="park-book" lang="' + (en ? 'en' : 'zh-CN') + '"><header class="book-cover">' +
+      '<img class="book-cover-art" src="assets/badges/park/passport-cover.webp" alt="">' +
+      '<div class="book-cover-copy">' + owner + '<h2 id="park-dialog-title">' + title + '</h2><p>' + collected + '</p></div>' +
+      '<button type="button" class="park-close" data-park-action="close" aria-label="' + (en ? 'Close badge book' : '关闭徽章册') + '">' + icon('close') + '</button></header>' +
+      '<div class="book-paper"><nav class="book-tabs" aria-label="' + (en ? 'Choose a world' : '选择园区') + '">' +
+      nav.map(([id,label]) => '<button type="button" data-badge-filter="' + id + '" aria-pressed="' + (filter === id) + '">' +
+        esc(label) + '</button>').join('') + '</nav><div class="book-sections" data-filter="' + filter + '">' + sections + '</div></div></section>';
+  }
+
+  function badgeDetail(badge, en) {
+    const labels = bookSubjects[badge.subject];
+    return '<section class="park-book book-detail" lang="' + (en ? 'en' : 'zh-CN') + '"><div class="book-detail-bar">' +
+      '<button type="button" data-park-action="badge-back">' + icon('back') + (en ? 'Badge book' : '返回徽章册') +
+      '</button><button type="button" class="park-close" data-park-action="close" aria-label="' + (en ? 'Close badge book' : '关闭徽章册') + '">' +
+      icon('close') + '</button></div><div class="book-detail-medal" data-earned="' + badge.earned + '">' + medalPicture(badge) +
+      '</div><p class="book-detail-subject">' + icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</p><h2 id="park-dialog-title">' + esc(badge.name) +
+      '</h2><strong class="book-detail-status">' + icon(badge.earned ? 'check' : 'lock') +
+      (badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'How to unlock' : '怎样点亮')) +
+      '</strong><p class="book-criteria">' + esc(badge.criteria) + '</p></section>';
+  }
+
+  root.ParkViews = { overview, map, picker, creator, avatarEditor, resetConfirmation, badgeBook, badgeDetail };
 })(globalThis);

@@ -1,0 +1,88 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const root = path.resolve(__dirname, '..');
+
+// Load the production record readers, without visiting a subject or rendering a lesson.
+function park() {
+  const values = new Map();
+  const storage = {
+    get length() { return values.size; },
+    key(i) { return [...values.keys()][i] ?? null; },
+    getItem(k) { return values.get(k) ?? null; },
+    setItem(k, v) { values.set(k, String(v)); },
+    removeItem(k) { values.delete(k); }
+  };
+  const main = {addEventListener() {}};
+  const env = vm.createContext({localStorage: storage, document: {getElementById: () => main, addEventListener() {}},
+    setInterval() {}, addEventListener() {}});
+  env.window = env;
+  for (const script of ['learners', 'core', 'assessment', 'chapters/remainder', 'chapters/decimal', 'chapters/negative',
+    'chapters/negative-operations', 'chapters/parity', 'park-badges', 'app', 'language-lessons']) {
+    vm.runInContext(fs.readFileSync(path.join(root, 'src', script + '.js'), 'utf8'), env, {filename: script + '.js'});
+  }
+  return env;
+}
+const earnedIds = env => Array.from(env.ParkBadges.collection()).filter(badge => badge.earned).map(badge => badge.id).sort();
+
+test('every playable course has its own illustrated badge, with stable IDs across both album languages', () => {
+  const env = park();
+  const zh = Array.from(env.ParkBadges.collection()), en = Array.from(env.ParkBadges.collection('en-GB'));
+  const courses = [...Array.from(env.NumberForestCore.chapters, c => c.id), ...Array.from(env.ForestLanguages.courses(), c => c.id)];
+  assert.deepEqual(zh.filter(b => b.courseId).map(b => b.courseId).sort(), courses.sort());
+  assert.equal(zh.filter(b => !b.courseId).length, 2);
+  assert.deepEqual(zh.map(b => b.id), en.map(b => b.id));
+  assert.equal(new Set(zh.map(b => b.image)).size, zh.length);
+  for (const b of en) {
+    assert.doesNotMatch(b.name + b.criteria, /\p{Script=Han}/u);
+    assert.ok(fs.statSync(path.join(root, b.image)).isFile(), b.image);
+    const ceremony = env.ParkBadges.awardStage(b, 'New badge', b.criteria);
+    assert.ok(ceremony.includes(b.image) && ceremony.includes('badge-back') && ceremony.includes(b.name));
+  }
+  assert.deepEqual(earnedIds(env), []);
+});
+
+test('legacy claim, replays, profile switch, import and reset are reflected without opening a course', () => {
+  const env = park(), store = env.ForestLearners;
+  env.localStorage.setItem('number-forest-progress-v1', JSON.stringify({bonds: {sessions: 2}, clock: {completed: 3}}));
+  const first = store.create('果果', '🌱');
+  assert.deepEqual(earnedIds(env), []);
+  store.claimLegacy();
+  assert.deepEqual(earnedIds(env), ['math:bonds']);
+  const score = {firstCorrect: 0, corrected: 3, hinted: 5};
+  store.set('course.hanzi-sun-moon', {version: 1, active: null, history: [score, score]});
+  store.set('course.alphabet-a-d', {version: 1, active: null, history: [score]});
+  const expected = ['chinese:first-lesson','chinese:hanzi-sun-moon','english:alphabet-a-d','english:first-lesson','math:bonds'];
+  const size = env.localStorage.length;
+  assert.deepEqual(earnedIds(env), expected);
+  assert.equal(env.localStorage.length, size);
+  const backup = store.exportBackup();
+  const other = park();
+  other.ForestLearners.importBackup(backup);
+  assert.deepEqual(earnedIds(other), expected);
+  store.create('栗子', '🌻');
+  assert.deepEqual(earnedIds(env), []);
+  store.select(first.id);
+  assert.deepEqual(earnedIds(env), expected);
+  store.set('math.reset', {id: 'second-math-generation', skipLegacy: true});
+  assert.deepEqual(earnedIds(env), expected.filter(id => !id.startsWith('math:')));
+  store.resetProgress();
+  assert.deepEqual(earnedIds(env), []);
+});
+
+test('a newly registered math chapter keeps a collectible default award until artwork is added', () => {
+  const env = park();
+  env.NumberForestCore.registerChapter({id: 'test-maths', title: '图形迷宫', generator: () => ({})});
+  const badge = env.ParkBadges.badge('math', 'test-maths');
+  assert.equal(badge.name, '森林发现');
+  assert.match(badge.criteria, /图形迷宫/);
+  assert.ok(fs.existsSync(path.join(root, badge.image)));
+  const stage = env.ParkBadges.awardStage(badge, '获得徽章', '十个任务已完成');
+  assert.ok(stage.includes(badge.image));
+  assert.equal(env.ParkBadges.collection().find(b => b.id === badge.id).earned, false);
+  env.ForestLearners.create('圆圆', '⭐');
+  env.ForestLearners.set('math.lesson.test-maths', {record: {sessions: 1}});
+  assert.deepEqual(earnedIds(env), [badge.id]);
+});

@@ -12,6 +12,9 @@
   let screen = 'overview';
   let resumeTarget = null;
   let previousFocus;
+  let badgeFilter = 'all';
+  let lastBadgeId = null;
+  let badgeScrollTop = 0;
   const persistentPages = new Map();
   const shellLabels = Array.from(document.querySelectorAll('[data-en]'), node => [node, node.textContent]);
   const parkTitle = document.title;
@@ -133,6 +136,9 @@
   function closeDialog() {
     if (dialog.open) dialog.close();
   }
+  dialog.addEventListener('error', event => {
+    if (event.target.matches?.('.book-medal-art img')) event.target.remove();
+  }, true);
   dialog.addEventListener('close', () => {
     if (screen === 'math') math.resume();
     else if (screen === 'english' || screen === 'chinese') languages.unpause();
@@ -140,6 +146,27 @@
     previousFocus = null;
   });
   const importButton = (en = false) => '<button class="text-button park-import" type="button" data-park-action="import">' + (en ? 'Import a learner backup' : '从备份导入用户') + '</button>';
+  function showBadgeBook(filter = 'all', restoreCard = false) {
+    const profile = learners.current();
+    const badges = root.ParkBadges.collection(english() ? 'en' : 'zh');
+    badgeFilter = filter;
+    showDialog(views.badgeBook(badges, profile, filter, english()));
+    if (restoreCard) {
+      dialog.scrollTop = badgeScrollTop;
+      dialog.querySelector('[data-badge-id="' + CSS.escape(lastBadgeId) + '"]')?.focus({preventScroll:true});
+    } else {
+      dialog.scrollTop = 0;
+      dialog.querySelector('[data-badge-filter="' + filter + '"]')?.focus({preventScroll:true});
+    }
+  }
+  function showBadgeDetail(id) {
+    const badge = root.ParkBadges.collection(english() ? 'en' : 'zh').find(item => item.id === id);
+    if (!badge) return;
+    lastBadgeId = id;
+    badgeScrollTop = dialog.scrollTop;
+    showDialog(views.badgeDetail(badge, english()));
+    dialog.scrollTop = 0;
+  }
   function profiles(create = false) {
     const all = learners.list();
     const html = create || !all.length ? views.creator(Boolean(all.length),english()) : views.picker(all,learners.current()?.id,learners.hasLegacy(),english());
@@ -242,6 +269,8 @@
     case 'overview': overview(); break;
     case 'enter': case 'map': openMap(); break;
     case 'math': case 'chinese': case 'english': openCourse(id); break;
+    case 'badges': showBadgeBook(); break;
+    case 'badge-back': showBadgeBook(badgeFilter, true); break;
     case 'profiles': profiles(); break;
     case 'create': profiles(true); break;
     case 'avatar': if (requireProfile()) showDialog(views.avatarEditor(learners.current(),english())); break;
@@ -301,6 +330,14 @@
         await action(button.dataset.parkAction);
       }
     } catch(error) { notify(errorMessage(error)); }
+  });
+  dialog.addEventListener('click', event => {
+    const button = event.target.closest('[data-badge-id], [data-badge-filter]');
+    if (!button) return;
+    try {
+      if (button.dataset.badgeId) showBadgeDetail(button.dataset.badgeId);
+      else showBadgeBook(button.dataset.badgeFilter);
+    } catch (error) { notify(errorMessage(error)); }
   });
   document.addEventListener('input', e => { if (e.target.id==='library-query') searchResults(); });
   document.addEventListener('change', e => { if (e.target.id==='library-subject') searchResults(); });

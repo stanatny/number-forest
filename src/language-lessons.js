@@ -1,6 +1,7 @@
 (function (root) {
   'use strict';
 
+  const Badges = root.ParkBadges || (typeof module === 'object' && module.exports && require('./park-badges.js')(root));
   const media = 'assets/languages/';
   const letters = ['A', 'B', 'C', 'D'];
   const characters = ['日', '月', '山', '水'];
@@ -12,12 +13,12 @@
   };
   const lessons = {
     chinese: { id: 'hanzi-sun-moon', area: '汉字绿洲', subject: '语文', title: '认识日月山水',
-      keywords: ['识字', '汉字', '听音', '日', '月', '山', '水'], items: characters, cover: 'oasis', badge: '绿洲识字章', icon: '☀', companions: [
+      keywords: ['识字', '汉字', '听音', '日', '月', '山', '水'], items: characters, cover: 'oasis', companions: [
         { id: 'shasha', name: '沙沙', greeting:'我是沙沙。来跟我一起看看图吧。', about: '爱画画的廓狐', prop: '随身带着速写本，遇见有趣的形状就画下来。' },
         { id: 'momo', name: '墨墨', greeting:'我是墨墨。来跟我一起读字吧。', about: '爱讲故事的小龟', prop: '背着一本小书，总想知道下一页发生了什么。' }
       ] },
     english: { id: 'alphabet-a-d', area: 'Letter Bay', subject: 'English', title: 'Big and little letters',
-      keywords: ['字母', '大小写', '英文', '配对', 'ABCD', 'alphabet'], items: letters, cover: 'bay', badge: 'Letter Friends Badge', icon: '★', companions: [
+      keywords: ['字母', '大小写', '英文', '配对', 'ABCD', 'alphabet'], items: letters, cover: 'bay', companions: [
         { id: 'paopao', name: 'Piper', locale: 'en-US', about: 'Otter girl · American English', prop: 'Piper collects sounds in her seashell.',
           greeting: "Hi, I'm Piper. I'm from the United States. Let's go to the beach!" },
         { id: 'fanfan', name: 'Finn', locale: 'en-GB', about: 'Puffin boy · British English', prop: 'Finn delivers letters across the bay.',
@@ -105,14 +106,19 @@
     ['english','harbor-first-words','Listen at the docks','cargo','First words','Listen for an apple, a boat, a cat and a dog.','apple',cargo]
   ];
   const extras = {
-    word:{ badge:'绿洲词语章', icon:'✤', keywords:['组词','生活词','听解释','补字','词义'] },
-    story:{ badge:'种子故事章', icon:'✿', keywords:['排序','图画故事','听故事','先后','理解','复述'] },
-    sign:{ badge:'Letter Spotter Badge', icon:'A', keywords:['听辨','大写','字母名','字形','ABCD'] },
-    cargo:{ badge:'Listening Sailor Badge', icon:'⚓', keywords:['单词','词汇','口语','听指令','英语听力'] }
+    word:{ keywords:['组词','生活词','听解释','补字','词义'] },
+    story:{ keywords:['排序','图画故事','听故事','先后','理解','复述'] },
+    sign:{ keywords:['听辨','大写','字母名','字形','ABCD'] },
+    cargo:{ keywords:['单词','词汇','口语','听指令','英语听力'] }
   };
+  function awardFields(subject, id) {
+    const award = Badges.badge(subject, id, subject === 'english' ? 'en' : 'zh');
+    return {badge: award.name, icon: award.glyph};
+  }
+  for (const [subject, lesson] of Object.entries(lessons)) Object.assign(lesson, awardFields(subject, lesson.id));
   const coursesById = new Map(courseRows.map(([subject,id,title,mode,category,goal,sample,items]) => {
     const base = lessons[subject], extra = extras[mode] || {};
-    return [id, {...base,...extra,id,title,mode,category,goal,sample,items,subjectId:subject,
+    return [id, {...base,...extra,...awardFields(subject,id),id,title,mode,category,goal,sample,items,subjectId:subject,
       keywords:[...new Set([base.area,category,...base.keywords,...(extra.keywords || []),...(subject === 'english' ? ['英语','字母海湾'] : [])])]}];
   }));
   function courseFor(id) {
@@ -408,42 +414,37 @@
       '<span>' + l.subject + ' · ' + l.area + '</span>';
     section.querySelector('.ll-content').innerHTML=content;
   }
-  const tileLabel = {sign:'A B',pair:'Aa'};
+  const courseArt = {char:'word-moon',word:'word-rising',story:'sprout',sign:'harbor-sign',pair:'harbor-pair',cargo:'boat'};
   function courseCards() {
-    return coursesOf(subject).filter(l => !filter || l.category === filter).map(l => {
-      const hasRound=Boolean(dataFor(l.id).active), order=coursesOf(subject).indexOf(l)+1;
-      const artImages={char:'word-moon',word:'word-rising',story:'sprout',cargo:'boat'};
-      const art=artImages[l.mode] ? picture(artImages[l.mode]) : '<span aria-hidden="true">' + tileLabel[l.mode] + '</span>';
-      return '<article class="ll-lesson"><div class="ll-ticket ll-ticket-' + l.mode + '">' + art + '</div>' +
-        '<div class="ll-lesson-copy"><small>' + copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category + '</small><h3>' + l.title + '</h3><p>' + l.goal + '</p></div>' +
-        button('start',hasRound ? copy('继续学习 →','Continue →') : copy('开始学习 →','Start →'),'ll-enter','data-course-id="' + l.id + '" aria-label="' + (hasRound ? copy('继续','Continue ') : copy('开始','Start ')) + l.title + '"') + '</article>';
+    const catalogue = coursesOf(subject);
+    return catalogue.filter(l => !filter || l.category === filter).map(l => {
+      const record = dataFor(l.id), order = catalogue.indexOf(l) + 1;
+      const letters = l.mode === 'sign' ? ['A', 'B'] : l.mode === 'pair' ? ['A', 'a'] : [];
+      const sign = letters.length ? '<span class="atlas-sign atlas-sign-' + l.mode + '" aria-hidden="true"><b>' +
+        letters[0] + '</b><b>' + letters[1] + '</b></span>' : '';
+      return root.ParkAtlas.course({
+        classes: 'll-lesson', attributes: 'data-lang-action="start" data-course-id="' + l.id + '"',
+        art: '<img class="ll-picture" src="' + media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">' + sign,
+        title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
+        status: record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
+      });
     }).join('');
-  }
-  function collectionBadge(firstAward = false, rounds = summary(subject).rounds) {
-    const earned = rounds > 0;
-    const name = copy('绿洲书芽章', 'Seashell Scout');
-    let caption = copy('完成绿洲里的任意一课，点亮书芽。', 'Finish any lesson in Letter Bay to unlock it.');
-    if (earned) {
-      caption = firstAward ? copy('新徽章，已放进你的收藏！', 'New badge! It’s in your collection.')
-        : copy('已收入我的徽章收藏', 'In my badge collection');
-    }
-    const illustration = copy('badge-oasis.webp', 'badge-bay.webp');
-    const image = '<img src="' + media + illustration + '" width="156" height="156" alt="">';
-    const art = firstAward ? '<div class="ll-medal ll-medal-illustrated" aria-hidden="true"><div><span>' +
-      image + '</span><span>' + copy('芽', '★') + '</span></div></div>' : image;
-    return '<figure class="ll-collectible' + (firstAward ? ' ll-new-award' : '') + '" data-earned="' + earned + '">' + art +
-      '<figcaption><strong>' + name + '</strong><span>' + caption + '</span></figcaption></figure>';
   }
   function catalog() {
     const l = currentLesson();
-    return '<header class="ll-region"><div class="ll-region-heading"><div><h1>' + l.area + '</h1><p>' +
-      copy('跟着伙伴读字、组词、听故事。','Listen for letters and words with a friend.') +
-      '</p><a class="ll-skip-to-lessons" href="#ll-lesson-list">' + copy('去选课','Pick a lesson') + ' →</a></div>' +
-      '<div class="ll-welcome-scene"><img class="ll-scenery" src="' + media + l.cover + '-scene.webp" alt="">' + companion() + '</div></div>' +
-      '<h2 class="ll-roster-title">' + copy('选一个学习伙伴','Choose your buddy') + '</h2>' + palCards() +
-      '</header><section class="ll-catalog" id="ll-lesson-list"><div class="ll-catalog-head"><h2>' + copy('选一节课','Pick a lesson') + '</h2><div class="ll-filters" aria-label="' + copy('按知识点筛选','Filter by topic') + '">' +
+    const saved = recent(subject), first = coursesOf(subject)[0];
+    const entry = button('start', saved ? copy('继续学习 →','Continue →') : copy('开始第一课 →','Start lesson one →'),
+      'atlas-start', 'data-course-id="' + (saved?.courseId || first.id) + '"');
+    return root.ParkAtlas.hero({
+      subject: l.subject, title: l.area,
+      description: copy('和绿洲伙伴看图识字、组词，再听一个小故事。','Read the signs, match letters and find words by the sea.'),
+      actions: entry + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
+      scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
+      companion: companion()
+    }) + '<section class="atlas-crew" aria-labelledby="atlas-roster-title"><h2 id="atlas-roster-title" class="ll-roster-title">' +
+      copy('选一个学习伙伴','Choose your buddy') + '</h2>' + palCards() + '</section><section class="ll-catalog" id="ll-lesson-list"><div class="ll-catalog-head"><h2>' + copy('选一节课','Pick a lesson') + '</h2><div class="ll-filters" aria-label="' + copy('按知识点筛选','Filter by topic') + '">' +
       ['',...coursesOf(subject).map(c => c.category)].map((v,i) => button('filter',v || copy('全部','All'),'ll-filter','data-i="' + i + '" aria-pressed="' + (filter === v) + '"')).join('') +
-      '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>' + collectionBadge();
+      '</div></div><div class="ll-shelf">' + courseCards() + '</div></section>';
   }
   function introArt(l,value) {
     switch(l.mode) {
@@ -557,15 +558,18 @@
     const checked=Boolean(a.checked), right=a.checked === t.correct, changed=a.draft !== a.checked, hasOutcome=a.first !== null;
     const feedback=checked && !changed ? '<div class="ll-feedback ' + (right ? 'is-right' : 'is-explain') + '" role="status"><span class="ll-pair">' +
       introArt(l,t.target) + '</span><strong>' + (right ? '✓ ' : '') + explanation(l,t) + '</strong>' + button('explain',copy('◖)) 听解释','◖)) Hear why'),'ll-link') + '</div>' : '';
-    return '<div class="ll-panel"><header class="ll-head"><div><small>' + copy('第 ' + (r.index+1) + ' / 10 题','Question ' + (r.index+1) + ' of 10') + '</small><h1>' + promptText(t) + '</h1></div>' + palBar() + '</header>' +
-      '<div class="ll-track" aria-hidden="true">' + r.answers.map((entry,i) => '<i class="' + (entry.first !== null ? 'done' : i === r.index ? 'here' : '') + '"></i>').join('') + '</div>' +
-      '<div class="ll-stage">' + companion() + '<div class="ll-prompt">' + promptArt(t) + '</div><div class="ll-options">' + t.choices.map((v,i) => button('choose',choiceArt(t,v),
+    const outcomes = r.answers.map(entry => entry.first === null ? '' : entry.first ? 'correct' : 'incorrect');
+    return '<div class="atlas-lesson-nav"><strong>' + l.title + '</strong>' +
+      root.ParkAtlas.progress(outcomes, r.index, subject === 'english', 'll-track') + '</div>' +
+      '<div class="atlas-practice"><section class="ll-panel atlas-workpage"><header class="ll-head"><div><small>' +
+      copy('第 ' + (r.index+1) + ' / 10 题','Question ' + (r.index+1) + ' of 10') + '</small><h1>' + promptText(t) +
+      '</h1></div></header><div class="ll-stage"><div class="ll-prompt">' + promptArt(t) + '</div><div class="ll-options">' + t.choices.map((v,i) => button('choose',choiceArt(t,v),
         'll-option' + (a.draft === v ? (right && !changed ? ' ll-solved' : ' ll-selected') : ''), 'data-i="' + i + '" aria-pressed="' + (a.draft === v) + '"' + (right ? ' disabled' : ''))).join('') +
       '</div></div><div class="ll-answer-status">' + (a.draft && (!checked || changed) ? '<span class="ll-pending">' + copy('已选 · 待检查','Picked · Ready to check') + '</span>' : '') + feedback + '</div>' +
       '<div class="ll-actions"><div class="ll-secondary">' + (audioPrompt(t) ? '' : listen()) +
       button('review',l.mode === 'story' ? '翻故事书' : copy('看引导卡','Look at the cards'),'ll-link') + '</div><div class="ll-advance">' +
       (!right && (!checked || changed) ? button('check',hasOutcome ? copy('检查订正','Check again') : copy('检查答案','Check'),hasOutcome ? '' : 'll-primary',!a.draft ? 'disabled' : '') : '') +
-      (hasOutcome ? button('next',r.index === 9 ? copy('领徽章 →','Get my badge →') : copy('下一题 →','Next →'),'ll-primary') : '') + '</div></div></div>';
+      (hasOutcome ? button('next',r.index === 9 ? copy('领徽章 →','Get my badge →') : copy('下一题 →','Next →'),'ll-primary') : '') + '</div></div></section><aside class="atlas-guide">' + companion() + palBar() + '</aside></div>';
   }
   function refreshAnswer() {
     const r=data.active, t=r.tasks[r.index], a=r.answers[r.index];
@@ -584,15 +588,27 @@
     }
   }
   function resultPage() {
-    const l=currentLesson(), last=data.history.at(-1);
-    const rounds = summary(subject).rounds;
-    const award = rounds === 1 ? collectionBadge(true, rounds) : '<div class="ll-medal" role="img" aria-label="' + l.badge + '"><div><span>' + l.icon + '</span><span>' + (subject === 'english' ? 'Aa' : '山') +
-      '</span></div></div>';
-    return '<div class="ll-result">' + award + '<h1>' + copy('获得' + l.badge + '！','You earned the ' + l.badge + '!') + '</h1>' +
+    const lesson = currentLesson(), last = data.history.at(-1);
+    const locale = copy('zh', 'en');
+    const award = Badges.badge(subject, lesson.id, locale);
+    const stage = Badges.awardStage(award,
+      data.history.length === 1 ? copy('获得课程徽章', 'You earned a new badge!') : copy('又一次完成探索', 'Another adventure complete!'),
+      copy('完成「' + lesson.title + '」的 10 个任务！', 'You finished all 10 tasks in “' + lesson.title + '”!'));
+    let bonus = '';
+    if (summary(subject).rounds === 1) {
+      const milestone = Badges.badge(subject, null, locale);
+      bonus = '<figure class="ll-collectible" data-earned="true" data-badge-id="' + milestone.id +
+        '"><img src="' + milestone.image + '" width="68" height="68" alt=""><figcaption><strong>' + milestone.name +
+        '</strong><span>' + copy('第一次完成绿洲课程，也点亮了这枚徽章。', 'Your first lesson in Letter Bay earned this badge, too.') +
+        '</span></figcaption></figure>';
+    }
+    return '<div class="ll-result badge-result">' + stage + bonus +
       companion() + '<p>' + copy('完成 10 题 · 首次答对 ' + last.firstCorrect + ' 题', '10 questions finished · ' + last.firstCorrect + ' right on your first try') + '</p>' +
       (last.hinted || last.corrected ? '<p>' + copy('用过提示 ' + last.hinted + ' 题 · 订正 ' + last.corrected + ' 题',
         'Hints used: ' + last.hinted + ' · Corrections: ' + last.corrected) + '</p>' : '') +
-      (rounds > 1 ? collectionBadge(false, rounds) : '') + '<div class="ll-actions">' + button('start',copy('再玩一轮','Play again')) + button('map',copy('回到学科地图 →','Back to the map →'),'ll-primary') + '</div></div>';
+      '<div class="ll-actions"><button type="button" class="ll-primary" data-park-action="badges">' +
+      copy('我的徽章册 →', 'My badge album →') + '</button>' + button('start',copy('再玩一轮','Play again')) +
+      button('map',copy('回到学科地图','Back to the map')) + '</div></div>';
   }
   function render() {
     if ((page === 'intro' || page === 'practice') && data?.active && root.NumberForestCache?.supported) {
@@ -602,6 +618,7 @@
       root.NumberForestCache.primeAudio(clips.map(clip => clip.url));
     }
     shell(page === 'catalog' ? catalog() : page === 'result' ? resultPage() : (page === 'intro' || reviewing) ? intro() : practice());
+    if (page === 'result') Badges.reveal(main.querySelector('.badge-reveal'));
   }
   function onError(err) {
     const node=errorNotice();
