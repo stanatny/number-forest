@@ -5,7 +5,7 @@ importScripts('assets/image-cache.js', 'assets/audio-cache.js');
 const AUDIO = self.NUMBER_FOREST_AUDIO;
 const MATH_INDEX = 'assets/math-audio-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.14';
+const VERSION = '0.14.0-preview.15';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -14,7 +14,7 @@ const CACHES = Object.freeze({
   audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
-  'index.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
+  'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
   'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
@@ -42,22 +42,12 @@ function relativePath(url) {
 function kindOf(url) {
   const path = relativePath(url);
   if (path === null) return null;
-  if (path === '' || path === 'index.html') return 'document';
-  if (path === 'version.json') return 'version';
-  if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js' || path === 'assets/remainder/voice/manifest.js') return 'manifest';
+  if (path === '' || path === 'index.html' || path === 'src/open.html') return 'document';
+  if (path === 'src/release.json' || path === 'version.json') return 'version';
   if (SHELL_SET.has(path)) return 'shell';
   if (Object.hasOwn(IMAGES, path)) return 'art';
   if (Object.hasOwn(AUDIO, path) || isMathAudio(path)) return 'audio';
   return null;
-}
-
-function keyOf(url) {
-  const key = new URL(url);
-  key.hash = '';
-  // A deployed HTML version shares its own precache entries. Other versions
-  // retain separate keys, so a fresh HTML response cannot receive older JS.
-  if (key.searchParams.get('v') === VERSION) key.searchParams.delete('v');
-  return key.href;
 }
 
 function cacheable(response) {
@@ -212,18 +202,25 @@ self.addEventListener('install', event => {
       warmAudio(START_AUDIO, 1);
     }
     const shell = await caches.open(CACHES.shell);
-    const queue = SHELL.slice();
+    // A host can briefly serve the old HTML during deployment. Do not pair
+    // that document (or a partial cache left by a failed install) with this worker.
+    const index = await fetch(INDEX + '?v=' + VERSION, {cache:'no-store'});
+    if (!cacheable(index) || !(await index.clone().text()).includes('src/cache.js?v=' + VERSION + '"')) {
+      throw new Error('Matching offline homepage unavailable');
+    }
+    const queue = SHELL.filter(path => path !== 'index.html');
     async function fetchShell() {
       while (queue.length) {
         const path = queue.shift();
         const url = new URL(path, SCOPE).href;
-        if (await shell.match(url)) continue;
-        // Match the script and stylesheet URLs already fetched by this page.
-        // A new release changes the URL, while index and unversioned data refresh.
         const versioned = /\.(?:js|css)$/.test(path);
         const source = versioned ? url + '?v=' + VERSION : url;
-        const response = await fetch(source, {cache:versioned ? 'force-cache' : 'reload', priority:'low'});
-        if (!cacheable(response)) throw new Error('Offline shell unavailable: ' + url);
+        // Revalidate even a previous failed attempt. A static host's 200 HTML
+        // fallback is not a usable script, stylesheet or JSON document.
+        const response = await fetch(source, {cache:'no-cache', priority:'low'});
+        if (!cacheable(response) || (!path.endsWith('.html') && /^text\/html/i.test(response.headers.get('Content-Type') || ''))) {
+          throw new Error('Offline shell unavailable: ' + url);
+        }
         await shell.put(url, response);
       }
     }
@@ -239,7 +236,10 @@ self.addEventListener('install', event => {
         }
       }
     };
-    await Promise.all([...Array.from({length:3}, fetchShell), preserveMath()]);
+    const downloads = await Promise.allSettled([...Array.from({length:3}, fetchShell), preserveMath()]);
+    const failure = downloads.find(job => job.status === 'rejected');
+    if (failure) throw failure.reason;
+    await shell.put(INDEX, index);
     await self.skipWaiting();
   })());
 });
@@ -418,7 +418,19 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keep = new Set(Object.values(CACHES));
-    const stale = (await caches.keys()).filter(name => name.startsWith(PREFIX) && !keep.has(name) && !legacyArt(name) && !legacyAudio(name));
+    const names = await caches.keys();
+    // An older tab may still load a versioned file while this worker takes
+    // control. Keep its shell, and protect any installation started after ours.
+    const shells = names.filter(name => name.startsWith(PREFIX) && name.endsWith(':shell'));
+    const position = shells.indexOf(CACHES.shell);
+    for (const name of shells.slice(position)) keep.add(name);
+    for (const name of shells.slice(0, position).reverse()) {
+      if (await caches.match(INDEX, {cacheName:name})) {
+        keep.add(name);
+        break;
+      }
+    }
+    const stale = names.filter(name => name.startsWith(PREFIX) && !keep.has(name) && !legacyArt(name) && !legacyAudio(name));
     await Promise.all(stale.map(name => caches.delete(name)));
     await self.clients.claim();
     // A separate message event lets fetch run while the optional artwork warms.
@@ -427,36 +439,32 @@ self.addEventListener('activate', event => {
   })());
 });
 
-async function networkFirst(request, key) {
-  const cache = await caches.open(CACHES.shell);
+async function navigate(request, fallbackURL) {
+  // Allow a slow online visit to finish. Use a deadline only when this
+  // installation can actually offer a complete offline page as a fallback.
+  const installed = await caches.match(fallbackURL, {cacheName:CACHES.shell}).catch(() => null);
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
+  const timeout = installed ? setTimeout(() => controller.abort(), 15000) : null;
   try {
-    const response = await fetch(request, { cache: 'no-store', signal: controller.signal });
-    if (cacheable(response)) {
-      await remember(cache, key, response);
-      return response;
-    }
-    const saved = await cache.match(key);
-    return saved || response;
+    const response = await fetch(request, {cache:'no-store', signal:controller.signal});
+    // New HTML may reference files that we haven't downloaded yet. Keep the
+    // offline snapshot tied to the worker that installed all of its scripts.
+    return cacheable(response) ? response : installed || response;
   } catch (_) {
-    const saved = await cache.match(key);
-    return saved || new Response('This page is not available offline yet.', {
-      status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-    });
-  } finally { clearTimeout(timeout); }
+    return installed || new Response('This page is not available offline yet.', {status:503});
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
-async function staleWhileRevalidate(event, cacheName, key) {
-  const cache = await caches.open(cacheName);
-  const saved = await cache.match(key);
-  const fresh = fetch(event.request).then(async response => {
-    await remember(cache, key, response);
-    return response;
-  }).catch(() => null);
-  event.waitUntil(fresh.then(() => {}));
-  if (saved) return saved;
-  return await fresh || new Response('This resource is not available offline yet.', { status: 503 });
+async function shellResource(request, url) {
+  const edition = url.searchParams.get('v') || VERSION;
+  url.searchParams.delete('v');
+  // Each edition's files are installed together. Refreshing an old URL in
+  // the background would write today's bytes into yesterday's offline shell.
+  const cached = await caches.match(url.href, {cacheName:PREFIX + edition + ':shell'}).catch(() => null);
+  if (cached) return cached;
+  return fetch(request, {cache:'no-store'});
 }
 
 async function byteRange(response, range) {
@@ -503,9 +511,12 @@ self.addEventListener('fetch', event => {
   const url = new URL(request.url);
   const kind = kindOf(url);
   if (!kind) return;
-  if (kind === 'document') event.respondWith(networkFirst(request, INDEX));
-  else if (kind === 'version' || kind === 'manifest') event.respondWith(networkFirst(request, keyOf(url)));
+  if (kind === 'document') {
+    const fallbackURL = relativePath(url) === 'src/open.html' ? new URL('src/open.html', SCOPE).href : INDEX;
+    event.respondWith(navigate(request, fallbackURL));
+  }
+  else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}));
   else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));
   else if (kind === 'audio') event.respondWith(voice(request, relativePath(url)));
-  else event.respondWith(staleWhileRevalidate(event, CACHES[kind], keyOf(url)));
+  else event.respondWith(shellResource(request, url));
 });

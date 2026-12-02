@@ -9,6 +9,20 @@ const runtime = ['index.html', 'src', 'styles', 'assets', 'sw.js', 'LICENSE'];
 const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'scripts/image-cache.mjs'];
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('package.json must contain a valid release version.');
+function checkVersion(location, actual) {
+  if (actual !== version) throw new Error(`${location}: expected release ${version}, found ${actual ?? 'no version'}.`);
+}
+const release = JSON.parse(await readFile(path.join(root, 'src/release.json'), 'utf8'));
+checkVersion('src/release.json', release.version);
+for (const file of ['src/cache.js', 'sw.js']) {
+  const script = await readFile(path.join(root, file), 'utf8');
+  checkVersion(file, script.match(/^\s*const version\s*=\s*['"]([^'"]+)['"]/im)?.[1]);
+}
+const html = await readFile(path.join(root, 'index.html'), 'utf8');
+for (const [, href] of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
+  const resource = new URL(href, 'https://number-forest.invalid/');
+  if (/\.(js|css)$/.test(resource.pathname)) checkVersion(`index.html (${href})`, resource.searchParams.get('v'));
+}
 execFileSync(process.execPath, ['scripts/image-cache.mjs', '--check'], { cwd: root, stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/image-cache.mjs', '--audio', '--check'], { cwd: root, stdio: 'inherit' });
 const changes = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', ...releaseInputs], { cwd: root, encoding: 'utf8' });

@@ -121,6 +121,7 @@
     const resume = main.querySelector('.park-resume');
     resume.hidden = !label;
     resume.querySelector('small').textContent = label;
+    root.NumberForestCache?.checkRelease?.();
   }
   function showDialog(html) {
     if (!dialog.open) {
@@ -144,6 +145,7 @@
     else if (screen === 'english' || screen === 'chinese') languages.unpause();
     if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
     previousFocus = null;
+    root.NumberForestCache?.checkRelease?.();
   });
   const importButton = (en = false) => '<button class="text-button park-import" type="button" data-park-action="import">' + (en ? 'Import a learner backup' : '从备份导入用户') + '</button>';
   function showBadgeBook(filter = 'all', restoreCard = false) {

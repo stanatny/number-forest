@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>进入学习乐园</title>
+</head>
+<body>
+  <p role="status">正在打开学习乐园…</p>
+  <a href="../">直接进入乐园</a>
+  <script>
+    // This distinct path can run even when an older worker still serves a
+    // stale homepage. Upgrade that registration before returning to its scope.
+    (async function () {
+      const home = new URL('../', location.href);
+      try {
+        if (navigator.onLine && 'serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.getRegistration(home.href);
+          if (registration && registration.scope === home.href) {
+            if (!registration.installing && !registration.waiting) await registration.update();
+            const worker = registration.installing || registration.waiting;
+            if (worker) await new Promise(resolve => {
+              function changed() {
+                if (worker.state === 'activated' || worker.state === 'redundant') {
+                  worker.removeEventListener('statechange', changed);
+                  resolve();
+                }
+              }
+              worker.addEventListener('statechange', changed);
+              changed();
+            });
+          }
+        }
+      } finally {
+        location.replace(home.href);
+      }
+    })().catch(() => {});
+  </script>
+</body>
+</html>

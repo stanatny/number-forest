@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.14';
+  const version = '0.14.0-preview.15';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -53,6 +53,57 @@
     upcoming = next;
     post({type:'prime-audio', paths:upcoming});
   }
+  // A worker can update the files on disk, but it cannot replace the DOM and
+  // scripts of a tab restored from the webview's back/forward cache.
+  let probe;
+  let navigating = false;
+  let lastProbe = -Infinity;
+  function atOverview() {
+    return !document.hidden && document.querySelector('#main[data-screen="overview"]') &&
+      !document.querySelector('dialog[open], #park-tools[open]');
+  }
+
+  async function checkRelease() {
+    if (!/^https?:$/.test(location.protocol) || !navigator.onLine || !atOverview() ||
+        probe || navigating || performance.now() - lastProbe < 2000) return;
+    lastProbe = performance.now();
+    probe = new AbortController();
+    const timeout = setTimeout(() => probe.abort(), 15000);
+    try {
+      const response = await fetch(new URL('src/release.json', base), {cache:'no-store', signal:probe.signal});
+      if (!response.ok) return;
+      const {version:published} = await response.json();
+      if (typeof published !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(published)) return;
+      const url = new URL(location.href);
+      const target = url.searchParams.get('nf-update');
+      if (published === version) {
+        if (target) {
+          url.searchParams.delete('nf-update');
+          history.replaceState(history.state, '', url.href);
+        }
+        return;
+      }
+      // Check the screen again: the child might have opened a lesson or a
+      // profile dialog while the network was responding. A timed-out update
+      // can fall back to an old offline shell. Give that tab a retry cooldown.
+      if (!atOverview() || (target === published && performance.now() < 120000)) return;
+      url.searchParams.set('nf-update', published);
+      navigating = true;
+      location.replace(url.href);
+    } catch (_) { navigating = false; /* Retry on the next visit or connectivity change. */ }
+    finally { clearTimeout(timeout); probe = null; }
+  }
+
+  if (/^https?:$/.test(location.protocol)) {
+    root.addEventListener('pageshow', checkRelease);
+    root.addEventListener('online', checkRelease);
+    root.addEventListener('focus', checkRelease);
+    document.addEventListener('visibilitychange', checkRelease);
+    root.setInterval(checkRelease, 60000);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', checkRelease, {once:true});
+    else checkRelease();
+  }
+
   function connect() {
     const manager = navigator.serviceWorker;
     let registration;
@@ -151,6 +202,7 @@
       if (controller && controller !== manager.controller && !receivedRevisions) compareUnknown = true;
       controller = manager.controller;
       warm();
+      checkRelease();
     });
     root.addEventListener('online', () => { lastWarm = 0; lastCheck = 0; revisit(); });
     root.addEventListener('pageshow', event => { if (event.persisted) revisit(); });
@@ -172,6 +224,6 @@
     });
   }
 
-  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, ready:supported ? connect() : Promise.resolve(null)});
+  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, checkRelease, ready:supported ? connect() : Promise.resolve(null)});
   root.dispatchEvent(new Event('numberforest:cache-ready'));
 })(window);

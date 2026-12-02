@@ -45,6 +45,7 @@ function makeDevice() {
         if (!stores.has(name)) stores.set(name, makeCache(device));
         return stores.get(name);
       },
+      async match(key, {cacheName}) { return stores.get(cacheName)?.match(key); },
       async keys() { return [...stores.keys()]; },
       async delete(name) { return stores.delete(name); }
     }
@@ -55,11 +56,14 @@ function makeDevice() {
 function startWorker(device, revisions, voices = {}, mathRevision) {
   const events = {};
   const self = {
-    registration: { scope },
+    registration: { scope, active:{postMessage() {}} },
+    clients: { async claim() {} },
+    async skipWaiting() { device.activated = true; },
     addEventListener(name, listener) { events[name] = listener; }
   };
   vm.runInNewContext(source, {
     self, URL, Response, Request, Headers, crypto: webcrypto, caches: device.caches,
+    AbortController, setTimeout: device.timeout || setTimeout, clearTimeout,
     importScripts(file, audio) {
       assert.equal(audio, 'assets/audio-cache.js');
       self.NUMBER_FOREST_AUDIO = voices;
@@ -67,14 +71,21 @@ function startWorker(device, revisions, voices = {}, mathRevision) {
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
     },
-    async fetch(input) {
+    async fetch(input, options) {
       const url = new URL(typeof input === 'string' ? input : input.url);
       const asset = url.pathname.slice(new URL(scope).pathname.length);
       device.requests.push(asset);
+      if (device.respond) return device.respond(url, options);
       return new Response(device.bytes(asset), { headers: { 'Content-Type': asset.endsWith('.mp3') ? 'audio/mpeg' : asset.endsWith('.json') ? 'application/json' : 'image/svg+xml' } });
     }
   });
   return {
+    lifecycle(name) {
+      let job;
+      events[name]({waitUntil(promise) { job = promise; }});
+      assert.ok(job);
+      return job;
+    },
     fetch(relative, headers) {
       let result;
       events.fetch({ request: new Request(new URL(relative, scope), {headers}), respondWith(promise) { result = promise; } });
@@ -219,4 +230,97 @@ test('both audio inventories match deployed recordings, with large math indices 
   const math = fs.readFileSync(path.resolve(__dirname,'../assets/math-audio-cache.json'));
   assert.equal(digest(math), manifest.self.NUMBER_FOREST_MATH_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(math)).length > 1000);
+});
+
+const edition = require('../package.json').version;
+const shellName = release => 'number-forest:/number-forest/:' + release + ':shell';
+const indexURL = new URL('index.html', scope).href;
+const index = release => '<html><script src="src/cache.js?v=' + release + '"></script></html>';
+
+test('a slow online navigation keeps waiting for new HTML; offline still opens its installed edition', async () => {
+  const device = makeDevice();
+  const installed = await device.caches.open(shellName(edition));
+  await installed.put(indexURL, new Response(index(edition)));
+  let releaseResponse;
+  let timeoutDelay;
+  device.timeout = (_, delay) => { timeoutDelay = delay; };
+  device.respond = (_, options) => new Promise((resolve, reject) => {
+    assert.equal(options.cache, 'no-store');
+    options.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+    releaseResponse = resolve;
+  });
+  const worker = startWorker(device, {});
+  const navigation = worker.fetch('');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.ok(timeoutDelay > 4400, 'a healthy 4.4 second connection must receive fresh HTML');
+  releaseResponse(new Response(index('next')));
+  assert.equal(await (await navigation).text(), index('next'));
+  device.respond = () => { throw new Error('offline'); };
+  assert.equal(await (await worker.fetch('index.html?nf-update=next')).text(), index(edition));
+  const launcher = new URL('src/open.html', scope).href;
+  await installed.put(launcher, new Response('offline launcher'));
+  assert.equal(await (await worker.fetch('src/open.html?nf-update=next')).text(), 'offline launcher');
+  // A release probe cannot mistake an offline cache for the server's release.
+  for (const probe of ['src/release.json', 'version.json']) {
+    await installed.put(new URL(probe, scope).href, new Response('{"version":"stale"}'));
+    await assert.rejects(worker.fetch(probe), /offline/);
+  }
+});
+
+test('new HTML and old open tabs load their own code without contaminating saved shells', async () => {
+  const device = makeDevice(), worker = startWorker(device, {});
+  const file = 'assets/chapters/manifest.js';
+  const canonical = new URL(file, scope).href;
+  const older = await device.caches.open(shellName('prior'));
+  await older.put(canonical, new Response('old manifest'));
+  const current = await device.caches.open(shellName(edition));
+  await current.put(canonical, new Response('current manifest'));
+  device.respond = (url, options) => {
+    assert.equal(options.cache, 'no-store');
+    assert.equal(url.searchParams.get('v'), 'next');
+    return new Response('next manifest');
+  };
+  assert.equal(await (await worker.fetch(file + '?v=prior')).text(), 'old manifest');
+  assert.equal(await (await worker.fetch(file + '?v=next')).text(), 'next manifest');
+  assert.equal(await (await worker.fetch(file + '?v=' + edition)).text(), 'current manifest');
+  assert.deepEqual(device.requests, [file]);
+});
+
+test('a partial deployment cannot activate and a retry repairs incomplete entries', async () => {
+  const device = makeDevice(), worker = startWorker(device, {});
+  const saved = await device.caches.open(shellName(edition));
+  const file = 'styles/parks.css', url = new URL(file, scope).href;
+  await saved.put(url, new Response('partial install'));
+  let htmlRelease = 'prior', fallback = true;
+  device.respond = (request, options) => {
+    if (request.pathname.endsWith('/index.html')) {
+      assert.equal(options.cache, 'no-store');
+      return new Response(index(htmlRelease), {headers:{'Content-Type':'text/html'}});
+    }
+    if (request.pathname.endsWith(file) && fallback) {
+      return new Response('host error', {headers:{'Content-Type':'text/html'}});
+    }
+    return new Response('complete');
+  };
+  await assert.rejects(worker.lifecycle('install'), /Matching offline homepage/);
+  assert.equal(device.activated, undefined);
+  htmlRelease = edition;
+  await assert.rejects(worker.lifecycle('install'), /Offline shell unavailable/);
+  assert.equal(await saved.match(indexURL), undefined);
+  assert.equal(device.activated, undefined);
+  fallback = false;
+  await worker.lifecycle('install');
+  assert.equal(await (await saved.match(url)).text(), 'complete');
+  assert.equal(await (await saved.match(indexURL)).text(), index(edition));
+  assert.equal(device.activated, true);
+});
+
+test('activation retains the preceding shell and cannot delete a newer in-progress installation', async () => {
+  const device = makeDevice(), worker = startWorker(device, {});
+  for (const release of ['obsolete', 'prior', 'failed', edition, 'installing']) {
+    const cache = await device.caches.open(shellName(release));
+    if (release !== 'failed' && release !== 'installing') await cache.put(indexURL, new Response(index(release)));
+  }
+  await worker.lifecycle('activate');
+  assert.deepEqual(await device.caches.keys(), ['prior', edition, 'installing'].map(shellName));
 });
