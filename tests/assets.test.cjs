@@ -21,7 +21,8 @@ test('all registered course covers resolve to distinct, fingerprinted local WebP
   assert.deepEqual(Object.keys(sources).sort(), ids.sort());
   assert.equal(new Set(Object.values(sources)).size, ids.length);
   assert.equal(crypto.createHash('sha256').update(manifest).digest('hex'), receipt.manifestSha256);
-  const worker = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  const worker = { self: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/image-cache.js'), 'utf8'), worker);
   for (const [id, filename] of Object.entries(sources)) {
     assert.match(filename, /^assets\/chapters\/illustrated\/[a-z-]+-[a-f0-9]{12}\.webp$/);
     const bytes = fs.readFileSync(path.join(root, filename));
@@ -30,8 +31,21 @@ test('all registered course covers resolve to distinct, fingerprinted local WebP
     const digest = crypto.createHash('sha256').update(bytes).digest('hex');
     assert.equal(digest, receipt.artwork[id].sha256);
     assert(filename.includes(digest.slice(0, 12)));
-    assert(worker.includes("'" + filename + "'"), 'Offline artwork missing: ' + id);
+    assert.equal(worker.self.NUMBER_FOREST_IMAGES[filename], digest, 'Offline artwork revision: ' + id);
   }
+});
+
+test('the image cache inventory matches all deployed artwork and ignores other media', () => {
+  const { execFileSync } = require('node:child_process');
+  execFileSync(process.execPath, ['scripts/image-cache.mjs', '--check'], { cwd: root });
+  const worker = { self: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'assets/image-cache.js'), 'utf8'), worker);
+  const revisions = worker.self.NUMBER_FOREST_IMAGES;
+  const packs = JSON.parse(fs.readFileSync(path.join(root, 'assets/languages/offline.json'), 'utf8'));
+  for (const url of Object.values(packs).flat()) {
+    assert.equal(Object.hasOwn(revisions, url), !url.endsWith('.mp3'), url);
+  }
+  assert.ok(Object.hasOwn(revisions, 'assets/parks/preschool.webp'));
 });
 
 test('every original lesson prompt and recorded guide resolves to a local audio file', () => {

@@ -1,12 +1,14 @@
 /* Number Forest: project-scoped offline shell, illustrations and played voices. */
 'use strict';
 
-const VERSION = '0.14.0-preview.3';
+importScripts('assets/image-cache.js');
+const IMAGES = self.NUMBER_FOREST_IMAGES;
+const VERSION = '0.14.0-preview.4';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
   shell: PREFIX + VERSION + ':shell',
-  art: PREFIX + VERSION + ':art',
+  art: PREFIX + 'images-v1',
   audio: PREFIX + VERSION + ':audio'
 });
 const SHELL = [
@@ -21,52 +23,10 @@ const SHELL = [
   'src/chapters/negative-operations.js', 'src/negative-operation-view.js', 'src/chapters/remainder.js', 'src/remainder-view.js',
   'assets/voice/manifest.js', 'assets/narration/voice/manifest.js', 'assets/remainder/voice/manifest.js'
 ];
-const ART = [
-  'assets/companion/songsong-idle.webp', 'assets/companion/songsong-thinking.webp',
-  'assets/companion/songsong-happy.webp', 'assets/companion/songsong-wave.webp',
-  'assets/companion/mama.webp', 'assets/companion/papa.webp',
-  'assets/companion/lili-idle.webp', 'assets/companion/lili-thinking.webp',
-  'assets/companion/lili-happy.webp', 'assets/companion/lili-wave.webp',
-  'assets/storybook/forest-world.webp',
-  // Course artwork v0.12; retain the SVGs below as offline fallbacks.
-  'assets/chapters/illustrated/bonds-a276f0cfd77d.webp',
-  'assets/chapters/illustrated/arithmetic-b7e73dfaca62.webp',
-  'assets/chapters/illustrated/groups-c1f33bebbfef.webp',
-  'assets/chapters/illustrated/sharing-e7fa1760c748.webp',
-  'assets/chapters/illustrated/clock-1dc04015b78e.webp',
-  'assets/chapters/illustrated/decimal-3ac48b2e977c.webp',
-  'assets/chapters/illustrated/negative-b8d3be501e9a.webp',
-  'assets/chapters/illustrated/negative-operations-b91a462959e2.webp',
-  'assets/chapters/illustrated/remainder-ee3742224679.webp',
-  'assets/chapters/illustrated/parity-2891a1563381.webp',
-  'assets/chapters/remainder.svg',
-  'assets/chapters/bonds.svg',
-  'assets/chapters/arithmetic.svg',
-  'assets/chapters/groups.svg',
-  'assets/chapters/sharing.svg',
-  'assets/chapters/clock.svg',
-  'assets/chapters/decimal.svg',
-  'assets/chapters/negative.svg',
-  'assets/chapters/negative-operations.svg',
-  'assets/chapters/parity.svg',
-  'assets/acorn.svg', 'assets/forest.svg', 'assets/forest-glade.svg',
-  'assets/badges/bonds.svg', 'assets/badges/arithmetic.svg',
-  'assets/badges/groups.svg', 'assets/badges/sharing.svg',
-  'assets/badges/clock.svg', 'assets/badges/reverse.svg', 'assets/badges/remainder.svg',
-  'assets/badges/decimal.png', 'assets/badges/negative.png', 'assets/badges/parity.png',
-  'assets/badges/negative-operations.png',
-  'assets/playful/hero.svg', 'assets/playful/bonds.svg',
-  'assets/playful/arithmetic.svg', 'assets/playful/groups.svg',
-  'assets/playful/sharing.svg', 'assets/playful/clock.svg',
-  'assets/playful/buddy.svg', 'assets/playful/buddy-happy.svg',
-  'assets/playful/buddy-thinking.svg',
-  'assets/playful/friend-fox.svg', 'assets/playful/friend-rabbit.svg',
-  'assets/playful/friend-bear.svg', 'assets/playful/friend-hedgehog.svg'
-];
-const PARK_ART = ['assets/parks/preschool.webp', 'assets/acorn.svg', 'assets/storybook/forest-world.webp'];
 const INDEX = new URL('index.html', SCOPE).href;
 const SHELL_SET = new Set(SHELL);
-const ART_SET = new Set([...ART, ...PARK_ART]);
+const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/acorn.svg', 'assets/storybook/forest-world.webp',
+  'assets/languages/oasis.webp', 'assets/languages/bay.webp', 'assets/companion/lili-idle.webp'];
 
 function relativePath(url) {
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return null;
@@ -84,7 +44,7 @@ function kindOf(url) {
   if (path === 'version.json') return 'version';
   if (path === 'assets/chapters/manifest.js' || path === 'assets/voice/manifest.js' || path === 'assets/companion/voice/manifest.js' || path === 'assets/narration/voice/manifest.js' || path === 'assets/remainder/voice/manifest.js') return 'manifest';
   if (SHELL_SET.has(path)) return 'shell';
-  if (ART_SET.has(path) || /^assets\/languages\/[a-z0-9-]+\.(webp|svg)$/.test(path)) return 'art';
+  if (Object.hasOwn(IMAGES, path)) return 'art';
   if (/^assets\/(?:music|voice|companion\/voice|narration\/voice|remainder\/voice|languages\/voice)\/[a-zA-Z0-9_./-]+\.(mp3|m4a|aac|ogg|wav|webm)$/i.test(path)) return 'audio';
   return null;
 }
@@ -113,62 +73,179 @@ async function remember(cache, key, response) {
   catch (_) { /* A full storage quota must not interrupt the game or playback. */ }
 }
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    // Fetch every required file before changing the caches. A missing release
-    // resource fails installation and leaves the previous active worker intact.
-    const queue = [...SHELL, ...PARK_ART];
-    const entries = [];
-    async function fetchShell() {
-      while (queue.length) {
-        const path = queue.shift();
-        const url = new URL(path, SCOPE).href;
-        const response = await fetch(new Request(url, { cache: 'reload' }));
-        if (!cacheable(response)) throw new Error('Offline asset unavailable: ' + path);
-        await response.clone().arrayBuffer();
-        entries.push({ path, url, response });
+function imageKey(path, revision = IMAGES[path]) {
+  const url = new URL(path, SCOPE);
+  url.searchParams.set('rev', revision);
+  return url.href;
+}
+
+async function imageDigest(response) {
+  const bytes = await response.clone().arrayBuffer();
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+const fetchingImages = new Map();
+async function loadImage(path, background = false) {
+  let job = fetchingImages.get(path);
+  if (!job) {
+    job = (async () => {
+      const key = imageKey(path);
+      let cache;
+      try {
+        cache = await caches.open(CACHES.art);
+        const saved = await cache.match(key);
+        if (saved) return {response:saved, stored:true};
+      } catch (_) { /* The network remains usable when browser storage is unavailable. */ }
+      const response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'auto'});
+      if (!cacheable(response) || await imageDigest(response) !== IMAGES[path]) throw new Error('Image revision unavailable: ' + path);
+      try {
+        if (cache) {
+          await cache.put(key, response.clone());
+          return {response, stored:true};
+        }
+      } catch (_) { /* Still deliver the verified image to the foreground. */ }
+      return {response, stored:false};
+    })().finally(() => fetchingImages.delete(path));
+    fetchingImages.set(path, job);
+  }
+  const result = await job;
+  return {response:background ? null : result.response.clone(), stored:result.stored};
+}
+
+async function foregroundImage(path) {
+  try { return (await loadImage(path)).response; }
+  catch (_) {
+    // A failed update must never overwrite a working revision.
+    try {
+      const cache = await caches.open(CACHES.art);
+      const previous = await cache.match(new URL(path, SCOPE).href, {ignoreSearch:true});
+      if (previous) return previous;
+      // The previous release may still own the only copy if quota prevented migration.
+      for (const name of (await caches.keys()).filter(legacyArt)) {
+        const old = await (await caches.open(name)).match(new URL(path, SCOPE).href, {ignoreSearch:true});
+        if (old && /^image\//i.test(old.headers.get('Content-Type') || '')) return old;
+      }
+    } catch (_) {}
+    return new Response('Image temporarily unavailable.', {status:503});
+  }
+}
+
+function legacyArt(name) {
+  return name.startsWith(PREFIX) && name.endsWith(':art');
+}
+
+async function migrateImages(cache, oldCaches) {
+  for (const name of oldCaches) {
+    const old = await caches.open(name);
+    for (const request of await old.keys()) {
+      const path = relativePath(new URL(request.url));
+      if (!Object.hasOwn(IMAGES, path)) continue;
+      const key = imageKey(path);
+      if (await cache.match(key)) continue;
+      const saved = await old.match(request);
+      if (!cacheable(saved) || !/^image\//i.test(saved.headers.get('Content-Type') || '')) continue;
+      // Old releases used bare URLs. Preserve their actual digest, including a
+      // changed picture that may be the only working copy during an outage.
+      const migratedKey = imageKey(path, await imageDigest(saved));
+      if (!await cache.match(migratedKey)) await cache.put(migratedKey, saved);
+    }
+  }
+}
+
+let warmingImages;
+function warmImages() {
+  if (warmingImages) return warmingImages;
+  warmingImages = (async () => {
+    const cache = await caches.open(CACHES.art);
+    const legacy = (await caches.keys()).filter(legacyArt);
+    if (legacy.length) await migrateImages(cache, legacy);
+    const existing = await cache.keys();
+    const cached = new Set(existing.map(request => request.url));
+    const urls = [...new Set([...FIRST_IMAGES.filter(path => Object.hasOwn(IMAGES, path)), ...Object.keys(IMAGES)])];
+    const queue = urls.filter(path => !cached.has(imageKey(path)));
+    const retry = [];
+    let storageFull = false;
+    async function fill(paths, failed) {
+      while (paths.length && !storageFull) {
+        const path = paths.shift();
+        try {
+          if (!(await loadImage(path, true)).stored) storageFull = true;
+        } catch (_) { if (failed) failed.push(path); }
       }
     }
-    // Keep connections available for a child's first picture and spoken prompt.
-    await Promise.all(Array.from({length:3}, fetchShell));
+    await Promise.all([fill(queue, retry), fill(queue, retry)]);
+    if (retry.length && !storageFull) await fill(retry);
+    // Keep the previous bytes for an interrupted replacement. Only inspect
+    // entries from the starting snapshot; another worker may be warming new art.
+    for (const request of existing) {
+      const path = relativePath(new URL(request.url));
+      if (!Object.hasOwn(IMAGES, path) || (request.url !== imageKey(path) && await cache.match(imageKey(path)))) {
+        await cache.delete(request);
+      }
+    }
+    for (const name of legacy) await caches.delete(name);
+  })().catch(() => { /* Reopen, reconnect, or a direct request can resume warming. */ })
+    .finally(() => { warmingImages = null; });
+  return warmingImages;
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
     const shell = await caches.open(CACHES.shell);
-    const art = await caches.open(CACHES.art);
-    await Promise.all(entries.map(entry =>
-      (ART_SET.has(entry.path) ? art : shell).put(entry.url, entry.response)
-    ));
+    const queue = SHELL.slice();
+    async function fetchShell() {
+      while (queue.length) {
+        const url = new URL(queue.shift(), SCOPE).href;
+        if (await shell.match(url)) continue;
+        const response = await fetch(new Request(url, {cache:'reload'}));
+        if (!cacheable(response)) throw new Error('Offline shell unavailable: ' + url);
+        await shell.put(url, response);
+      }
+    }
+    await Promise.all(Array.from({length:3}, fetchShell));
     await self.skipWaiting();
   })());
 });
 
-// Download a subject's illustrations and the language pilot's complete set of
-// clips on entry, so a child can finish that lesson after going offline.
+// Pictures warm independently. Only a visited subject downloads its audio pack.
 const warming = new Map();
 async function warmSubject(subject) {
-  let assets = ART;
+  let paths = [];
   if (subject !== 'math') {
     const shell = await caches.open(CACHES.shell);
     const url = new URL('assets/languages/offline.json', SCOPE).href;
     const response = await shell.match(url) || await fetch(url);
-    assets = (await response.json())[subject];
+    paths = (await response.json())[subject].filter(path => path.endsWith('.mp3'));
   }
-  const paths = [...assets, 'assets/music/' + subject + '.mp3'];
-  const art = await caches.open(CACHES.art);
-  const voice = await caches.open(CACHES.audio);
-  const queue = paths.slice();
+  paths.push('assets/music/' + subject + '.mp3');
+  const cache = await caches.open(CACHES.audio);
   async function fill() {
-    while (queue.length) {
-      const path = queue.shift();
-      const audio = path.endsWith('.mp3');
-      const cache = audio ? voice : art;
-      const url = new URL(path, SCOPE).href;
+    while (paths.length) {
+      const url = new URL(paths.shift(), SCOPE).href;
       if (await cache.match(url)) continue;
       const response = await fetch(url);
-      if (audio ? audioResponse(response) : cacheable(response)) await cache.put(url, response);
+      if (audioResponse(response)) await cache.put(url, response);
     }
   }
   await Promise.all(Array.from({length:4}, fill));
 }
 self.addEventListener('message', event => {
+  if (event.data?.type === 'warm-images') {
+    event.waitUntil((async () => {
+      await warmImages();
+      if (event.source?.type !== 'window') return;
+      // Advance a displayed image's URL only after its verified replacement
+      // is available. Otherwise a decoded fallback can linger at the new URL.
+      try {
+        const cache = await caches.open(CACHES.art);
+        const saved = new Set((await cache.keys()).map(request => request.url));
+        const available = Object.fromEntries(Object.entries(IMAGES).filter(([path]) => saved.has(imageKey(path))));
+        event.source.postMessage({type:'image-revisions', images:available});
+      } catch (_) { /* Storage can be revoked or the client can have closed. */ }
+    })());
+    return;
+  }
   const subject = event.data?.subject;
   if (event.data?.type !== 'visit-subject' || !['math','english','chinese'].includes(subject)) return;
   if (!warming.has(subject)) warming.set(subject, warmSubject(subject).catch(() => {}).finally(() => warming.delete(subject)));
@@ -178,8 +255,11 @@ self.addEventListener('message', event => {
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
     const keep = new Set(Object.values(CACHES));
-    await Promise.all((await caches.keys()).filter(name => name.startsWith(PREFIX) && !keep.has(name)).map(name => caches.delete(name)));
+    const stale = (await caches.keys()).filter(name => name.startsWith(PREFIX) && !keep.has(name) && !legacyArt(name));
+    await Promise.all(stale.map(name => caches.delete(name)));
     await self.clients.claim();
+    // A separate message event lets fetch run while the optional artwork warms.
+    self.registration.active?.postMessage({type:'warm-images'});
   })());
 });
 
@@ -271,6 +351,7 @@ self.addEventListener('fetch', event => {
   if (!kind) return;
   if (kind === 'document') event.respondWith(networkFirst(request, INDEX));
   else if (kind === 'version' || kind === 'manifest') event.respondWith(networkFirst(request, keyOf(url)));
+  else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));
   else if (kind === 'audio') event.respondWith(voice(request, keyOf(url)));
   else event.respondWith(staleWhileRevalidate(event, CACHES[kind], keyOf(url)));
 });

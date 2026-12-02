@@ -438,3 +438,21 @@ test('a late previous character decode cannot replace the newly chosen portrait 
   assert.equal(h.stage.dataset.motion, 'still');
   assert.equal(h.timers.size, 0);
 });
+
+test('a replacement atlas uses its new decode while the unchanged portrait stays cached', async () => {
+  const h = harness();
+  let revision = '';
+  h.root.NumberForestCache = { resolveImageURL(src) { return src === '/wave.webp' ? src + revision : src; } };
+  h.api.mount(h.main, { context: 'game', eventKey: 'seed:1', mood: 'idle' });
+  await h.flush();
+  await h.tick(960);
+  revision = '?rev=new';
+  h.tap();
+  await h.flush();
+  assert.equal(h.stage.dataset.motion, 'wave');
+  assert.match(h.sprite.style.backgroundImage, /wave\.webp\?rev=new/);
+  h.tap();
+  await h.flush();
+  assert.deepEqual(h.requests.map(image => image.url), ['/idle.webp', '/wave.webp', '/wave.webp?rev=new']);
+  assert.equal(h.portrait.getAttribute('src'), '/idle.webp');
+});

@@ -204,6 +204,6 @@
 .ll .ll-stage .ll-option .ll-picture { width:auto; height:clamp(95px,12vh,132px); }
 .ll .ll-options:has(> :last-child:nth-child(2)) .ll-option .ll-picture { height:clamp(112px,17vh,155px); }
 
-.ll .ll-ticket-sign { background: #cae4db url('../assets/languages/harbor-sign.webp') center 49%/cover; }
-.ll .ll-ticket-pair { background: #e4d5b6 url('../assets/languages/harbor-pair.webp') center 45%/cover; }
+.ll .ll-ticket-sign { background: #cae4db var(--park-sign-image, url('../assets/languages/harbor-sign.webp')) center 49%/cover; }
+.ll .ll-ticket-pair { background: #e4d5b6 var(--park-pair-image, url('../assets/languages/harbor-pair.webp')) center 45%/cover; }
 .ll .ll-ticket-sign span,.ll .ll-ticket-pair span { padding:1px 7px; border-radius:8px; background:#fff8e4e8; color:#284a45; }

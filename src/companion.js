@@ -41,7 +41,13 @@
     };
   }
 
+  function currentSource(src) {
+    var cache = root.NumberForestCache;
+    return cache && cache.resolveImageURL ? cache.resolveImageURL(src) : src;
+  }
+
   function decoded(src) {
+    src = currentSource(src);
     if (images.has(src)) return images.get(src);
     var promise = new Promise(function (resolve) {
       if (!src || typeof root.Image !== 'function') { resolve(null); return; }
@@ -63,7 +69,7 @@
       image.src = src;
     });
     // Cache failures too: repeated math repaints must not retry missing artwork.
-    // A new manifest URL, or a page reload after an update, starts a new request.
+    // A verified new artwork revision gets its own decode, including an atlas.
     images.set(src, promise);
     return promise;
   }
@@ -152,7 +158,8 @@
       poseRequest++;
       cancelMotion();
       stage.dataset.art = 'fallback';
-      if (portrait.getAttribute('src') !== FALLBACK) portrait.setAttribute('src', FALLBACK);
+      var src = currentSource(FALLBACK);
+      if (portrait.getAttribute('src') !== src) portrait.setAttribute('src', src);
     }
     function setPose(nextMood) {
       mood = moodName(nextMood);
@@ -254,7 +261,7 @@
       ownVoicePlaying = characterSpeaking;
       speaking();
     }
-    function onImageError() { if (portrait.getAttribute('src') !== FALLBACK) fallback(); }
+    function onImageError() { if (portrait.getAttribute('src') !== currentSource(FALLBACK)) fallback(); }
     var observer = typeof root.IntersectionObserver === 'function' ? new root.IntersectionObserver(function (entries) {
       if (disposed || !entries.length) return;
       inView = entries[entries.length - 1].isIntersecting;
