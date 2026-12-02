@@ -16,8 +16,9 @@ Use case: illustration-story. Produce a finished full-bleed 2:1 panoramic double
 
 ## 交互示意图
 
-- [首页怎样选阶段](stage-selection.png)（[SVG 源图](stage-selection.svg)）画出总览的两个园门。首发可点“进入幼小衔接园”，小学园显示“一至六年级”和“建设中”。
+- [首页怎样选阶段](stage-selection.png)（[SVG 源图](stage-selection.svg)）画出总览的两个园门和已建档用户的切换入口。首发可点「进入幼小衔接园」，小学园显示「一至六年级」和「建设中」。
+- [第一次建档和换人](local-profiles.png)（[SVG 源图](local-profiles.svg)）用同一台设备的首次总览、建档面板、用户选择和换人后的总览说明本地档案如何使用。
 - [幼小衔接园的一次探园](interaction-guide.png)（[SVG 源图](interaction-guide.svg)）从进园、选择字母海湾画到挑选伙伴和检查答案。地图上的“换个乐园”返回总览。
 - [小学园开放后的年级筛选](primary-grade-filter.png)（[SVG 源图](primary-grade-filter.svg)）展示同一小学园内如何在学科课程列表筛选一至六年级。幼小衔接园的三个学科直接展示课程。
 
-三张交互图均为规划分镜，PNG 供飞书及仓库预览，SVG 便于随方案更新。
+这些交互图均为规划分镜，PNG 供飞书及仓库预览，SVG 便于随方案更新。

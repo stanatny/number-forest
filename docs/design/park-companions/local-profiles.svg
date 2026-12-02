@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="894" viewBox="0 0 1120 894" role="img" aria-labelledby="title desc">
+<title id="title">学习乐园的本地用户</title><desc id="desc">初访时在选园总览创建用户，填写昵称、选择头像，返回总览选园。以后从右上角切换本机档案或添加用户。小满接手后看到自己的进度。</desc>
+<style>
+text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#204239}
+.head{font-size:43px;font-weight:750}.heading{font-size:29px;font-weight:700}.tag{fill:#51715C;font-size:18px;font-weight:650}
+.body{font-size:23px;font-weight:620}.course{font-size:22px;font-weight:680}.hint{font-size:18px;font-weight:560;fill:#52675E}
+.cta{font-size:21px;font-weight:680;fill:#fff}.outline{font-size:20px;font-weight:680}.topnote{font-size:19px;font-weight:550;fill:#586F62}
+</style>
+<rect x="0" y="0" width="1120" height="894" rx="0" fill="#F6F4E8" stroke="none" stroke-width="1.5"/>
+<path d="M36 35v37" stroke="#508264" stroke-width="9" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="59" y="69" class="head">在这台设备上，谁来玩？</text>
+<text x="1079" y="63" text-anchor="end" class="topnote">本地用户 · 交互示意</text>
+<g transform="translate(28 104)">
+<rect x="0" y="0" width="528" height="347" rx="23" fill="#FFFCF4" stroke="#C6CDBE" stroke-width="1.7"/>
+<text x="22" y="37" class="tag">首次打开  /  选园总览</text>
+<text x="22" y="74" class="heading">先给孩子建一份档案</text>
+<path d="M22 91H506" stroke="#E1E2D4" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22" y="133" class="body">选择学习阶段</text>
+<g transform="translate(332 101)">
+<rect x="0" y="0" width="174" height="46" rx="22" fill="#2A6951" stroke="none" stroke-width="1.5"/>
+<text x="87.0" y="31" class="cta" text-anchor="middle">＋ 创建用户</text>
+</g>
+<g transform="translate(22 155)">
+<rect x="0" y="0" width="228" height="113" rx="15" fill="#E8F0D9" stroke="#ABC7A6" stroke-width="1.5"/>
+<path d="M23 39V31a16 16 0 0 1 32 0v8" stroke="#ae7950" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M30 39V31a9 9 0 0 1 18 0v8" stroke="#86AC7B" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="18" y="67" class="course">幼小衔接园</text>
+<text x="18" y="96" class="hint">数学、语文、英语</text>
+</g>
+<g transform="translate(278 155)">
+<rect x="0" y="0" width="228" height="113" rx="15" fill="#EDEFE6" stroke="#C9D2C2" stroke-width="1.5"/>
+<path d="m18 38 12-17 7 8 11-18 16 27z" stroke="#A6B7A3" stroke-width="1.5" fill="#C4D1C1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="18" y="67" class="course">小学园</text>
+<text x="18" y="96" class="hint">一至六年级 · 建设中</text>
+</g>
+<text x="22" y="315" class="hint">第一次来，在同一屏点「创建用户」。</text>
+</g>
+<g transform="translate(564 104)">
+<rect x="0" y="0" width="528" height="347" rx="23" fill="#FFFCF4" stroke="#C6CDBE" stroke-width="1.7"/>
+<text x="22" y="37" class="tag">点击创建  /  本机档案</text>
+<text x="22" y="74" class="heading">取个昵称，挑一个头像</text>
+<path d="M22 91H506" stroke="#E1E2D4" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22" y="136" class="body">昵称</text>
+<rect x="113" y="103" width="393" height="45" rx="10" fill="#FFFEF9" stroke="#8CAA9A" stroke-width="1.5"/>
+<text x="130" y="134" class="course">小禾</text>
+<text x="22" y="198" class="body">头像</text>
+<rect x="113" y="163" width="56" height="50" rx="13" fill="#EEF4E2" stroke="#5B926F" stroke-width="2"/><g transform="translate(141 188) scale(1.02)"><circle r="18" fill="#DCEACB"/><path d="M-10 5C-11-6-2-12 11-12 12 3 6 11-3 10Z" fill="#4A9371"/><path d="M-9 12 5-5" fill="none" stroke="#30684E" stroke-width="2.4" stroke-linecap="round"/></g>
+<rect x="185" y="163" width="56" height="50" rx="13" fill="#FAF8EF" stroke="#D5D8C8" stroke-width="1.4"/><g transform="translate(213 188) scale(1.02)"><circle r="18" fill="#FFEBC4"/><g stroke="#BD7840" stroke-width="2.3" stroke-linecap="round"><path d="M0-13v2m0 22v2M-13 0h2m22 0h2M-9-9l2 2m14 14 2 2M-9 9l2-2M7-7l2-2"/></g><circle r="7" fill="#ECB75C" stroke="#C58143"/></g>
+<rect x="257" y="163" width="56" height="50" rx="13" fill="#FAF8EF" stroke="#D5D8C8" stroke-width="1.4"/><g transform="translate(285 188) scale(1.02)"><circle r="18" fill="#E7E7F1"/><path d="M5-10A11 11 0 1 0 12 5 10 10 0 0 1 5-10Z" fill="#7A80AF"/><circle cx="10" cy="-8" r="2" fill="#B2A4BF"/></g>
+<g transform="translate(113 233)">
+<rect x="0" y="0" width="259" height="46" rx="22" fill="#2A6951" stroke="none" stroke-width="1.5"/>
+<text x="129.5" y="31" class="cta" text-anchor="middle">创建并选园</text>
+</g>
+<text x="22" y="315" class="hint">建好后回到总览，右上角显示自己的头像。</text>
+</g>
+<g transform="translate(28 469)">
+<rect x="0" y="0" width="528" height="347" rx="23" fill="#FFFCF4" stroke="#C6CDBE" stroke-width="1.7"/>
+<text x="22" y="37" class="tag">已有用户  /  右上角切换</text>
+<text x="22" y="74" class="heading">轮到另一个孩子了</text>
+<path d="M22 91H506" stroke="#E1E2D4" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22" y="132" class="body">乐园总览</text>
+<g transform="translate(292 99)"><rect width="192" height="39" rx="20" fill="#F0F4E7" stroke="#86A797" stroke-width="1.6"/><g transform="translate(21 19.5) scale(0.77)"><circle r="18" fill="#DCEACB"/><path d="M-10 5C-11-6-2-12 11-12 12 3 6 11-3 10Z" fill="#4A9371"/><path d="M-9 12 5-5" fill="none" stroke="#30684E" stroke-width="2.4" stroke-linecap="round"/></g><text x="45" y="26" style="font-size:18px;font-weight:650;fill:#244A40">小禾 · 切换用户</text></g>
+<rect x="22" y="155" width="484" height="153" rx="16" fill="#F9F6E9" stroke="#CED4BF" stroke-width="1.5"/>
+<g transform="translate(38 170)">
+<g transform="translate(18 17) scale(1)"><circle r="18" fill="#DCEACB"/><path d="M-10 5C-11-6-2-12 11-12 12 3 6 11-3 10Z" fill="#4A9371"/><path d="M-9 12 5-5" fill="none" stroke="#30684E" stroke-width="2.4" stroke-linecap="round"/></g>
+<text x="49" y="24" class="course">小禾</text>
+<text x="289" y="24" class="hint">当前用户</text>
+</g>
+<path d="M40 210H487" stroke="#D5DBCA" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(38 221)">
+<g transform="translate(18 16) scale(1)"><circle r="18" fill="#FFEBC4"/><g stroke="#BD7840" stroke-width="2.3" stroke-linecap="round"><path d="M0-13v2m0 22v2M-13 0h2m22 0h2M-9-9l2 2m14 14 2 2M-9 9l2-2M7-7l2-2"/></g><circle r="7" fill="#ECB75C" stroke="#C58143"/></g>
+<text x="49" y="23" class="course">小满</text>
+<text x="305" y="23" class="outline">选择  →</text>
+</g>
+<path d="M40 260H487" stroke="#D5DBCA" stroke-width="1.5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="49" y="293" class="outline">＋  添加用户</text>
+</g>
+<g transform="translate(564 469)">
+<rect x="0" y="0" width="528" height="347" rx="23" fill="#FFFCF4" stroke="#C6CDBE" stroke-width="1.7"/>
+<text x="22" y="37" class="tag">选择小满  /  返回总览</text>
+<text x="22" y="74" class="heading">看见她自己的选园与续练</text>
+<path d="M22 91H506" stroke="#E1E2D4" stroke-width="1.7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="22" y="132" class="body">选择学习阶段</text>
+<g transform="translate(292 99)"><rect width="192" height="39" rx="20" fill="#F0F4E7" stroke="#86A797" stroke-width="1.6"/><g transform="translate(21 19.5) scale(0.77)"><circle r="18" fill="#FFEBC4"/><g stroke="#BD7840" stroke-width="2.3" stroke-linecap="round"><path d="M0-13v2m0 22v2M-13 0h2m22 0h2M-9-9l2 2m14 14 2 2M-9 9l2-2M7-7l2-2"/></g><circle r="7" fill="#ECB75C" stroke="#C58143"/></g><text x="45" y="26" style="font-size:18px;font-weight:650;fill:#244A40">小满 · 切换用户</text></g>
+<g transform="translate(22 154)">
+<rect x="0" y="0" width="228" height="113" rx="15" fill="#E8F0D9" stroke="#ABC7A6" stroke-width="1.5"/>
+<path d="M23 39V31a16 16 0 0 1 32 0v8" stroke="#ae7950" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M30 39V31a9 9 0 0 1 18 0v8" stroke="#86AC7B" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="18" y="67" class="course">幼小衔接园</text>
+<text x="18" y="96" class="hint">进入幼小衔接园</text>
+</g>
+<g transform="translate(278 154)">
+<rect x="0" y="0" width="228" height="113" rx="15" fill="#EDEFE6" stroke="#C9D2C2" stroke-width="1.5"/>
+<path d="m18 38 12-17 7 8 11-18 16 27z" stroke="#A6B7A3" stroke-width="1.5" fill="#C4D1C1" stroke-linejoin="round" stroke-linecap="round"/>
+<text x="18" y="67" class="course">小学园</text>
+<text x="18" y="96" class="hint">建设中</text>
+</g>
+<rect x="22" y="279" width="484" height="46" rx="13" fill="#FFF0CA" stroke="none" stroke-width="1.5"/>
+<text x="36" y="309" class="outline">继续上次</text>
+<text x="142" y="309" class="hint">语文 · 日月山水 · 第 3 题   →</text>
+</g>
+<text x="31" y="861" class="topnote">小禾的练习留在小禾的档案里。小满可以接着自己的题做，也可以重新选园。</text>
+</svg>

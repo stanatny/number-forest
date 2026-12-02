@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="855" viewBox="0 0 1120 855" role="img" aria-labelledby="title desc">
   <title id="title">在乐园总览选择学习阶段</title>
-  <desc id="desc">首期改版的首页同时显示两个园门。点击进入幼小衔接园，下一屏直接选择数感森林、汉字绿洲或字母海湾。小学园涵盖一至六年级，首期建设中。</desc>
+  <desc id="desc">总览右上角显示小禾的头像、昵称和切换用户入口，首页同时显示两个园门。点击进入幼小衔接园，下一屏直接选择数感森林、汉字绿洲或字母海湾。小学园涵盖一至六年级，首期建设中。</desc>
   <style>
     text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#193f37}
     .headline{font-size:45px;font-weight:700}.heading{font-size:31px;font-weight:700}
@@ -27,6 +27,8 @@
   <text x="65" y="161" class="heading">乐园总览</text>
   <path d="m210 140 9 10-9 10" class="arrow" color="#aab69f"/>
   <text x="243" y="160" class="body">选择学习阶段</text>
+  <!-- Fixed profile switcher on the overview. -->
+  <g transform="translate(837 122)"><rect width="218" height="48" rx="24" fill="#F0F4E7" stroke="#86A797" stroke-width="1.8"/><g transform="translate(26 24) scale(0.93)"><circle r="18" fill="#DCEACB"/><path d="M-10 5C-11-6-2-12 11-12 12 3 6 11-3 10Z" fill="#4A9371"/><path d="M-9 12 5-5" fill="none" stroke="#30684E" stroke-width="2.4" stroke-linecap="round"/></g><text x="53" y="31" style="font-size:21px;font-weight:650;fill:#244A40">小禾 · 切换用户</text></g>
   <g transform="translate(65 191)">
     <rect width="480" height="294" rx="23" fill="#eaf1d7" stroke="#8db790" stroke-width="2"/>
     <path d="M72 47q26-19 48-8 23-24 47 0 26-7 39 11H72Z" fill="#faf9ee"/>
