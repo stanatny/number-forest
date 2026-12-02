@@ -18,7 +18,7 @@
 
 一至六年级共用的小学园现显示「建设中」。阶段路线与后续课程见[产品规划](docs/MULTI_SUBJECT_PLAN.md)、[课程样例与扩课规则](docs/MULTI_SUBJECT_CURRICULUM.md)和[技术方案](docs/MULTI_SUBJECT_ARCHITECTURE.md)。两门语言接下来先做哪些主题、例题怎么玩、怎样观察孩子的进步，见[幼小衔接语文和英语课程路线](docs/PRESCHOOL_LANGUAGE_ROADMAP.md)。
 
-[幼小衔接园三科教学大纲（家庭审阅稿）](docs/PRESCHOOL_THREE_SUBJECT_SYLLABUS.md)列出现有课程、拟补的基础课、原有数学兴趣挑战，以及建议的分批制作顺序。
+[幼小衔接园三科教学大纲（进阶版，待家庭确认）](docs/PRESCHOOL_THREE_SUBJECT_SYLLABUS.md)列出三科各 24 课的能力进阶、每课 15–20 分钟的可跳过教学与练习、三道样题及现有 16 课的改编安排。
 
 ## 全园徽章册
 
