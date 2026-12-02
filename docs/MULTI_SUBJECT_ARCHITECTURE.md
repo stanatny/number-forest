@@ -36,7 +36,8 @@ Park: id, title, kind, stageIds, availability, mapArtId, areaIds, order
       # kind: park / community；同一实体协议，不另建 Community 课程树
 ParkArea: id, parkId, subjectId?, worldId, availability,
           lessonSelection, mapPosition, optionalDescription
-World: id, title, palette, sceneryArtIds, mascotIds, soundPackId
+World: id, title, palette, sceneryArtIds, companionIds, defaultCompanionId, soundPackId
+Companion: id, displayName, role, artSetId, voiceSetId
 Subject: id, title, order
 Stage: id, title, order
 Domain: id, subjectId, title, order
@@ -49,6 +50,7 @@ Lesson: id, subjectId, unitId, stageIds, skillIds, title, keywords,
 
 - `Park` 表示进入哪个学习空间，`kind` 仅区分“乐园/社区”的表现形式；`Stage` 是独立的学习阶段标签。一个园可以覆盖相邻阶段，一个阶段未来也可以有多个主题空间，不能用 parkId 代替年级、能力或课程身份。
 - `ParkArea` 表示某个园中的实际区域及入口，`World` 只负责森林、冰川、沙漠、海洋等场景、角色与声音。主题可跨园复用，也可替换；区域的开放状态不能放到全局 World 上，否则复用同一主题时会误开另一个园的入口。
+- 开放区域所用的 `World` 至少注册一名男孩和一名女孩作为可选儿童伙伴，`defaultCompanionId` 指向其中一位。注册表校验角色 ID 唯一、默认值有效、该角色有对应的美术及声线资源。建设中区域只需地图预告素材。松鼠父母继续作为数感森林的家庭介绍插画。
 - `Subject` 负责学什么，`Lesson` 负责具体目标、内容版本和实际活动，现有 `categoryId` 保留为数学内部的知识领域。`ParkArea.lessonSelection` 只引用或筛选已注册课程，不能存放第二份课程定义。
 - `Park.availability` 与 `ParkArea.availability` 均为 `open / construction / hidden`，课程的 `availability` 独立为 `draft / published / retired`。开放园至少有一个开放区域；开放区域必须有关联学科、已就绪主题资源及至少一门 `published` 且适配器/媒体完整的课程。建设中园和区域不产生练习路由或学习结果，不能以先修要求或学生能力替代建设状态。
 - 首版只开放学前/幼小衔接乐园。小学低段、中段、高段等其他乐园/社区可显示入口预告并标“建设中”；进入首版园后，数学、语文、英语三个区域须在各自课程实际就绪后才能开放，其他园内区域可预留为建设中。首轮完整发布以三科都具备可用课程为门槛，不能为凑三科提前开放空区。
@@ -97,7 +99,7 @@ Adapter: generate(context), validateResponse(task, response),
 ```text
 schemaVersion
 activeLearnerId
-learners[id]: { label, icon, preferences, lastParkId,
+learners[id]: { label, icon, preferences, lastParkId, companionByWorld[worldId],
   subjects[subjectId]: { recommendedStage, optionalGrade, lastLessonId } }
 progress[learnerId][lessonId]: { aggregate, byContentVersion }
 sessions[learnerId][lessonId]: {
@@ -111,6 +113,8 @@ migrations: { legacyMathImported, sourceFingerprint, legacyOwnerId }
 迁移先读取并验证旧原文、构造新对象、写入和读回成功，再登记完成。旧键和旧数据不先删除；写入失败时保留原档并显示实际保存状态。未知课程数据也保留，不能因当前课程暂不可见而清洗掉。
 
 旧数据先进入“原有记录待归属”，家长认领给一个学习者；不猜归属、不复制双份。不允许反复启动或重复导入累计同一批成绩。旧五题/十题练习时间与首答时间的区别、历史未评分、首错和订正统计继续保留。
+
+开课时按当前学习者和主题读取伙伴 ID。没有选择或原选项已下架时，沿用该主题的默认伙伴即可开课。换伙伴只写 `companionByWorld[worldId]` 并切换形象和角色语音，取消旧角色正在播放的台词。练习沿用当前题、已选答案、提示状态、首答计时与续练位置。题干和标准发音继续使用课程原有的教学录音。
 
 每个学习者、每门课程保留一个可恢复会话。progress 和 sessions 的键始终是 learnerId + lessonId，不加入 parkId；从另一个园进入同课仍显示同一成绩和未完成会话。可选的呈现园信息仅帮助返回地图，不参与计分、题目生成、随机种子或课程身份。恢复时若原呈现园已经不可用，可选择同课的另一个合法开放入口；没有可用入口时保留会话并说明，不能清空历史。
 
@@ -153,6 +157,7 @@ tag 是源码回退点，不含个人学习数据。切回旧版只显示它理�
 - 原数学十章、数量/算式/平均分操作、首答冻结、错误末题显式结束、Y 轴正反徽章及既有语速保留。
 - 两学习者交替进入同课与不同科、同选一个角色、刷新/返回/重复导入后互不串记录；未知课程和损坏备份有明确处理。
 - 每个学习者的 lastPark 独立；换园不更改各科推荐阶段，建设中园/区域不能进入练习；园内与全站搜索范围明确。用测试配置让同课被两个开放园引用，验证搜索合并、成绩/会话不复制，且不会因此向正式用户开放未完成的小学园。
+- 分别选主题的两位儿童伙伴走通同一节课，再在首次检查前和检查后各试一次换伙伴。核对当前题、作答、计时与恢复状态连续，旧角色台词可立即停止，新主题与另一名孩子的偏好各自保存。
 - A/a 大小写判定、汉字字形/声音/含义、介绍卡不计分、十题完整流程、解释目标正确，缺媒体时能取消返回。
 - 乐园、场景、角色和阶段改名不修改学习记录；建设中园/区域的文字清晰、行为明确，搜索没有假课程，原呈现园不可用时也不丢失可恢复会话。
 - 桌面/键盘、iPad 尺寸/触控、缩放、减少动态、慢网、断网、`file://` 和正式项目子路径。物理 iPad 未测则单独标记。
