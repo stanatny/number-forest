@@ -1,0 +1,374 @@
+{
+  "subject": "english",
+  "engine": {
+    "model": "Kokoro-82M v1.0 ONNX",
+    "modelSha256": "7d5df8ecf7d4b1878015a32686053fd0eebe2bc377234608764cc0ef3636a6c5",
+    "voicesSha256": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d",
+    "versions": {
+      "kokoro-onnx": "0.5.0",
+      "onnxruntime": "1.32.0",
+      "espeakng-loader": "0.2.4",
+      "phonemizer-fork": "3.3.2"
+    },
+    "speed": 0.91,
+    "provider": "CPUExecutionProvider"
+  },
+  "postprocessing": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+  "ffmpeg": "ffmpeg version 7.0 Copyright (c) 2000-2024 the FFmpeg developers",
+  "cast": {
+    "fanfan": {
+      "name": "Finn",
+      "subject": "english",
+      "locale": "en-GB",
+      "voice": "bm_george",
+      "greeting": "Hello! I'm Finn. Help me deliver the letters!",
+      "pitchRatio": 1.14
+    },
+    "paopao": {
+      "name": "Piper",
+      "subject": "english",
+      "locale": "en-US",
+      "voice": "af_bella",
+      "greeting": "Hello! I'm Piper. Shall we listen to the sea?",
+      "pitchRatio": 1.07
+    }
+  },
+  "clips": {
+    "fanfan-greeting": {
+      "text": "Hello! I'm Finn. Help me deliver the letters!",
+      "phonemes": "həlˈəʊ! aɪm fˈɪn. hˈɛlp mˌiː dɪlˈɪvə ðə lˈɛtəz!",
+      "sha256": "d06a609b53bb21f622c5d57d73f0cf5dbf05266ce4760d1c41f39a95db4f93a5",
+      "seconds": 3.3
+    },
+    "fanfan-hint-sign": {
+      "text": "Look at the lines and curves. Which letter has the same shape?",
+      "phonemes": "lˈʊk at ðə lˈaɪnz and kˈɜːvz. wˌɪtʃ lˈɛtə hɐz ðə sˈeɪm ʃˈeɪp?",
+      "sha256": "accbffe33803480f3d17b1bd67e45f25f8aca29c2b764ee97c1fbb4f2191f632",
+      "seconds": 4.317
+    },
+    "fanfan-hint-pair": {
+      "text": "Say the letter name. Its big and little shapes share that name.",
+      "phonemes": "sˈeɪ ðə lˈɛtə nˈeɪm. ɪts bˈɪɡ and lˈɪtəl ʃˈeɪps ʃˈeə ðat nˈeɪm.",
+      "sha256": "ff782c1249686de5109ce0b19d063fe10b49b6176927033755166848e40288c1",
+      "seconds": 4.018
+    },
+    "fanfan-hint-cargo": {
+      "text": "Listen to the word again. Picture it in your head.",
+      "phonemes": "lˈɪsən tə ðə wˈɜːd ɐɡˈɛn. pˈɪktʃəɹ ɪt ɪn jɔː hˈɛd.",
+      "sha256": "16b7034ad6d799c997a1316dfd5a06183ad6349accddf777207db87f3a33264b",
+      "seconds": 3.506
+    },
+    "fanfan-correct": {
+      "text": "You found it! Nice work!",
+      "phonemes": "juː fˈaʊnd ɪt! nˈaɪs wˈɜːk!",
+      "sha256": "fb184b34dda8096d3733f5e8943163d262c00f0a4db4adfeafb0f2604ada573f",
+      "seconds": 2.04
+    },
+    "fanfan-retry": {
+      "text": "Let's look at this one together.",
+      "phonemes": "lˈɛts lˈʊk at ðˈɪswˌɒn təɡˈɛðə.",
+      "sha256": "6865d670a8e004c17f6e3194b7a3caf0ab7059e9c036f2efd85e44eea0ca99aa",
+      "seconds": 1.99
+    },
+    "fanfan-finish": {
+      "text": "We did it! You earned a badge!",
+      "phonemes": "wiː dˈɪd ɪt! juː ˈɜːnd ɐ bˈadʒ!",
+      "sha256": "1de92cf1e0dae17ba07dd3d3d3aac610274b52294d90ef665139a7e7839a2e69",
+      "seconds": 2.119
+    },
+    "fanfan-listen-upper": {
+      "text": "Listen to the letter name. Find its uppercase letter.",
+      "phonemes": "lˈɪsən tə ðə lˈɛtə nˈeɪm. fˈaɪnd ɪts ˈʌpəkˌeɪs lˈɛtə.",
+      "sha256": "8ab787a7cc40c31d58603fbf4bc9635cfe50eb91ee3e02ce9bd0b72586a81edf",
+      "seconds": 3.722
+    },
+    "fanfan-listen-lower": {
+      "text": "Listen to the letter name. Find its lowercase letter.",
+      "phonemes": "lˈɪsən tə ðə lˈɛtə nˈeɪm. fˈaɪnd ɪts lˈəʊəkˌeɪs lˈɛtə.",
+      "sha256": "ba618ce2a32f47437f11281f93eab33458614f746d6a3f899c2639c9e00a623f",
+      "seconds": 3.62
+    },
+    "fanfan-match-lower": {
+      "text": "Look at this uppercase letter. Find its lowercase partner.",
+      "phonemes": "lˈʊk at ðɪs ˈʌpəkˌeɪs lˈɛtə. fˈaɪnd ɪts lˈəʊəkˌeɪs pˈɑːtnə.",
+      "sha256": "eebfcd6fc6b41f169d9b89cf9fee24912a72756873f30781f3fee634c32c45f0",
+      "seconds": 3.976
+    },
+    "fanfan-match-upper": {
+      "text": "Look at this lowercase letter. Find its uppercase partner.",
+      "phonemes": "lˈʊk at ðɪs lˈəʊəkˌeɪs lˈɛtə. fˈaɪnd ɪts ˈʌpəkˌeɪs pˈɑːtnə.",
+      "sha256": "c735f3fe2c0431836753bccfabe08c44375a889f4834209cf4c0dd9b13c94991",
+      "seconds": 3.934
+    },
+    "fanfan-same-upper": {
+      "text": "Look at the sign. Find the same uppercase letter.",
+      "phonemes": "lˈʊk at ðə sˈaɪn. fˈaɪnd ðə sˈeɪm ˈʌpəkˌeɪs lˈɛtə.",
+      "sha256": "689f4a010b412896f136e72f690fb32c5820a75e76e889fa87a98cd398e847d6",
+      "seconds": 3.489
+    },
+    "fanfan-cargo-hear": {
+      "text": "Listen to the word. Which picture goes with it?",
+      "phonemes": "lˈɪsən tə ðə wˈɜːd. wˌɪtʃ pˈɪktʃə ɡˈəʊz wɪð ɪt?",
+      "sha256": "9608b3906b45fc3187cd169a414a05e8c3c5ac76410b23397fc813cb4c58d746",
+      "seconds": 3.165
+    },
+    "fanfan-cargo-find": {
+      "text": "Listen to the message and choose the picture.",
+      "phonemes": "lˈɪsən tə ðə mˈɛsɪdʒ and tʃˈuːz ðə pˈɪktʃə.",
+      "sha256": "53e3c61e9cbe5f51bee20ce74586b09f5bad773c5050b34f952cb4053d9056f3",
+      "seconds": 3.126
+    },
+    "fanfan-cargo-initial": {
+      "text": "Look and listen. Which letter starts this word?",
+      "phonemes": "lˈʊk and lˈɪsən. wˌɪtʃ lˈɛtə stˈɑːts ðɪs wˈɜːd?",
+      "sha256": "8338f85e84adc394be2e7dda6df361af11d421e42ff83d84338be4ddaca34f17",
+      "seconds": 3.19
+    },
+    "fanfan-twin": {
+      "text": "These two shapes share a letter name.",
+      "phonemes": "ðiːz tˈuː ʃˈeɪps ʃˈeəɹ ɐ lˈɛtə nˈeɪm.",
+      "sha256": "76d74b2418c9512f0e68b1560f2e151036ce46548a9a9c2f9aa5634af647bc11",
+      "seconds": 2.637
+    },
+    "fanfan-a": {
+      "text": "The letter A.",
+      "phonemes": "ðə lˈɛtə ˈeɪ.",
+      "sha256": "63f042ad010326908135ef516bdd55a96c83956eb617bee1b2b7dcf5967f23df",
+      "seconds": 1.396
+    },
+    "fanfan-b": {
+      "text": "The letter B.",
+      "phonemes": "ðə lˈɛtə bˈiː.",
+      "sha256": "a94f853f0db57908dd41b25134104e6c405bd16e8e16934582c25e7dd48dde42",
+      "seconds": 1.242
+    },
+    "fanfan-c": {
+      "text": "The letter C.",
+      "phonemes": "ðə lˈɛtə sˈiː.",
+      "sha256": "8b7adcbdf36114591717b079248fbccdd448390ffe7a6ca7509b1a3485952c86",
+      "seconds": 1.335
+    },
+    "fanfan-d": {
+      "text": "The letter D.",
+      "phonemes": "ðə lˈɛtə dˈiː.",
+      "sha256": "0f4eeae4081ed192381c9ee8cf4ac2b26492d077e99944e6dea3d547c1eadf4c",
+      "seconds": 1.336
+    },
+    "fanfan-cargo-apple": {
+      "text": "The word is apple.",
+      "phonemes": "ðə wˈɜːd ɪz ˈapəl.",
+      "sha256": "4eaf16489c125b21e6b46fbb7fe26a1de0113e03b18db263776c412563157af0",
+      "seconds": 1.802
+    },
+    "fanfan-cargo-boat": {
+      "text": "The word is boat.",
+      "phonemes": "ðə wˈɜːd ɪz bˈəʊt.",
+      "sha256": "c2068f6721e738ae3ec24e56e1c1961d5fc60bed6525d16ee11b2e4346bc9635",
+      "seconds": 1.758
+    },
+    "fanfan-cargo-cat": {
+      "text": "The word is cat.",
+      "phonemes": "ðə wˈɜːd ɪz kˈat.",
+      "sha256": "4ad2d8b26a2032cea5420b3ae3bbdfc5052220db6cab6a4f5f6724f6fc78e982",
+      "seconds": 1.646
+    },
+    "fanfan-cargo-dog": {
+      "text": "The word is dog.",
+      "phonemes": "ðə wˈɜːd ɪz dˈɒɡ.",
+      "sha256": "40448845546cb403f40dcfed372f721fe1cdd3a9d4b0154c4261e94c7951df80",
+      "seconds": 1.82
+    },
+    "fanfan-find-apple": {
+      "text": "Can you find the apple?",
+      "phonemes": "kan juː fˈaɪnd ðɪ ˈapəl?",
+      "sha256": "0dc4d35df2690f4ce1c7f034a3cfcda674bc6521fdc78816e8f31db501d01210",
+      "seconds": 1.712
+    },
+    "fanfan-find-boat": {
+      "text": "Find the boat.",
+      "phonemes": "fˈaɪnd ðə bˈəʊt.",
+      "sha256": "9e0aa7edb98c7ba428436e931cbeeb0823fd5347c913feb3e09acf9e6bad4dd1",
+      "seconds": 1.226
+    },
+    "fanfan-find-cat": {
+      "text": "Can you find the cat?",
+      "phonemes": "kan juː fˈaɪnd ðə kˈat?",
+      "sha256": "aad6469474f63718d6742ac642e312b8499334b3533e6dbc1a14cc3bb4886702",
+      "seconds": 1.699
+    },
+    "fanfan-find-dog": {
+      "text": "Find the dog.",
+      "phonemes": "fˈaɪnd ðə dˈɒɡ.",
+      "sha256": "7004d7eefd4923ee9c6dd2f142e9900a8ae9900bbb69a011964ad9b1e4b75ff8",
+      "seconds": 1.245
+    },
+    "paopao-greeting": {
+      "text": "Hello! I'm Piper. Shall we listen to the sea?",
+      "phonemes": "həlˈoʊ! aɪm pˈaɪpɚ. ʃˌæl wiː lˈɪsən tə ðə sˈiː?",
+      "sha256": "adb6cd77f5549edd84b2efdd9ba2bd9e69c36637511b023298c41945561e1c46",
+      "seconds": 2.834
+    },
+    "paopao-hint-sign": {
+      "text": "Look at the lines and curves. Which letter has the same shape?",
+      "phonemes": "lˈʊk æt ðə lˈaɪnz ænd kˈɜːvz. wˌɪtʃ lˈɛɾɚ hɐz ðə sˈeɪm ʃˈeɪp?",
+      "sha256": "9a62367b8e7a6b88d97240c6472f5ebc74616eb82d28a693fc21108c173b571c",
+      "seconds": 3.592
+    },
+    "paopao-hint-pair": {
+      "text": "Say the letter name. Its big and little shapes share that name.",
+      "phonemes": "sˈeɪ ðə lˈɛɾɚ nˈeɪm. ɪts bˈɪɡ ænd lˈɪɾəl ʃˈeɪps ʃˈɛɹ ðæt nˈeɪm.",
+      "sha256": "15eedcb86620ca1544a08eb71f6861d924b8ac4e673ce1137849929b6f525245",
+      "seconds": 3.607
+    },
+    "paopao-hint-cargo": {
+      "text": "Listen to the word again. Picture it in your head.",
+      "phonemes": "lˈɪsən tə ðə wˈɜːd ɐɡˈɛn. pˈɪktʃɚɹ ɪɾ ɪn jʊɹ hˈɛd.",
+      "sha256": "c9df8af04735d848a0a9e0123dd93a98ace0550484c837def4e08b2b1196f06c",
+      "seconds": 2.614
+    },
+    "paopao-correct": {
+      "text": "You found it! Nice work!",
+      "phonemes": "juː fˈaʊnd ɪt! nˈaɪs wˈɜːk!",
+      "sha256": "15c56a25c7539f2af1b332f6668ea8afcbad3f806c0682e2a9a4021f171fa71f",
+      "seconds": 1.538
+    },
+    "paopao-retry": {
+      "text": "Let's look at this one together.",
+      "phonemes": "lˈɛts lˈʊk æt ðˈɪswˌʌn təɡˈɛðɚ.",
+      "sha256": "e29a4ebad277042631558016fa8600458ce19f29cd686de4e557c6b461ae0462",
+      "seconds": 1.547
+    },
+    "paopao-finish": {
+      "text": "We did it! You earned a badge!",
+      "phonemes": "wiː dˈɪd ɪt! juː ˈɜːnd ɐ bˈædʒ!",
+      "sha256": "fa8ac983af4b543b39b2267dbf96361dcdd01a0ecc9816ef93f438aeccbc2deb",
+      "seconds": 1.738
+    },
+    "paopao-listen-upper": {
+      "text": "Listen to the letter name. Find its uppercase letter.",
+      "phonemes": "lˈɪsən tə ðə lˈɛɾɚ nˈeɪm. fˈaɪnd ɪts ˈʌpɚkˌeɪs lˈɛɾɚ.",
+      "sha256": "b5a098592972c59087238c1df6784b9ff0d8701e3c8958208a6ee3a8e8ee5535",
+      "seconds": 3.076
+    },
+    "paopao-listen-lower": {
+      "text": "Listen to the letter name. Find its lowercase letter.",
+      "phonemes": "lˈɪsən tə ðə lˈɛɾɚ nˈeɪm. fˈaɪnd ɪts lˈoʊɚkˌeɪs lˈɛɾɚ.",
+      "sha256": "0e304a8601c7885d1e0d111e52069deb92f02bb91c31e550a794a7357d54d177",
+      "seconds": 3.099
+    },
+    "paopao-match-lower": {
+      "text": "Look at this uppercase letter. Find its lowercase partner.",
+      "phonemes": "lˈʊk æt ðɪs ˈʌpɚkˌeɪs lˈɛɾɚ. fˈaɪnd ɪts lˈoʊɚkˌeɪs pˈɑːɹtnɚ.",
+      "sha256": "9154e6ee69840eb86a063a4afa3c4f4a72836563a555b1916455146bd35d4942",
+      "seconds": 3.462
+    },
+    "paopao-match-upper": {
+      "text": "Look at this lowercase letter. Find its uppercase partner.",
+      "phonemes": "lˈʊk æt ðɪs lˈoʊɚkˌeɪs lˈɛɾɚ. fˈaɪnd ɪts ˈʌpɚkˌeɪs pˈɑːɹtnɚ.",
+      "sha256": "2e9984fcd32a03dc5df0ad2b5a78d55136f3a2609537c5981b0d724e57ed0a62",
+      "seconds": 3.487
+    },
+    "paopao-same-upper": {
+      "text": "Look at the sign. Find the same uppercase letter.",
+      "phonemes": "lˈʊk æt ðə sˈaɪn. fˈaɪnd ðə sˈeɪm ˈʌpɚkˌeɪs lˈɛɾɚ.",
+      "sha256": "beb02b0c4755d02b9daaac7d551753aa691bd531d70388fef15d7a5509a328e4",
+      "seconds": 2.909
+    },
+    "paopao-cargo-hear": {
+      "text": "Listen to the word. Which picture goes with it?",
+      "phonemes": "lˈɪsən tə ðə wˈɜːd. wˌɪtʃ pˈɪktʃɚ ɡˈoʊz wɪð ɪt?",
+      "sha256": "1fb816ce2b609190b261bf6ff8ee746c50f3d5818350c1ec808edf949b6bf49a",
+      "seconds": 2.714
+    },
+    "paopao-cargo-find": {
+      "text": "Listen to the message and choose the picture.",
+      "phonemes": "lˈɪsən tə ðə mˈɛsɪdʒ ænd tʃˈuːz ðə pˈɪktʃɚ.",
+      "sha256": "5a8a484c4dc1b2217426731164f031fda7991eb0d2acede829967fe5c4081625",
+      "seconds": 2.547
+    },
+    "paopao-cargo-initial": {
+      "text": "Look and listen. Which letter starts this word?",
+      "phonemes": "lˈʊk ænd lˈɪsən. wˌɪtʃ lˈɛɾɚ stˈɑːɹts ðɪs wˈɜːd?",
+      "sha256": "05e6df71c7fb4141de16fc9514fda86617badb793543a0f04a8b0ad2f3178504",
+      "seconds": 2.738
+    },
+    "paopao-twin": {
+      "text": "These two shapes share a letter name.",
+      "phonemes": "ðiːz tˈuː ʃˈeɪps ʃˈɛɹ ɐ lˈɛɾɚ nˈeɪm.",
+      "sha256": "d5453ab224528d0517f14e8fa7fbb31bf6d503c14f5bd0386cb6da211b3dfac1",
+      "seconds": 1.815
+    },
+    "paopao-a": {
+      "text": "The letter A.",
+      "phonemes": "ðə lˈɛɾɚ ˈeɪ.",
+      "sha256": "9a0d6eb5e49c2fce68a18e73a8f61735c4079d34abf77c5e3debe8b8a84faddf",
+      "seconds": 0.862
+    },
+    "paopao-b": {
+      "text": "The letter B.",
+      "phonemes": "ðə lˈɛɾɚ bˈiː.",
+      "sha256": "2bd92e5c73b8292a5a36178c444adf8f2569eb148afc312de428228058eef28a",
+      "seconds": 0.918
+    },
+    "paopao-c": {
+      "text": "The letter C.",
+      "phonemes": "ðə lˈɛɾɚ sˈiː.",
+      "sha256": "e31deea7486c861b81d3d07f03e785a3263687c8f8b6d2dae43b311292fc2f9a",
+      "seconds": 0.906
+    },
+    "paopao-d": {
+      "text": "The letter D.",
+      "phonemes": "ðə lˈɛɾɚ dˈiː.",
+      "sha256": "37e8910e59fb81d61c267235e1e0c712122f2bde7bb63637cf2a8bd691bab254",
+      "seconds": 0.857
+    },
+    "paopao-cargo-apple": {
+      "text": "The word is apple.",
+      "phonemes": "ðə wˈɜːd ɪz ˈæpəl.",
+      "sha256": "c81a8e740f7a82358f5f300808d64201ad89181b2d61d2a92ebe448db6d11200",
+      "seconds": 1.098
+    },
+    "paopao-cargo-boat": {
+      "text": "The word is boat.",
+      "phonemes": "ðə wˈɜːd ɪz bˈoʊt.",
+      "sha256": "a6f3cc586da18288396f41fb430f6e5b9acf129598832dbf98ecd5b7f8caf2e6",
+      "seconds": 1.109
+    },
+    "paopao-cargo-cat": {
+      "text": "The word is cat.",
+      "phonemes": "ðə wˈɜːd ɪz kˈæt.",
+      "sha256": "49de92148dcf37b09a5e8c79d78a8e0ce16e874341307b3db3d7e24afdb1207a",
+      "seconds": 1.038
+    },
+    "paopao-cargo-dog": {
+      "text": "The word is dog.",
+      "phonemes": "ðə wˈɜːd ɪz dˈɑːɡ.",
+      "sha256": "7cd61e8de120b3d6cf5304b92e05ec0ff4acb0bfefaf563d5f51d6a6c3e8ec67",
+      "seconds": 1.071
+    },
+    "paopao-find-apple": {
+      "text": "Can you find the apple?",
+      "phonemes": "kæn juː fˈaɪnd ðɪ ˈæpəl?",
+      "sha256": "3c3b7caf487b386c0e9c6a960872caf15e4dd8e3be0c533adc91cbbec92a5662",
+      "seconds": 1.262
+    },
+    "paopao-find-boat": {
+      "text": "Find the boat.",
+      "phonemes": "fˈaɪnd ðə bˈoʊt.",
+      "sha256": "ec01a70919239581f1b0199abfd18b30a5458c863bfbce2e9b7aa70f97be6b2e",
+      "seconds": 0.958
+    },
+    "paopao-find-cat": {
+      "text": "Can you find the cat?",
+      "phonemes": "kæn juː fˈaɪnd ðə kˈæt?",
+      "sha256": "5f069b12722f13b3dda166b43e5476677dd2a4f9abade12e498bc361b34c457d",
+      "seconds": 1.144
+    },
+    "paopao-find-dog": {
+      "text": "Find the dog.",
+      "phonemes": "fˈaɪnd ðə dˈɑːɡ.",
+      "sha256": "8491c8d9bfed5fe0435004fd7afa88f16bd95ff673ad074aecbc5abcbac0d11d",
+      "seconds": 1.004
+    }
+  }
+}

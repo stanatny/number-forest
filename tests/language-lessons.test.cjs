@@ -2,7 +2,18 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { lessons, tasksFor, questionClips, newRound, check, totals } = require('../src/language-lessons.js');
+const { lessons, tasksFor, questionClips, lessonClips, newRound, check, totals } = require('../src/language-lessons.js');
+
+test('Letter Bay binds each saved companion ID to its English name, accent and own recordings', () => {
+  const cast = require('../scripts/language-cast.json').companions;
+  for (const [id, name, locale] of [['fanfan','Finn','en-GB'], ['paopao','Piper','en-US']]) {
+    const pal = lessons.english.companions.find(row => row.id === id);
+    assert.equal(pal.name, name);
+    assert.equal(pal.locale, locale);
+    assert.deepEqual([cast[id].name, cast[id].locale], [name, locale]);
+    assert.deepEqual(lessonClips('english',id,['greeting'],true), [{url:'assets/languages/voice/'+id+'-greeting.mp3',channel:'character'}]);
+  }
+});
 
 for (const [subject, lesson] of Object.entries(lessons)) {
   test(subject + ' introduces exactly four targets and exercises each twice before mixed review', () => {
@@ -17,8 +28,10 @@ for (const [subject, lesson] of Object.entries(lessons)) {
         assert.equal(t.choices.filter(v => v === t.correct).length, 1);
         if (t.kind.endsWith('-lower')) assert.ok(t.choices.every(v => v === v.toLowerCase()));
         if (t.kind.endsWith('-upper')) assert.ok(t.choices.every(v => v === v.toUpperCase()));
-        for (const id of questionClips(t)) {
-          assert.ok(fs.statSync(path.join(__dirname, '../assets/languages/voice', id + '.mp3')).size > 1400);
+        for (const pal of lesson.companions) {
+          for (const clip of lessonClips(subject, pal.id, questionClips(t))) {
+            assert.ok(fs.statSync(path.join(__dirname, '..', clip.url)).size > 1400);
+          }
         }
       }
     }
@@ -55,8 +68,14 @@ test('every language course has ten gradable tasks and bundled audio in its own 
         assert.ok(task.choices.length>=2 && task.choices.length<=4);
         assert.equal(new Set(task.choices).size,task.choices.length);
         assert.equal(task.choices.filter(c=>c===task.correct).length,1);
-        for (const id of [...questionClips(task),...explainClips(course,task.target,task)]) {
-          assert.ok(assets.has('assets/languages/voice/'+id+'.mp3'),course.id+' '+id);
+        const narration = [...questionClips(task), ...explainClips(course,task.target,task)];
+        for (const pal of course.companions) {
+          const replies = ['greeting', 'hint-' + course.mode, 'correct', 'retry', 'finish'];
+          const clips = [...lessonClips(course.subjectId, pal.id, narration), ...lessonClips(course.subjectId, pal.id, replies, true)];
+          for (const clip of clips) {
+            assert.ok(assets.has(clip.url), course.id + ' ' + clip.url);
+            if (course.subjectId === 'english') assert.ok(path.basename(clip.url).startsWith(pal.id + '-'));
+          }
         }
       }
     }

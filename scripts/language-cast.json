@@ -1,0 +1,71 @@
+{
+  "english": {
+    "hint-sign": "Look at the lines and curves. Which letter has the same shape?",
+    "hint-pair": "Say the letter name. Its big and little shapes share that name.",
+    "hint-cargo": "Listen to the word again. Picture it in your head.",
+    "correct": "You found it! Nice work!",
+    "retry": "Let's look at this one together.",
+    "finish": "We did it! You earned a badge!",
+    "listen-upper": "Listen to the letter name. Find its uppercase letter.",
+    "listen-lower": "Listen to the letter name. Find its lowercase letter.",
+    "match-lower": "Look at this uppercase letter. Find its lowercase partner.",
+    "match-upper": "Look at this lowercase letter. Find its uppercase partner.",
+    "same-upper": "Look at the sign. Find the same uppercase letter.",
+    "cargo-hear": "Listen to the word. Which picture goes with it?",
+    "cargo-find": "Listen to the message and choose the picture.",
+    "cargo-initial": "Look and listen. Which letter starts this word?",
+    "twin": "These two shapes share a letter name.",
+    "a": "The letter A.",
+    "b": "The letter B.",
+    "c": "The letter C.",
+    "d": "The letter D.",
+    "cargo-apple": "The word is apple.",
+    "cargo-boat": "The word is boat.",
+    "cargo-cat": "The word is cat.",
+    "cargo-dog": "The word is dog.",
+    "find-apple": "Can you find the apple?",
+    "find-boat": "Find the boat.",
+    "find-cat": "Can you find the cat?",
+    "find-dog": "Find the dog."
+  },
+  "chinese": {
+    "hint-char": "看一看笔画，再想一想图里画的是什么。",
+    "hint-word": "先听一听，再看看哪张图最合适。",
+    "hint-story": "故事里，哪件事先发生？后来呢？",
+    "correct": "找到了！你看得真仔细！",
+    "retry": "我们一起看看这道题吧。",
+    "finish": "你拿到新徽章啦！"
+  },
+  "companions": {
+    "fanfan": {
+      "name": "Finn",
+      "subject": "english",
+      "locale": "en-GB",
+      "voice": "bm_george",
+      "greeting": "Hello! I'm Finn. Help me deliver the letters!",
+      "pitchRatio": 1.14
+    },
+    "paopao": {
+      "name": "Piper",
+      "subject": "english",
+      "locale": "en-US",
+      "voice": "af_bella",
+      "greeting": "Hello! I'm Piper. Shall we listen to the sea?",
+      "pitchRatio": 1.07
+    },
+    "shasha": {
+      "name": "沙沙",
+      "subject": "chinese",
+      "locale": "zh-CN",
+      "instruction": "原创五六岁女孩的卡通角色声线。标准普通话，发音准确，声音清亮圆润，热情好奇，说话轻快，给同龄伙伴留出思考的节奏。",
+      "greeting": "我是沙沙。来跟我一起看看图吧。"
+    },
+    "momo": {
+      "name": "墨墨",
+      "subject": "chinese",
+      "locale": "zh-CN",
+      "instruction": "原创五六岁男孩的卡通角色声线。标准普通话，发音准确，童声温润明亮，说话从容，喜欢分享故事，像和同龄伙伴轻声聊天。",
+      "greeting": "我是墨墨。来跟我一起读字吧。"
+    }
+  }
+}

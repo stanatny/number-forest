@@ -3,7 +3,7 @@
 
 importScripts('assets/image-cache.js');
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.4';
+const VERSION = '0.14.0-preview.5';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -224,7 +224,7 @@ async function warmSubject(subject) {
     while (paths.length) {
       const url = new URL(paths.shift(), SCOPE).href;
       if (await cache.match(url)) continue;
-      const response = await fetch(url);
+      const response = await fetch(url, {cache:'reload'});
       if (audioResponse(response)) await cache.put(url, response);
     }
   }
@@ -332,7 +332,7 @@ async function voice(request, key) {
     headers.delete('Range');
     headers.delete('If-Range');
     try {
-      response = await fetch(new Request(request, { headers }));
+      response = await fetch(new Request(request, { headers, cache:'reload' }));
       if (audioResponse(response)) await remember(cache, key, response);
     } catch (_) {
       return new Response('This voice has not been downloaded yet.', { status: 503 });

@@ -13,6 +13,13 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 - Remember the companion per learner and world. Open courses immediately with the saved or default companion. Either companion supports all activities. Switching retains the task, draft, first outcome, timing and resume point. Companions can suggest a method before checking, while the child supplies the answer.
 - Preserve the existing runtime rules below until their owning implementation is deliberately migrated and verified. Mathematical formulas, quantity invariants, squirrel identities and math chapter registration apply to the mathematics area; new subjects require their own learning objects, characters and adapters rather than forced formulas or integer-encoded letters. Shared requirements for first answers, accessible controls, local records, narration, finite motion and static hosting continue across subjects.
 
+## 角色、课程语言与配音
+
+- 所有主题沿用数感森林的绘本伙伴交互。每个开放主题至少有一位男孩和一位女孩。进入主题、认识图卡、每一道练习和领取徽章时，孩子都能看到并点听自己选的角色。角色用姿势和短句回应求助、答错、答对与完成。减少动态效果时也要能从静态姿势读懂反馈。
+- 全站中文配音使用标准普通话，禁止使用中国方言。覆盖角色、教学旁白、提示和反馈。录制前检查音色本身的语言与口音，录制后核对实际音频。
+- 英语主题使用英文角色名。孩子看到的课程、题干、选项、提示、解释和结果，以及听到的问候、读题和角色对白，全部使用英语。海鹦男孩 **Finn**（存档 ID `fanfan`）使用英式英语 `en-GB`，海獭女孩 **Piper**（`paopao`）使用美式英语 `en-US`。切换伙伴后，同一道题、重听和后续回应都使用新伙伴的声音。录音失败时保留重听入口，禁止回退到中文、方言或另一角色的声线。
+- 增加题型或台词时，同时补齐两位英语伙伴的本地录音和离线清单，用同一道题验收两种声线。每位伙伴至少核对一段自我介绍及一条教学指令。保留孩子当前答案、首次结果与进度。
+
 ## Current mathematics runtime rules
 
 - Read README.md before changing behavior. Keep source independent of build tools and external CDNs. index.html must run via file:// as well as a static HTTP server.

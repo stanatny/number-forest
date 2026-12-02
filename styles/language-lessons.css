@@ -118,14 +118,11 @@
 }
 .ll .ll-portrait:focus-visible { outline-offset:-4px; }
 .ll .ll-portrait-art {
-  display:block; position:absolute; z-index:-1; top:50%; left:var(--pal-left,auto); right:var(--pal-right,auto);
-  width:var(--pal-zoom); height:auto; max-width:none; transform:translateY(var(--pal-y)); pointer-events:none;
+  display:block; position:absolute; inset:5% 4% 18%; width:92%; height:77%;
+  object-fit:contain; transform-origin:center bottom; pointer-events:none;
 }
-.ll-shasha { --pal-zoom:203%; --pal-left:-13%; --pal-y:-40%; }
-.ll-momo { --pal-zoom:221%; --pal-right:0; --pal-y:-60%; }
-.ll-paopao { --pal-zoom:238%; --pal-left:0; --pal-y:-48%; }
-.ll-fanfan { --pal-zoom:174%; --pal-right:0; --pal-y:-54%; }
-.ll .ll-portrait::after { content:""; position:absolute; z-index:-1; inset:50% 0 0; background:linear-gradient(transparent,#342a2366); }
+.ll .ll-portrait { background:radial-gradient(ellipse at 50% 76%, #b5d7c9, transparent 58%), #e9f2e6; }
+.ll-chinese .ll-portrait { background:radial-gradient(ellipse at 50% 76%, #ead099, transparent 58%), #fcf2d7; }
 .ll .ll-hear {
   display:inline-flex; align-items:center; justify-content:center; gap:6px; position:absolute; bottom:10px; left:50%;
   transform:translateX(-50%); border-radius:25px; padding:6px 11px; white-space:nowrap; color:#fff;
@@ -207,3 +204,92 @@
 .ll .ll-ticket-sign { background: #cae4db var(--park-sign-image, url('../assets/languages/harbor-sign.webp')) center 49%/cover; }
 .ll .ll-ticket-pair { background: #e4d5b6 var(--park-pair-image, url('../assets/languages/harbor-pair.webp')) center 45%/cover; }
 .ll .ll-ticket-sign span,.ll .ll-ticket-pair span { padding:1px 7px; border-radius:8px; background:#fff8e4e8; color:#284a45; }
+
+/* The companion is part of the play scene and keeps the same silhouette on every screen. */
+.ll-english { --ll-landscape:var(--park-bay-scene, url('../assets/languages/bay-scene.webp')); }
+.ll-chinese { --ll-landscape:var(--park-oasis-scene, url('../assets/languages/oasis-scene.webp')); }
+.ll .ll-region { background:var(--ll-paper); padding:0; overflow:hidden; }
+.ll .ll-region-heading {
+  position:relative; isolation:isolate; display:grid; grid-template-columns:45% 55%; align-items:center;
+  min-height:clamp(235px,26vw,318px); gap:0; margin:0; background:#fff8e4; border-bottom:1px solid var(--ll-line);
+}
+.ll .ll-region-heading > :first-child { padding:clamp(18px,3vw,38px); z-index:1; }
+.ll .ll-region-heading h1 { font-size:clamp(36px,4.7vw,66px); letter-spacing:-.035em; line-height:1.1; }
+.ll .ll-region-heading p { margin-block:.55rem 0; max-width:30ch; }
+.ll .ll-region-heading a {
+  display:inline-flex; align-items:center; gap:.5rem; min-height:46px; margin-top:1rem; padding:.4rem 1.05rem;
+  background:var(--ll-accent); color:white; text-decoration:none; font-weight:750; border-radius:15px;
+  box-shadow:0 3px 0 #172d2b45;
+}
+.ll .ll-welcome-scene { align-self:stretch; position:relative; display:grid; align-items:end; justify-items:center; padding:12px; }
+.ll .ll-scenery { display:block; position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:55% 56%; }
+.ll .ll-welcome-scene::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg,#fff8e4 0%,transparent 26%);
+}
+.ll .ll-region > h2 { margin:16px clamp(14px,2.5vw,29px) 8px; font-size:clamp(18px,2vw,24px); }
+.ll .ll-region > .ll-roster { padding:0 clamp(14px,2.5vw,29px) clamp(17px,2.5vw,27px); }
+.ll .ll-character { background:#fffdf5; border:1.5px solid var(--ll-line); grid-template-columns:minmax(100px,36%) 1fr; }
+.ll .ll-portrait { min-height:clamp(158px,15vw,192px); }
+.ll .ll-character h3 { font-size:clamp(23px,2.4vw,30px); }
+.ll .ll-character[data-chosen=true] { outline:2px solid var(--ll-accent); outline-offset:-2px; }
+.ll .ll-character-info { gap:.16rem; }
+.ll .ll-hear { bottom:8px; }
+.ll .ll-companion {
+  position:relative; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  min-width:0; border-radius:20px; overflow:hidden; padding:9px; gap:5px;
+  background:#f7ebc8 var(--ll-landscape) 51% 62%/cover no-repeat;
+}
+.ll .ll-btn.ll-actor {
+  position:relative; flex:none; width:min(100%,166px); height:clamp(106px,14.2vw,156px);
+  min-height:44px; padding:0 0 16px; border:0; background:transparent;
+  display:grid; place-items:center; border-radius:18px;
+}
+.ll .ll-companion-art { display:block; width:100%; height:100%; object-fit:contain; transform-origin:50% 88%; }
+.ll .ll-companion-name {
+  position:absolute; left:50%; bottom:0; transform:translateX(-50%); z-index:1;
+  white-space:nowrap; border-radius:20px; padding:3px 10px; color:#fff; background:#28443b;
+  font-size:14px; font-weight:750; line-height:1.25; box-shadow:0 2px 0 #1c342842;
+}
+.ll .ll-companion-name::before { content:"♫"; padding-right:4px; color:#ffdc89; }
+.ll .ll-bubble {
+  position:relative; width:fit-content; max-width:100%; padding:7px 10px; border-radius:13px; border:1px solid #c8be9b;
+  font-weight:650; font-size:clamp(14px,1.4vw,17px); line-height:1.35; color:#354537; background:#fffbee;
+  text-align:center; text-wrap:pretty; box-shadow:0 2px 0 #4a56312b;
+}
+.ll .ll-welcome-scene .ll-companion {
+  align-self:end; z-index:2; width:min(90%,285px); background:none; padding:4px;
+}
+.ll .ll-welcome-scene .ll-actor { width:min(100%,200px); height:clamp(108px,15.5vw,184px); }
+.ll .ll-welcome-scene .ll-bubble { order:-1; }
+.ll .ll-guide-row { display:grid; grid-template-columns:minmax(155px,.8fr) minmax(0,3fr); align-items:stretch; gap:1rem; margin:1.2rem 0; }
+.ll .ll-guide-row .ll-cards { align-content:center; margin:0; }
+.ll .ll-stage { grid-template-columns:minmax(150px,1fr) minmax(105px,.76fr) minmax(230px,1.7fr); gap:clamp(8px,1.5vw,18px); }
+.ll .ll-stage .ll-prompt { min-width:0; }
+.ll .ll-stage .ll-prompt .ll-picture { min-width:0; }
+.ll .ll-palbar { flex:none; }
+.ll .ll-face { object-fit:contain; background:var(--ll-wash); }
+.ll .ll-result > .ll-companion { width:min(100%,330px); }
+.ll .ll-result > .ll-companion .ll-actor { height:112px; }
+.ll .ll-actor:focus-visible,.ll .ll-region-heading a:focus-visible { outline:3px solid #165b88; outline-offset:-3px; }
+@media(prefers-reduced-motion:no-preference) {
+  .ll .ll-actor:hover .ll-companion-art,.ll .ll-portrait:hover .ll-portrait-art { animation:ll-nod .5s ease-in-out; }
+  .ll .ll-companion[data-speaking=true] .ll-companion-art { animation:ll-nod .66s ease-in-out 3; }
+  .ll .ll-companion:is([data-mood=happy],[data-mood=celebrate]) .ll-companion-art { animation:ll-hop .65s ease-out; }
+  @keyframes ll-nod { 35% { transform:rotate(-4deg) translateY(-3%); } 72% { transform:rotate(2deg); } }
+  @keyframes ll-hop { 35% { transform:translateY(-8%) rotate(-4deg); } 73% { transform:translateY(1%) scale(1.035,.97); } }
+}
+@media(max-width:730px) {
+  .ll .ll-stage { grid-template-columns:minmax(112px,.9fr) minmax(100px,.8fr) minmax(155px,1.3fr); }
+  .ll .ll-guide-row { grid-template-columns:minmax(130px,.7fr) 1.5fr; }
+  .ll .ll-companion { padding:6px; border-radius:14px; }
+}
+@media(max-width:520px) {
+  .ll .ll-region-heading { grid-template-columns:42% 58%; min-height:210px; }
+  .ll .ll-region-heading > :first-child { padding:12px; }
+  .ll .ll-region-heading h1 { font-size:31px; }
+  .ll .ll-welcome-scene { padding:5px; }
+  .ll .ll-region .ll-roster { padding-inline:10px; }
+  .ll .ll-stage,.ll .ll-guide-row { grid-template-columns:1fr 1fr; }
+  .ll .ll-stage .ll-options,.ll .ll-guide-row .ll-cards { grid-column:1/-1; }
+}

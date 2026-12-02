@@ -13,11 +13,23 @@
   let resumeTarget = null;
   let previousFocus;
   const persistentPages = new Map();
+  const shellLabels = Array.from(document.querySelectorAll('[data-en]'), node => [node, node.textContent]);
+  const parkTitle = document.title;
+  const homeButton = document.getElementById('home-button');
+  const homeLabel = homeButton.getAttribute('aria-label');
+  const soundButton = document.getElementById('sound-button');
+  const soundTitle = soundButton.title;
+  const english = () => screen === 'english';
 
   function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
   }
   function errorMessage(error) {
+    if (english()) {
+      if (error?.name === 'QuotaExceededError') return 'This device is out of storage. Your activity is still open.';
+      if (error?.name === 'SecurityError') return 'Please allow this browser to save your learning progress.';
+      return 'We couldn’t finish that. Please try again.';
+    }
     return error?.name === 'QuotaExceededError' ? '本机存储空间不足，练习仍在此页。请释放空间后再试。' :
       error?.name === 'SecurityError' ? '浏览器暂未允许本地存储。请允许本站存储后再试。' : error.message || '操作未完成，请重试。';
   }
@@ -40,10 +52,22 @@
   function updateHeader() {
     const profile = learners.current();
     const b = document.getElementById('profile-button');
-    const label = profile ? profile.avatar + ' ' + profile.name + ' · 切换用户' : '创建用户';
+    const en = english();
+    const lang = en ? 'en' : 'zh-CN';
+    if (document.documentElement.lang !== lang) {
+      document.documentElement.lang = lang;
+      document.title = en ? 'Letter Bay · Learning Park' : parkTitle;
+      homeButton.setAttribute('aria-label', en ? 'Back to park overview' : homeLabel);
+      soundButton.title = en ? 'Tap Listen in a lesson to hear it aloud.' : soundTitle;
+      for (const [node, chinese] of shellLabels) node.textContent = en ? node.dataset.en : chinese;
+    }
+    const label = profile ? profile.avatar + ' ' + profile.name + (en ? ' · Switch learner' : ' · 切换用户') :
+      (en ? 'Create learner' : '创建用户');
     if (b.textContent !== label) b.textContent = label;
     document.getElementById('park-map-button').hidden = ['overview','map','chinese','english'].includes(screen);
     document.body.dataset.parkScreen = screen;
+    updateMusicButton();
+    updateReadAloud();
     root.NumberForestAudio.setTheme(subjects[screen] ? screen : 'park');
   }
   function courseList() {
@@ -115,11 +139,11 @@
     if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
     previousFocus = null;
   });
-  const importButton = '<button class="text-button park-import" type="button" data-park-action="import">从备份导入用户</button>';
+  const importButton = (en = false) => '<button class="text-button park-import" type="button" data-park-action="import">' + (en ? 'Import a learner backup' : '从备份导入用户') + '</button>';
   function profiles(create = false) {
     const all = learners.list();
-    const html = create || !all.length ? views.creator(Boolean(all.length)) : views.picker(all,learners.current()?.id,learners.hasLegacy());
-    showDialog(html.replace('</section>', importButton + '</section>'));
+    const html = create || !all.length ? views.creator(Boolean(all.length),english()) : views.picker(all,learners.current()?.id,learners.hasLegacy(),english());
+    showDialog(html.replace('</section>', importButton(english()) + '</section>'));
   }
   function requireProfile() {
     if (learners.current()) return true;
@@ -200,7 +224,7 @@
     }).join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0);
     showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+reviews+
-      '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
+      '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
   }
   function backup() {
     const payload = learners.exportBackup();
@@ -217,7 +241,7 @@
     case 'math': case 'chinese': case 'english': openCourse(id); break;
     case 'profiles': profiles(); break;
     case 'create': profiles(true); break;
-    case 'avatar': if (requireProfile()) showDialog(views.avatarEditor(learners.current())); break;
+    case 'avatar': if (requireProfile()) showDialog(views.avatarEditor(learners.current(),english())); break;
     case 'reset':
       if (requireProfile()) showDialog(views.resetConfirmation(learners.current()));
       break;
@@ -238,8 +262,8 @@
     case 'parent': parent(); break;
     case 'claim':
       if (!learners.current()) return profiles();
-      if (!confirm('将本机旧版数学记录认领给「'+learners.current().name+'」？')) return;
-      if (!learners.claimLegacy()) return notify('当前没有可认领的旧记录。');
+      if (!confirm(english() ? 'Add this device’s earlier maths records to '+learners.current().name+'?' : '将本机旧版数学记录认领给「'+learners.current().name+'」？')) return;
+      if (!learners.claimLegacy()) return notify(english() ? 'There are no earlier records on this device.' : '当前没有可认领的旧记录。');
       closeDialog(); parent(); break;
     case 'export': backup(); break;
     case 'import': document.getElementById('park-import-file').click(); break;
@@ -291,7 +315,7 @@
     e.preventDefault();
     const form = new FormData(e.target);
     const name = String(form.get('nickname') || '').trim();
-    if (!name) return notify('给新用户取一个昵称吧。');
+    if (!name) return notify(english() ? 'Give your learner a nickname.' : '给新用户取一个昵称吧。');
     try { switchTo(() => learners.create(name,form.get('avatar'))); }
     catch(error) { notify(errorMessage(error)); }
   });
@@ -322,10 +346,15 @@
   function updateMusicButton() {
     const enabled = root.NumberForestAudio.isEnabled();
     const b = document.getElementById('music-button');
-    b.textContent='音乐：'+(enabled?'开':'关'); b.setAttribute('aria-pressed',String(enabled));
+    b.textContent = english() ? (enabled ? 'Music on' : 'Music off') : '音乐：'+(enabled?'开':'关'); b.setAttribute('aria-pressed',String(enabled));
+  }
+  function updateReadAloud() {
+    const enabled = math.soundEnabled();
+    soundButton.textContent = english() ? (enabled ? 'Read aloud on' : 'Read aloud off') : '朗读：'+(enabled?'开':'关');
+    soundButton.setAttribute('aria-pressed', String(enabled));
   }
   root.addEventListener('numberforest:music', updateMusicButton);
-  updateMusicButton();
+  root.addEventListener('numberforest:readaloud', updateReadAloud);
   root.ParkShell=Object.freeze({openMap});
   try { overview(); }
   catch(error) {

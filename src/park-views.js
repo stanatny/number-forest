@@ -62,38 +62,47 @@
       '<span class="park-ice">' + icon('lock') + '冰川 · 建设中</span></div></section>';
   }
 
-  function panelHead(title) {
-    return '<div class="park-panel-top"><h2 id="park-dialog-title">' + title + '</h2><button type="button" class="park-close" data-park-action="close" aria-label="关闭">' + icon('close') + '</button></div>';
+  function panelHead(title, en = false) {
+    return '<div class="park-panel-top"><h2 id="park-dialog-title">' + title + '</h2><button type="button" class="park-close" data-park-action="close" aria-label="' + (en ? 'Close' : '关闭') + '">' + icon('close') + '</button></div>';
   }
 
-  function picker(profiles, activeId, hasLegacy) {
+  function picker(profiles, activeId, hasLegacy, en = false) {
     const rows = profiles.map(profile => {
       const current = profile.id === activeId;
       return '<button type="button" class="park-profile-row" data-profile-id="' + esc(profile.id) + '"' + (current ? ' aria-current="true"' : '') + '>' +
         '<span class="park-avatar" aria-hidden="true">' + esc(profile.avatar) + '</span><strong>' + esc(profile.name) + '</strong>' +
-        (current ? '<small>当前用户 ' + icon('check') + '</small>' : icon('arrow')) + '</button>';
+        (current ? '<small>' + (en ? 'Current learner' : '当前用户') + ' ' + icon('check') + '</small>' : icon('arrow')) + '</button>';
     }).join('');
-    const legacy = hasLegacy && activeId ? '<button type="button" class="park-legacy" data-park-action="claim">' + icon('save') + '认领旧数学记录</button>' : '';
-    return '<section class="park-panel">' + panelHead('今天谁来玩？') + '<div class="park-profile-list">' + rows +
-      '</div><button type="button" class="park-add-profile" data-park-action="create">' + icon('plus') + '添加用户</button>' + (activeId ? '<button type="button" class="park-legacy" data-park-action="avatar">更换我的头像</button>' : '') + legacy + '</section>';
+    const legacy = hasLegacy && activeId ? '<button type="button" class="park-legacy" data-park-action="claim">' + icon('save') + (en ? 'Add earlier maths records' : '认领旧数学记录') + '</button>' : '';
+    return '<section class="park-panel">' + panelHead(en ? 'Who is playing?' : '今天谁来玩？', en) + '<div class="park-profile-list">' + rows +
+      '</div><button type="button" class="park-add-profile" data-park-action="create">' + icon('plus') + (en ? 'Add a learner' : '添加用户') + '</button>' + (activeId ? '<button type="button" class="park-legacy" data-park-action="avatar">' + (en ? 'Change my avatar' : '更换我的头像') + '</button>' : '') + legacy + '</section>';
   }
 
-  function avatarGrid(selected) {
-    return '<fieldset class="park-avatars"><legend>选择头像</legend>' + avatarGroups.map(([title, choices]) =>
-      '<div class="avatar-group"><span class="avatar-group-title">' + title + '</span><div class="avatar-options">' +
-      choices.map(([emoji,name]) => '<label class="park-avatar-choice" title="' + name + '"><input type="radio" name="avatar" value="' +
-        emoji + '" aria-label="' + name + '"' + (emoji === selected ? ' checked' : '') +
+  const englishAvatarLabels = {
+    森林朋友:'Forest friends', 海边朋友:'Seaside friends', 自然宝藏:'Nature treasures', 天空探险:'Sky explorers',
+    松鼠:'Squirrel', 狐狸:'Fox', 熊猫:'Panda', 兔子:'Rabbit', 考拉:'Koala', 猫头鹰:'Owl',
+    小鲸:'Whale', 海豚:'Dolphin', 章鱼:'Octopus', 海龟:'Turtle', 企鹅:'Penguin', 海獭:'Otter',
+    小芽:'Sprout', 蘑菇:'Mushroom', 向日葵:'Sunflower', 仙人掌:'Cactus', 瓢虫:'Ladybird', 蝴蝶:'Butterfly',
+    太阳:'Sun', 月亮:'Moon', 星星:'Star', 彩虹:'Rainbow', 风筝:'Kite', 火箭:'Rocket'
+  };
+  function avatarGrid(selected, en) {
+    const label = value => en ? englishAvatarLabels[value] : value;
+    return '<fieldset class="park-avatars"><legend>' + (en ? 'Choose an avatar' : '选择头像') + '</legend>' + avatarGroups.map(([title, choices]) =>
+      '<div class="avatar-group"><span class="avatar-group-title">' + label(title) + '</span><div class="avatar-options">' +
+      choices.map(([emoji,name]) => '<label class="park-avatar-choice" title="' + label(name) + '"><input type="radio" name="avatar" value="' +
+        emoji + '" aria-label="' + label(name) + '"' + (emoji === selected ? ' checked' : '') +
         '><span aria-hidden="true">' + emoji + '</span></label>').join('') + '</div></div>').join('') + '</fieldset>';
   }
-  function avatarEditor(profile) {
-    return '<section class="park-panel">' + panelHead('给' + esc(profile.name) + '换个头像') +
-      '<form id="avatar-form">' + avatarGrid(profile.avatar) + '<button class="park-submit" type="submit">保存头像</button></form></section>';
+  function avatarEditor(profile, en = false) {
+    return '<section class="park-panel">' + panelHead(en ? 'Choose an avatar for ' + esc(profile.name) : '给' + esc(profile.name) + '换个头像', en) +
+      '<form id="avatar-form">' + avatarGrid(profile.avatar, en) + '<button class="park-submit" type="submit">' + (en ? 'Save avatar' : '保存头像') + '</button></form></section>';
   }
-  function creator(hasProfiles) {
-    return '<section class="park-panel">' + panelHead(hasProfiles ? '添加用户' : '创建用户') + '<form id="profile-form">' +
-      '<label class="park-field-label" for="park-nickname">昵称</label><input id="park-nickname" name="nickname" type="text" maxlength="16" value="小小探险家" autocomplete="off" required>' +
-      avatarGrid('🌱') + '<p class="park-local-note">' + icon('save') +
-      '档案和进度保存在本机浏览器。</p><button class="park-submit" type="submit">创建并选园 ' + icon('arrow') + '</button></form></section>';
+  function creator(hasProfiles, en = false) {
+    const title = en ? (hasProfiles ? 'Add a learner' : 'Create a learner') : (hasProfiles ? '添加用户' : '创建用户');
+    return '<section class="park-panel">' + panelHead(title, en) + '<form id="profile-form">' +
+      '<label class="park-field-label" for="park-nickname">' + (en ? 'Nickname' : '昵称') + '</label><input id="park-nickname" name="nickname" type="text" maxlength="16" value="' + (en ? 'Little Explorer' : '小小探险家') + '" autocomplete="off" required>' +
+      avatarGrid('🌱', en) + '<p class="park-local-note">' + icon('save') +
+      (en ? 'Your progress stays in this browser.' : '档案和进度保存在本机浏览器。') + '</p><button class="park-submit" type="submit">' + (en ? 'Create and choose a park' : '创建并选园') + ' ' + icon('arrow') + '</button></form></section>';
   }
   function resetConfirmation(profile) {
     return '<section class="park-panel" data-reset-owner="' + esc(profile.id) + '">' + panelHead('重置' + esc(profile.name) + '的学习进度？') +

@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.4';
+  const version = '0.14.0-preview.5';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -51,7 +51,9 @@
       'assets/acorn.svg': '--park-acorn-image',
       'assets/forest-glade.svg': '--park-glade-image',
       'assets/languages/harbor-sign.webp': '--park-sign-image',
-      'assets/languages/harbor-pair.webp': '--park-pair-image'
+      'assets/languages/harbor-pair.webp': '--park-pair-image',
+      'assets/languages/bay-scene.webp': '--park-bay-scene',
+      'assets/languages/oasis-scene.webp': '--park-oasis-scene'
     };
     let observer;
 

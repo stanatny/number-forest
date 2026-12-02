@@ -804,8 +804,7 @@
     if (!state.sound && owner) stopVoice();
   }
   function updateSound() {
-    const b = document.getElementById('sound-button');
-    if (b) { b.textContent = state.sound ? '朗读：开' : '朗读：关'; b.setAttribute('aria-pressed', String(state.sound)); }
+    window.dispatchEvent(new Event('numberforest:readaloud'));
   }
   function updateSpeechLabels() {
     const value = lastSpeech.status;
