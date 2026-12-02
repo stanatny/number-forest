@@ -33,7 +33,7 @@
   width: var(--buddy);
   height: var(--buddy);
   transform-origin: 55% 90%;
-  background: var(--arrival-poses, url("../assets/companion/arrival-poses.webp")) 0 50% / 200% 100% no-repeat;
+  background: url("../assets/companion/arrival-poses.webp") 0 50% / 200% 100% no-repeat;
 }
 .arrival-walker::before {
   content: "";
@@ -61,8 +61,7 @@
   .arrival-walker::before { animation: arrival-shadow var(--stride) ease-in-out infinite; }
 }
 @keyframes arrival-cross {
-  0% { transform: translateX(0); opacity: 0; }
-  3% { transform: translateX(0); opacity: 1; }
+  0%, 3% { transform: translateX(0); opacity: 1; }
   17%, 23% { transform: translateX(25%); }
   37%, 43% { transform: translateX(50%); }
   57%, 63% { transform: translateX(75%); }
