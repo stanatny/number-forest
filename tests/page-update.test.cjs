@@ -84,3 +84,62 @@ test('the loaded release cleans up its own update URL while a stale fallback avo
   await later;
   assert.equal(stale.moves.length, 1);
 });
+
+const launcherScript = fs.readFileSync(path.join(__dirname, '../src/open.html'), 'utf8')
+  .match(/<script>([\s\S]*?)<\/script>/)[1];
+const parkHome = 'https://example.test/games/';
+const tick = () => new Promise(resolve => setImmediate(resolve));
+
+function launcher(getRegistration) {
+  const window = new EventTarget();
+  const moves = [];
+  const timers = new Set();
+  const location = {href:parkHome + 'src/open.html', replace:url => moves.push(url)};
+  const message = {textContent:''};
+  vm.runInNewContext(launcherScript, {
+    URL, window, location, navigator:{onLine:true, serviceWorker:{getRegistration}},
+    document:{getElementById:() => message},
+    setTimeout:(fn, ms) => { assert.ok(ms > 0 && Number.isFinite(ms)); timers.add(fn); return fn; },
+    clearTimeout:fn => timers.delete(fn)
+  });
+  return {window, moves, timers, message};
+}
+
+test('the launcher automatically enters on a first visit and waits only for a pending upgrade', async () => {
+  const first = launcher(async () => undefined);
+  await tick();
+  assert.deepEqual(first.moves, [parkHome]);
+  assert.equal(first.timers.size, 0);
+
+  const worker = new EventTarget();
+  const registration = {scope:parkHome, update:async () => { registration.installing = worker; }};
+  const returning = launcher(async () => registration);
+  await tick();
+  assert.deepEqual(returning.moves, []);
+  worker.state = 'activated';
+  worker.dispatchEvent(new Event('statechange'));
+  returning.window.dispatchEvent(new Event('offline'));
+  assert.deepEqual(returning.moves, [parkHome]);
+  assert.equal(returning.timers.size, 0);
+});
+
+test('a stalled or failed launcher update falls back once, and leaving cancels its redirect', async () => {
+  const failed = launcher(async () => ({scope:parkHome, update:async () => { throw Error('offline'); }}));
+  await tick();
+  assert.deepEqual(failed.moves, [parkHome]);
+
+  for (const cause of ['deadline', 'offline', 'pagehide']) {
+    let finish;
+    const stalled = launcher(() => new Promise(resolve => { finish = resolve; }));
+    if (cause === 'deadline') {
+      const [expire] = stalled.timers;
+      expire();
+    } else {
+      stalled.window.dispatchEvent(new Event(cause));
+    }
+    finish(undefined);
+    await tick();
+    assert.deepEqual(stalled.moves, cause === 'pagehide' ? [] : [parkHome]);
+    assert.equal(stalled.timers.size, 0);
+  }
+});

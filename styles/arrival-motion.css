@@ -1,0 +1,85 @@
+/* Two poses from SongSong's game artwork share a baseline in a two-frame strip. */
+.arrival-trail {
+  --buddy: clamp(58px, 7vw, 76px);
+  --stride: 820ms;
+  --travel: calc(5 * var(--stride));
+  position: relative;
+  display: block;
+  width: min(100%, 300px);
+  height: calc(var(--buddy) + 30px);
+  margin-top: 8px;
+  isolation: isolate;
+}
+.arrival-trail::before {
+  content: "";
+  position: absolute;
+  bottom: 3px;
+  left: 3%;
+  right: 2%;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 8px 2px at 50% 50%, #917140 85%, transparent) left center / 12.5% 100% repeat-x,
+    linear-gradient(90deg, transparent, #d9ba77aa 12% 88%, transparent);
+}
+.arrival-walker {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  width: calc(100% - var(--buddy));
+  height: var(--buddy);
+}
+.arrival-squirrel {
+  display: block;
+  width: var(--buddy);
+  height: var(--buddy);
+  transform-origin: 55% 90%;
+  background: var(--arrival-poses, url("../assets/companion/arrival-poses.webp")) 0 50% / 200% 100% no-repeat;
+}
+.arrival-walker::before {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--buddy) * .3);
+  width: calc(var(--buddy) * .52);
+  height: 6px;
+  border-radius: 50%;
+  background: #76522955;
+}
+.park-gate-info > .arrival-trail {
+  margin-top: 0;
+  border-radius: 18px;
+  background: linear-gradient(0deg, #fff2cbe6, #fff6d800 76%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrival-walker {
+    animation: arrival-cross var(--travel) linear infinite;
+  }
+  .arrival-squirrel {
+    animation: arrival-hop var(--stride) ease-in-out infinite,
+      arrival-pose var(--stride) step-end infinite;
+  }
+  .arrival-walker::before { animation: arrival-shadow var(--stride) ease-in-out infinite; }
+}
+@keyframes arrival-cross {
+  0% { transform: translateX(0); opacity: 0; }
+  3% { transform: translateX(0); opacity: 1; }
+  17%, 23% { transform: translateX(25%); }
+  37%, 43% { transform: translateX(50%); }
+  57%, 63% { transform: translateX(75%); }
+  77%, 89% { transform: translateX(100%); opacity: 1; }
+  96%, 100% { transform: translateX(100%); opacity: 0; }
+}
+@keyframes arrival-hop {
+  0%, 100% { transform: none; }
+  13% { transform: scale(1.04, .94); }
+  48% { transform: translateY(-21px) rotate(-4deg); }
+  82% { transform: scale(1.05, .92); }
+}
+@keyframes arrival-pose {
+  0%, 78%, 100% { background-position-x: 0%; }
+  19% { background-position-x: 100%; }
+}
+@keyframes arrival-shadow {
+  0%, 85%, 100% { transform: scaleX(1); opacity: 1; }
+  48% { transform: scaleX(.52); opacity: .38; }
+}
