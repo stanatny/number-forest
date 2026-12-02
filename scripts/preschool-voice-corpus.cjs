@@ -2,4 +2,9 @@
 for (const subject of ['chinese', 'english', 'math']) {
   require('../src/preschool-' + subject + '.js');
 }
+require('../src/preschool-forest-activities.js');
+require('../src/preschool.js');
+for (const course of globalThis.PreschoolCourses) {
+  for (const q of course.questions) q.operationCues = globalThis.Preschool.operationCues(q);
+}
 process.stdout.write(JSON.stringify(globalThis.PreschoolCourses));

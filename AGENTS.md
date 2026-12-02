@@ -33,6 +33,8 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 
 三科各有 24 节主线，目标与顺序见 [三科教学大纲](docs/PRESCHOOL_THREE_SUBJECT_SYLLABUS.md)。以稳定的课程 ID 关联目录、进度、徽章及配音。每节有可跳过的示范、十个短任务和一个家庭迁移活动，首答、订正与家庭观察分别记录。初见独立阅读保留翻书找证据；纯听力先隐藏原文；乘法鼓励用点阵推导后再抽卡回忆。现有学习档案继续按原 ID 读取。
 
+设计练习时先写出孩子需要展示的能力，再选择动作与材料。识字用有意义的图物、字形和词块；独立认读让孩子自己读目标词；听力把关键信息留在声音里；数学动手题同时验算数量和教具所表示的关系。目标含独立计算时，孩子摆完再亲自填数。单课内搭配不同作答方式，在后段换条件、引导孩子说明依据。插图应能用于观察或操作，手机上也能辨认、点选、撤回并提交。更换题型时，已经动过的题保留原题、草稿、首答和解释，后续新题使用新版。
+
 ## Current mathematics runtime rules
 
 - Read README.md before changing behavior. Keep source independent of build tools and external CDNs. index.html must run via file:// as well as a static HTTP server.

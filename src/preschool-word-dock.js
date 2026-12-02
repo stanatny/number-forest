@@ -50,8 +50,8 @@
       content='<p role="status">All four cards matched.</p><p>Say it your way: <strong>'+esc(course.englishFocus.spokenFrame)+'</strong></p>'+button('again','Try the cards again','text-button');
     } else {
       const face=card.kind==='letter' ? '<strong aria-label="'+esc(card.face)+'">'+esc(card.face)+'</strong>' :
-        card.art ? '<img src="'+esc(card.art)+'" alt="'+esc(card.description)+'">' :
-        '<span role="img" aria-label="'+esc(card.description)+'">'+esc(card.symbol)+'</span>';
+        root.PreschoolBayActivities?.wordFace(card.word,card.art,card.description) || (card.art ? '<img src="'+esc(card.art)+'" alt="'+esc(card.description)+'">' :
+        '<span role="img" aria-label="'+esc(card.description)+'">'+esc(card.symbol)+'</span>');
       const options=choices(course,card,i).map((label,j)=>button('choose-'+j,esc(label),'pre-dock-pick',
         (saved.solved?'disabled ':'')+'aria-pressed="'+(saved.tried===label)+'"')).join('');
       const message=saved.solved ? (card.kind==='letter'?'A match: '+[card.face,card.answer].join(' · ')+'.':'You read '+card.word+'!') :

@@ -17,8 +17,22 @@
     return out;
   }
   function fresh(){
-    return {phase:'teach',page:0,leaf:0,index:0,updatedAt:Date.now(),assistedBook:false,
+    return {activityEdition:2,phase:'teach',page:0,leaf:0,index:0,updatedAt:Date.now(),assistedBook:false,
       answers:course.questions.map(q=>({order:shuffled(q.options.map((_,i)=>i)),draft:null,checked:null,first:null,corrected:false,hinted:false,elapsedMs:0,selections:[]}))};
+  }
+  const questionAt = index => library.questionFor(course, round(), index);
+  function modelAnswer(q) { return q.forest?.response === 'model'; }
+  function readyToCheck(q, ans) {
+    if (modelAnswer(q)) return root.PreschoolForestActivities.complete(q,ans);
+    if (q.numberInput) return Boolean(ans.numberDraft);
+    if (q.interaction) return root.PreschoolInteract.complete(q,ans.selections);
+    return ans.draft != null;
+  }
+  function isCorrect(q, ans) {
+    if (modelAnswer(q)) return root.PreschoolForestActivities.correct(q,ans);
+    if (q.numberInput) return Number(ans.numberDraft) === q.numberInput.answer;
+    if (q.interaction) return root.PreschoolInteract.correct(q,ans.selections);
+    return ans.draft === q.answer;
   }
   function verifyOwner(){
     if(owner!==root.ForestLearners.current()?.id || key!==library.recordKey(course) || JSON.stringify(library.record(course))!==snapshot)
@@ -64,8 +78,13 @@
     if(root.NumberForestCache)waitForMap();
     else root.addEventListener('numberforest:cache-ready',waitForMap,{once:true});
   }
+  function playStudioClips(clips) {
+    ++voiceRequest;
+    root.NumberForestSpeech.playClips(clips.map(url=>({url,channel:'narration',playbackRate:1,pauseAfterMs:350})));
+  }
   function speakQuestion(){
-    const q=course.questions[round().index],speaker=en()?buddy()[0]:'teacher';
+    const q=questionAt(round().index),speaker=en()?buddy()[0]:'teacher';
+    if (q.studioVoice?.promptClips) { playStudioClips(q.studioVoice.promptClips); return; }
     if(!q.silentPrompt)play([q.prompt,q.listen],()=>{
       if(q.listen)lastAutoStory={text:q.listen,speaker};
     });
@@ -126,25 +145,50 @@
     const relation=q.relation?esc(q.relation).replace('□','<strong>'+value.replace(/(^[0-9]+)[^0-9]*$/,'$1')+'</strong>'):'<strong>'+value+'</strong>';
     return '<div class="pm-relation" data-checked="'+(ans.checked!==null)+'"><small>'+label+'</small><span>'+relation+'</span></div>';
   }
-  function quiz(){
-    const a=round(), i=a.index, q=course.questions[i], ans=a.answers[i];
-    const interactive=q.interaction && root.PreschoolInteract;
-    const locked=ans.checked===true;
-    const numberBox=q.numberInput?'<label class="pm-answer">写下你的答案 <span><input inputmode="numeric" type="text" pattern="[0-9]*" maxlength="3" autocomplete="off" value="'+esc(ans.numberDraft || '')+'" '+(locked?'disabled':'')+' aria-label="数字答案"><b>'+esc(q.numberInput.unit)+'</b></span></label>':'';
-    const opts=numberBox || (interactive?interactive.render(q,ans.selections,locked):ans.order.map(n=>{
-      const symbol=q.optionSymbols?.[n],art=q.optionArt?.[n];
-      return '<div class="pre-option">'+button('pick',(art?'<img alt="" src="'+esc(art)+'">':symbol?'<span aria-hidden="true" class="pre-symbol">'+esc(symbol)+'</span>':'')+esc(q.options[n]),'pre-choice','data-i="'+n+'" aria-pressed="'+(ans.draft===n)+'" '+(locked?'disabled':''))+
-        (q.silentOptions?'':button('hear-option','♫','pre-ear','data-i="'+n+'" aria-label="'+tr('听这个选项','Hear this choice')+'"'))+'</div>';}).join(''));
-    const selected=q.numberInput?Boolean(ans.numberDraft):interactive?interactive.complete(q,ans.selections):ans.draft!==null;
-    const feedback=ans.checked===null?'':'<div class="pre-explain" role="status"><strong>'+tr(ans.checked?'答对了':'一起看一看',ans.checked?'That’s right!':'Let’s look again.')+'</strong>'+(!ans.checked && !interactive?'<p>'+tr('正确答案是','The answer is ')+esc(q.options[q.answer])+tr('。','.')+'</p>':'')+'<p>'+esc(q.explain)+'</p>'+readBtn('hear-why',tr('听解释','Hear why'))+'</div>';
-    return root.ParkAtlas.progress(a.answers.map(v=>v.first===null?'':v.first?'correct':'incorrect'),i,en(),'pre-track')+
-      '<article class="pre-paper pre-quiz"><small>'+tr('第 '+(i+1)+' / 10 题','Question '+(i+1)+' of 10')+'</small><h2>'+esc(q.prompt)+'</h2>'+
-      (q.passage?'<blockquote>'+esc(q.passage)+'</blockquote>':'')+array(q.visual)+(course.subject==='math'?root.PreschoolMathTools.diagram(q.visual):'')+mathRelation(q,ans)+
-      '<div class="pre-actions">'+(q.silentPrompt?'':readBtn('hear-question',q.listen?tr('听线索','Listen to the clue'):tr('听题目','Hear the question')))+
-      (course.reading?button('book',tr('翻原文','Open the book'),'text-button'):'')+button('review',tr('回看教学','Review the lesson'),'pre-link')+'</div>'+
-      '<div class="pre-options">'+opts+'</div>'+feedback+'<div class="pre-actions pre-submit">'+
+  function answerOptions(q, ans, locked) {
+    if (modelAnswer(q)) return '';
+    if (en() && !round().legacyQuestionIndices?.includes(round().index)) {
+      const activity = root.PreschoolBayActivities?.render(course,q,ans,locked);
+      if (activity) return activity;
+    }
+    if (q.interaction) {
+      if (q.interaction.oasis) return root.PreschoolOasisActivities.render(q,ans.selections,locked);
+      return root.PreschoolInteract.render(q,ans.selections,locked);
+    }
+    if (q.numberInput) return '<label class="pm-answer">写下你的答案 <span><input inputmode="numeric" type="text" pattern="[0-9]*" maxlength="3" autocomplete="off" value="'+esc(ans.numberDraft || '')+'" '+(locked?'disabled':'')+' aria-label="数字答案"><b>'+esc(q.numberInput.unit)+'</b></span></label>';
+    return '<div class="pre-card-bank">'+ans.order.map(n => {
+      const art=q.optionArt?.[n], text=esc(q.options[n]);
+      return '<div class="pre-option">'+button('pick',(art?'<img alt="" src="'+esc(art)+'">':'')+'<span>'+text+'</span>',
+        'pre-choice','data-i="'+n+'" aria-pressed="'+(ans.draft===n)+'" '+(locked?'disabled':''))+
+        (q.silentOptions?'':button('hear-option','♫','pre-ear','data-i="'+n+'" aria-label="'+esc(tr('听选项','Hear choice ')+(ans.order.indexOf(n)+1))+'"'))+'</div>';
+    }).join('')+'</div>';
+  }
+  function operationCue(q, ans) {
+    const cues = library.operationCues(q);
+    const index = Math.min(ans.selections?.length || 0, cues.length - 1);
+    return cues[index];
+  }
+  function quiz() {
+    const a=round(), i=a.index, q=questionAt(i), ans=a.answers[i];
+    const locked=ans.checked===true, selected=readyToCheck(q,ans);
+    const diagram=q.forest ? root.PreschoolForestActivities.render(q,ans) :
+      array(q.visual)+(course.subject==='math'?root.PreschoolMathTools.diagram(q.visual):'');
+    const modelFeedback=ans.checked===false && modelAnswer(q) ? root.PreschoolForestActivities.feedback(q,ans) : '';
+    const feedback=ans.checked==null?'':'<div class="pre-explain" role="status" data-correct="'+ans.checked+'"><strong>'+
+      tr(ans.checked?'答对了':'一起看一看',ans.checked?'That’s right!':'Let’s look again.')+'</strong>'+
+      (modelFeedback?'<p>'+esc(modelFeedback)+'</p>':'')+
+      (!ans.checked && !q.interaction?'<p>'+tr('正确答案是','The answer is ')+esc(q.options[q.answer])+tr('。','.')+'</p>':'')+
+      '<p>'+esc(q.studioVoice?.explain || q.explain)+'</p>'+readBtn('hear-why',tr('听解释','Hear why'))+'</div>';
+    return '<article class="pre-paper pre-quiz"><div class="pre-question-head"><div class="pre-question-copy"><small>'+
+      esc(course.title)+' · '+tr('第 '+(i+1)+' / 10 题','Question '+(i+1)+' of 10')+'</small><h1>'+esc(q.studioVoice?.prompt || q.prompt)+'</h1>'+
+      '<div class="pre-actions pre-listening">'+(q.silentPrompt?'':readBtn('hear-question',q.listen?tr('听线索','Listen to the clue'):tr('听题目','Hear the question')))+
+      (operationCue(q,ans)?readBtn('hear-operation','听玩法'):'')+(course.reading?button('book',tr('翻原文','Open the book'),'text-button'):'')+button('review',tr('回看教学','Review the lesson'),'pre-link')+'</div></div>'+guide()+'</div>'+
+      '<div class="pre-question-body">'+(q.passage?'<blockquote>'+esc(q.passage)+'</blockquote>':'')+
+      diagram+mathRelation(q,ans)+'<div class="pre-options">'+answerOptions(q,ans,locked)+'</div>'+feedback+'</div>'+
+      '<footer class="pre-question-footer">'+root.ParkAtlas.progress(a.answers.map(v=>v.first===null?'':v.first?'correct':'incorrect'),i,en(),'pre-track')+
+      '<div class="pre-actions pre-submit">'+
       (ans.checked===null?button('check',ans.first===null?tr('检查答案','Check answer'):tr('检查订正','Check again'),ans.first===null?'ll-primary':'text-button',selected?'':'disabled'):'')+
-      (ans.first!==null?button('next',i===9?tr('完成课程 →','Finish lesson →'):tr('下一题 →','Next question →'),'ll-primary'):'')+'</div></article>';
+      (ans.first!==null?button('next',i===9?tr('完成课程 →','Finish lesson →'):tr('下一题 →','Next question →'),'ll-primary'):'')+'</div></footer></article>';
   }
   function result(){
     const h=data.history.at(-1), b=root.ParkBadges.badge(course.subject,course.id,en()?'en':'zh');
@@ -156,14 +200,14 @@
       '<div class="pre-actions">'+button('directory',tr('回到课程目录 →','Back to lessons →'),'ll-primary')+'<button class="text-button" data-park-action="badges">'+tr('我的徽章','My badges')+'</button></div>';
   }
   function paint(){
-    main.innerHTML='<section class="pre-lesson pre-'+course.subject+'"><div class="pre-toolbar">'+button('directory',tr('← 课程目录','← Lessons'),'pre-link')+
-      '<span>'+esc(course.area)+'</span></div><header class="pre-header"><div><small>'+esc(course.topic)+' · '+tr('第 '+course.order+' 课','Lesson '+course.order)+'</small><h1>'+esc(course.title)+'</h1></div>'+guide()+'</header>'+
+    main.innerHTML='<section class="pre-lesson pre-'+course.subject+(pane==='quiz'?' pre-workshop':'')+'"><div class="pre-toolbar">'+button('directory',tr('← 课程目录','← Lessons'),'pre-link')+
+      '<span>'+esc(course.area)+'</span></div>'+(pane==='quiz'?'':'<header class="pre-header"><div><small>'+esc(course.topic)+' · '+tr('第 '+course.order+' 课','Lesson '+course.order)+'</small><h1>'+esc(course.title)+'</h1></div>'+guide()+'</header>')+
       (pane==='teach'?teaching():pane==='book'?book():pane==='quiz'?quiz():result())+'<p data-pre-notice role="status" hidden></p></section>';
     if(pane==='result')root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
     main.querySelector('.pre-lesson').onclick=handle;
     const field=main.querySelector('.pm-answer input');
     if(field&&!field.disabled)field.oninput=()=>{
-      const a=round(),ans=a.answers[a.index],q=course.questions[a.index];
+      const a=round(),ans=a.answers[a.index],q=questionAt(a.index);
       const value=field.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,3);
       if(field.value!==value)field.value=value;
       if(ans.numberDraft===value)return;
@@ -175,11 +219,11 @@
           const current=main.querySelector('.pm-answer input');
           current.focus({preventScroll:true});
         }else{
-          main.querySelector('[data-pre-action="check"]').disabled=!value;
+          main.querySelector('[data-pre-action="check"]').disabled=!readyToCheck(q,ans);
           const old=main.querySelector('.pm-relation');
           const updated=mathRelation(q,ans);
           if(old)old.outerHTML=updated;
-          else if(updated)main.querySelector('.pre-quiz > .pre-actions').insertAdjacentHTML('beforebegin',updated);
+          else if(updated)main.querySelector('.pre-options').insertAdjacentHTML('beforebegin',updated);
         }
       }catch(error){
         data=JSON.parse(snapshot);
@@ -191,7 +235,7 @@
   }
   function auto(){
     if(pane!=='quiz' || document.getElementById('sound-button')?.getAttribute('aria-pressed')!=='true')return;
-    const q=course.questions[round().index], speaker=en()?buddy()[0]:'teacher';
+    const q=questionAt(round().index), speaker=en()?buddy()[0]:'teacher';
     if(q.silentPrompt)return;
     // Several questions can follow one story. The replay button always reads the whole clue.
     const repeated=q.listen && lastAutoStory?.text===q.listen && lastAutoStory.speaker===speaker;
@@ -200,7 +244,7 @@
   function move(next){stop();stopClock();pane=next;save();paint();main.focus({preventScroll:true});startClock();}
   function handle(event){
     const b=event.target.closest('button[data-pre-action]');if(!b||b.disabled||!course)return;
-    const action=b.dataset.preAction,n=Number(b.dataset.i),a=round(),ans=a?.answers[a.index],q=a&&course.questions[a.index];
+    const action=b.dataset.preAction,n=Number(b.dataset.i),a=round(),ans=a?.answers[a.index],q=a&&questionAt(a.index);
     const oldPane=pane;
     try{
       if(action==='directory'){root.ParkShell.openCourse(course.subject);return;}
@@ -220,8 +264,9 @@
       if(action==='hear-page'){play([course.pages[a.page].text]);return;}
       if(action==='hear-leaf'){a.assistedBook=true;save();play([course.reading[a.leaf].text]);return;}
       if(action==='hear-question'){speakQuestion();return;}
+      if(action==='hear-operation'){const cue=operationCue(q,ans);if(cue)play([cue]);return;}
       if(action==='hear-option'){play([q.options[n]]);return;}
-      if(action==='hear-why'){play([q.explain]);return;}
+      if(action==='hear-why'){if(q.studioVoice?.explainClips)playStudioClips(q.studioVoice.explainClips);else play([q.explain]);return;}
       if(action==='prev-leaf'||action==='next-leaf'){
         if(action==='next-leaf'&&a.leaf===course.reading.length-1){a.phase='quiz';move('quiz');auto();return;}
         a.leaf+=action==='prev-leaf'?-1:1;move('book');return;
@@ -235,18 +280,25 @@
       if(action==='quiz'){a.phase='quiz';move('quiz');auto();return;}
       if(action==='review'){if(ans.first===null)ans.hinted=true;move('teach');return;}
       if(action==='book'){move('book');return;}
+      if(action==='forest'){
+        if(ans.checked===true || !q.forest)return;
+        root.PreschoolForestActivities.update(q,ans,b.dataset.value);
+        stopClock();save();paint();startClock();
+        [...main.querySelectorAll('[data-pre-action="forest"]:not(:disabled)')].find(node=>node.dataset.value===b.dataset.value)?.focus({preventScroll:true});
+        return;
+      }
       if(action==='pick'||action==='interact'){
         if(ans.checked===true)return;
         if(action==='pick')ans.draft=n;
         else ans.selections=root.PreschoolInteract.select(q,ans.selections,b.dataset.value);
         ans.checked=null;stopClock();save();paint();startClock();
         const nextFocus=action==='pick' ? main.querySelector('[data-pre-action="pick"][data-i="'+n+'"]') :
-          (root.PreschoolInteract.complete(q,ans.selections)? main.querySelector('[data-pre-action="check"]') : main.querySelector('.pre-interact-choice:not(:disabled)'));
+          (root.PreschoolInteract.complete(q,ans.selections)? main.querySelector('[data-pre-action="check"]') : main.querySelector('[data-pre-action="interact"][data-value^="pick:"]:not(:disabled)'));
         nextFocus?.focus({preventScroll:true});return;
       }
       if(action==='check'){
-        if(ans.checked!==null || (q.numberInput?!ans.numberDraft:q.interaction?!root.PreschoolInteract.complete(q,ans.selections):ans.draft===null))return;
-        stopClock();ans.checked=q.numberInput?Number(ans.numberDraft)===q.numberInput.answer:q.interaction?root.PreschoolInteract.correct(q,ans.selections):ans.draft===q.answer;
+        if(ans.checked!==null || !readyToCheck(q,ans))return;
+        stopClock();ans.checked=isCorrect(q,ans);
         if(ans.first===null)ans.first=ans.checked;else if(ans.checked&&!ans.first)ans.corrected=true;
         save();paint();main.querySelector('[data-pre-action="next"]').focus({preventScroll:true});return;
       }
@@ -254,7 +306,7 @@
         stop();stopClock();
         if(a.index===course.questions.length-1){
           data.history.push({finishedAt:Date.now(),firstCorrect:a.answers.filter(v=>v.first).length,assistedBook:a.assistedBook,wordCards:a.wordDock?.first?.slice(),
-            evidence:a.answers.map((v,i)=>({skill:library.skill(course,course.questions[i]),first:v.first,corrected:v.corrected,hinted:v.hinted,elapsedMs:v.elapsedMs})),observation:null});
+            evidence:a.answers.map((v,i)=>({skill:library.skill(course,questionAt(i)),first:v.first,corrected:v.corrected,hinted:v.hinted,elapsedMs:v.elapsedMs})),observation:null});
           data.active=null;move('result');
         }else{a.index++;move('quiz');auto();}
       }
@@ -274,6 +326,7 @@
       data=library.record(c);
       snapshot=JSON.stringify(data);
       if(!data.active){data.active=fresh();save();}
+      else if (data.active.activityEdition !== 2) { library.upgradeRound(course, data.active, shuffled); save(); }
       pane=round().phase;paint();main.focus({preventScroll:true});startClock();auto();
     }catch(error){
       discard();

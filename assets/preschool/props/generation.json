@@ -1,0 +1,50 @@
+{
+  "generator": "OpenAI ImageGen",
+  "layout": "4 by 4; row-major; square paper cards",
+  "sheets": [
+    {
+      "prompt": "Create a precise square 4 by 4 sprite atlas of illustrations for a child's English picture dictionary. EXACTLY SIXTEEN positions. Imagine 16 equally sized, invisible square cells, with an object centered in each cell and ample empty space within its cell. No grid, no text or lettering, no labels, no numbers, no badges or boxes around pictures. Art direction: richly painted watercolor and colored pencil on clean uniform very pale ivory paper; warm naturalistic tactile children's picture-book spot illustrations, crisp recognizable shapes, soft hand-drawn umber outlines, authentic paint grain, no emoji, no flat vector. View objects from the most recognisable angle for preschoolers. Every cell has the same blank near-white backdrop, no scene. Each item occupies roughly 65% of its cell; separate cell contents clearly, avoid overlap. In strict reading order, the contents are: row 1 = brass key, small opened hardcover storybook, ceramic handled cup, single metal spoon. Row 2 = round dinner plate, a single four-tined fork, canvas school bag, wide-brimmed yellow children's hat. Row 3 = pair of rain boots, child's warm coat, long striped wool scarf, pair of mittens. Row 4 = yellow pencil, lidded plain cardboard box, clear reusable blue water bottle, wicker basket with handle. No extraneous objects. All sixteen separate paintings are equally legible and inviting at thumbnail size.",
+      "sourceSha256": "2154f609eb8f21087810ce51644e3c96b0ed7d546e501c462c69433e8cb9df6b",
+      "cells": {
+        "key": "5cb32c222a2e73705f03a4283bcc282113f868b263116a99ee16ac6594a92d37",
+        "book": "fe956a0948a74796eaf66a814c9e925a3636178f5692225895cf32229c738e65",
+        "cup": "5931c5e5f7efbbd3d79f6304b0dfdbace40eb464c56b2c74fca284ba354eed8b",
+        "spoon": "af17ca414385faa079be00e609eda47251326fdc8b33c8d82e20a7707c7c56ff",
+        "plate": "6153d3ea26a1c21ea2a80eb12304248675706fd08d507b692aa36fa12608eb9a",
+        "fork": "a3f90a3c77364a5e6f4bed79a1e4539e4c6edc48b52b1b164dfb1e7274c14220",
+        "bag": "00b3b5bab70a8c1b326d77c639ef5ac05b3e996b9313a1c196b72e3f239afbc4",
+        "hat": "1f72e1ccc1f6ea27e52be6bc670de963f7e4c8bbf22e7d4766e3f67e80e97034",
+        "boots": "790147ef139dab69fc44788eb9aa1154eb844f7c431cc9ff795955b41046dd7d",
+        "coat": "8ad8dcf8b6246bfbb2b5c7b0f9ce86043592e487200cc8029216226ec82bc5b2",
+        "scarf": "79ca6403e74e29100bf454bc2f3c8ece17483229366a30a4ca8456c470f2aeac",
+        "mittens": "8e4c6d0627f2cc643c28cfb390c71381fe2e39b5d81a22f8d37243aa6b083206",
+        "pencil": "4ac39014005c0e60aefc3d931f68eab94455954da5ebac4573c7af29ca2bc8ad",
+        "box": "65a687ad291d0131afc23c1d1be4e554f75606d52c6c87848a826219237f66bb",
+        "bottle": "b96a86404d61870966bc573367a147ccd20492cde827ba95519bd1e06f40d1a2",
+        "basket": "50c5765f0b8499d1ac79eeedf99d512b0a56b6e9d6de9ba058834ec5b72cac2e"
+      }
+    },
+    {
+      "prompt": "Create a precise square 4 by 4 sprite atlas of illustrations for a child's English picture dictionary. EXACTLY SIXTEEN positions. Imagine 16 equally sized, invisible square cells, with an object centered in each cell and ample empty space within its cell. No grid, no text or lettering, no labels, no numbers, no badges or boxes around pictures. Art direction: richly painted watercolor and colored pencil on clean uniform very pale ivory paper; warm naturalistic tactile children's picture-book spot illustrations, crisp recognizable shapes, soft hand-drawn umber outlines, authentic paint grain, no emoji, no flat vector. View objects from the most recognisable angle for preschoolers. Every cell has the same blank near-white backdrop, no scene. Each item occupies roughly 65% of its cell; separate cell contents clearly, avoid overlap. In strict reading order, the contents are: row 1 = scalloped seashell, a fishing net on a handle, little red crab, small brass handbell. Row 2 = empty silver food tin with open top, single green leaf, a partly folded illustrated treasure map with no text, small striped rectangular floor mat. Row 3 = bedside lamp with shade, child's bed with blanket and pillow, teddy bear, wooden chair with a back. Row 4 = outdoor wooden bench, closed rectangular child's lunchbox with carrying handle and latches, glass of white milk, green pear. No extraneous objects. All sixteen separate paintings are equally legible and inviting at thumbnail size.",
+      "sourceSha256": "2b6213f4d27b03edb838c2b3232201771eb30f8cd12a46af814991d6c90c03ef",
+      "cells": {
+        "shell": "abdac9308f3b0fdc5d2dfc7a3b626a0fd9f3ad1fdaa71a5ce4f07543a853583a",
+        "net": "34804a73af6515e3fe36f39e4cee75946e1b8acd9948299714d0e02735735cc8",
+        "crab": "d8c947e5a22fde652b8f6ebccb5a2036b9122d6b1ced25efc24658ddd01414d1",
+        "bell": "41f0610420e843fe15c4111e912a693285ed22a2ab14cb2f8fc2f75b4e90b27c",
+        "tin": "8795cf20df8d4b2901fe40439685d32d3ffedbc30485f40eedd5a9ad7b271b47",
+        "leaf": "b1501c8e0de144ad88c8235993f1bb68e26b09027792442d0256cf44ee8249de",
+        "map": "b58f49da27484e650d3325c0566114cc91f818aae85be6306df0e24dccb078af",
+        "mat": "e00b1e833c31bbed055722d860fb8cc8b293524cdd4fb07697db3852dacee1cd",
+        "lamp": "ce456b0823d5a813a744602838655d9a8c2f97446d4195310c3ef8e1d664abac",
+        "bed": "cef468c174af1222dd0b3dc3244f967cac656d176788d8ae055345d8af26a7b2",
+        "teddy": "dd122297c4196fd01305efe1c0f6bd6cdb1936f0a4408c87283dbcb0ad210996",
+        "chair": "7d57deee41f6c110493cfa329227c3d6de398ba13991d00ddcced6f3a5a8ac5e",
+        "bench": "2098f1faafc6ff47507023fb2ade91893cd69cd62edea76298ae1b416ae2aa1b",
+        "lunchbox": "d83f403fd58dee61686f03c74d5c2df7962453b432e9fec114d903429386d2bf",
+        "milk": "17ce71176f3b5f923980abb5a376d7e3c7ee3d02cdf20b46c1d9eb63148957d7",
+        "pear": "3e869bbe0dd95c7345b6a9415a4106d3eefa884708c3cd038f42356ccdc59f08"
+      }
+    }
+  ]
+}

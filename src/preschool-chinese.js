@@ -545,5 +545,369 @@
     }
   }
 
+  // Keep the previous edition available to children with an answer already in progress.
+  for (const course of courses) course.previousQuestions = course.questions.map(question => ({...question}));
+
+  function activity(book, question, mode, skill, steps, details = {}) {
+    const item = courses[book - 1].questions[question - 1];
+    item.skill = skill;
+    item.interaction = {kind:'steps', locale:'zh', oasis:{mode, ...details}, steps};
+  }
+  function choiceStep(labels, right, prompt) {
+    const choices = labels.map((label, index) => ({id:'w' + index, label}));
+    return {prompt, choices, answer:choices[labels.indexOf(right)].id};
+  }
+  function wordTiles(book, question, pieces, extra, art, alt) {
+    const answer = pieces.split('/');
+    const bank = [...new Set([...answer, ...extra.split('/')])];
+    // A stable layout lets a child find the same tile again when correcting a word.
+    const labels = [...bank.filter((_, i) => i % 2), ...bank.filter((_, i) => !(i % 2))].reverse();
+    if (labels[0] === answer[0]) labels.push(labels.shift());
+    const steps = answer.map(part => choiceStep(labels, part, '按顺序点字词，拼出答案。'));
+    const mode = answer.every(part => [...part].length === 1) ? 'word' : 'sentence';
+    activity(book, question, mode, mode === 'word' ? '辨字组词' : '组句表达', steps, {art, alt});
+  }
+  function pictureWords(book, question, art, alt, instruction, word, similar) {
+    const item = courses[book - 1].questions[question - 1];
+    const glyphs = similar.split('/');
+    activity(book, question, 'picture', '看图识字选词', [
+      choiceStep(glyphs, word, instruction),
+      choiceStep(item.options, item.options[item.answer], '现在选词回答题目。')
+    ], {art, alt});
+  }
+  // Pieces are consecutive excerpts of the printed page. The child marks the words
+  // in their natural context instead of picking a paraphrase from a list below it.
+  function evidence(book, question, leaf, excerpt, right) {
+    const pieces = excerpt.split('|');
+    activity(book, question, 'evidence', '回读找证据', [
+      choiceStep(pieces, right, '点出原文中能回答问题的字词。')
+    ], {leaf});
+  }
+  function documentField(book, question, title, rows, right) {
+    const fields = rows.map(([field,value]) => ({field,value}));
+    const item = courses[book - 1].questions[question - 1];
+    const choices = fields.map(({field,value}) => field + ' · ' + value);
+    activity(book, question, 'document', '查找生活信息', [
+      choiceStep(choices, choices[right], '在这份资料里，先点你需要查的一栏。'),
+      choiceStep(item.options, item.options[item.answer], '读这一栏，选出答案。')
+    ], {title, fields});
+  }
+  function locate(book, question, art, alt, lead, spots, right) {
+    const item = courses[book - 1].questions[question - 1];
+    activity(book, question, 'locate', '定位图中线索', [
+      choiceStep(spots.map(s => s[0]), spots[right][0], lead),
+      choiceStep(item.options, item.options[item.answer], '现在选词回答题目。')
+    ], {art, alt, spots:spots.map(([label,x,y]) => ({label,x,y}))});
+  }
+
+  wordTiles(1,1,'山/下','上/水',oldArt('valley'),'山脚下有一条弯弯的河。');
+  evidence(1,2,2,'水边|有|一家。','水边');
+  pictureWords(1,3,oldArt('companions/momo-wave'),'一只背着圆壳的小动物。','看图，哪个字是它的名字？','龟','兔/龟/鱼');
+  wordTiles(1,6,'回/了/家','去/水');
+  wordTiles(1,10,'树/下','上/村');
+
+  wordTiles(2,2,'开/了','关/升',pageArt('zh02-door'),'沙沙来到打开的屋门前。');
+  wordTiles(2,3,'门/外','问/里');
+  evidence(2,5,5,'沙沙|进了|屋。','进了');
+  evidence(2,8,6,'墨墨|轻轻|关上门。','轻轻');
+  pictureWords(3,1,pageArt('zh03-umbrellas'),'门边斜靠着两把收拢的伞。','看看门边的东西，给它配一个字。','伞','半/余/伞');
+  wordTiles(3,7,'蓝/伞','红/篮',pageArt('zh03-umbrellas'),'门边斜靠着一红一蓝两件雨具。');
+  evidence(3,3,3,'沙沙说：|「红伞|是我的。」','沙沙说：');
+  evidence(3,5,5,'墨墨|拿起红伞，|递给沙沙。','墨墨');
+  wordTiles(4,1,'屋/里','外/门');
+  wordTiles(4,3,'门/外','里/问');
+  locate(4,4,pageArt('zh04-loan'),'门前的沙沙朝小鸟递出一把红伞。','点画里要接过伞的伙伴。',[['沙沙',37,48],['小鸟',76,70],['红伞',59,61]],1);
+  evidence(4,5,2,'沙沙|把伞|拿走了。','拿走了。');
+  wordTiles(4,10,'拿/走','来/借');
+
+  const loanCard = [['书名','小河的家'],['借书人','沙沙'],['还书日','星期五'],['归还地点','蓝色书架']];
+  documentField(5,2,'借书卡',loanCard,0);
+  documentField(5,4,'借书卡',loanCard,2);
+  wordTiles(5,6,'蓝色/书架','红色/书桌');
+  evidence(5,7,3,'第二栏|写着：|借书人，|沙沙。','借书人，');
+  const backpack = [['今天去哪儿','小河边'],['请带','水杯、蓝帽子'],['别带','新围巾'],['小袋里','画笔']];
+  documentField(6,3,'书包上的留言',backpack,1);
+  wordTiles(6,4,'蓝/帽/子','篮/红');
+  documentField(6,5,'书包上的留言',backpack,2);
+  evidence(6,6,4,'末尾还有一句：|「画笔|在小袋里。」','在小袋里。」');
+  const directions = [['花园','往右'],['书屋','往左']];
+  documentField(7,2,'路口的指路牌',directions,0);
+  documentField(7,3,'路口的指路牌',directions,1);
+  wordTiles(7,5,'直/走','止/左');
+  evidence(7,6,5,'桥后面有两扇门。|黄门写着「书屋」，|绿门写着「花房」。','黄门写着「书屋」，');
+  const envelope = [['收信人','墨墨'],['地址','小河东边，蓝门'],['寄信人','小鸟']];
+  documentField(8,2,'一封信',envelope,0);
+  documentField(8,3,'一封信',envelope,2);
+  wordTiles(8,4,'东/边','西/车');
+  evidence(8,6,3,'沙沙|到了蓝门，|门上贴着纸条。','门上贴着纸条。');
+
+  pictureWords(9,8,oldArt('sprout'),'嫩绿的小苗从泥土里冒了出来。','看图，哪张字卡表示从土里冒出来的新东西？','芽','牙/芽/花');
+  evidence(9,3,3,'第二天，|土面上|什么也没冒出来。','什么也没冒出来。');
+  evidence(9,5,4,'沙沙想挖开看看。|墨墨摇摇头：|「咱们再等等。」','墨墨摇摇头：');
+  wordTiles(9,7,'小芽/钻了/出来','种子/落下');
+  locate(10,3,pageArt('zh10-sprouting'),'透明杯中，豆子的白根向下，茎叶向上。','先在杯子里点出向下生长的部分。',[['豆子旁的白根',43,72],['杯口上的叶子',52,24],['桌边的书',8,73]],0);
+  evidence(10,4,3,'缝里先伸出|一条白白的小根，|朝下生长。','一条白白的小根，');
+  wordTiles(10,5,'向/上','下/回');
+  wordTiles(10,8,'豆皮裂/根伸出/芽探头','叶落下');
+  evidence(10,9,7,'她给|向下的箭头写上「根」，|给向上的写上「芽」。','向下的箭头写上「根」，');
+  locate(11,2,pageArt('zh11-draw'),'两个伙伴在一张纸上画画。','点正在画小船的伙伴。',[['画船的沙沙',31,49],['画鱼的墨墨',70,52]],0);
+  evidence(11,3,3,'墨墨说：|「我想画鱼。|你能给鱼留一点水吗？」','墨墨说：');
+  wordTiles(11,7,'墨墨/和/沙沙','或/小鸟');
+  evidence(11,8,5,'墨墨|在空白处画了三条鱼，|又添上弯弯的水纹。','在空白处画了三条鱼，');
+  evidence(12,2,2,'一阵风把纸船吹向石桥。|小船|卡在桥下的树枝旁。','卡在桥下的树枝旁。');
+  wordTiles(12,4,'手/够/不着','船/走');
+  evidence(12,5,4,'墨墨|找到一根长芦苇，|把一头轻轻伸到桥下。','墨墨');
+  wordTiles(12,10,'用长芦苇/把船/拨离树枝','用小手/折断');
+
+  evidence(13,1,1,'雨来了。|沙沙只有一把小伞，|墨墨却忘了带伞。','墨墨却忘了带伞。');
+  evidence(13,5,2,'沙沙|叫住他：|「来，我们一起走。」','「来，我们一起走。」');
+  wordTiles(13,7,'两人/中间','一人/外面');
+  wordTiles(13,8,'两人/靠近/并排走','分开/各自跑');
+  evidence(14,2,1,'沙沙|到桥头时，|雨还没下。','雨还没下。');
+  evidence(14,3,2,'她过了桥，|才打开伞|等墨墨。','她过了桥，');
+  wordTiles(14,4,'已经/下雨','还没/出门');
+  evidence(14,7,6,'他们|把伞放在门边以后，|才进屋喝水。','把伞放在门边以后，');
+  wordTiles(14,9,'擦/脚','洗/伞');
+  wordTiles(15,2,'一条/蓝/船','一把/篮');
+  evidence(15,4,3,'忽然一阵风过来，|最上面的画|被吹到了地上。','忽然一阵风过来，');
+  evidence(15,8,7,'「因为风会吹跑画呀。」|墨墨拾起画，|请小鸟坐近一点看。','请小鸟坐近一点看。');
+  wordTiles(15,10,'因为/有风/所以/墨墨关门护画','虽然/小鸟想离开');
+  wordTiles(16,2,'两/块','三/快');
+  evidence(16,5,2,'她给第一张图配上字：|「墨墨拿了两块饼，|还留了一块。」','还留了一块。」');
+  evidence(16,6,4,'她给第二张图配上字：|「墨墨拿走了|最后一块饼。」','最后一块饼。」');
+  wordTiles(16,9,'船/还在/岸边','已经/水底');
+
+  const notes = [['星期一','两片小叶，量苗高'],['星期二','苗顶高了一点'],['星期三','叶间有个小尖'],['星期五','第三片叶展开了']];
+  documentField(17,4,'豆苗观察簿',notes,1);
+  documentField(17,7,'豆苗观察簿',notes,3);
+  evidence(17,3,2,'星期一的记录写着：|「两片小叶，颜色浅绿。|我用纸条记下苗的高度。」','我用纸条记下苗的高度。」');
+  wordTiles(17,9,'叶边/有一个/小缺口','大概/会开花');
+  const catNotice = [['走失时间','昨天'],['外形','白猫、黑尾尖、左耳旁有灰毛'],['去哪里找主人','桥东的绿门'],['主人','小米']];
+  documentField(18,2,'寻猫启事',catNotice,0);
+  documentField(18,6,'寻猫启事',catNotice,3);
+  wordTiles(18,7,'桥东/的/绿门','桥西/红门');
+  wordTiles(19,1,'书屋/里','外/河岸');
+  evidence(19,4,2,'沙沙在日记里写：|「我听见铃响，打开门。|门口的蓝车上有一个大篮子。」','门口的蓝车上有一个大篮子。」');
+  wordTiles(19,6,'铁勺/碰到/铜铃','铜锅/掉进');
+  evidence(19,7,3,'「我向车后看，|可是篮子太高，|我没看见谁推车。」','可是篮子太高，');
+  const contents = [['小桥','第二页'],['小船','第四页'],['救生衣','第六页']];
+  documentField(20,3,'河边小手册 · 目录',contents,0);
+  documentField(20,4,'河边小手册 · 目录',contents,1);
+  wordTiles(20,5,'靠/右/走','左/站');
+  evidence(20,7,6,'墨墨又想借小号救生衣。|他翻到第六页，发现正文写着：|「蓝架放小号，|白架放大号。」','「蓝架放小号，');
+  wordTiles(21,5,'一根/绳子','一面/鞋底');
+  locate(21,7,pageArt('zh21-shoe'),'一根绳子把木车和鞋带连在一起。','沿着绳子，点出牵着大鞋往前走的东西。',[['木车',20,51],['鞋',64,65],['坐在鞋尖的蚂蚁',85,56]],0);
+  evidence(21,8,7,'故事末尾，小车停在花地边。|大鞋里没有大个子，|倒有几位搭车的蚂蚁。','大鞋里没有大个子，');
+  pictureWords(22,3,pageArt('zh22-curled'),'一只小猫把四肢收起来，团在门口的垫子上。','给图中小猫的姿势配一个词。','蜷着','伸直/蜷着/跳起');
+  wordTiles(22,4,'缩成/一团','伸成/一条');
+  evidence(22,6,6,'接着，|小猫伸直前爪，仰起头。|它跳过门槛，跑进暖和的屋子。','小猫伸直前爪，仰起头。');
+  evidence(22,8,7,'「舒展」也是新词。|沙沙读到后一句，|学小猫伸伸手脚，大概懂了。','沙沙读到后一句，');
+  wordTiles(23,1,'河/岸/边','何/屋');
+  evidence(23,5,5,'石阶最下面一层缺了一角。|天一黑，|回来取水的朋友很难看清。','石阶最下面一层缺了一角。');
+  evidence(23,7,6,'灯光照亮了那个缺口。|小兔提着空桶来了，|看到亮处，轻轻跨过去。','看到亮处，轻轻跨过去。');
+  wordTiles(23,9,'给缺口/做/记号','给小灯/换上');
+  wordTiles(24,1,'自家/门前','别人/河中');
+  evidence(24,3,2,'信封上的名字被雨水晕开了。|沙沙只看清一行小字：|「请送到有水纹的门前。」','「请送到有水纹的门前。」');
+  locate(24,5,pageArt('zh24-doors'),'两扇蓝门的花纹不同。','读信里的地址，点你准备去敲的门。',[['点纹的门',23,48],['水纹的门',78,48]],1);
+  evidence(24,6,4,'沙沙没有马上敲门。|她把信翻过来，|背面画着一把缺了一齿的小木梳。','背面画着一把缺了一齿的小木梳。');
+
+  // The later books ask readers to connect clues across two places in the text.
+  function pairedEvidence(book, question, pages) {
+    const steps = pages.map(([leaf, lines, right, prompt]) => choiceStep(lines.split('|'), right, prompt));
+    activity(book,question,'evidence','回读找证据',steps,{leaves:pages.map(([leaf]) => leaf)});
+  }
+  wordTiles(1,8,'走到/回了','有水/有家');
+  locate(2,4,pageArt('zh02-door'),'沙沙站在屋外，墨墨站在敞开的门里。','先点正在屋里迎接朋友的伙伴。',[['门外的沙沙',39,54],['门内的墨墨',67,49]],1);
+  wordTiles(2,7,'关/着','开/送');
+  wordTiles(3,4,'墨墨/的','沙沙/和');
+  pictureWords(5,1,pageArt('zh05-library'),'柜台上叠着好几本书，沙沙拿着一张卡片。','看柜台上叠着的东西，给它配一个字。','书','手/书/本');
+  locate(6,1,pageArt('zh06-schoolbag'),'沙沙正在收拾包，旁边还放着叠好的围巾。','点出故事开头找到留言的地方。',[['书包',54,64],['卷起的围巾',82,70],['后面的书架',85,28]],0);
+  wordTiles(7,7,'花/房','屋/芳');
+  pictureWords(8,5,pageArt('zh08-envelope'),'沙沙拿着信封，来到一扇蓝色的门前。','看图，为门的颜色找一个字。','蓝','篮/蓝/绿');
+  locate(9,2,oldArt('pour'),'一只手拿着水壶，水流落进花盆的泥土。','点出墨墨拿来的工具。',[['水壶',72,29],['花盆',46,72]],0);
+  pictureWords(10,6,pageArt('zh10-sprouting'),'杯口上方，绿色的小叶从茎的顶端舒展开。','看图，顶端舒展开的东西用哪个字？','叶','针/什/叶');
+  wordTiles(11,1,'一/张','两/章');
+  locate(12,3,pageArt('zh12-paper-boat'),'小船停在桥下，墨墨和沙沙在岸边。','点出沙沙伸手想拿的东西。',[['纸船',84,73],['墨墨',39,61],['石桥',74,43]],0);
+  evidence(13,6,4,'走了几步，|墨墨看见|沙沙外侧的肩膀湿了。','沙沙外侧的肩膀湿了。');
+  evidence(14,5,4,'还没过桥，|他就打开了|自己的小伞。','他就打开了');
+  locate(15,5,pageArt('zh15-wind'),'画纸落在地上，小鸟伸爪，两个伙伴追了过来。','在画里点出被小鸟压住的东西。',[['画纸',65,80],['小鸟',75,64],['墨墨',26,45]],0);
+  pictureWords(16,1,pageArt('zh16-cookie'),'墨墨和小鸟看着桌上的圆形有盖饼盒。','看看桌上的容器，哪个字表示它？','盒','合/盆/盒');
+  pictureWords(17,1,pageArt('zh17-observer'),'窗边沙沙拿着纸条测量一盆豆苗。','给花盆里的小植物配一个字。','苗','田/笛/苗');
+  pairedEvidence(18,9,[
+    [2,'「我家小白猫昨天跑出门。|它的尾尖是黑的，|左耳旁有一小块灰毛。」','它的尾尖是黑的，','在启事里圈出尾尖的特征。'],
+    [5,'草丛里又钻出一只猫，|尾尖黑，|左耳旁果然有块灰毛。','左耳旁果然有块灰毛。','再圈出他们看见的耳边特征。']
+  ]);
+  locate(19,5,pageArt('zh19-blue-cart'),'河边，一位伙伴推着装了篮子的蓝车。','点出故事里推车的人物。',[['小鹿',24,52],['蓝车',51,60],['铜铃',58,33]],0);
+  pictureWords(20,6,pageArt('zh20-handbook'),'朋友们在靠近河岸的码头上查手册。','读「码头」，选出表示它靠近水边的字。','岸','崖/岸/崩');
+  wordTiles(21,1,'一双/很大的/鞋','两把/伞');
+  pictureWords(21,6,pageArt('zh21-shoe'),'花地边，一辆木车拉着鞋，鞋尖上搭着便车的小客人。','看看鞋尖上的小客人，哪张词卡和它相配？','蚂蚁','蚯蚓/蚱蜢/蚂蚁');
+  evidence(22,5,5,'故事还没读完。|小猫听到屋内有人呼唤，|慢慢舒展开身体。','小猫听到屋内有人呼唤，');
+  pairedEvidence(23,3,[
+    [2,'他以为是水中的月影。|可水面上的月影在晃，|石头上的黄光一动不动。','可水面上的月影在晃，','先圈出水面的光怎样动。'],
+    [2,'他以为是水中的月影。|可水面上的月影在晃，|石头上的黄光一动不动。','石头上的黄光一动不动。','再圈出石头上的光是什么样。']
+  ]);
+  pairedEvidence(24,7,[
+    [4,'沙沙没有马上敲门。|她把信翻过来，|背面画着一把缺了一齿的小木梳。','背面画着一把缺了一齿的小木梳。','先圈出信背面的记号。'],
+    [5,'第二扇门开了。|墨墨探出头来，|手里正拿着那把缺齿的小梳。','手里正拿着那把缺齿的小梳。','再圈出开门后能和记号对上的文字。']
+  ]);
+
+  const studioClips = {
+    "上面写着：「今天去小河边，请带水杯。」": ["ae268ef03e51b586d74f"],
+    "书包": ["73e68312ea6876da8e08"],
+    "他找到书屋那一行，往左走。": ["16b1ba3d707148a070cf"],
+    "借书人": ["284c73125fe93bf9f2ef"],
+    "后来，弯弯的小芽才探出头，朝上生长。": ["9a22fabc31c9c4437946"],
+    "地址是：「小河东边，蓝门。」背面写着：「小鸟寄。」": ["646b67161e4f53603d3d"],
+    "小芽": ["0d4110b2f34dc0e77cbe"],
+    "小门开了。": ["f0f2d40ccf9164372021"],
+    "小鸟": ["c82e03e73a73d83cfe5d"],
+    "往左": ["e41a713095fd0efa64a6"],
+    "水杯": ["1319b4359833841e6ec1"],
+    "沙沙在书包上看见一张留言。": ["dd5b9ac7539c6c94531d"],
+    "沙沙把一粒种子放进松软的土里。": ["4d93932cda9a80f94c0a"],
+    "沙沙把伞给了小鸟。": ["57cff0f9d0164657ab2d"],
+    "沙沙拿起蓝伞，递给墨墨。": ["763d0f9a90c22bbc3cc7"],
+    "沙沙要借一本书。柜台上有一张卡。": ["a7255dcbe452c28cf5b5"],
+    "种子": ["f6fab4db3b208e7f113c"],
+    "第二块牌写：过桥，直走。": ["c873f5e681d21fce19aa"],
+    "第二栏写着：借书人，沙沙。": ["77d1d158bef345ab0d92"],
+    "红伞": ["135ad4279978f480f0fc"],
+    "红伞是沙沙的": ["9a6f2370c3460f3bba61"],
+    "蓝伞": ["8f4b02255d17ae91ec7f"],
+    "蓝色": ["7608cc00551057b128e9"],
+    "门外": ["ca2d587b8d34afba1102"],
+    "门外，小鸟在等她。": ["e7d948b1bdeca732f3a7"],
+    "风": ["b05053c3cc58abfaac44"],
+    "风来了。": ["546dc365b19d227d4480"]
+  };
+  const recording = text => studioClips[text].map(hash => 'assets/preschool/teacher/'+hash+'.mp3');
+
+  // These short workshops stand on their own. The older questions stay in the saved
+  // edition; the live prompt, feedback and playback all come from the same studio entry.
+  const spoken = {
+    gallery:['看一看这个字，哪幅图和它是一对？','pick-picture'],
+    wordGallery:['听一听这个词，把词语送到它的图画上。','word-picture'],
+    fill:['听听要拼的词，选一个字，补在空格里。','word-build'],
+    hear:['听一听，找到你听到的汉字。','listen-char'],
+    water:['山脚下有条小河。请给流动的河水找到字牌。','pick-water'],
+    moon:['天黑了。请给弯弯的月亮找到字牌。','pick-moon'],
+    moonMeaning:['这是月亮的月。','meaning-yue'],
+    waterMeaning:['水，小河里流动着水。','meaning-shui'],
+    mountainMeaning:['山，高高的山峰。','meaning-shan']
+  };
+  const clip = key => 'assets/languages/voice/'+spoken[key][1]+'.mp3';
+  const sceneBank = {
+    mountain:[oldArt('word-mountain'),'连在一起、高高隆起的山峰'],
+    water:[oldArt('word-river'),'沿着河岸往前流动的水'],
+    moon:[oldArt('word-moon'),'悬在夜空中的月牙'],
+    door:[pageArt('zh02-door'),'站在门口的伙伴和打开的木门'],
+    books:[pageArt('zh05-library'),'柜台上叠放的几本书'],
+    bag:[pageArt('zh06-schoolbag'),'正在收拾的棕色书包'],
+    bird:[pageArt('little-grey-bird'),'长着翅膀和尖嘴的小鸟'],
+    turtle:[oldArt('companions/momo-wave'),'背着圆壳的小龟'],
+    fox:[oldArt('companions/shasha-wave'),'一只竖着大耳朵的小狐狸'],
+    seed:[oldArt('seed'),'手指把一粒种子放进泥土'],
+    sprout:[oldArt('sprout'),'刚刚长出两片小叶的嫩芽'],
+    flower:[oldArt('flower'),'花盆里盛开的花朵'],
+    bridge:[pageArt('zh12-paper-boat'),'水沟上方的一座拱形小石桥']
+  };
+  function workshop(book, question, family, spec, mode, feedback, audioTarget) {
+    const q = courses[book-1].questions[question-1];
+    const labels = spec.choices;
+    activity(book,question,family,({gallery:'读字词找图',fill:'听词补字',hear:'听音辨形',label:'看图认字'})[family],
+      [choiceStep(labels,spec.right,spec.instruction)],spec.board);
+    const feedbackText = spoken[feedback]?.[0] || feedback;
+    q.studioVoice = {
+      prompt:spoken[mode][0], promptClips:[clip(mode), ...(audioTarget ? recording(audioTarget) : [])],
+      explain:feedbackText, explainClips:spoken[feedback] ? [clip(feedback)] : recording(feedbackText),
+      ...(audioTarget ? {heardTarget:audioTarget} : {})
+    };
+  }
+  function gallery(b,n,target,faces,correct,why) {
+    const words = faces.map(key => sceneBank[key][1]);
+    workshop(b,n,'gallery',{choices:words,right:words[correct],instruction:'把字卡贴到图画上。',
+      board:{face:target,images:faces.map(key => sceneBank[key][0])}},
+      [...target].length===1 ? 'gallery' : 'wordGallery',why,[...target].length===1 ? null : target);
+  }
+  function fill(b,n,target,blank,choices,why) {
+    const letters = [...target];
+    const right = letters[blank];
+    letters[blank]='□';
+    workshop(b,n,'fill',{choices:choices.split('/'),right,instruction:'选一个字，补在空格里。',board:{face:letters.join('')}},
+      'fill',why,target);
+  }
+  function hear(b,n,target,choices,why) {
+    workshop(b,n,'hear',{choices:choices.split('/'),right:target,instruction:'听清字音，再看笔画。',board:{}},'hear',why,target);
+  }
+  function labelScene(b,n,scene,mode,choices,right,why) {
+    const [art,alt]=sceneBank[scene];
+    workshop(b,n,'label',{choices:choices.split('/'),right,instruction:'选一张字牌，配给这幅图。',board:{art,alt}},mode,why);
+  }
+
+  gallery(1,4,'山',['water','moon','mountain'],2,'mountainMeaning');
+  labelScene(1,7,'water','water','火/水/木','水','waterMeaning');
+  labelScene(1,5,'moon','moon','目/日/月','月','moonMeaning');
+  hear(2,1,'风','几/凤/风','风来了。');
+  gallery(2,6,'门',['bag','door','books'],1,'小门开了。');
+  fill(3,2,'蓝伞',0,'篮/蓝/兰','沙沙拿起蓝伞，递给墨墨。');
+  fill(3,8,'红伞',1,'平/伞/会','红伞是沙沙的');
+  gallery(4,2,'小鸟',['bird','fox','turtle'],0,'沙沙把伞给了小鸟。');
+  fill(4,8,'门外',1,'处/里/外','门外，小鸟在等她。');
+  gallery(5,5,'书',['seed','books','water'],1,'沙沙要借一本书。柜台上有一张卡。');
+  fill(5,3,'借书人',0,'借/错/措','第二栏写着：借书人，沙沙。');
+  fill(6,2,'水杯',1,'怀/坏/杯','上面写着：「今天去小河边，请带水杯。」');
+  gallery(6,7,'书包',['door','flower','bag'],2,'沙沙在书包上看见一张留言。');
+  gallery(7,4,'桥',['books','bridge','door'],1,'第二块牌写：过桥，直走。');
+  fill(7,8,'往左',1,'石/左/右','他找到书屋那一行，往左走。');
+  fill(8,7,'蓝色',0,'蓝/篮/兰','地址是：「小河东边，蓝门。」背面写着：「小鸟寄。」');
+  gallery(9,4,'种子',['sprout','flower','seed'],2,'沙沙把一粒种子放进松软的土里。');
+  gallery(10,2,'小芽',['seed','sprout','flower'],1,'后来，弯弯的小芽才探出头，朝上生长。');
+
+  // Each printed slip has to reach the right folder. A lucky first choice cannot
+  // substitute for separating what was seen from what was guessed or inferred.
+  function sortSlips(book, question, skill, bins, rows) {
+    const steps = rows.map(([text,bin]) => choiceStep(bins, bins[bin], '读这张纸条，放进合适的资料袋。'));
+    activity(book, question, 'sort', skill, steps, {slips:rows.map(([text]) => text)});
+  }
+  sortSlips(3,6,'区分物主与持有人',['伞的主人','暂时拿伞的人'],[
+    ['说「红伞是我的」的沙沙',0],['正把红伞递出去的墨墨',1]
+  ]);
+  sortSlips(5,8,'查找生活信息',['看卡的正面','翻卡的背面'],[
+    ['要确认星期几还书。',0],['要寻找放书的那个书架。',1],['要核对借走书的小朋友。',0]
+  ]);
+  sortSlips(8,8,'区分原地址与新去处',['信封上的地址','纸条上的新去处'],[
+    ['小河东边的蓝门',0],['墨墨临时去了对面的书屋。',1]
+  ]);
+  sortSlips(11,5,'辨认对话视角',['沙沙','墨墨'],[
+    ['「我来画船」——是谁说的？',0],['「我来画船。你想画什么？」——这句里的「你」是谁？',1]
+  ]);
+  sortSlips(13,10,'从话语辨认人物态度',['愿意一起撑伞','想自己撑伞'],[
+    ['「来，我们一起走。」',0],['换一句试试：「我想自己走，不想合撑。」',1],['「我们挨紧些吧。」',0]
+  ]);
+  sortSlips(16,7,'比较两句的不同结果',['还留着饼','没有剩饼'],[
+    ['还留了一块。',0],['拿走了最后一块。',1],['换句话说：给小鸟留下了一块。',0]
+  ]);
+  sortSlips(17,6,'区分观察与猜想',['当时亲眼看见','还要等以后验证'],[
+    ['星期三，两片叶子中间出现了一个小尖。',0],['星期三，小尖也许会长成第三片叶。',1],['星期五，第三片叶已经展开了。',0]
+  ]);
+  sortSlips(18,5,'核对多个特征',['符合启事','仍不符合'],[
+    ['一只尾巴全白、耳边没有灰毛的白猫。',1],['一只尾尖黑、左耳旁有灰毛的白猫。',0],['另一只尾尖黑，灰毛却在右耳旁的白猫。',1]
+  ]);
+  sortSlips(19,9,'区分两位讲述者的视角',['沙沙在屋里','墨墨在屋外'],[
+    ['听见铃响，开门才看见车。',0],['看见篮子里的铁勺撞上了铜铃。',1],['被高高的篮子挡住，没有看见是谁推车。',0]
+  ]);
+  sortSlips(20,8,'区分目录与正文',['目录能直接回答','需要翻到正文'],[
+    ['手册在哪里介绍救生衣？我想知道页码。',0],['小号救生衣放在哪一架？',1],['手册第几页写小桥？',0]
+  ]);
+  sortSlips(21,9,'区分题目与情节猜想',['题目已经写明','还需要翻书确认'],[
+    ['《月亮掉进水里了》写到了水。',0],['故事里有只乌龟来帮忙。',1],['后来月亮碎了。',1]
+  ]);
+  sortSlips(23,10,'区分临时提醒与修补',['提醒路过的人','修好石阶本身'],[
+    ['在缺角旁边点亮一盏灯。',0],['把缺了角的石阶修平。',1],['在缺口旁放一块白石头。',0]
+  ]);
+  sortSlips(24,8,'区分送信困难与应对办法',['送信遇到的困难','用来认出收信人的办法'],[
+    ['雨水把信上的名字晕开了。',0],['姐姐在背面画了缺齿木梳。',1],['看到墨墨手里拿着同一把缺齿小梳。',1]
+  ]);
+
   (root.PreschoolCourses ||= []).push(...courses);
 })(globalThis);

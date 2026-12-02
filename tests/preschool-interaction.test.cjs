@@ -28,7 +28,7 @@ test('the practice strip and both unseen stories have distinct illustrations, re
   const books = ['pre-en-16','pre-en-23','pre-en-24'].map(id=>courses.find(c=>c.id===id));
   const allIllustrations = new Set();
   for (const c of books) {
-    const q = c.questions.find(x => x.interaction);
+    const q = c.questions.find(x => x.interaction?.kind === 'order');
     const s = q.interaction;
     assert.equal(s.kind, 'order');
     assert.equal(s.cards.length, 3);

@@ -7,7 +7,7 @@ const MATH_INDEX = 'assets/math-audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.25';
+const VERSION = '0.14.0-preview.26';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -21,6 +21,8 @@ const SHELL = [
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/preschool-math.js', 'src/preschool-chinese.js', 'src/preschool-english.js', 'src/preschool.js', 'src/preschool-interact.js', 'src/preschool-word-dock.js', 'src/preschool-player.js', 'src/preschool-math-tools.js', 'assets/preschool/voice-index.js', 'styles/preschool-interact.css', 'styles/preschool.css',
+  'src/preschool-oasis-activities.js', 'src/preschool-bay-activities.js', 'src/preschool-forest-activities.js',
+  'styles/preschool-workshop.css', 'styles/preschool-oasis-activities.css', 'styles/preschool-bay-activities.css', 'styles/preschool-forest-activities.css',
   'src/reading-library-english.js', 'src/reading-library-poetry.js', 'assets/library/voice-map.js', 'src/reading-library.js', 'styles/reading-library.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
@@ -412,7 +414,7 @@ function warmLesson(source, data) {
   // paging quickly. Finish at most the downloads already in flight.
   state.latest = {
     map:lessonPackRevision(data.map) ? data.map : null,
-    audio:[...new Set(data.audio || [])].filter(path => immutableAudioRevision(path)).slice(0,12),
+    audio:[...new Set(data.audio || [])].filter(path => immutableAudioRevision(path) || Object.hasOwn(AUDIO,path)).slice(0,12),
     art:[...new Set(data.art || [])].filter(path => Object.hasOwn(IMAGES, path)).slice(0,8)
   };
   if (state.running) return state.running;

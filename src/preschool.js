@@ -32,6 +32,27 @@
     if(data?.version!==1 || !Array.isArray(data.history)) throw Error('无法读取本地课程记录。');
     return data;
   }
+  // An in-flight answer belongs to the exact task the child saw before the upgrade.
+  function upgradeRound(course, active, shuffle) {
+    if (!active || active.activityEdition === 2) return;
+    active.legacyQuestionIndices = [];
+    active.answers.forEach((answer, index) => {
+      const touched = answer.first != null || answer.checked != null || answer.draft != null ||
+        Boolean(answer.numberDraft || answer.selections?.length || answer.hinted);
+      if (touched && course.previousQuestions?.[index]) active.legacyQuestionIndices.push(index);
+      else answer.order = shuffle(course.questions[index].options.map((_, i) => i));
+    });
+    active.activityEdition = 2;
+  }
+  function questionFor(course, active, index) {
+    if (active?.legacyQuestionIndices?.includes(index) && course.previousQuestions?.[index]) return course.previousQuestions[index];
+    return course.questions[index];
+  }
+  function operationCues(q) {
+    if (q.forest) return [root.PreschoolForestActivities?.instruction?.(q)].filter(Boolean);
+    if (q.interaction?.oasis) return q.interaction.steps.map(step=>step.prompt);
+    return [];
+  }
   function recent(subject) {
     let best=null;
     for(const c of list(subject)){
@@ -87,5 +108,5 @@
     const [zh,en,image,glyph]=badges[c.subject];
     return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn:c.subject==='english'?c.title:(c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+c.order,zh:zh+' · '+c.order,en:en+' '+c.order,image,glyph};
   }
-  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
+  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,operationCues,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
 })(globalThis);

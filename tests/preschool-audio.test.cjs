@@ -7,12 +7,14 @@ const {gunzipSync} = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const cast = require('../scripts/language-cast.json').companions;
 for (const subject of ['chinese', 'english', 'math']) require('../src/preschool-'+subject+'.js');
+require('../src/preschool-forest-activities.js');
+require('../src/preschool.js');
 require('../assets/preschool/voice-map.js');
 
 function spokenLines(course) {
   return [
     ...[...course.pages, ...(course.reading || [])].map(p => p.text),
-    ...course.questions.flatMap(q => [q.prompt, q.listen, q.passage, q.explain, ...q.options]),
+    ...[...course.questions, ...course.previousQuestions || []].flatMap(q => [q.prompt, q.listen, q.passage, q.explain, ...q.options, ...globalThis.Preschool.operationCues(q)]),
     course.transfer
   ].filter(Boolean);
 }

@@ -80,3 +80,30 @@ test('a failed first save leaves the player inactive so navigation does not retr
   assert.doesNotThrow(() => { player.pause(); player.leave(); });
   assert.equal(writes, 1);
 });
+
+test('an upgrade keeps the question behind every previous first answer and pending draft', () => {
+  const {lib} = library();
+  const course = {
+    previousQuestions:[0,1,2,3,4,5].map(i=>({prompt:'old '+i, options:['A','B','C']})),
+    questions:[0,1,2,3,4,5].map(i=>({prompt:'new '+i, options:['甲','乙']}))
+  };
+  const blank=()=>({first:null,checked:null,draft:null,order:[2,1,0]});
+  const active={index:3, answers:Array.from({length:6},blank)};
+  Object.assign(active.answers[0],{first:false, checked:true, corrected:true});
+  active.answers[1].draft=0;
+  active.answers[2].numberDraft='0';
+  active.answers[3].selections=['a'];
+  active.answers[4].hinted=true;
+  lib.upgradeRound(course,active,items=>items.reverse());
+  for (let i=0;i<5;i++) {
+    assert.equal(lib.questionFor(course,active,i),course.previousQuestions[i]);
+    assert.deepEqual(active.answers[i].order,[2,1,0]);
+  }
+  assert.equal(active.answers[0].first,false);
+  assert.equal(active.answers[0].corrected,true);
+  assert.equal(lib.questionFor(course,active,5),course.questions[5]);
+  assert.deepEqual(active.answers[5].order,[1,0]);
+  const migrated=JSON.stringify(active);
+  lib.upgradeRound(course,active,()=>{throw Error('should migrate once');});
+  assert.equal(JSON.stringify(active),migrated);
+});

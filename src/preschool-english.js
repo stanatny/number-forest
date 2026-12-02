@@ -644,6 +644,294 @@
     });
   }
 
+  // Each pair is taught on this lesson's dock before it appears in the main practice.
+  // Positions keep the lesson's story, language goal and final transfer in the same sequence.
+  const studioPlan = [
+    [1,3,'wave','boat','clap','sit'], [2,7,'nose','feet','hands','ear'],
+    [1,4,'dad','grandma','sister','brother'], [1,4,'book','key','bag','box'],
+    [2,7,'red','blue','yellow','green'], [3,4,'chair','apple','box','bed'],
+    [3,6,'teddy','bed','box','bench'], [2,3,'milk','pear','bread','egg'],
+    [2,4,'boots','coat','hat','scarf'], [1,6,'spoon','cup','fork','plate'],
+    [2,6,'bag','hat','box','book'], [1,8,'tree','bridge','gate','pond'],
+    [3,6,'wind','hook','rain','hat'], [2,3,'seat','raft','boat','roof'],
+    [3,5,'bell','leaf','tin','twig'], [2,6,'hole','crab','fish','seal'],
+    [1,4,'map','cat','cap','mat'], [4,6,'dog','shop','cat','ship'],
+    [2,4,'ticket','park','pier','bay'], [4,5,'pen','box','bag','book'],
+    [2,4,'one','two','three','four'], [2,8,'left','right','up','down'],
+    [4,9,'glove','net','boot','hat'], [2,3,'puppy','bowl','cup','fork']
+  ];
+  const artRoot = 'assets/preschool/bay-cards/';
+  const sharedProps = new Set('key book cup spoon plate fork bag hat boots coat scarf mittens pencil box bottle basket shell net crab bell tin leaf map mat lamp bed teddy chair bench lunchbox milk pear'.split(' '));
+  const standardArt = {apple:'apple', boat:'boat', cat:'cat', dog:'dog', water:'water', sun:'sun', moon:'moon'};
+  const ourProps = new Set('blanket blue-bag blue-bottle blue-coat blue-cup blue-lunchbox boot bowl bread bridge cap cup-fork cup-plate dad egg feet flag-blue flag-red gate glove grandma green-bag green-box hole hook nose park pen pond puppy raft red-bag red-cup red-lunchbox shoe shop sock spoon-plate sun-hat ticket towel tree wave wind yellow-boat yellow-coat'.split(' '));
+  function artFor(word) {
+    if (sharedProps.has(word)) return 'assets/preschool/props/' + word + '.webp';
+    if (standardArt[word]) return 'assets/languages/' + standardArt[word] + '.webp';
+    if (ourProps.has(word)) return artRoot + word + '.webp';
+    return '';
+  }
+  const getArt = word => artFor(({seat:'chair',raincoat:'blue-coat'})[word] || word);
+  const shapeWords = new Set('red blue green yellow one two three four left right up down'.split(' '));
+  const corrections = {
+    wave:'A hand moves from side to side.', boat:'A little boat floats on the water.', nose:'You smell with your nose.', feet:'These are two feet.',
+    dad:'This is a dad with his child.', grandma:'This is Grandma.', book:'The book has pages.', key:'A key opens a lock.',
+    red:'This sail is red.', blue:'This sail is blue.', chair:'This is a chair.', apple:'This is an apple.',
+    teddy:'The toy bear is a teddy.', bed:'This is a bed.', milk:'The glass holds milk.', pear:'This green fruit is a pear.',
+    boots:'These are boots.', coat:'This is a coat.', spoon:'You can eat soup with a spoon.', cup:'This is a cup.',
+    bag:'This is a bag.', hat:'This is a hat.', tree:'This is a tree.', bridge:'The bridge crosses the water.',
+    wind:'The wind blows the leaves.', hook:'A coat can hang on this hook.', seat:'This seat is for one person.', raft:'The logs make a raft.',
+    bell:'This is a bell.', leaf:'This is a leaf.', hole:'There is a hole in the sand.', crab:'The crab has two claws.',
+    map:'A map shows places and routes.', cat:'This is a cat.', dog:'This is a dog.', shop:'This is a shop.',
+    ticket:'This is a ticket.', park:'The park has a slide.', pen:'You can write with a pen.', box:'This is a box.',
+    one:'There is one ticket.', two:'There are two tickets.', left:'The arrow points left.', right:'The arrow points right.',
+    glove:'The glove covers one hand.', net:'The net has a long handle.', puppy:'A puppy is a young dog.', bowl:'The puppy ran up carrying an empty bowl.'
+  };
+  // Reuse the two companions’ verified recordings for the same printed nouns.
+  const spokenLabels = {
+    "ear":"To your ear",
+    "tin":"An empty tin",
+    "hole":"Into a hole",
+    "bowl":"An empty bowl",
+    "apple": "Apple",
+    "bag": "BAG",
+    "bay": "BAY",
+    "bed": "Bed",
+    "bench": "A bench",
+    "blue": "Blue",
+    "boat": "The boat",
+    "book": "A book",
+    "boot": "A boot",
+    "boots": "Boots",
+    "box": "The box",
+    "bread": "Bread",
+    "bridge": "A bridge",
+    "chair": "The chair",
+    "clap": "Clap",
+    "coat": "A coat",
+    "crab": "A crab",
+    "cup": "Cup",
+    "dad": "Dad",
+    "dog": "A dog",
+    "egg": "An egg",
+    "feet": "Your feet",
+    "fish": "A fish",
+    "fork": "A fork",
+    "gate": "The gate",
+    "grandma": "Grandma",
+    "green": "Green",
+    "hands": "Your hands",
+    "hat": "A hat",
+    "key": "A key",
+    "leaf": "A leaf",
+    "left": "Left",
+    "milk": "Milk",
+    "net": "A net",
+    "nose": "Your nose",
+    "one": "One",
+    "park": "PARK",
+    "pear": "PEAR",
+    "pier": "PIER",
+    "plate": "A plate",
+    "pond": "A pond",
+    "raft": "A raft",
+    "rain": "The rain",
+    "red": "Red",
+    "right": "Right",
+    "roof": "A roof",
+    "scarf": "A scarf",
+    "seal": "A seal",
+    "ship": "SHIP",
+    "shop": "SHOP",
+    "sister": "A sister",
+    "sit": "Sit",
+    "spoon": "A spoon",
+    "teddy": "Teddy",
+    "three": "Three",
+    "ticket": "A ticket",
+    "tree": "A tree",
+    "twig": "The twig",
+    "two": "Two",
+    "wave": "Wave",
+    "wind": "The wind",
+    "yellow": "Yellow"
+  };
+  const picturePrompt = 'Look at the picture. Which word belongs with it?';
+  const pairPrompt = 'Match the pictures to their words.';
+  const spellPrompt = 'Look at the picture. Build its word with the letters.';
+  const pairLessons = new Set([1,2,3,5,9,12,15,19,21,22,23,24]);
+  const tokens = words => [...new Set(words)].map(word => ({id:word,label:word}));
+  function practiceWords(c, n, plan) {
+    const [first,second,word,other,decoyA,decoyB] = plan;
+    const item = (id, target, skill, prompt, alternatives) => {
+      const opts = [target, ...alternatives];
+      const offset = (n + id) % opts.length;
+      const printed = opts.slice(offset).concat(opts.slice(0,offset));
+      const options = printed.map(label=>spokenLabels[label] || label);
+      return {prompt, options, answer:printed.indexOf(target), explain:corrections[target],
+        silentOptions:true, skill, bay:{printed,kind:skill==='Picture words'?'picture':'',word:target,art:getArt(target)}};
+    };
+    const picture = item(first,word,'Picture words',picturePrompt,[decoyA,decoyB]);
+    c.questions[first-1] = picture;
+    const paired = pairLessons.has(n);
+    const next = item(second,other,paired?'Picture pairs':'Word building',paired?pairPrompt:spellPrompt,[word,decoyA]);
+    next.bay.kind = paired?'pairs':'spelling';
+    if (paired) {
+      next.bay.faces = [other,word].map(label=>({label,art:getArt(label)}));
+      next.interaction = {kind:'steps',steps:[other,word].map((answer,i)=>({
+        prompt:'Read the matching word.', choices:tokens(i?[word,decoyB,other]:[decoyA,other,word]),answer
+      }))};
+    } else {
+      const bank = [...new Set([...other, ...(other.length < 4 ? 'sat' : 'de')])].sort();
+      next.interaction = {kind:'steps', steps:[...other].map(answer=>({prompt:'Pick a letter.', choices:tokens(bank), answer}))};
+    }
+    c.questions[second-1] = next;
+  }
+  function orderWords(q) {
+    const sentence = q.options[q.answer];
+    const printed = sentence.split(/\s+/);
+    if(printed.length<2 || printed.length>8)return;
+    const toId = label=>label.toLowerCase().replace(/[.!?,]/g,'').replace(/'/g,'-');
+    const options = q.options.flatMap(s=>s.split(/\s+/));
+    if(options.some(w=>!/^[-a-zA-Z'!?.,]+$/.test(w))) return;
+    const words = printed.map(toId);
+    // The printed capitals and punctuation mark sentence boundaries. Keep proper names and I intact.
+    const optionsById = new Map(options.map(label=>[toId(label),label]));
+    for(const label of printed) optionsById.set(toId(label),label);
+    const choices = [...optionsById].map(([id,label])=>({id,label})).sort((a,b)=>a.id.localeCompare(b.id));
+    const distractors=choices.filter(c=>!words.includes(c.id));
+    q.bay = {kind:'reply', sequence:printed};
+    q.interaction = {kind:'steps',steps:words.map((id,i)=>({prompt:'Build your reply.',
+      choices:choices.filter(c=>words.includes(c.id) || c===distractors[i % Math.max(1,distractors.length)]),answer:id}))};
+    q.skill = 'Building a reply';
+  }
+  const replies = {1:9,3:10,4:10,5:10,6:10,7:10,8:10,20:10,21:10,22:9,24:9};
+  const cleanNoun = raw => raw.toLowerCase().replace(/^(?:(?:a|an|the|your|some|to|by) )+/g,'').replace(/[.!?]$/,'');
+  const equivalents = {
+    'blue sock':'sock','red sock':'red-sock','red cap':'red-cap','red boat':'red-boat',
+    'red bag':'red-bag','dry towel':'towel','his sister':'sister',
+    'red flag':'flag-red','blue flag':'flag-blue','red lunchbox':'red-lunchbox','blue lunchbox':'blue-lunchbox',
+    'red cup':'red-cup','blue cup':'blue-cup','blue bottle':'blue-bottle','green bag':'green-bag','green box':'green-box',
+    'yellow boat':'yellow-boat', 'blue coat':'blue-coat','yellow coat':'yellow-coat',
+    'cup and plate':'cup-plate','cup and fork':'cup-fork','spoon and plate':'spoon-plate',
+    'sun hat':'sun-hat','empty bowl':'bowl','full basket':'basket','blue bag':'blue-bag','point down':'point-down'
+  };
+  function prop(label) {
+    const noun = cleanNoun(label), key = equivalents[noun] || noun;
+    return {label,key,art:getArt(key)};
+  }
+  function applyStudio(c,n) {
+    // Printed words introduced during teaching use the same artwork as their practice.
+    for(const card of c.englishFocus.cards) {
+      const art = getArt(card.word);
+      if(art) card.art = art;
+    }
+    practiceWords(c,n,studioPlan[n-1]);
+    if (replies[n]) orderWords(c.questions[replies[n]-1]);
+    for(const q of c.questions) {
+      if (q.bay) continue;
+      if(q.interaction) {
+        if(q.interaction.kind==='steps') {
+          for(const step of q.interaction.steps) for(const card of step.choices) {
+            card.art ||= prop(card.label).art;
+            card.symbol='';
+          }
+        }
+        continue;
+      }
+      delete q.optionSymbols;
+      const targets=q.options.map(prop);
+      const others=targets.filter(t=>t.key!=='both' && !t.key.startsWith('both '));
+      if(others.length===2 && others.every(t=>t.art)) {
+        const both=targets.find(t=>t.key==='both' || t.key.startsWith('both '));
+        if(both) both.parts=others.map(t=>t.art);
+      }
+      if(targets.every(t=>t.art || t.parts || shapeWords.has(t.key)) && q.skill!=='Letter matching') {
+        q.bay={kind:q.silentOptions?'labelled-props':'listen-pictures', targets};
+        if(targets.every(t=>t.art) && new Set(targets.map(t=>t.art)).size===targets.length) q.optionArt=targets.map(t=>t.art);
+        else delete q.optionArt;
+      } else if(q.skill==='Letter matching') {
+        const target=q.options[q.answer];
+        const paired = target.includes(' and ');
+        const face = paired ? '' : (target.toUpperCase()===target ? target.toLowerCase() : target.toUpperCase());
+        q.bay={kind:'flags',face};
+      } else if(n===19 || (n===21 && q.options.some(t=>/^(?:BAY|PIER|PARK)[ ,\d]/.test(t)))) {
+        q.bay={kind:'tickets'};
+      } else if(n===18 && q.options.every(t=>t===t.toUpperCase())) {
+        q.bay={kind:'signs'};
+      } else if(q.skill==='Choosing a reply') {
+        q.bay={kind:'dialogue'};
+      }
+    }
+  }
+  for(const c of lessons) c.previousQuestions = c.questions.map(q=>JSON.parse(JSON.stringify(q)));
+  for(const c of lessons) applyStudio(c,Number(c.id.slice(-2)));
+
+  // Anchors are percentages of the working surface. Children touch places on one
+  // physical set, instead of deciding between three sentences about a position.
+  const sets = {
+    '6-2': {props:[['bench',39,57,41],['tree',79,39,28]],points:{'Below the bench':[39,82],'On the seat':[40,55],'In the tree':[79,33]}},
+    '6-8': {props:[['chair',31,54,32],['gate',77,48,31]],points:{'On the chair':[30,51],'Under the chair':[29,84],'In the door':[77,54]}},
+    '7-1': {props:[['box',47,51,38]],points:{'Inside the box':[47,45],'Under the box':[47,83],'Beside the box':[78,60]}},
+    '7-2': {props:[['bed',32,53,45],['box',78,59,25]],points:{'Under the bed':[32,80],'On top of the bed':[30,48],'In a box':[78,53]}},
+    '7-4': {props:[['lamp',46,57,34]],points:{'Above the lamp':[46,19],'Beside the lamp':[78,60],'Inside the lamp':[46,56]}},
+    '7-7': {props:[['box',23,55,28],['bed',70,53,36]],points:{'Inside the box':[23,50],'On the bed':[69,48],'Beside the bed':[49,78]}},
+    '20-2': {props:[['bag',47,56,40]],points:{'Inside the bag':[47,61],'On the bag':[47,33],'By the bag':[77,68]}}
+  };
+  const mapLessons = new Set([12,22]);
+  for(const c of lessons) {
+    const number=Number(c.id.slice(-2));
+    c.questions.forEach((q,i)=>{
+      const set=sets[number+'-'+(i+1)];
+      if(set && !q.interaction && q.options.every(o=>set.points[o])) {
+        q.bay={kind:'set',props:set.props.map(([word,x,y,width])=>({art:getArt(word),x,y,width})),points:q.options.map(o=>set.points[o])};
+      } else if (mapLessons.has(number) && !q.interaction && q.bay?.kind==='listen-pictures' &&
+        q.bay.targets.every(t=>['gate','tree','shop','pond','bridge','boat'].includes(t.key))) {
+        q.bay.kind='map';
+      }
+    });
+  }
+
+  // A story detective must connect an observed clue to its meaning.
+  // Both parts are graded together. All candidate clues are visible before checking.
+  const evidence = [
+    [15,7,'What did Piper move?', ['tin','bag','hat'],'tin'],
+    [23,6,'Which tool did Finn fetch?', ['net','towel','ticket'],'towel'],
+    [24,4,'What did the puppy carry?', ['bowl','basket','cup'],'bowl']
+  ];
+  for(const [lesson,position,prompt,things,thing] of evidence) {
+    const course=lessons.find(c=>Number(c.id.slice(-2))===lesson), q=course.questions[position-1];
+    q.bay={kind:'evidence'};
+    q.skill='Connecting story clues';
+    q.interaction={kind:'steps',steps:[
+      {prompt,choices:things.map(id=>({id,label:id,art:getArt(id)})),answer:thing},
+      {prompt:'What does this clue tell you?',choices:q.options.map((label,i)=>({id:'reason-'+i,label})),answer:'reason-'+q.answer}
+    ]};
+  }
+
+  const palCards=[piper,finn];
+  const objects = (...keys)=>keys.map(id=>({id,label:id,art:getArt(id)}));
+  const tray=(prompt, choices, answer)=>({prompt,choices,answer});
+  function tasks(lesson,position,kind,steps) {
+    const question=lessons.find(c=>Number(c.id.slice(-2))===lesson).questions[position-1];
+    question.bay={kind};
+    question.interaction={kind:'steps',steps};
+    question.skill=kind==='write-ticket'?'Reading tickets':kind==='turns'?'Who did what':'Following instructions';
+  }
+  tasks(1,6,'turns',[tray('Who says hello first?',palCards,'piper'),tray('Who answers?',palCards,'finn')]);
+  tasks(4,6,'turns',[tray('Who has the book?',palCards,'finn'),tray('Who has the pencil?',palCards,'piper')]);
+  tasks(7,9,'handling',[tray('What moved?',objects('box','teddy','chair'),'box'),tray('What stayed still?',objects('box','chair','teddy'),'teddy')]);
+  tasks(9,7,'handling',[tray('Put on the first thing.',objects('coat','boots','scarf'),'boots'),tray('Put on the next thing.',objects('hat','coat','boots'),'coat')]);
+  tasks(11,7,'handling',[tray('What comes off?',objects('hat','coat','scarf'),'hat'),tray('What goes on?',objects('scarf','hat','coat'),'scarf')]);
+  tasks(14,9,'handling',[tray('What could seat just one?',objects('raft','boat','bridge'),'boat'),tray('What did they build to cross together?',objects('boat','bridge','raft'),'raft')]);
+  const ticketStops=['PARK','BAY','PIER'].map(label=>({id:label.toLowerCase(),label}));
+  const ticketSeats=['1','2','3','4'].map(label=>({id:'seat-'+label,label}));
+  for(const [i,seat] of [[5,3],[8,4]]) {
+    tasks(19,i,'write-ticket',[tray('Choose the destination.',ticketStops,'park'),tray('Stamp the seat number.',ticketSeats,'seat-'+seat)]);
+  }
+  tasks(20,9,'handling',[tray('What goes on the desk?',objects('pen','hat','map'),'pen'),tray('What do you shut?',objects('bag','box','book'),'box')]);
+  tasks(23,8,'handling',[tray('What did they dry?',objects('hat','net','coat'),'hat'),tray('What did they dry it with?',objects('glove','towel','scarf'),'towel')]);
+  tasks(24,7,'turns',[tray('Who poured the water?',palCards,'piper'),tray('Who moved the sandwiches?',palCards,'finn')]);
+
   // Publish together in teaching order; the catalogue may load each subject independently.
   (root.PreschoolCourses ||= []).push(...lessons.sort((a, b) => a.id.localeCompare(b.id)));
 })(globalThis);
