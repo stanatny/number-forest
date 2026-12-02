@@ -2,7 +2,7 @@
 
 **[🌳 在线试玩：数感森林](https://stanatny.github.io/number-forest/)** · [源代码](https://github.com/stanatny/number-forest)
 
-> 当前在线版本为 [数感森林 v0.13.0](https://github.com/stanatny/number-forest/tree/v0.13.0)。改版分支 `feat/multi-subject-worlds` 已进入规划阶段。方案让孩子先选阶段乐园，再选园内学科。首期拟开放幼小衔接乐园的数学、语文和英语，小学阶段各园和预留区域柔化配图并标“建设中”。每个孩子可分科选阶段、跨园续练同一课。[产品规划](docs/MULTI_SUBJECT_PLAN.md) · [课程样例与扩课规则](docs/MULTI_SUBJECT_CURRICULUM.md) · [技术方案](docs/MULTI_SUBJECT_ARCHITECTURE.md)
+> 当前在线版本为 [数感森林 v0.13.0](https://github.com/stanatny/number-forest/tree/v0.13.0)。改版分支 `feat/multi-subject-worlds` 处于规划阶段。拟在总览首屏并排展示两张园卡「幼小衔接园」和「小学园」。点「进入幼小衔接园」即可在地图选数学、语文或英语，园内省去年级选择。小学园覆盖一至六年级，首期标为「建设中」。将来开放后，可在小学园的学科课程列表里按年级找课。[产品规划](docs/MULTI_SUBJECT_PLAN.md) · [课程样例与扩课规则](docs/MULTI_SUBJECT_CURRICULUM.md) · [技术方案](docs/MULTI_SUBJECT_ARCHITECTURE.md)
 
 一个无需安装的中文亲子数学游戏。孩子可以补齐松果、比较多少、找数字规律、合并果篮、沿数线跳跃、成组分装、算余数和观察时钟，也可以用十等份、数轴和密码练习小数、负数与奇偶推理。每次探索 10 个小任务，不限时、不排名，可以中途返回地图，之后继续。
 

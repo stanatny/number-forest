@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="855" viewBox="0 0 1120 855" role="img" aria-labelledby="title desc">
+  <title id="title">在乐园总览选择学习阶段</title>
+  <desc id="desc">首期改版的首页同时显示两个园门。点击进入幼小衔接园，下一屏直接选择数感森林、汉字绿洲或字母海湾。小学园涵盖一至六年级，首期建设中。</desc>
+  <style>
+    text{font-family:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;fill:#193f37}
+    .headline{font-size:45px;font-weight:700}.heading{font-size:31px;font-weight:700}
+    .title{font-size:36px;font-weight:700}.body{font-size:24px;font-weight:550}
+    .small{font-size:21px;font-weight:550}.button{font-size:26px;font-weight:650;fill:#fff}
+    .muted{fill:#506761}.paper{fill:#fffdf6;stroke:#c7cfba;stroke-width:2}
+    .arrow{fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+  </style>
+  <defs>
+    <g id="arrow"><path class="arrow" d="M0 0h20m-8-8 8 8-8 8"/></g>
+    <g id="tree"><path fill="#986b3c" d="M-4 0h8v22h-8z"/><path fill="#498760" d="m0-44-15 27h7l-15 23h46L8-17h7z"/><path fill="#336f50" d="m0-44 15 27H8L23 6H0z"/></g>
+    <g id="mountain"><path d="m-40 24 22-47 11 20 19-36 35 63z" fill="#bbc7b8"/><path d="m-18-23 11 20 19-36 12 21-10-5-7 9-5-2L-8 7z" fill="#f3f6e9"/></g>
+    <g id="trees"><use href="#tree" x="-14" y="3" transform="scale(.79)"/><use href="#tree" x="12" y="10" transform="scale(.6)"/></g>
+    <g id="book"><path d="M0-15q-12-9-27-8l-1 38q15 1 28 10 13-9 28-10l-1-38Q13-24 0-15Z" fill="#fef0bd" stroke="#976d42" stroke-width="3" stroke-linejoin="round"/><path d="M0-15v40M-20-14l11 3m-11 8 11 3m28-14-10 3m10 8L9 0" fill="none" stroke="#a97945" stroke-width="2" stroke-linecap="round"/></g>
+    <g id="lighthouse"><path d="m-15 26 6-42H9l7 42z" fill="#f8f4d2" stroke="#507d79" stroke-width="2"/><path d="m-13 9 24-7-2-12-20 6z" fill="#cd6846"/><path d="M-12-16v-13h24v13" fill="#ebc668" stroke="#507d79" stroke-width="3"/><path d="m-16-29 16-12 16 12z" fill="#c46b4d"/><path d="M-22 26h44" fill="none" stroke="#507d79" stroke-width="4" stroke-linecap="round"/></g>
+    <g id="lock"><rect x="-9" y="-1" width="18" height="15" rx="4" fill="none" stroke="#566965" stroke-width="2.5"/><path d="M-6-1v-4a6 6 0 0 1 12 0v4" fill="none" stroke="#566965" stroke-width="2.5"/></g>
+  </defs>
+  <rect width="1120" height="855" fill="#f6f4e8"/>
+  <path d="M35 30v48" stroke="#4d8362" stroke-width="10" stroke-linecap="round"/>
+  <text x="60" y="68" class="headline">从首页选择学习阶段</text>
+  <text x="1080" y="60" text-anchor="end" class="small muted">首期改版 · 交互示意</text>
+
+  <rect x="32" y="106" width="1056" height="411" rx="30" class="paper"/>
+  <text x="65" y="161" class="heading">乐园总览</text>
+  <path d="m210 140 9 10-9 10" class="arrow" color="#aab69f"/>
+  <text x="243" y="160" class="body">选择学习阶段</text>
+  <g transform="translate(65 191)">
+    <rect width="480" height="294" rx="23" fill="#eaf1d7" stroke="#8db790" stroke-width="2"/>
+    <path d="M72 47q26-19 48-8 23-24 47 0 26-7 39 11H72Z" fill="#faf9ee"/>
+    <circle cx="357" cy="52" r="18" fill="#ecc36f"/>
+    <path d="M34 133q62-45 127-23t151-5 126 24" fill="#b6d29e"/>
+    <use href="#trees" transform="translate(91 108) scale(1.1)"/><use href="#tree" transform="translate(393 103) scale(.8)"/>
+    <path d="M177 131v-24a55 55 0 0 1 110 0v24" fill="#fff8dd" stroke="#ac7848" stroke-width="9"/>
+    <path d="M199 133v-26a33 33 0 0 1 66 0v26" fill="#a5c99b" stroke="#c79a60" stroke-width="6"/>
+    <path d="m228 93 28 7-28 7z" fill="#ce7549"/><path d="M228 112V91" stroke="#815e42" stroke-width="3"/>
+    <text x="240" y="185" class="title" text-anchor="middle">幼小衔接园</text>
+    <rect x="90" y="209" width="300" height="60" rx="30" fill="#28664c"/>
+    <text x="221" y="249" class="button" text-anchor="middle" style="fill:#fff">进入幼小衔接园</text>
+    <use href="#arrow" x="339" y="239" color="#fff"/>
+  </g>
+  <g transform="translate(575 191)">
+    <rect width="480" height="294" rx="23" fill="#eef0e7" stroke="#ced3c6" stroke-width="2"/>
+    <g opacity=".78">
+      <path d="M53 129q86-41 151-16 55 16 107-3 49-14 107 20" fill="#d8dfcc"/>
+      <use href="#mountain" transform="translate(132 97)"/><use href="#mountain" transform="translate(337 99) scale(.8)"/>
+      <path d="M182 130v-33a58 58 0 0 1 116 0v33h-18v-28a40 40 0 0 0-80 0v28z" fill="#bac6b7"/>
+      <path d="M231 60V30l25 8-25 6" fill="#abb8aa" stroke="#9ea99d" stroke-width="2"/>
+    </g>
+    <text x="240" y="184" class="title" text-anchor="middle" style="fill:#52675e">小学园</text>
+    <text x="240" y="218" class="body muted" text-anchor="middle">一至六年级</text>
+    <use href="#lock" transform="translate(187 249) scale(.94)"/>
+    <text x="256" y="260" class="body muted" text-anchor="middle">建设中</text>
+  </g>
+  <path d="M306 488v44q0 12-13 12H143q-12 0-12 12v10" fill="none" stroke="#438266" stroke-width="4" stroke-linecap="round"/>
+  <path d="m121 557 10 13 10-13" fill="none" stroke="#438266" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="32" y="582" width="1056" height="243" rx="30" class="paper"/>
+  <text x="64" y="638" class="heading">幼小衔接园</text>
+  <text x="1049" y="636" text-anchor="end" class="body muted">进园后，直接选学科</text>
+  <g transform="translate(65 669)">
+    <rect width="311" height="118" rx="19" fill="#e2edcf"/>
+    <circle cx="56" cy="58" r="36" fill="#c7ddb2"/><use href="#trees" transform="translate(55 67) scale(.84)"/>
+    <text x="109" y="50" class="body">数学</text><text x="109" y="89" class="heading">数感森林</text>
+  </g>
+  <g transform="translate(405 669)">
+    <rect width="310" height="118" rx="19" fill="#f6e4c5"/>
+    <circle cx="55" cy="58" r="36" fill="#efd4a3"/><use href="#book" transform="translate(55 61) scale(.83)"/>
+    <text x="109" y="50" class="body">语文</text><text x="109" y="89" class="heading">汉字绿洲</text>
+  </g>
+  <g transform="translate(744 669)">
+    <rect width="311" height="118" rx="19" fill="#dbeceb"/>
+    <circle cx="55" cy="58" r="36" fill="#c6e5df"/><use href="#lighthouse" transform="translate(55 62) scale(.86)"/>
+    <text x="109" y="50" class="body">英语</text><text x="109" y="89" class="heading">字母海湾</text>
+  </g>
+</svg>
