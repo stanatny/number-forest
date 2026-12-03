@@ -1078,6 +1078,8 @@
   printTask(20,1,'word-to-pictures');
   const note=at(20,6);
   printTask(20,6,'read-position',{sample:note.bay.targets[note.answer]}).displayPrompt='Read the notes. Which one describes the picture?';
+  note.bay.sample.art='assets/preschool/bay-positions/cup-in-box-813169978c3879c5.webp';
+  at(13,2).bay.targets.find(target=>target.where==='in').art='assets/preschool/bay-positions/hat-in-box-db1a9df8a0d801bf.webp';
   // Listening for the initial sound requires hearing "pear", not seeing its first letter.
   for(const edition of ['questions','previousQuestions']) {
     const sounds=lessons.find(c=>c.id==='pre-en-08')[edition][7];

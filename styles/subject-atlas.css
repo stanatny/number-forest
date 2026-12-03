@@ -123,10 +123,12 @@
 @media(max-width:1000px) {
   #main .atlas-practice { grid-template-columns:minmax(0,1fr); }
   #main .ll .atlas-guide { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:12px; }
-  #main .ll .atlas-guide .ll-companion { display:grid; grid-template-columns:80px 1fr; align-items:center; justify-items:center; height:auto; }
+  #main .ll .atlas-guide .ll-companion { display:grid; grid-template-columns:80px minmax(0,1fr); align-items:center; justify-items:center; height:auto; }
+  #main .ll .atlas-guide .ll-bubble { min-width:0; }
   #main .ll .atlas-guide .ll-actor { height:90px; }
 }
 @media(max-width:720px) {
+  #main .ll .atlas-guide { grid-template-columns:minmax(0,1fr); }
   #main .atlas-hero { grid-template-columns:minmax(0,1fr); }
   #main .atlas-scenery { min-height:178px; }
   #main .atlas-scenery::after { background:linear-gradient(var(--atlas-paper),transparent 20%); }

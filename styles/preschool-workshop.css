@@ -44,7 +44,7 @@
 .pre-question-head .pre-guide summary {min-height:44px; justify-content:center; font-weight:600; color:var(--page-ink);}
 .pre-question-head .pre-guide details[open] {position:absolute;inset-inline-end:0;top:80%;min-width:8rem;background:var(--paper);padding:4px;border:1px solid var(--edge);border-radius:12px;box-shadow:0 4px 12px #44312330;}
 .pre-listening {margin:.5rem 0 0; gap:6px;}
-.pre-listening button {font-size:.94rem;border-radius:12px;background:var(--paper);border:1px solid var(--edge);padding-inline:12px;}
+.pre-listening button {min-height:44px;font-size:.94rem;border-radius:12px;background:var(--paper);border:1px solid var(--edge);padding-inline:12px;}
 .pre-listening .pre-audio {background:var(--pre-accent);border-color:var(--pre-accent);color:white;}
 .pre-question-body {padding:clamp(12px,2.2vw,25px) clamp(14px,3vw,35px); color:var(--page-ink);}
 .pre-question-body blockquote {margin:0 0 12px;padding:.65em 1em; border:0;border-inline-start:5px solid var(--pre-accent);border-radius:0 12px 12px 0;background:var(--sky);font-family:Georgia,"Songti SC",serif;}

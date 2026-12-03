@@ -253,6 +253,8 @@ self.NUMBER_FOREST_IMAGES = {
   "assets/preschool/bay-cards/wind.webp": "7c6a1a2861c1a80c350a8def89c54da08e8915dceccc76e5e8c59dac5cb2f03c",
   "assets/preschool/bay-cards/yellow-boat.webp": "5dd6b7e45731634cc19a21e7b523dd47c3815744dcf516251db685ec9650edde",
   "assets/preschool/bay-cards/yellow-coat.webp": "dda97d21b1b7a8a1151cc0db2aaf835cc870ae0331ae10a059bf854563731f0b",
+  "assets/preschool/bay-positions/cup-in-box-813169978c3879c5.webp": "813169978c3879c538650882dfa649def6fcb8413835fbff99ab5171bf33ff8d",
+  "assets/preschool/bay-positions/hat-in-box-db1a9df8a0d801bf.webp": "db1a9df8a0d801bfeb00268af408476e09c08174dad77d06539c9658dff4bd31",
   "assets/preschool/covers/pre-en-01.webp": "8f26dc385b4c84942aadff4efa978671eec168469654f0063401e4eb66600297",
   "assets/preschool/covers/pre-en-02.webp": "d087dfa3e8427b73e101f00a12831228d6bcf5844ee3333970f399ab0e062f79",
   "assets/preschool/covers/pre-en-03.webp": "46f1ddeec673127019edf403c5939dd05462ceab84477f0d62e9ae9061438542",

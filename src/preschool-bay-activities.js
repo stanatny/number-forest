@@ -88,6 +88,7 @@
     return stage('flags',illustration+picks(q,ans,locked,'bay-flag',n=>esc(q.options[n]).replace(' and ','<span class="bay-conjunction">and</span>')));
   }
   function position(t) {
+    if(t.art)return '<span class="bay-position"><img class="bay-position-scene" src="'+esc(t.art)+'" alt="" draggable="false" decoding="async"></span>';
     return '<span class="bay-position bay-position-'+esc(t.where)+'"><img class="bay-base" src="'+esc(t.base)+'" alt=""><img class="bay-located" src="'+esc(t.object)+'" alt=""></span>';
   }
   function renderBoard(course,q,ans,locked) {

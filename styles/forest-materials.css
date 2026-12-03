@@ -131,7 +131,7 @@
 
 /* All sixty minute ticks and twelve printed numerals are data independent. */
 .fw-clock {
-  isolation:isolate;width:clamp(122px,19vw,205px);border:0;box-shadow:none;
+  isolation:isolate;width:clamp(122px,19vw,205px);max-width:100%;border:0;box-shadow:none;
   background:url('../assets/preschool/forest-studio/clock.webp') center/100% 100% no-repeat;
   filter:drop-shadow(1px 3px 3px #62472835);
 }
@@ -244,10 +244,16 @@
   .fw-parity .fw-mark {min-width:44px;padding:3px;}
   .fw-plates {gap:2px;}
   .fw-plates .fw-plate {min-width:75px;width:29%;min-height:88px;}
-  .fw-servings {min-height:55px;padding:8px 3px;}
+  .fw-servings {min-width:0;max-width:100%;min-height:55px;padding:8px 3px;}
   .fw-plate small {font-size:13px;}
   .fw-plate small .fw-small-friend {width:20px;height:24px;}
   .fw-intervals .fw-mark {padding:7px;}
+}
+@media(max-width:360px) {
+  .fw-frames {gap:2px;padding:2px;}
+  .fw-frames .fw-mark {min-width:44px;}
+  .fw-plates {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .fw-plates .fw-plate {width:100%;min-width:0;}
 }
 .pm-tool .pm-model {display:grid;justify-items:stretch;gap:12px;background:linear-gradient(135deg,#fff8e8,#efe0bd);border:1px solid #cbb68d;}
 .pm-model>.fw-row {width:100%;}
