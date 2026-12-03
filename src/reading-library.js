@@ -24,7 +24,7 @@
   let host = null, subject = null, current = null, page = 0, term = '', playback = '';
   const en = () => subject === 'english';
   const label = (english, chinese) => en() ? english : chinese;
-  const shelfTitle = () => label('Picture books', '诗词书架');
+  const shelfTitle = () => label('Letter Bay Library', '诗词书架');
   const titles = () => (root.ReadingLibraryTitles || []).filter(book => book.subject === subject);
   const storageKey = book => 'reading.' + book.id;
   const record = book => root.ForestLearners.get(storageKey(book), {}) || {};
@@ -44,27 +44,52 @@
     const saved = record(book);
     const mark = en() && saved.page > 0 ? 'Page ' + (saved.page + 1) :
       saved.finished ? label('Read', '已读') : '';
-    const detail = book.pages ? book.pages.length + ' pages' : book.dynasty + ' · ' + book.author;
+    const pageCount = book.pages?.length;
+    const detail = book.pages
+      ? [pageCount + (pageCount === 1 ? ' page' : ' pages'), book.languageFocus].filter(Boolean).join(' · ')
+      : book.dynasty + ' · ' + book.author;
     return '<button type="button" class="read-card" data-read-action="open" data-book="' + esc(book.id) + '">' +
       '<span class="read-cover"><img src="' + esc(cover(book)) + '" alt="" loading="lazy" decoding="async">' +
       (mark ? '<span class="read-ribbon">' + esc(mark) + '</span>' : '') + '</span>' +
       '<span class="read-card-copy"><small>' + esc(detail) + '</small><strong>' + esc(book.title) + '</strong>' +
       '<span>' + esc(book.blurb) + '</span></span></button>';
   }
+  function englishShelves(books) {
+    const shelves = new Map((root.ReadingLibraryShelves || []).map(({id,title}) => [id, {id,title,books:[]}]));
+    const other = {title:'More books', books:[]};
+    for (const book of books) (shelves.get(book.shelf) || other).books.push(book);
+    return [...shelves.values(), other];
+  }
   function showMatches() {
     const needle = term.trim().toLocaleLowerCase();
-    const matches = titles().filter(book => [book.title, book.author, book.dynasty, book.blurb].join(' ').toLocaleLowerCase().includes(needle));
-    host.querySelector('.read-grid').innerHTML = matches.map(card).join('');
-    host.querySelector('.read-empty').hidden = matches.length !== 0;
+    const books = titles();
+    const shelves = en() ? englishShelves(books) : [{books}];
+    let count = 0;
+    host.querySelector('[data-read-catalog]').innerHTML = shelves.map((group, i) => {
+      const matches = group.books.filter(book => [book.title, book.author, book.dynasty, book.blurb, book.languageFocus, group.title]
+        .join(' ').toLocaleLowerCase().includes(needle));
+      if (!matches.length) return '';
+      count += matches.length;
+      const cards = matches.map(card).join('');
+      if (!en()) return cards;
+      const heading = 'read-shelf-' + i;
+      return '<section class="read-collection" data-read-shelf="' + esc(group.id) + '" aria-labelledby="' + heading + '">' +
+        '<h2 id="' + heading + '">' + esc(group.title) + '</h2><div class="read-grid">' + cards + '</div></section>';
+    }).join('');
+    host.querySelector('.read-empty').hidden = count !== 0;
+    const results = host.querySelector('[data-read-results]');
+    if (results) results.textContent = needle ? count + (count === 1 ? ' book found.' : ' books found.') : '';
   }
-  function focusTitle() { host.querySelector('[data-read-title]')?.focus({preventScroll:true}); }
+  function focusTitle() { host.querySelector('[data-read-title]')?.focus({preventScroll:!en()}); }
   function shelf(focusId) {
     root.NumberForestSpeech.stop();
     current = null;
     host.innerHTML = '<div class="read-shelf-head"><div><h1 data-read-title tabindex="-1">' + shelfTitle() +
-      '</h1><p>' + label('Read with Finn and Piper. Tap the pictures to hear their world.', '让墨墨和沙沙陪你看诗里的风景，听一句，跟读一句。') +
-      '</p></div><input class="read-search" type="search" aria-label="' + label('Search picture books', '搜索诗名或诗人') + '" placeholder="' +
-      label('Find a story…', '搜诗名、诗人…') + '" value="' + esc(term) + '"></div><div class="read-grid"></div><p class="read-empty" hidden>' +
+      '</h1><p>' + label('Read a picture book with Finn and Piper. Tap the pictures to hear their world.', '让墨墨和沙沙陪你看诗里的风景，听一句，跟读一句。') +
+      '</p></div><input class="read-search" type="search" aria-label="' + label('Search all shelves', '搜索诗名或诗人') + '" placeholder="' +
+      label('Search all shelves…', '搜诗名、诗人…') + '" value="' + esc(term) + '"></div>' +
+      (en() ? '<span class="sr-only" data-read-results role="status"></span>' : '') +
+      '<div data-read-catalog class="' + label('read-stacks', 'read-grid') + '"></div><p class="read-empty" hidden>' +
       label('No stories found.', '没有找到这首诗。') + ' ' + btn('clear', label('Show all books', '查看全部')) + '</p>';
     showMatches();
     const previous = focusId && [...host.querySelectorAll('[data-book]')].find(node => node.dataset.book === focusId);
@@ -181,13 +206,13 @@
   }
   async function loadShelf() {
     const target = host;
-    target.innerHTML = '<p role="status">' + label('Opening your bookshelf…', '正在打开书架…') + '</p>';
+    target.innerHTML = '<p role="status">' + label('Opening the library…', '正在打开书架…') + '</p>';
     try {
       await Promise.all([loadModule('src/reading-library-' + (en() ? 'english' : 'poetry') + '.js'),
         loadModule('assets/library/voice-map.js')]);
       if (target === host) shelf();
     } catch (_) {
-      if (target === host) target.innerHTML = '<p role="alert">' + label('The bookshelf could not load.', '书架暂未加载。') +
+      if (target === host) target.innerHTML = '<p role="alert">' + label('The library could not load.', '书架暂未加载。') +
         ' ' + btn('retry',label('Try again', '重试')) + '</p>';
     }
   }

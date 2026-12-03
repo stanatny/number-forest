@@ -1,7 +1,14 @@
 /* Original Letter Bay stories. Hotspots are measured against the full illustration. */
+(globalThis.ReadingLibraryShelves ||= []).push(
+  { id: 'little-stories', title: 'Little Stories' },
+  { id: 'story-adventures', title: 'Story Adventures' }
+);
+
 (globalThis.ReadingLibraryTitles ||= []).push(
   {
     id: "bay-little-boat",
+    shelf: "little-stories",
+    languageFocus: "Action words",
     subject: "english",
     title: "A Boat for Two",
     blurb: "A paper boat gets stuck. Can two friends send it sailing again?",
@@ -49,6 +56,8 @@
   },
   {
     id: "bay-rain-song",
+    shelf: "little-stories",
+    languageFocus: "Sound words",
     subject: "english",
     title: "The Rain Band",
     blurb: "One rainy afternoon, the whole porch starts to play.",
@@ -95,6 +104,8 @@
   },
   {
     id: "bay-borrowed-shell",
+    shelf: "story-adventures",
+    languageFocus: "Questions and clues",
     subject: "english",
     title: "Who Took My Shell?",
     blurb: "Piper leaves a shell on the sand. Then it starts to walk.",

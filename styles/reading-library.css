@@ -19,6 +19,20 @@
 .read-shelf-head p {font-size:clamp(15px,1.7vw,18px);line-height:1.55;margin-top:.55rem;max-width:38em}
 .read-search {background:white;border:1px solid var(--read-edge);border-radius:12px;min-width:0;min-height:44px;width:min(205px,100%);font:inherit;padding:.5rem .8rem;color:var(--read-ink)}
 .read-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(215px,100%),1fr));gap:clamp(12px,2vw,24px)}
+.reading-library[data-area=english] .read-shelf-head {
+  align-items:center; padding-bottom:clamp(16px,2vw,24px); border-bottom:1px solid var(--read-edge);
+}
+.reading-library[data-area=english] .read-search {flex:none}
+.read-stacks {display:grid;gap:clamp(20px,2.6vw,36px)}
+.read-collection {min-width:0;display:grid;grid-template-rows:auto 1fr;gap:.7rem}
+.read-collection h2 {
+  display:flex;align-items:center;gap:.75rem;color:var(--read-accent);font-size:clamp(22px,2.2vw,30px);line-height:1.2;
+}
+.read-collection h2::after {content:"";flex:1;border-top:1px solid var(--read-edge)}
+.read-collection .read-grid {
+  gap:clamp(12px,1.4vw,20px);padding:0 3px 7px;border-bottom:5px solid #c3a577;border-radius:0 0 4px 4px;
+  box-shadow:0 3px 0 #8e724b,0 9px 9px -8px #725c3b;
+}
 .read-card {
   display:grid;grid-template-rows:auto 1fr;align-content:start;text-align:left;padding:0;overflow:hidden;min-width:0;
   position:relative;border:1px solid var(--read-edge);border-radius:9px 17px 17px 9px;background:#fffdf7;color:var(--read-ink);
@@ -80,7 +94,19 @@
   .read-btn:hover:not(:disabled) {filter:brightness(.95)}
 }
 @media(min-width:760px) {
-  .read-grid:has(>.read-card:nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .reading-library[data-area=chinese] .read-grid:has(>.read-card:nth-child(3):last-child) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:820px) {
+  .read-stacks {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .read-collection:has(.read-card:nth-child(2)) {grid-column:span 2}
+  .read-collection:has(.read-card:nth-child(3)) {grid-column:1/-1}
+  .read-collection .read-grid {grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr))}
+}
+@media(max-width:819px) {
+  .read-collection .read-grid {grid-template-columns:minmax(0,1fr)}
+  .read-collection .read-card {grid-template-columns:minmax(92px,min(34%,180px)) minmax(0,1fr);grid-template-rows:1fr}
+  .read-collection .read-cover {height:100%;min-height:110px;aspect-ratio:auto}
+  .read-collection .read-card-copy {justify-content:center}
 }
 @media(max-width:700px) {
   .read-shelf-head {align-items:start;flex-direction:column}

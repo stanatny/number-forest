@@ -451,7 +451,7 @@
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
       description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
-      actions: entry + button('library',copy('诗词书架','Picture books'),'library-entry') + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
+      actions: entry + button('library',copy('诗词书架','Letter Bay Library'),'library-entry') + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
       scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
       companion: companion()
     }) + root.ParkAtlas.buddyShelf(palCards(), subject === 'english') + '<section id="ll-lesson-list"></section>';
