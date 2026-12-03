@@ -272,3 +272,151 @@ test('mark changes refresh a catalogue in either filter state, including changes
   assert.equal(changed, 5);
   assert.equal(dir.parentMarked('chinese', lesson), false);
 });
+
+test('a remote draft updates the suggested lesson without replacing catalogue controls', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const id = 'hanzi-sun-moon';
+  const toggle = new EventTarget();
+  toggle.isConnected = true;
+  let listings = 0, suggestions = 0;
+  const include = dir.bindProgressFilter({querySelector:() => toggle}, () => { listings++; }, {
+    subject:'chinese', courses:[{chapters:[{id}]}], onProgressChange:() => { suggestions++; }
+  });
+  assert.equal(include.finished('chinese', id), false);
+  const key = store.storageKey('course.' + id);
+  const record = {version:1, active:require('../src/language-lessons.js').newRound(id), history:[]};
+  env.localStorage.setItem(key, JSON.stringify(record));
+  dir.refreshProgress(key);
+  assert.deepEqual([listings, suggestions], [0, 1]);
+  dir.setParentMarked('english', 'alphabet-a-d', true);
+  dir.refreshProgress(store.storageKey('course.alphabet-a-d'));
+  assert.deepEqual([listings, suggestions], [0, 1]);
+  env.localStorage.setItem(key, JSON.stringify({...record, active:null, history:[{firstCorrect:4, hinted:0, corrected:0}]}));
+  dir.refreshProgress(key);
+  assert.deepEqual([listings, suggestions], [1, 2]);
+  assert.equal(include.finished('chinese', id), true);
+});
+
+test('a batch overrides earlier practice and yields to a new completed round without changing the evidence', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const id = 'clock', other = 'bonds', recordKey = 'math.lesson.' + id;
+  store.set(recordKey, {record:{sessions:2, firstCorrect:14}});
+  dir.setParentStatuses('math', [id, other], 'unlearned');
+  assert.equal(dir.parentMarkStatus('math', id), 'unlearned');
+  assert.equal(dir.courseFinished('math', id), false);
+  assert.equal(dir.parentMarked('math', id), false);
+  assert.deepEqual(earnedIds(env), ['math:clock']);
+  assert.equal(store.get(recordKey).record.firstCorrect, 14);
+  store.set(recordKey, {record:{sessions:2, firstCorrect:17}});
+  assert.equal(dir.courseFinished('math', id), false);
+  store.set(recordKey, {record:{sessions:3, firstCorrect:19}});
+  assert.equal(dir.courseFinished('math', id), true);
+  assert.equal(dir.parentMarkStatus('math', id), null);
+  assert.equal(dir.parentMarkStatus('math', other), 'unlearned');
+  dir.setParentStatuses('math', [id], 'unlearned');
+  assert.equal(dir.courseFinished('math', id), false);
+  dir.setParentStatuses('math', [id, other], null);
+  assert.equal(dir.parentMarkStatus('math', other), null);
+  assert.equal(dir.courseFinished('math', id), true);
+});
+
+test('alphabet re-learning honors group coverage and a new round after the mark', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const id = 'alphabet-a-d', key = 'course.' + id;
+  const round = letterGroup => ({firstCorrect:4, corrected:0, hinted:0, letterGroup});
+  const history = [round('ABCD')];
+  const save = () => store.set(key, {version:1, active:null, history});
+  save();
+  dir.setParentStatuses('english', [id], 'unlearned');
+  history.push(round('ABCD'));
+  save();
+  assert.equal(dir.courseFinished('english', id), false);
+  history.push(...['EFGH','IJKL','MNOP','QRSTU','VWXYZ'].map(round));
+  save();
+  assert.equal(dir.courseFinished('english', id), true);
+  dir.setParentStatuses('english', [id], 'unlearned');
+  assert.equal(dir.courseFinished('english', id), false);
+  history.push(round('QRSTU'));
+  save();
+  assert.equal(dir.parentMarkStatus('english', id), null);
+  assert.equal(dir.courseFinished('english', id), true);
+});
+
+test('legacy booleans and their automatic overrides survive backup, import and failed batch writes', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const a = 'hanzi-sun-moon', b = 'hanzi-living-words';
+  store.set(store.parentMarkKey('chinese', a), true);
+  store.set('course.' + b, {version:1, active:null, history:[{firstCorrect:8, corrected:0, hinted:0}]});
+  const old = park();
+  old.ForestLearners.importBackup(store.exportBackup());
+  assert.equal(old.ParkDirectory.parentMarkStatus('chinese', a), 'learned');
+  let writes = 0;
+  const put = env.localStorage.setItem;
+  env.localStorage.setItem = (key, value) => { writes++; put(key, value); };
+  dir.setParentStatuses('chinese', [a,b,a], 'unlearned');
+  assert.equal(writes, 1);
+  const saved = store.exportBackup();
+  env.localStorage.setItem = () => { throw Error('QuotaExceeded'); };
+  assert.throws(() => dir.setParentStatuses('chinese', [a,b], 'learned'), /QuotaExceeded/);
+  assert.deepEqual(store.exportBackup(), saved);
+  const restored = park();
+  restored.ForestLearners.importBackup(saved);
+  for (const id of [a,b]) assert.equal(restored.ParkDirectory.parentMarkStatus('chinese', id), 'unlearned');
+  restored.ParkDirectory.setParentStatuses('chinese', [a,b], null);
+  assert.equal(restored.ParkDirectory.courseFinished('chinese', a), false);
+  assert.equal(restored.ParkDirectory.courseFinished('chinese', b), true);
+  const copied = park();
+  copied.ForestLearners.importBackup(restored.ForestLearners.exportBackup());
+  assert.equal(copied.ParkDirectory.parentMarkStatus('chinese', a), null);
+});
+
+test('overlapping writes from two tabs preserve both batches and a later explicit change wins', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const other = park(env.localStorage).ParkDirectory;
+  const a = 'bonds', b = 'clock', c = 'arithmetic';
+  const put = env.localStorage.setItem;
+  // The second window writes after the first has read the current revision and before its commit.
+  env.localStorage.setItem = (key, value) => {
+    env.localStorage.setItem = put;
+    other.setParentStatuses('math', [b, c], 'unlearned');
+    put(key, value);
+  };
+  dir.setParentStatuses('math', [a, b], 'learned');
+  for (const tab of [dir, other]) {
+    assert.equal(tab.parentMarkStatus('math', a), 'learned');
+    assert.equal(tab.parentMarkStatus('math', c), 'unlearned');
+  }
+  assert.equal(dir.parentMarkStatus('math', b), other.parentMarkStatus('math', b));
+  other.setParentStatuses('math', [b], null);
+  assert.equal(dir.parentMarkStatus('math', b), null);
+  assert.equal(dir.parentMarkStatus('math', a), 'learned');
+  assert.equal(dir.parentMarkStatus('math', c), 'unlearned');
+});
+
+test('card reads reuse the subject index and refresh it on events even when storage size is unchanged', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  store.create('小池', '🐟');
+  const other = park(env.localStorage);
+  dir.setParentStatuses('chinese', ['hanzi-sun-moon'], 'learned');
+  env.localStorage.setItem('unrelated', 'temporary value');
+  let scans = 0;
+  const listKey = env.localStorage.key;
+  env.localStorage.key = i => { scans++; return listKey(i); };
+  assert.equal(dir.parentMarkStatus('chinese', 'hanzi-sun-moon'), 'learned');
+  const firstScan = scans;
+  for (let i = 0; i < 30; i++) dir.parentMarkStatus('chinese', 'hanzi-living-words');
+  assert.equal(scans, firstScan);
+
+  let changed;
+  const put = env.localStorage.setItem;
+  env.localStorage.setItem = (key, value) => { changed = key; put(key, value); };
+  other.ParkDirectory.setParentStatuses('chinese', ['hanzi-living-words'], 'learned');
+  env.localStorage.removeItem('unrelated');
+  dir.refreshProgress(changed);
+  assert.equal(dir.parentMarkStatus('chinese', 'hanzi-living-words'), 'learned');
+});

@@ -63,14 +63,14 @@
     const chapter = subject === 'math' && park.NumberForestCore?.getChapter(courseId);
     return chapter ? describe(genericForestBadge(chapter), locale) : null;
   }
-  function courseCompleted(subject, courseId) {
-    if (!park.ForestLearners.current()) return false;
+  function courseRounds(subject, courseId) {
+    if (!park.ForestLearners.current()) return 0;
     const advanced=park.Preschool?.get(courseId);
-    if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length>0;
-    const count = subject === 'math' ? park.ForestMath.record(courseId)?.sessions
+    if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length;
+    return subject === 'math' ? park.ForestMath.record(courseId)?.sessions || 0
       : park.ForestLanguages.summary(subject, courseId).rounds;
-    return count > 0;
   }
+  function courseCompleted(subject, courseId) { return courseRounds(subject, courseId) > 0; }
   function collection(locale = 'zh') {
     const earnedSubjects = new Set();
     const knownMath = new Set(catalogue.filter(item => item.subject === 'math').map(item => item.courseId));
@@ -137,5 +137,5 @@
       reveal.dataset.artReady = 'fallback';
     });
   }
-  return Object.freeze({badge, collection, courseCompleted, awardStage, reveal});
+  return Object.freeze({badge, collection, courseRounds, courseCompleted, awardStage, reveal});
 });

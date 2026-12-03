@@ -93,12 +93,12 @@
   function cover(c) {return 'assets/preschool/covers/'+c.id+'.webp';}
   function coverThumbnail(c){return 'assets/preschool/covers/thumbnails/'+c.id+'.webp';}
   const scenery={math:'assets/storybook/forest-world.webp',chinese:'assets/languages/oasis-scene.webp',english:'assets/languages/bay-scene.webp'};
-  function card(c) {
+  function card(c, parentStatus) {
     const en=c.subject==='english',s=record(c);
     return root.ParkAtlas.course({classes:'pre-card',attributes:'data-course-subject="'+c.subject+'" data-course="'+c.id+'"',
       art:'<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
       title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+(root.ParkLearningPaths?.position(c.subject,c.id) ?? c.order)+(en?'':' 课')+' · '+c.topic,
-      status:s.active?(en?'Continue':'继续学习'):s.history.length?(en?'✓ Finished':'✓ 学过') : ''});
+      status:s.active?(en?'Continue':'继续学习'):s.history.length && parentStatus !== 'unlearned' ? (en?'✓ Finished':'✓ 学过') : ''});
   }
   function skill(c,q) {
     if(q.skill)return q.skill;

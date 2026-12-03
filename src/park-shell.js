@@ -259,7 +259,10 @@
       const visible = matches.filter(c => include(c.subject, c.id));
       if (visible.length) {
         results.innerHTML = visible.map(c => {
-          const mark = root.ParkDirectory.parentMarked(c.subject, c.id) ? ' · 家长标记已学' : '';
+          const status = root.ParkDirectory.parentMarkStatus(c.subject, c.id);
+          // Track manually reopened lessons even while the visibility filter is off.
+          if (status === 'unlearned') include.finished(c.subject, c.id);
+          const mark = status === 'learned' ? ' · 家长标记已学' : status === 'unlearned' ? ' · 家长标记未学' : '';
           return '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area+mark)+'</small></button>';
         }).join('');
       } else {

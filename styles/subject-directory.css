@@ -23,7 +23,7 @@
 }
 #main .sd-progress:focus-within { outline:3px solid var(--atlas-accent, #365c41); outline-offset:2px; border-radius:8px; }
 .sd-filters { display:flex; align-items:start; flex-wrap:wrap; gap:9px; margin-bottom:24px; }
-.sd-filters button,.sd-more summary,.sd-empty button,.sd-search button,.sd-parent-toggle,.sd-parent-action {
+.sd-filters button,.sd-more summary,.sd-empty button,.sd-search button,.sd-parent-toggle,.sd-batch button,.sd-state-options button,.sd-use-record {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:45px; padding:7px 12px;
   border:1px solid var(--atlas-rule); border-radius:13px; background:#fffdf6;
   color:var(--atlas-ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer;
@@ -44,11 +44,44 @@
 .sd-parent-toggle { color:var(--atlas-accent); }
 .sd-parent-toggle[aria-expanded=true] { background:var(--atlas-tint); border-color:var(--atlas-accent); }
 #main .sd-parent-help { margin:-4px 0 16px; padding:8px 12px; border-left:3px solid var(--atlas-accent); color:var(--atlas-ink); font-size:15px; line-height:1.5; }
-.sd-parent-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:6px; }
-.sd-marked-label,.sd-practised { padding:3px 8px; color:var(--atlas-ink); font-size:14px; line-height:1.4; }
-.sd-marked-label { background:var(--atlas-tint); border-radius:6px; font-weight:700; }
-.sd-parent-action { margin-left:auto; border-color:var(--atlas-accent); color:var(--atlas-accent); }
-.sd-mark-error { flex-basis:100%; color:#883221; font-size:14px; }
+.sd-marked-label { align-self:flex-start; margin-top:6px; padding:3px 8px; border-radius:6px; background:var(--atlas-tint); color:var(--atlas-ink); font-size:14px; font-weight:700; }
+.sd-batch { position:sticky; top:4px; z-index:2; display:flex; align-items:center; flex-wrap:wrap; gap:6px 10px; padding:7px 10px; margin:12px 0; border:1px solid var(--atlas-rule); border-radius:14px; background:var(--atlas-paper); box-shadow:0 2px 0 var(--atlas-edge); }
+.sd-batch strong { margin-right:auto; font-size:15px; }
+.sd-batch button { border-color:var(--atlas-accent); color:var(--atlas-accent); }
+.sd-managing .sd-grid { grid-template-columns:1fr; gap:0; overflow:hidden; border:1px solid var(--atlas-rule); border-radius:16px; background:#fffdf6; }
+.sd-managing .sd-lesson { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(110px,auto); align-items:center; gap:3px 12px; padding:5px 12px; }
+.sd-managing .sd-lesson + .sd-lesson { border-top:1px solid var(--atlas-rule); }
+.sd-select-lesson { display:flex; align-items:center; gap:10px; min-height:48px; cursor:pointer; }
+.sd-select-lesson input { flex:none; width:20px; height:20px; margin:0; accent-color:var(--atlas-accent); }
+.sd-select-lesson span { min-width:0; }
+.sd-select-lesson strong,.sd-select-lesson small { display:block; line-height:1.4; }
+.sd-select-lesson small { color:var(--atlas-accent); }
+.sd-state-options { display:inline-flex; align-items:stretch; }
+.sd-state-options button { min-height:44px; border-radius:9px 0 0 9px; white-space:nowrap; }
+.sd-state-options button + button { margin-left:-1px; border-radius:0 9px 9px 0; }
+.sd-state-options button[aria-pressed=true] { position:relative; background:var(--atlas-accent); color:white; border-color:var(--atlas-accent); }
+.sd-state-options button[aria-pressed=true]::before { content:'✓'; font-weight:800; }
+.sd-use-record { justify-self:start; padding-inline:6px; border:0; color:var(--atlas-accent); text-decoration:underline; background:none; }
+.sd-mark-error { grid-column:1 / -1; flex-basis:100%; color:#883221; font-size:14px; }
+#main .sd-progress:has(input:disabled) { opacity:.65; cursor:default; }
+@media(max-width:650px) {
+  .sd-managing .sd-lesson { grid-template-columns:minmax(0,1fr) auto; gap:0 6px; padding:5px 7px; }
+  .sd-use-record { grid-column:1 / -1; margin-left:28px; }
+  .sd-state-options button { padding-inline:8px; }
+  .sd-batch { gap:4px 8px; }
+  .sd-batch button { padding-inline:8px; font-size:14px; }
+}
+@media(max-width:500px) {
+  .sd-batch { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .sd-batch strong { grid-column:1 / -1; }
+  .sd-batch button { line-height:1.2; padding:4px; }
+  .sd-managing .sd-lesson { padding:6px 10px 9px; }
+  .sd-select-lesson { grid-column:1 / -1; grid-row:1; }
+  .sd-lesson:has(.sd-use-record) .sd-select-lesson { grid-column:1; }
+  .sd-state-options { grid-column:1 / -1; grid-row:2; margin-left:30px; }
+  .sd-state-options button { flex:1; gap:5px; }
+  .sd-use-record { grid-column:2; grid-row:1; max-width:88px; margin:0; font-size:14px; line-height:1.25; }
+}
 .sd-search button { border:0; color:var(--atlas-accent); background:var(--atlas-tint); }
 .sd-more { position:relative; margin-left:auto; }
 .sd-more summary { list-style:none; }

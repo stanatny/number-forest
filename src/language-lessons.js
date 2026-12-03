@@ -430,7 +430,7 @@
     }
     return [...grouped.values()];
   }
-  function courseCard(l, order) {
+  function courseCard(l, order, parentStatus) {
     const record = dataFor(l.id);
     order = root.ParkLearningPaths.position(subject,l.id) ?? order;
     return root.ParkAtlas.course({
@@ -438,7 +438,7 @@
       art: '<img class="ll-picture" src="' + media + 'covers/' + l.id + '.webp" data-fallback-src="' +
         media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">',
       title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
-      status: l.mode==='pair' && record.history.length ? new Set(record.history.map(h=>groupOf(h))).size+' / '+letterGroups.length+' groups' : record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
+      status: l.mode==='pair' && record.history.length ? new Set(record.history.map(h=>groupOf(h))).size+' / '+letterGroups.length+' groups' : record.active ? copy('继续学习','Continue') : record.history.length && parentStatus !== 'unlearned' ? copy('✓ 来过这里','✓ Finished') : ''
     });
   }
   function catalog() {
@@ -642,7 +642,7 @@
       refreshStart();
       root.ParkDirectory.mount(main.querySelector('#ll-lesson-list'), {
         onProgressChange:refreshStart,
-        groups: options => [...(root.Preschool?.groups(subject,options) || []),...languageGroups(options)], state:directoryState, subject, renderCard:course => root.Preschool?.get(course.id) ? root.Preschool.card(course) : courseCard(course,order.get(course.id)),
+        groups: options => [...(root.Preschool?.groups(subject,options) || []),...languageGroups(options)], state:directoryState, subject, renderCard:(course, parentStatus) => root.Preschool?.get(course.id) ? root.Preschool.card(course, parentStatus) : courseCard(course, order.get(course.id), parentStatus),
         english:subject === 'english',
         placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
       });

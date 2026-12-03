@@ -12,6 +12,7 @@
   const last = prefix + 'last-user';
   const claim = prefix + 'legacy-claim';
   const observed = new Map();
+  const markIndexes = new Map();
   let activeId;
   let boundReset;
   function newId() {
@@ -25,6 +26,45 @@
   function parentMarkKey(subject, id) {
     return subject === 'math' ? mathMarkPrefix(get('math.reset')) + id : 'parent-mark.' + subject + '.' + id;
   }
+  function invalidateParentMarks(changedKey) {
+    for (const path of markIndexes.keys()) {
+      if (!changedKey || changedKey.startsWith(path)) markIndexes.delete(path);
+    }
+  }
+  function markIndex(path, forceRead) {
+    const size = storage().length;
+    const cached = markIndexes.get(path);
+    if (!forceRead && cached?.size === size) return cached;
+    const entries = new Map();
+    const batches = keys(path).sort();
+    for (const key of batches) {
+      for (const [id, value] of Object.entries(read(key, {}))) entries.set(id, value);
+    }
+    const lastBatch = batches.at(-1);
+    const revision = lastBatch ? Number(lastBatch.slice(path.length, path.length + 12)) : 0;
+    const index = {entries, revision, size};
+    markIndexes.set(path, index);
+    return index;
+  }
+  function parentMark(subject, id) {
+    const batchPath = storageKey(parentMarkKey(subject, '@batch.'));
+    const {entries} = markIndex(batchPath, false);
+    // An explicit null in a batch restores automatic status, including for an old boolean mark.
+    return entries.has(id) ? entries.get(id) : get(parentMarkKey(subject, id));
+  }
+  function saveParentMarks(subject, makeChanges) {
+    const prefix = parentMarkKey(subject, '@batch.');
+    const path = storageKey(prefix);
+    const changes = makeChanges();
+    const {revision} = markIndex(path, true);
+    // Each window appends its own atomic batch. Simultaneous changes to different
+    // lessons coexist; a deterministic tie-break resolves changes to the same lesson.
+    const key = prefix + String(revision + 1).padStart(12, '0') + '.' + newId();
+    if (parentMarkKey(subject, '@batch.') !== prefix) throw new Error('这个用户的数学进度刚刚重置，请重试。');
+    set(key, changes);
+    markIndexes.delete(path);
+    return storageKey(key);
+  }
   function resetKey(id) { return prefix + 'reset:' + id; }
   function generationPrefix(id, reset) {
     return reset ? prefix + 'rounds:' + id + ':' + reset.id + ':' : data + id + ':';
@@ -33,7 +73,7 @@
     if (boundReset === undefined) boundReset = read(resetKey(id), null);
     return boundReset;
   }
-  function acceptReset() { boundReset = undefined; observed.clear(); }
+  function acceptReset() { boundReset = undefined; observed.clear(); markIndexes.clear(); }
 
   function read(key, fallback) {
     const raw = storage().getItem(key);
@@ -224,5 +264,6 @@
       throw err;
     }
   }
-  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey, parentMarkKey, hasLegacy, claimLegacy, exportBackup, importBackup });
+  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey,
+    parentMarkKey, parentMark, saveParentMarks, invalidateParentMarks, hasLegacy, claimLegacy, exportBackup, importBackup });
 });

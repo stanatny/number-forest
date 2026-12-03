@@ -14,80 +14,111 @@
   let activeProgressFilter = null;
   function progressControl(english = false) {
     return '<label class="sd-progress"><input type="checkbox" data-unfinished-only><span>' +
-      (english ? 'Show unfinished lessons' : '只看未学') + '</span></label>';
+      (english ? 'Hide learned lessons' : '隐藏已学课程') + '</span></label>';
   }
-  function parentMarked(subject, id) {
-    const learners = root.ForestLearners;
-    return Boolean(learners.current()) && learners.get(learners.parentMarkKey(subject, id)) === true;
-  }
-  function setParentMarked(subject, id, marked) {
-    const learners = root.ForestLearners;
-    const key = learners.parentMarkKey(subject, id);
-    if (marked) learners.set(key, true);
-    else learners.remove(key);
-    // Storage events are sent to the other tabs only.
-    refreshProgress(learners.storageKey(key));
-  }
-  function courseFinished(subject,id) {
-    if (!root.ForestLearners.current()) return false;
-    if (parentMarked(subject, id)) return true;
+  function practiceFinished(subject,id) {
     if (subject==='english' && id==='alphabet-a-d' && root.ForestLanguages?.letterGroupProgress) {
       const {completed,total}=root.ForestLanguages.letterGroupProgress();
       return completed===total;
     }
     return root.ParkBadges.courseCompleted(subject,id);
   }
-  function bindProgressFilter(host, onChange) {
+  function parentMarkStatus(subject, id) {
+    const learners = root.ForestLearners;
+    if (!learners.current()) return null;
+    const mark = learners.parentMark(subject, id);
+    if (mark === true || mark === 'learned') return 'learned';
+    if (!Number.isSafeInteger(mark?.roundsAtMark)) return null;
+    if (root.ParkBadges.courseRounds(subject, id) <= mark.roundsAtMark) return 'unlearned';
+    // For the alphabet matching course, a new round must also meet the normal all-groups rule.
+    return practiceFinished(subject, id) ? null : 'unlearned';
+  }
+  function parentMarked(subject, id) {
+    const learners = root.ForestLearners;
+    if (!learners.current()) return false;
+    const mark = learners.parentMark(subject, id);
+    return mark === true || mark === 'learned';
+  }
+  function setParentStatuses(subject, ids, status) {
+    if (!['learned', 'unlearned', null].includes(status)) throw new Error('请选择有效的学习状态。');
+    const lessons = [...new Set(ids)];
+    if (!lessons.length) return;
+    if (lessons.some(id => typeof id !== 'string' || !id)) throw new Error('课程标识无效。');
+    const key = root.ForestLearners.saveParentMarks(subject, () => Object.fromEntries(lessons.map(id =>
+      [id, status === 'unlearned' ? {roundsAtMark:root.ParkBadges.courseRounds(subject, id)} : status])));
+    // Storage events reach other windows; the current directory updates here.
+    refreshProgress(key);
+  }
+  function setParentMarked(subject, id, marked) {
+    setParentStatuses(subject, [id], marked ? 'learned' : null);
+  }
+  function courseFinished(subject, id) {
+    if (!root.ForestLearners.current()) return false;
+    const status = parentMarkStatus(subject, id);
+    return status ? status === 'learned' : practiceFinished(subject, id);
+  }
+  function bindProgressFilter(host, onChange, {subject, courses, onProgressChange} = {}) {
     const control = host.querySelector('[data-unfinished-only]');
     const learnerId = root.ForestLearners.current()?.id ?? null;
     control.checked = unfinishedByLearner.has(learnerId);
     // Keep repeated searches on an open catalogue from re-reading each saved round.
     const completed = new Map();
-    activeProgressFilter = {control, learnerId, completed, onChange};
+    const courseIds = courses && new Set(courses.flatMap(group => group.chapters.map(course => course.id)));
+    activeProgressFilter = {control, learnerId, completed, subject, courseIds, onChange, onProgressChange};
     control.addEventListener('change', () => {
       if (control.checked) unfinishedByLearner.add(learnerId);
       else unfinishedByLearner.delete(learnerId);
       completed.clear();
       onChange();
     });
-    return (subject, id) => {
-      if (!control.checked) return true;
+    const include = (subject, id) => !control.checked || !include.finished(subject, id);
+    include.finished = (subject, id) => {
       const key = subject + ':' + id;
       if (!completed.has(key)) completed.set(key, {subject, id, done:courseFinished(subject, id)});
-      return !completed.get(key).done;
+      return completed.get(key).done;
     };
+    return include;
   }
 
   function refreshProgress(storageKey) {
+    const learners = root.ForestLearners;
+    learners.invalidateParentMarks(storageKey);
     const filter = activeProgressFilter;
     if (!filter) return;
     if (filter.control.isConnected === false) { activeProgressFilter = null; return; }
-    const learners = root.ForestLearners;
     const learner = learners.current();
     if (!storageKey || !learner || learner.id !== filter.learnerId) return;
-    const markChanged = storageKey.startsWith(learners.storageKey('parent-mark.'));
-    const coursePrefix = learners.storageKey('course.');
-    const mathPrefix = learners.storageKey('math.lesson.');
-    const mathChanged = storageKey.startsWith(mathPrefix);
+    const scope = filter.subject;
+    const markPrefix = learners.storageKey('parent-mark.' + (scope ? scope + '.' : ''));
     const allMath = storageKey === learners.storageKey('math.reset') || storageKey === learners.storageKey('math.legacy');
-    if (!markChanged && !mathChanged && !allMath && !storageKey.startsWith(coursePrefix)) return;
-    if (markChanged || !filter.control.checked) {
-      // Both the marking controls and the suggested lesson can change even
-      // when all courses are visible or the lesson is outside the search.
+    if (storageKey.startsWith(markPrefix) || (allMath && (!scope || scope === 'math'))) {
       filter.completed.clear();
       filter.onChange();
+      filter.onProgressChange?.();
       return;
     }
-    for (const {subject, id, done} of filter.completed.values()) {
-      // Both original and generation-scoped mathematics records end in the course ID.
-      const relevant = subject === 'math' ? allMath || (mathChanged && storageKey.endsWith('.' + id))
-        : storageKey === coursePrefix + id;
-      if (relevant && done !== courseFinished(subject, id)) {
-        filter.completed.clear();
-        filter.onChange();
-        return;
-      }
+    let prefix = learners.storageKey('course.');
+    const math = storageKey.startsWith(learners.storageKey('math.lesson.'));
+    if (scope && (scope === 'math') !== math) return;
+    if (math) {
+      const generation = learners.get('math.reset')?.id;
+      prefix = learners.storageKey('math.lesson.' + (generation ? generation + '.' : ''));
     }
+    if (!storageKey.startsWith(prefix)) return;
+    const id = storageKey.slice(prefix.length);
+    if (filter.courseIds && !filter.courseIds.has(id)) return;
+
+    // A draft can change the suggested lesson without changing any listing.
+    // On global search, only cached courses can affect the unfinished filter.
+    const subject = scope || [...filter.completed.values()].find(row => row.id === id && (row.subject === 'math') === math)?.subject;
+    if (subject) {
+      const key = subject + ':' + id;
+      const previous = filter.completed.get(key)?.done ?? false;
+      const done = courseFinished(subject, id);
+      filter.completed.set(key, {subject, id, done});
+      if (done !== previous) filter.onChange();
+    }
+    filter.onProgressChange?.();
   }
 
   function mount(host, {groups, state, subject, renderCard, english = false, placeholder, onProgressChange}) {
@@ -117,11 +148,15 @@
       '</label><input id="course-search" type="search" autocomplete="off" placeholder="' + escape(placeholder) +
       '" value="' + escape(state.query) + '"><button type="button" data-directory-action="clear">' + say('清空','Clear') +
       '</button></div>' + progressControl(english) +
-      '<button type="button" class="sd-parent-toggle" data-directory-action="parent-marks" aria-expanded="false" aria-controls="directory-parent-help directory-results">' +
+      '<button type="button" class="sd-parent-toggle" data-directory-action="parent-marks" aria-expanded="false" aria-controls="directory-parent-help directory-batch directory-results">' +
       say('家长标记','Parent marks') + '</button></div>' +
       '<p id="directory-parent-help" class="sd-parent-help" hidden></p><div class="sr-only" role="status" data-mark-status></div>' +
       '<div class="sd-filters" role="group" aria-label="' + say('按知识主题筛选','Filter by topic') + '">' +
-      buttons(quick) + overflow + '</div><div class="sd-results" id="directory-results"></div>';
+      buttons(quick) + overflow + '</div><div class="sd-batch" id="directory-batch" role="group" aria-label="' +
+      say('批量标记', 'Mark selected lessons') + '" hidden><strong data-selection-count role="status" tabindex="-1"></strong>' +
+      '<button type="button" data-batch-state="learned">' + say('设为已学','Mark as learned') + '</button>' +
+      '<button type="button" data-batch-state="unlearned">' + say('设为未学','Mark as not learned') + '</button></div>' +
+      '<div class="sd-results" id="directory-results"></div>';
 
     const input = host.querySelector('#course-search');
     const results = host.querySelector('.sd-results');
@@ -131,26 +166,41 @@
     const parentToggle = host.querySelector('[data-directory-action="parent-marks"]');
     const parentHelp = host.querySelector('#directory-parent-help');
     const markStatus = host.querySelector('[data-mark-status]');
-    const include = bindProgressFilter(host, progressChanged);
+    const include = bindProgressFilter(host, progressChanged, {subject, courses:full, onProgressChange});
+    const batch = host.querySelector('.sd-batch');
+    const picked = new Set();
+    const learnerId = root.ForestLearners.current()?.id;
+    const stateLabel = value => value === 'learned' ? say('已学','Learned') : say('未学','Not learned');
     let managing = false;
 
+    function updateBatch(message) {
+      batch.querySelector('[data-selection-count]').textContent = message || say('已选 ' + picked.size + ' 节', picked.size + ' selected');
+      for (const button of batch.querySelectorAll('[data-batch-state]')) button.disabled = !picked.size;
+    }
+    function clearSelection() {
+      picked.clear();
+      batch.querySelector('.sd-mark-error')?.remove();
+    }
+
     function lessonCard(lesson) {
-      const marked = parentMarked(subject, lesson.id);
-      const label = marked ? '<span class="sd-marked-label">' + say('家长标记已学','Marked as learned by a parent') + '</span>' : '';
-      let action = '';
-      if (managing) {
-        if (!marked && courseFinished(subject, lesson.id)) {
-          action = '<span class="sd-practised">' + say('已完成本课练习','Lesson completed in the park') + '</span>';
-        } else {
-          const text = marked ? say('撤销标记','Remove mark') : say('标记为已学','Mark as learned');
-          const accessibleName = text + ' · ' + lesson.title;
-          action = '<button type="button" class="sd-parent-action" data-parent-mark="' + escape(lesson.id) +
-            '" data-marked="' + marked + '" aria-label="' + escape(accessibleName) + '">' + text + '</button>';
-        }
+      const manual = parentMarkStatus(subject, lesson.id);
+      const id = escape(lesson.id);
+      const title = escape(lesson.title);
+      const source = manual ? say('家长标记', 'Parent mark') : say('按练习记录', 'Practice record');
+      const wrapper = '<div class="sd-lesson" data-directory-lesson="' + id + '"';
+      if (!managing) {
+        const status = manual ? '<span class="sd-marked-label">' + source + ' · ' + stateLabel(manual) + '</span>' : '';
+        return wrapper + '>' + renderCard(lesson, manual) + status + '</div>';
       }
-      const groupLabel = label || action ? ' role="group" aria-label="' + escape(lesson.title) + '"' : '';
-      return '<div class="sd-lesson" data-directory-lesson="' + escape(lesson.id) + '"' + groupLabel + '>' + renderCard(lesson) +
-        (label || action ? '<div class="sd-parent-row">' + label + action + '</div>' : '') + '</div>';
+      const effective = include.finished(subject, lesson.id) ? 'learned' : 'unlearned';
+      const choice = value => '<button type="button" data-parent-state="' + value + '" aria-pressed="' + (effective === value) +
+        '" aria-label="' + stateLabel(value) + ' · ' + title + '">' + stateLabel(value) + '</button>';
+      return wrapper + ' role="group" aria-label="' + title + '"><label class="sd-select-lesson">' +
+        '<input type="checkbox" data-select-lesson="' + id + '" aria-label="' + say('选择《' + title + '》','Select ' + title) + '"' +
+        (picked.has(lesson.id) ? ' checked' : '') + '><span><strong>' + title + '</strong><small>' + source + '</small></span></label>' +
+        '<div class="sd-state-options">' + choice('learned') + choice('unlearned') + '</div>' +
+        (manual ? '<button type="button" class="sd-use-record" data-parent-state="auto" aria-label="' +
+          say('恢复按练习记录 · ', 'Use practice record · ') + title + '">' + say('恢复按练习记录','Use practice record') + '</button>' : '') + '</div>';
     }
 
     function renderGroup(category, chapters) {
@@ -162,23 +212,25 @@
     }
     function update() {
       parentToggle.setAttribute('aria-expanded', String(managing));
-      parentHelp.hidden = !managing;
+      parentToggle.textContent = managing ? say('完成管理','Done managing') : say('家长标记','Parent marks');
+      parentHelp.hidden = batch.hidden = !managing;
+      progress.disabled = managing;
+      results.classList.toggle('sd-managing', managing);
       if (managing) {
-        parentHelp.textContent = progress.checked
-          ? say('标记后，这节课会从列表隐藏。关闭「只看未学」即可查看或撤销标记。',
-              'Marked lessons are hidden here. Turn off “Show unfinished lessons” to see or remove a mark.')
-          : say('为孩子已经学过的课添加标记。这些课仍然可以打开练习。',
-              'Mark lessons your child has already learned. They can still open them for practice.');
+        parentHelp.textContent = say('管理时显示已学和未学课程。可以逐课设置，也可以勾选多节课一起标记。',
+          'This list includes learned lessons. Set each lesson’s status, or use the checkboxes to mark several at once.');
+        updateBatch();
       }
       const matches = groups(state);
-      const selected = progress.checked
+      const hideLearned = progress.checked && !managing;
+      const selected = hideLearned
         ? matches.map(group => ({...group, chapters:group.chapters.filter(c => include(subject, c.id))})).filter(group => group.chapters.length)
         : matches;
       const count = countLessons(selected);
       host.querySelector('.sd-count').textContent = (state.query.trim() ? say('找到 ', 'Found ') : say('共 ', '')) + countLabel(count);
       host.querySelector('.sd-search button').hidden = !state.query;
       const counts = new Map(full.map(group => [group.category.id,
-        progress.checked ? group.chapters.filter(c => include(subject, c.id)).length : group.chapters.length]));
+        hideLearned ? group.chapters.filter(c => include(subject, c.id)).length : group.chapters.length]));
       counts.set('all', [...counts.values()].reduce((sum, n) => sum + n, 0));
       for (const button of host.querySelectorAll('[data-home-filter]')) {
         button.setAttribute('aria-pressed', String(button.dataset.homeFilter === state.categoryId));
@@ -190,11 +242,11 @@
         more.dataset.selected = String(Boolean(current));
       }
       if (!count) {
-        const finished = progress.checked && matches.length > 0;
-        results.innerHTML = '<div class="sd-empty"><h3>' + (finished ? say('这里的课都学过啦！','You’ve finished these lessons!') :
+        const finished = hideLearned && matches.length > 0;
+        results.innerHTML = '<div class="sd-empty"><h3>' + (finished ? say('这里的课程都已学过。','All matching lessons are learned.') :
           say('没有找到匹配的课程','No matching lessons')) + '</h3>' +
-          (progress.checked ? '<button type="button" data-directory-action="include-finished">' +
-            say('也看已学课程','Show finished lessons too') + '</button>' : '') +
+          (hideLearned ? '<button type="button" data-directory-action="include-finished">' +
+            say('显示已学课程','Show learned lessons') + '</button>' : '') +
           (state.categoryId === 'all' ? '' : '<button type="button" data-directory-action="all">' +
             say('查看全部主题','Show all topics') + '</button>') +
           (state.query ? '<button type="button" data-directory-action="clear">' + say('清空搜索','Clear search') + '</button>' : '') + '</div>';
@@ -206,6 +258,7 @@
     }
     function search(event) {
       if (event.isComposing || state.query === input.value) return;
+      clearSelection();
       state.query = input.value;
       update();
     }
@@ -231,42 +284,60 @@
     function progressChanged() {
       const active = document.activeElement;
       const lesson = results.contains(active) && active.closest('[data-directory-lesson]');
-      const selector = active?.matches('[data-parent-mark]') ? '[data-parent-mark]' : '.atlas-course';
+      const selector = active?.dataset.parentState ? '[data-parent-state="' + active.dataset.parentState + '"]' :
+        active?.matches('[data-select-lesson]') ? '[data-select-lesson]' : '.atlas-course';
       const index = lesson ? [...results.querySelectorAll(selector)].indexOf(active) : -1;
       update();
-      onProgressChange?.();
       if (index < 0) return;
-      const remaining = [...results.querySelectorAll(selector)];
-      const same = remaining.find(item => item.closest('[data-directory-lesson]').dataset.directoryLesson === lesson.dataset.directoryLesson);
+      const row = results.querySelector('[data-directory-lesson="' + CSS.escape(lesson.dataset.directoryLesson) + '"]');
+      const same = row?.querySelector(selector) || row?.querySelector('input, button');
+      const remaining = results.querySelectorAll(selector);
       const focus = same || remaining[Math.min(index, remaining.length - 1)] || results.querySelector('button') || progress;
       focus.focus({preventScroll:Boolean(same)});
     }
-    function changeParentMark(button) {
-      const mark = button.dataset.marked !== 'true';
-      const courseId = button.dataset.parentMark;
-      const title = button.closest('.sd-lesson').getAttribute('aria-label');
+    function changeParentStatus(button) {
+      if (!managing || !host.isConnected || learnerId !== root.ForestLearners.current()?.id) return;
+      const row = button.closest('[data-directory-lesson]');
+      const ids = row ? [row.dataset.directoryLesson] : [...picked];
+      if (!ids.length) return;
+      const value = button.dataset.parentState || button.dataset.batchState;
+      const container = row || batch;
+      container.querySelector('.sd-mark-error')?.remove();
       button.focus({preventScroll:true});
       try {
-        setParentMarked(subject, courseId, mark);
+        setParentStatuses(subject, ids, value === 'auto' ? null : value);
       } catch (_) {
-        let error = button.parentElement.querySelector('.sd-mark-error');
-        if (!error) {
-          error = document.createElement('span');
-          error.className = 'sd-mark-error';
-          error.setAttribute('role', 'alert');
-          button.after(error);
-        }
+        const error = document.createElement('span');
+        error.className = 'sd-mark-error';
+        error.setAttribute('role', 'alert');
         error.textContent = say('标记未能保存，请重试。','Your change could not be saved. Please try again.');
+        container.append(error);
         return;
       }
-      markStatus.textContent = mark ? say('《' + title + '》已标记为学过。','“' + title + '” marked as learned.') :
-        say('已撤销《' + title + '》的标记。','Mark removed for “' + title + '”.');
+      if (row) {
+        const title = row.getAttribute('aria-label');
+        markStatus.textContent = value === 'auto' ? say('《' + title + '》已恢复按练习记录。', '“' + title + '” now uses the practice record.') :
+          say('《' + title + '》已设为' + stateLabel(value) + '。','“' + title + '” marked as ' + stateLabel(value).toLowerCase() + '.');
+      } else {
+        picked.clear();
+        for (const box of results.querySelectorAll('[data-select-lesson]:checked')) box.checked = false;
+        updateBatch(say(countLabel(ids.length) + '已设为' + stateLabel(value), countLabel(ids.length) + ' marked as ' + stateLabel(value).toLowerCase()));
+        batch.querySelector('[data-selection-count]').focus({preventScroll:true});
+      }
     }
+    results.addEventListener('change', event => {
+      const box = event.target.closest('[data-select-lesson]');
+      if (!box || !managing) return;
+      if (box.checked) picked.add(box.dataset.selectLesson);
+      else picked.delete(box.dataset.selectLesson);
+      batch.querySelector('.sd-mark-error')?.remove();
+      updateBatch();
+    });
     host.addEventListener('click', event => {
       const button = event.target.closest('button');
       if (!button) return;
-      if (button.hasAttribute('data-parent-mark')) {
-        changeParentMark(button);
+      if (button.dataset.parentState || button.dataset.batchState) {
+        changeParentStatus(button);
         return;
       }
       if (button.hasAttribute('data-home-filter')) {
@@ -277,6 +348,7 @@
         }
       } else if (button.dataset.directoryAction) {
         if (button === parentToggle) {
+          clearSelection();
           managing = !managing;
           update();
           return;
@@ -290,9 +362,11 @@
         else state.query = input.value = '';
         input.focus({preventScroll:true});
       } else return;
+      clearSelection();
       update();
     });
     update();
   }
-  root.ParkDirectory = Object.freeze({mount, progressControl, bindProgressFilter, refreshProgress, parentMarked, setParentMarked, courseFinished});
+  root.ParkDirectory = Object.freeze({mount, progressControl, bindProgressFilter, refreshProgress,
+    parentMarked, setParentMarked, parentMarkStatus, setParentStatuses, courseFinished});
 })(globalThis);

@@ -298,12 +298,12 @@
     renderGame(); focusMain();
   }
   function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
-  function chapterCardHtml(c) {
+  function chapterCardHtml(c, parentStatus) {
     const position = globalThis.ParkLearningPaths.position('math',c.id);
     return globalThis.ParkAtlas.course({
       classes: 'chapter-card', attributes: 'data-chapter="' + esc(c.id) + '"',
       art: '<img class="chapter-picture" ' + chapterImageAttrs(c.id) + ' width="400" height="260" loading="lazy" decoding="async" alt="">',
-      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: records[c.id]?.sessions ? '✓ 来过这里' : ''
+      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: parentStatus !== 'unlearned' && globalThis.ForestMath.record(c.id)?.sessions ? '✓ 来过这里' : ''
     });
   }
   function renderHome() {
@@ -325,13 +325,13 @@
     document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
     const startButton = document.getElementById('hero-start');
     const refreshStart = () => globalThis.ParkAtlas.updateStart(startButton, 'math',
-      [mostRecent(lessons), globalThis.Preschool?.recent('math')]);
+      [recent(), globalThis.Preschool?.recent('math')]);
     refreshStart();
     startButton.onclick = () => globalThis.ParkShell.openCourse('math', startButton.dataset.courseId);
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
       groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math', onProgressChange:refreshStart,
-      renderCard: course => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course) : chapterCardHtml(course), placeholder: '搜索知识点，例如：加法、单双数、时钟'
+      renderCard: (course, parentStatus) => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course, parentStatus) : chapterCardHtml(course, parentStatus), placeholder: '搜索知识点，例如：加法、单双数、时钟'
     });
     directory.addEventListener('click', event => {
       const card = event.target.closest('[data-chapter]');
@@ -787,7 +787,7 @@
     focusMain();
   }
   function resetRecords() {
-    if (!window.confirm('确定清除当前用户的全部数学徽章、家长已学标记、练习进度和用时记录吗？')) return;
+    if (!window.confirm('确定清除当前用户的全部数学徽章、家长设置的课程状态、练习进度和用时记录吗？')) return;
     const previous = Learners.get(RESET_KEY, null);
     try {
       // A single generation switch makes every old row invisible together, even

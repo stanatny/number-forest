@@ -106,7 +106,7 @@
   }
   function resetConfirmation(profile) {
     return '<section class="park-panel" data-reset-owner="' + esc(profile.id) + '">' + panelHead('重置' + esc(profile.name) + '的学习进度？') +
-      '<p>将清除这位孩子三门学科的成绩、勋章、家长已学标记和未完成的练习。头像与伙伴会保留，其他孩子的记录也会保留。</p>' +
+      '<p>将清除这位孩子三门学科的成绩、勋章、家长设置的课程状态和未完成的练习。头像与伙伴会保留，其他孩子的记录也会保留。</p>' +
       '<div class="park-reset-actions"><button class="text-button" data-park-action="close">保留进度</button>' +
       '<button class="text-button park-reset" data-park-action="reset-confirm">确认重置</button></div></section>';
   }
