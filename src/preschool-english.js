@@ -1032,6 +1032,8 @@
     }
   }
   lessons.forEach(mountHarbourScenes);
+  const towelLabel=lessons.find(c=>c.id==='pre-en-10').questions[7];
+  towelLabel.bay.scene.props=[learningArt('towel'),learningArt('bag')];
   const colourPair=lessons.find(c=>c.id==='pre-en-05').questions[3];
   const sock=movementArt+'red-sock.webp', cap=movementArt+'green-cap.webp';
   for(const card of colourPair.bay.targets){

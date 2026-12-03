@@ -110,6 +110,28 @@ test('illustrated details follow each spoken situation without changing other us
   assert.notEqual(q(13,4).bay.targets.find(t=>t.label==='A wave').art,q(1,1).bay.art);
 });
 
+test('letter tasks show a target only when one is given and keep contextual art for pair and sound tasks',()=>{
+  let targets=0, contexts=0;
+  for(const course of courses)for(const q of course.questions.filter(q=>q.bay?.kind==='flags')){
+    const html=render(course,q,{order:q.options.map((_,i)=>i),selections:[],draft:null,checked:null},false);
+    if(q.bay.face){
+      assert.match(html,/class="bay-flag-dock"/);
+      assert.ok(html.includes('>'+q.bay.face+'</strong>'));
+      targets++;
+    }else{
+      assert.doesNotMatch(html,/harbor-sign\.webp|Target letter/);
+      assert.match(html,/class="bay-listening-table"/);
+      contexts++;
+    }
+    assert.equal((html.match(/data-pre-action="pick"/g)||[]).length,q.options.length);
+    assert.doesNotMatch(html,/aria-pressed="true"/);
+  }
+  assert.equal(targets,17);
+  assert.equal(contexts,7);
+  const towelPair=courses.find(c=>c.id==='pre-en-10').questions[7];
+  assert.deepEqual(towelPair.bay.scene.props.map(file=>path.basename(file)),['towel.webp','bag.webp']);
+});
+
 test('word and sentence reading require choosing between the printed meanings or interpreting an unlabelled illustration',()=>{
   const q=(course,n)=>courses.find(c=>+c.id.slice(-2)===course).questions[n-1];
   const state=row=>({order:row.options.map((_,i)=>i),draft:null,selections:[],checked:null});

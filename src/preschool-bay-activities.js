@@ -83,8 +83,8 @@
   }
   function letters(q,ans,locked){
     const b=q.bay;
-    const illustration=b.scene?'<div class="bay-flag-dock">'+image('assets/languages/harbor-sign.webp')+
-      (b.face?'<strong aria-label="Target letter">'+esc(b.face)+'</strong>':'')+'</div>':esc(b.face||'');
+    const illustration=b.face?'<div class="bay-flag-dock">'+image('assets/languages/harbor-sign.webp')+
+      '<strong aria-label="Target letter">'+esc(b.face)+'</strong></div>':setting(b);
     return stage('flags',illustration+picks(q,ans,locked,'bay-flag',n=>esc(q.options[n]).replace(' and ','<span class="bay-conjunction">and</span>')));
   }
   function position(t) {
