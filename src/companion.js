@@ -3,7 +3,6 @@
 
   // Presentation only. Selection, assessment and the single voice player remain
   // owned by the app. A decoded atlas is optional; a complete portrait is not.
-  var FALLBACK = 'assets/playful/buddy.svg#still';
   var DEFAULTS = {
     idle: 'assets/companion/lili-idle.webp',
     thinking: 'assets/companion/lili-thinking.webp',
@@ -41,7 +40,13 @@
     };
   }
 
+  function currentSource(src) {
+    var cache = root.NumberForestCache;
+    return cache && cache.resolveImageURL ? cache.resolveImageURL(src) : src;
+  }
+
   function decoded(src) {
+    src = currentSource(src);
     if (images.has(src)) return images.get(src);
     var promise = new Promise(function (resolve) {
       if (!src || typeof root.Image !== 'function') { resolve(null); return; }
@@ -63,7 +68,7 @@
       image.src = src;
     });
     // Cache failures too: repeated math repaints must not retry missing artwork.
-    // A new manifest URL, or a page reload after an update, starts a new request.
+    // A verified new artwork revision gets its own decode, including an atlas.
     images.set(src, promise);
     return promise;
   }
@@ -112,6 +117,7 @@
     var onTalk = typeof options.onTalk === 'function' ? options.onTalk : null;
     var controller;
 
+    function fallbackSource() { return currentSource('assets/companion/thumbnails/' + character + '.webp'); }
     function current() { return !disposed && mounted === controller && stage.isConnected && main.contains(stage); }
     function boundsVisible() {
       var rect = stage.getBoundingClientRect();
@@ -152,7 +158,8 @@
       poseRequest++;
       cancelMotion();
       stage.dataset.art = 'fallback';
-      if (portrait.getAttribute('src') !== FALLBACK) portrait.setAttribute('src', FALLBACK);
+      var src = fallbackSource();
+      if (portrait.getAttribute('src') !== src) portrait.setAttribute('src', src);
     }
     function setPose(nextMood) {
       mood = moodName(nextMood);
@@ -254,7 +261,7 @@
       ownVoicePlaying = characterSpeaking;
       speaking();
     }
-    function onImageError() { if (portrait.getAttribute('src') !== FALLBACK) fallback(); }
+    function onImageError() { if (portrait.getAttribute('src') !== fallbackSource()) fallback(); }
     var observer = typeof root.IntersectionObserver === 'function' ? new root.IntersectionObserver(function (entries) {
       if (disposed || !entries.length) return;
       inView = entries[entries.length - 1].isIntersecting;
@@ -311,7 +318,7 @@
     };
     mounted = controller;
     stage.dataset.character = artwork.character;
-    if (!portrait.getAttribute('src')) portrait.setAttribute('src', FALLBACK);
+    if (!portrait.getAttribute('src')) portrait.setAttribute('src', fallbackSource());
     staticPortrait();
     speaking();
     if (sprite) { sprite.setAttribute('aria-hidden', 'true'); sprite.style.pointerEvents = 'none'; }

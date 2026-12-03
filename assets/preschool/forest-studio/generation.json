@@ -1,0 +1,59 @@
+{
+  "generator": "OpenAI ImageGen",
+  "prompts": {
+    "market": "A lush landscape picture-book watercolor and colored-pencil illustration, wide 3:2 panorama, art directed for a Chinese preschool game in a warm woodland orchard. Draw a charming timber orchard market voting stall front-on with a scalloped terracotta and cream awning, sunlit hand carpentered beams, mossy footpaths and hazy trees in the distance. At far right a small young chestnut-red squirrel shopkeeper with a soft cap holds a clipboard and invites a vote. The left half is sunny light meadow and the horizontal tabletop is spacious, still life kept at the extreme right edge only. No fruit anywhere, no baskets with objects, no apples, pears, writing, digits, symbols, signs, letters, charts, ribbons, borders or UI. Carefully observed wood grain, brush opacity variations, emerald and warm honey light, layered soft foliage, tactile linen and paper. Focal point the characters and counter on the right half; a believable illustrated setting for counting but NOTHING decorative can be mistaken for quantities. Full bleed image, professional children’s book art, beautifully composed, crafted pencil edges, no flat vectors, no filters or neon.",
+    "materials": "One single production sprite atlas for the manipulatives of a luxurious forest picture-book illustration. Transparent background. Exactly THREE COLUMNS and TWO ROWS in a landscape 3:2 canvas, six equally spaced SQUARE tiles, each object centered with generous padding, no border/text/digits. Row 1 left: isolated simple single straight horizontal long brown twig with slight bark texture and flat square-cut ends, no forks, small leafy nub only on top near one end; parallel axis perfectly horizontal. Row 1 middle: empty open golden ochre linen drawstring pouch, front view, folded mouth with rope edging, short and wide, visible unfilled interior, no contents. Row 1 right: single empty wooden serving tray seen top down, horizontal rounded rectangular with fine carved banding, center completely empty. Row 2 left: a single warm pale maple wooden cube, three faces in isometric projection, tactile grain, perfectly cubical. Row 2 middle: a single bluish teal painted wooden two-handled calibration weight, facing viewer, small arch handle, no marking, no text. Row 2 right: a single round honey oak clock case seen perfectly head on, blank ivory dial with NO hands, numbers, tick marks or other markings, beautiful brass bezel, no bells. Draw each as fine watercolor gouache and colored pencil with soft organic shading, separate isolated shapes, distinct and immediately readable for age five. These are physical teaching objects from a woodland carpentry workshop. No scenery, no annotations, no ruler marks, no stickers or outlines, no casts of shadow beyond silhouettes, no objects may cross rows or columns."
+  },
+  "sources": {
+    "materials": {
+      "sha256": "76cffebb1a301ed2280d6978a7cb3bd6bf1fc36f1ead10089f408df23d5931ae"
+    },
+    "market": {
+      "sha256": "520c5f04da267dde30c0737e869f2a9922270a3b04ae6bb961272d4593972dd7"
+    }
+  },
+  "assets": {
+    "clock.webp": {
+      "source": "materials",
+      "width": 441,
+      "height": 457,
+      "sha256": "8f98bafd85ea5110f2cb4313ec3e1f404046374e5065930f52115bf005b52c7a"
+    },
+    "cube.webp": {
+      "source": "materials",
+      "width": 366,
+      "height": 420,
+      "sha256": "8b62d83f4f120f6fd0984ca0842989245711c44d2d0fb98d6b6e89e4097f9e7c"
+    },
+    "market.webp": {
+      "source": "market",
+      "width": 1080,
+      "height": 720,
+      "sha256": "a2e2f361261ea332c75cb291b7d4ccf096d2a6f031dcb90b4f522a5aeb88c76c"
+    },
+    "pouch.webp": {
+      "source": "materials",
+      "width": 466,
+      "height": 384,
+      "sha256": "380a2550b0069f28c4555b9ba92bea4bb9427850c2c2486aee64e218eb38e5e9"
+    },
+    "tray.webp": {
+      "source": "materials",
+      "width": 474,
+      "height": 315,
+      "sha256": "fdcbe939b4c00900524b5edd8138440a4809afce01fe9b0580943b08f0d5355b"
+    },
+    "twig.webp": {
+      "source": "materials",
+      "width": 468,
+      "height": 112,
+      "sha256": "ffbc52c5edd0ba107cb3db007224f8b0cf5e0ae0897653176c441de31d7acf8b"
+    },
+    "weight.webp": {
+      "source": "materials",
+      "width": 463,
+      "height": 406,
+      "sha256": "dbb1d4a9c8e0507f39f4c0170a9fe46bf50b9f8ad61f440da4e695e5d500bf23"
+    }
+  }
+}

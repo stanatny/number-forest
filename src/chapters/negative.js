@@ -147,7 +147,7 @@
   });
 
   function thermometer(ctx) {
-    var m = ctx.task.model, show = ctx.hinted || ctx.solved, escape = ctx.escape;
+    var m = ctx.task.model, show = ctx.checked || ctx.solved, escape = ctx.escape;
     var ticks = [];
     for (var value = 5; value >= -5; value--) {
       var selected = value === m.target;
@@ -166,7 +166,7 @@
   }
 
   function numberLine(ctx) {
-    var t = ctx.task, m = t.model, escape = ctx.escape, show = ctx.hinted || ctx.solved;
+    var t = ctx.task, m = t.model, escape = ctx.escape, show = ctx.checked || ctx.solved;
     var isOrder = t.kind === 'negative-order';
     var isCompare = t.kind === 'negative-compare';
     var given = isOrder ? m.values.filter(function (value) { return value !== null; }).concat(m.target) :
@@ -205,12 +205,12 @@
       }).join('<span class="negative-order-arrow" aria-hidden="true">→</span>') + '</div>';
     } else if (isCompare) {
       extra = '<div class="negative-pair"><strong class="negative-value-a">' + escape(number(m.a)) + '</strong><span>和</span><strong class="negative-value-b">' + escape(number(m.b)) + '</strong></div>';
-    } else if (show) {
+    } else if (show || ctx.hinted) {
       extra = '<ol class="negative-walk" aria-label="每一步到达的数">' + m.path.map(function (value, index) {
-        return '<li><span>第 ' + (index + 1) + ' 步</span><strong>' + escape(number(value)) + '</strong></li>';
+        return '<li><span>第 ' + (index + 1) + ' 步</span><strong>' + escape(!show && index===m.path.length-1 ? '?' : number(value)) + '</strong></li>';
       }).join('') + '</ol>';
     }
-    var caption = show ? t.practice.explanation : isOrder || isCompare ? '数轴上，越往左数越小，越往右数越大。' : '起点不算一步。需要时，点“给我提示”看看每一步。';
+    var caption = show ? t.practice.explanation : isOrder || isCompare ? '数轴上，越往左数越小，越往右数越大。' : '起点不算一步。需要时，点提示看前面的脚步，再自己找终点。';
     return '<div class="scene negative-scene negative-numberline-scene"><div class="negative-scene-title">' + escape(introduction) + '</div>' + extra +
       '<div class="negative-axis" role="img" aria-label="' + escape('从左到右是 ' + number(minimum) + ' 到 ' + number(maximum) + '。' + (isOrder ? '问号处的数字需要填写。' : introduction)) + '">' +
       '<div class="negative-axis-directions"><span>← 数更小</span><span>数更大 →</span></div><div class="negative-ticks" style="--negative-count:' + count + ';--negative-edge:' + (50 / count) + '%">' + arrows + ticks.join('') + '</div></div>' +

@@ -1,0 +1,32 @@
+.forest-evidence {
+  display:flex; align-items:center; gap:12px 18px; flex-wrap:wrap;
+  margin:0 0 16px; padding:12px clamp(12px,2vw,24px);
+  background:linear-gradient(100deg,#fcf3d9,#fffaf0 57%,#f1ecd6);
+  border:1px solid #cfb77c; border-inline-start:5px solid #9d6a32; border-radius:6px 13px 13px 6px;
+  color:#493b22;
+}
+.forest-evidence-slip {display:flex; align-items:center; gap:clamp(10px,1.7vw,22px);flex:1 1 350px;min-width:0;}
+.forest-evidence-slip img {width:clamp(56px,7vw,76px);aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply;}
+.forest-evidence-slip strong {font-size:.87rem;letter-spacing:.035em;color:#735126;}
+.forest-evidence-slip p {font-size:clamp(1.06rem,1.7vw,1.23rem); line-height:1.6;margin:2px 0 0;}
+.forest-evidence .pre-audio {background:#fffcf2;color:#4c5232;border:1px solid #b4ad89;min-height:44px;}
+.forest-evidence-transcript {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
+.forest-evidence-strip {display:flex;align-items:stretch;flex-wrap:wrap;gap:4px;margin-top:6px;}
+.forest-evidence-part {display:grid;justify-items:center;align-content:center;line-height:1.15;min-width:63px;padding:5px 8px 4px;border:1px solid #b7a783;border-block-end:2px solid #a18d65;background:#fffaf0;border-radius:6px;}
+.forest-evidence-part small {font-size:.76rem;color:#6b5737;}
+.forest-evidence-part b {font-size:.96rem;font-variant-numeric:tabular-nums;margin-top:3px;}
+.forest-evidence-part + .forest-evidence-part {border-inline-start-style:dashed;}
+.forest-reasons {border:0;margin:18px 0 9px;padding:0;min-width:0;color:#403922;}
+.forest-reasons legend {padding:0;line-height:1.45;font-size:clamp(1.08rem,1.9vw,1.35rem);font-weight:750;}
+.forest-reasons>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px;}
+.forest-reasons button {display:flex;align-items:center;gap:10px;min-height:52px;width:100%;padding:9px 12px;text-align:left;line-height:1.4;font:inherit;font-weight:650;color:#453920;background:#fffcf0;border:1.5px solid #c2b38a;border-radius:9px;box-shadow:0 2px #d7c99f;cursor:pointer;}
+.forest-reasons button[aria-pressed=true] {background:#e6efdb;border:2px solid #45663b;box-shadow:0 2px #93a57d;color:#284b29;}
+.forest-reason-mark {display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid #bca97e;border-radius:48% 49% 45% 51%;font-weight:800;color:#765a33;background:#f5e8c5;}
+.forest-reasons [aria-pressed=true] .forest-reason-mark {color:white;background:#45663b;border-color:#45663b;}
+@media(max-width:650px) {
+  .forest-reasons>div {grid-template-columns:1fr;gap:7px;}
+  .forest-evidence {gap:5px;padding:10px;}
+  .forest-evidence-slip {flex-basis:100%;}
+  .forest-evidence .pre-audio {margin-inline-start:auto;}
+  .forest-reasons button {min-height:47px;}
+}

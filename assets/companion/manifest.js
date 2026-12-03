@@ -1,10 +1,10 @@
 /* Original GPT-generated companion art. See README.md for provenance. */
 window.NumberForestCompanionArt = {
-  idle: 'assets/companion/lili-idle.webp?v=0.13.0',
-  thinking: 'assets/companion/lili-thinking.webp?v=0.13.0',
-  happy: 'assets/companion/lili-happy.webp?v=0.13.0',
+  idle: 'assets/companion/lili-idle.webp',
+  thinking: 'assets/companion/lili-thinking.webp',
+  happy: 'assets/companion/lili-happy.webp',
   wave: {
-    src: 'assets/companion/lili-wave.webp?v=0.13.0',
+    src: 'assets/companion/lili-wave.webp',
     cols: 3,
     rows: 2,
     frames: 6,
@@ -12,11 +12,11 @@ window.NumberForestCompanionArt = {
   },
   characters: {
     lili: {
-      idle: 'assets/companion/lili-idle.webp?v=0.13.0',
-      thinking: 'assets/companion/lili-thinking.webp?v=0.13.0',
-      happy: 'assets/companion/lili-happy.webp?v=0.13.0',
+      idle: 'assets/companion/lili-idle.webp',
+      thinking: 'assets/companion/lili-thinking.webp',
+      happy: 'assets/companion/lili-happy.webp',
       wave: {
-        src: 'assets/companion/lili-wave.webp?v=0.13.0',
+        src: 'assets/companion/lili-wave.webp',
         cols: 3,
         rows: 2,
         frames: 6,
@@ -24,11 +24,11 @@ window.NumberForestCompanionArt = {
       },
     },
     songsong: {
-      idle: 'assets/companion/songsong-idle.webp?v=0.13.0',
-      thinking: 'assets/companion/songsong-thinking.webp?v=0.13.0',
-      happy: 'assets/companion/songsong-happy.webp?v=0.13.0',
+      idle: 'assets/companion/songsong-idle.webp',
+      thinking: 'assets/companion/songsong-thinking.webp',
+      happy: 'assets/companion/songsong-happy.webp',
       wave: {
-        src: 'assets/companion/songsong-wave.webp?v=0.13.0',
+        src: 'assets/companion/songsong-wave.webp',
         cols: 3,
         rows: 2,
         frames: 6,

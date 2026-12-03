@@ -4,27 +4,46 @@
   const Catalog = globalThis.NumberForestCatalog;
   const Assessment = globalThis.NumberForestAssessment;
   const main = document.getElementById('main');
-  const KEY = 'number-forest-progress-v1';
-  const SESSION_KEY = 'number-forest-session-v1';
-  const RESET_KEY = 'number-forest-reset-v1';
+  const Learners = globalThis.ForestLearners;
+  const RESET_KEY = 'math.reset';
+  function courseKey(id, generation) { return 'math.lesson.' + (generation ? generation + '.' : '') + id; }
+  let mathReset = null;
+  let owner = null;
+  let lessons = new Map();
+  let pendingResult = false;
   const ROUND_COUNT = 10;
-  const badges = { bonds: '松果小屋', arithmetic: '丰收果篮', groups: '阳光花园', sharing: '分享之星', remainder: '余数小发现', clock: '滴答时光', decimal: '十分花朵', negative: '零点雪峰', parity: '森林密钥', 'negative-operations': '雪地加减' };
+  const Badges = globalThis.ParkBadges;
   const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations', 'remainder']);
-  function badgeName(id) { return badges[id] || '森林发现'; }
-  function legacyChapterPicture(id) { return badges[id] ? 'assets/chapters/' + id + '.svg' : 'assets/playful/hero.svg'; }
-  function chapterPicture(id) { return globalThis.NumberForestChapterArt?.sources[id] || legacyChapterPicture(id); }
-  function badgeImage(id) { return globalThis.NumberForestBadgeArt?.sources[id] || (practiceChapters.has(id) && id !== 'remainder' ? 'assets/badges/' + id + '.png' : badges[id] || id === 'reverse' ? 'assets/badges/' + id + '.svg' : 'assets/acorn.svg'); }
-  const state = { screen: 'home', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
+  function badgeName(id) { return Badges.badge('math', id)?.name || '森林发现'; }
+  function chapterImageAttrs(id) {
+    const full = globalThis.NumberForestChapterArt?.sources?.[id];
+    const small = full || Object.hasOwn(icons, id) || practiceChapters.has(id)
+      ? 'assets/chapters/thumbnails/' + id + '.webp'
+      : 'assets/storybook/forest-thumbnail.webp';
+    return 'src="' + esc(full || small) + '" data-fallback-src="' + esc(small) + '"';
+  }
+  // Register before rendering so even an immediately failed cached request gets its thumbnail.
+  main.addEventListener('error', event => {
+    const image = event.target;
+    const fallback = image.dataset?.fallbackSrc;
+    if (!fallback) return;
+    delete image.dataset.fallbackSrc;
+    if (image.hasAttribute('srcset')) image.removeAttribute('srcset');
+    if (image.getAttribute('src') !== fallback) image.src = fallback;
+  }, true);
+  const state = { screen: 'inactive', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
   function currentOutcome() { return state.outcomes[state.round] || null; }
   let storageAvailable = true;
-  let records = readRecords();
+  let records = {};
   let timerStarted = null;
   let elapsedMs = 0;
-  let homeFilter = 'all';
-  let homeQuery = '';
-  const companions = { lili: { name: '栗栗', description: '好奇的小探险家' }, songsong: { name: '松松', description: '爱试一试的小伙伴' } };
+  const homeDirectory = {categoryId:'all', query:''};
+  const companions = {
+    lili: {id:'lili', name:'栗栗', about:'好奇的小松鼠', prop:'爱挎着探险包，到树根底下找藏起来的松果。', fallback:'assets/companion/lili-idle.webp'},
+    songsong: {id:'songsong', name:'松松', about:'爱动手的小松鼠', prop:'喜欢摆松果、搭积木，把想到的办法试一试。', fallback:'assets/companion/songsong-idle.webp'}
+  };
+  let previewBuddy = null;
   let companionId = 'lili';
-  try { const saved = localStorage.getItem('number-forest-companion-v1'); if (companions[saved]) companionId = saved; } catch (_) {}
   let lastSpeech = { status: 'idle', channel: null };
   const esc = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const icons = {
@@ -46,26 +65,65 @@
     };
     return '<svg class="play-icon" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (drawings[action] || drawings.add) + '</svg>';
   }
-  function readRecords() {
-    try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-      const clean = {};
-      for (const chapter of Core.chapters) {
-        const row = raw[chapter.id];
-        if (!row || typeof row !== 'object') continue;
-        clean[chapter.id] = Object.fromEntries(['completed', 'independent', 'assisted', 'retries', 'sessions', 'firstCorrect', 'incorrect', 'corrected'].map(k => [k, Number.isSafeInteger(row[k]) && row[k] >= 0 ? row[k] : 0]));
-        for (const k of ['bestMs', 'lastMs', 'legacyBestMs', 'legacyLastMs', 'legacyTenBestMs', 'legacyTenLastMs']) clean[chapter.id][k] = Number.isFinite(row[k]) && row[k] > 0 ? row[k] : null;
-        if (row.timingRounds !== ROUND_COUNT) { clean[chapter.id].legacyBestMs = clean[chapter.id].bestMs; clean[chapter.id].legacyLastMs = clean[chapter.id].lastMs; clean[chapter.id].bestMs = null; clean[chapter.id].lastMs = null; }
-        else if (row.timingMode !== 'first-answer') { clean[chapter.id].legacyTenBestMs = clean[chapter.id].bestMs; clean[chapter.id].legacyTenLastMs = clean[chapter.id].lastMs; clean[chapter.id].bestMs = null; clean[chapter.id].lastMs = null; }
-        clean[chapter.id].timingRounds = ROUND_COUNT;
-        clean[chapter.id].timingMode = 'first-answer';
-      }
-      return clean;
-    } catch (_) { storageAvailable = false; return {}; }
+  const counts = ['completed', 'independent', 'assisted', 'retries', 'sessions', 'firstCorrect', 'incorrect', 'corrected'];
+  function normalizeRecord(row) {
+    if (!row || typeof row !== 'object') return null;
+    const result = Object.fromEntries(counts.map(k => [k, Number.isSafeInteger(row[k]) && row[k] >= 0 ? row[k] : 0]));
+    for (const k of ['bestMs', 'lastMs', 'legacyBestMs', 'legacyLastMs', 'legacyTenBestMs', 'legacyTenLastMs']) {
+      result[k] = Number.isFinite(row[k]) && row[k] > 0 ? row[k] : null;
+    }
+    if (row.timingRounds !== ROUND_COUNT || row.timingMode !== 'first-answer') {
+      const short = row.timingRounds !== ROUND_COUNT;
+      result[short ? 'legacyBestMs' : 'legacyTenBestMs'] = result.bestMs;
+      result[short ? 'legacyLastMs' : 'legacyTenLastMs'] = result.lastMs;
+      result.bestMs = result.lastMs = null;
+    }
+    result.timingMode = 'first-answer';
+    result.timingRounds = ROUND_COUNT;
+    return result;
   }
-  function saveRecords() {
-    try { localStorage.setItem(KEY, JSON.stringify(records)); } catch (_) { storageAvailable = false; }
+  function combineRecords(old, current) {
+    if (!old || !current) return current || old;
+    const result = { ...current };
+    for (const k of counts) result[k] += old[k];
+    for (const k of ['bestMs', 'legacyBestMs', 'legacyTenBestMs']) {
+      result[k] = current[k] && old[k] ? Math.min(current[k], old[k]) : current[k] || old[k];
+    }
+    for (const k of ['lastMs', 'legacyLastMs', 'legacyTenLastMs']) result[k] ||= old[k];
+    return result;
+  }
+  function readLesson(id, legacy, reset) {
+    const saved = Learners.get(courseKey(id, reset?.id), null);
+    const old = !saved?.legacyIncluded && legacy;
+    const oldSession = old?.session?.chapterId === id ? old.session : null;
+    return {
+      original: JSON.stringify(saved),
+      record: combineRecords(normalizeRecord(old?.records?.[id]), normalizeRecord(saved?.record)),
+      session: saved?.session || oldSession,
+      pendingSession: saved?.pendingSession || (saved?.session && oldSession) || null,
+      legacyIncluded: !!(old || saved?.legacyIncluded),
+      updatedAt: saved?.updatedAt || 0
+    };
+  }
+  function loadLessons() {
+    mathReset = Learners.get(RESET_KEY, null);
+    const legacySnapshot = Learners.get('math.legacy', null);
+    const legacy = !mathReset?.skipLegacy && legacySnapshot;
+    lessons = new Map(Core.chapters.map(c => [c.id, readLesson(c.id, legacy, mathReset)]));
+    records = Object.fromEntries([...lessons].filter(([, item]) => item.record).map(([id, item]) => [id, item.record]));
+    const chosen = Learners.get('math.companion', legacySnapshot?.companion);
+    companionId = Object.hasOwn(companions, chosen) ? chosen : 'lili';
+  }
+  function writeLesson(id, session, pendingSession) {
+    if (Learners.current()?.id !== owner) throw new Error('请回到正在学习的档案后再保存。');
+    const item = lessons.get(id);
+    if ((Learners.get(RESET_KEY, null)?.id || null) !== (mathReset?.id || null)) throw new Error('当前用户的数学记录刚刚重置，请重新进入。');
+    const key = courseKey(id, mathReset?.id);
+    if (JSON.stringify(Learners.get(key, null)) !== item.original) throw new Error('另一页已更新这节课，请刷新页面以读取进度。');
+    const row = { session, pendingSession, record: records[id] || null, updatedAt: Date.now(), legacyIncluded: item.legacyIncluded };
+    Learners.set(key, row);
+    Object.assign(item, row, { original: JSON.stringify(row) });
+    storageAvailable = true;
   }
   function chapterRecord() {
     return records[state.chapter.id] ||= { completed: 0, independent: 0, assisted: 0, retries: 0, sessions: 0, firstCorrect: 0, incorrect: 0, corrected: 0, timingMode: 'first-answer', timingRounds: ROUND_COUNT };
@@ -88,6 +146,19 @@
     'clock-forward': '让分针往前走，再看看时针走到了哪里。'
   };
   function hintSpeech() { return voiceHints[state.task.kind === 'bonds' && state.task.model.equation ? 'missing-addend' : state.task.kind] || '一起看看提示，动手摆一摆吧。'; }
+  function practiceInstruction(task) {
+    if (task.kind === 'decimal-tenths' && task.model.tenths <= 1) {
+      return '小数点前表示几个整条，小数点后这一位表示另外几个小格。';
+    }
+    return task.instruction;
+  }
+  function practiceHint(task) {
+    if (task.kind === 'clock' || task.kind === 'clock-forward') return voiceHints[task.kind];
+    if ((task.kind === 'negative-temperature' && task.model.below === 0) ||
+        (task.kind === 'decimal-tenths' && task.model.tenths <= 1) ||
+        (task.kind === 'parity-pairs' && task.model.count === 0)) return practiceInstruction(task);
+    return task.hint;
+  }
   function speak(text) {
     if (!state.sound || !text) return;
     globalThis.NumberForestSpeech?.speak(text, { character: companionId });
@@ -96,8 +167,10 @@
   function hintParts(task, includeInstruction = false) {
     if (!task.practice) return [hintSpeech()];
     const narration = globalThis.NumberForestNarration;
-    if (!narration) return task.hint ? [task.hint] : [];
-    return (includeInstruction ? narration.instruction(task) : []).concat(narration.hint(task));
+    const hint = practiceHint(task);
+    if (!narration) return hint ? [hint] : [];
+    const instruction = includeInstruction ? [practiceInstruction(task)].filter(Boolean) : [];
+    return [...new Set(instruction.concat(hint === task.hint ? narration.hint(task) : [hint]))];
   }
   function speakParts(parts) {
     if (!state.sound || !parts.length) return;
@@ -105,8 +178,8 @@
     globalThis.NumberForestSpeech?.speakParts(parts, { character: companionId });
   }
   function speakQuestion(task) { speakParts(questionParts(task)); }
-  function characterText(id) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[companionId] : companionId === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
-  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp?v=0.13.0'; }
+  function characterText(id, character = companionId) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[character] : character === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
+  function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp'; }
   function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
   function speakFeedback() { speak(feedbackSpeech()); }
   function companionStage(mood = 'idle') {
@@ -122,8 +195,23 @@
     globalThis.NumberForestCompanion?.mount(main, { context, character: companionId, eventKey: context === 'home' ? 'home' : state.chapter.id + ':' + state.seed + ':' + state.round, mood: context === 'home' ? 'idle' : buddyState().mood, onTalk: talkToCompanion });
     updateSpeechLabels();
   }
-  function familyHtml() {
-    return '<section class="family-panel" aria-labelledby="family-title"><div class="family-heading"><span class="eyebrow">认识松鼠一家</span><h2 id="family-title">选一个探索小伙伴</h2><p>不同的小伙伴，一样爱发现。</p></div><div class="family-members">' + Object.entries(companions).map(([id, member]) => '<button class="family-member family-child" data-select-companion="' + id + '" aria-pressed="' + (companionId === id) + '"><span class="family-portrait"><img src="assets/companion/' + id + '-idle.webp?v=0.13.0" width="1024" height="1024" alt=""></span><span><strong>' + member.name + '</strong><small>' + member.description + '</small></span><span class="family-selection">' + (companionId === id ? '陪我探索 ✓' : '选我一起玩') + '</span></button>').join('') + '<div class="family-member family-parent family-mama"><span class="family-portrait"><img src="assets/companion/mama.webp?v=0.13.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠妈妈</strong><small>一起找线索</small></span></div><div class="family-member family-parent family-papa"><span class="family-portrait"><img src="assets/companion/papa.webp?v=0.13.0" width="1024" height="1024" loading="lazy" alt=""></span><span><strong>松鼠爸爸</strong><small>把发现带回生活</small></span></div></div></section>';
+  function forestBuddyShelf() {
+    const atlas = globalThis.ParkAtlas;
+    return atlas.buddyShelf(atlas.buddyCards(Object.values(companions), companionId, false), false);
+  }
+  function hearForestBuddy(id) {
+    if (previewBuddy === id) { stopVoice(); return; }
+    const text = characterText('welcome', id);
+    const speech = globalThis.NumberForestSpeech;
+    if (!text || !speech?.has(text, {character:id})) {
+      stopVoice();
+      announce(companions[id].name + '的声音暂时没准备好，可以再试一次。');
+      return;
+    }
+    speech.speak(text, {character:id});
+    // The single player stops any preceding sentence before starting this greeting.
+    if (lastSpeech.status === 'loading' || lastSpeech.status === 'playing') previewBuddy = id;
+    updateSpeechLabels();
   }
   function canReadTask(task) { return !!globalThis.NumberForestSpeech?.hasParts(questionParts(task), { character: companionId }); }
   function focusMain() { main.focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'instant' }); }
@@ -131,22 +219,35 @@
   function formatTime(ms) { const sec = Math.max(1, Math.round(ms / 1000)); return Math.floor(sec / 60) + ' 分 ' + String(sec % 60).padStart(2, '0') + ' 秒'; }
   function tickTime() { if (timerStarted !== null) { const now = performance.now(); elapsedMs += Math.max(0, now - timerStarted); timerStarted = now; } }
   function pauseTime() { tickTime(); timerStarted = null; }
-  function resumeTime() { if (timerStarted === null && state.screen === 'game' && !currentOutcome() && !document.hidden) timerStarted = performance.now(); }
+  function resumeTime() {
+    if (timerStarted === null && state.screen === 'game' && !currentOutcome() && !document.hidden && !document.querySelector('dialog[open]')) timerStarted = performance.now();
+  }
   function seeded(seed) { let x = seed >>> 0; return () => { x += 0x6D2B79F5; let t = x; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function persistSession() {
-    if (state.screen !== 'game') return;
+  function persistSession(strict = false) {
+    if (!owner || (state.screen !== 'game' && !pendingResult)) return;
+    const item = lessons.get(state.chapter.id);
     tickTime();
     try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ version: 3, chapterId: state.chapter.id, round: state.round, seed: state.seed, selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, elapsedMs }));
-    } catch (_) { storageAvailable = false; }
+      if (pendingResult) {
+        writeLesson(state.chapter.id, item.pendingSession, null);
+        pendingResult = false;
+        return;
+      }
+      const session = { version: 3, chapterId: state.chapter.id, round: state.round, practiceOrder: state.practiceOrder, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, remainderTrial: state.custom.remainderTrial, elapsedMs };
+      writeLesson(state.chapter.id, session, item.pendingSession);
+    } catch (error) {
+      storageAvailable = false;
+      if (strict) throw error;
+      announce('这次记录还没存好。请保留本页并重试。');
+    }
   }
-  function readSession() {
+  function validateSession(s) {
     try {
-      const s = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
       if (!s || ![2, 3].includes(s.version) || !Core.getChapter(s.chapterId) || !Number.isInteger(s.round) || s.round < 0 || s.round >= ROUND_COUNT || !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 4294967295 || !Number.isFinite(s.elapsedMs) || s.elapsedMs < 0) return null;
       const outcomes = Assessment.restore(s, ROUND_COUNT);
       if (!outcomes) return null;
-      const task = Core.createTask(s.chapterId, { round: s.round, random: seeded(s.seed) });
+      const task = Core.createTask(s.chapterId, { round: s.round, practiceOrder: s.practiceOrder, random: seeded(s.seed) });
+      if (s.taskSignature && s.taskSignature !== JSON.stringify(task)) return null;
       if (s.selected !== null && Core.answerText(task, s.selected) === undefined) return null;
       if (task.codeLength && (typeof s.codeDraft !== 'string' || /[^0-9]/.test(s.codeDraft) || s.codeDraft.length > task.codeLength ||
           s.selected !== (s.codeDraft.length === task.codeLength ? Number(s.codeDraft) : null))) return null;
@@ -159,101 +260,118 @@
       if (task.kind === 'sharing' && (s.bowls.length !== task.model.groups || s.bowls.reduce((a, b) => a + b, 0) > task.model.total)) return null;
       if (s.solved && !Core.checkAnswer(task, s.selected)) return null;
       if (s.feedbackSelected != null && Core.answerText(task, s.feedbackSelected) === undefined) return null;
-      return { ...s, task, outcomes, completed: Assessment.summarize(outcomes).answered, timingMode: s.version === 2 ? 'legacy-practice' : s.timingMode === 'first-answer' ? 'first-answer' : 'legacy-practice' };
+      return { ...s, practiceOrder:s.practiceOrder, task, outcomes, completed: Assessment.summarize(outcomes).answered, timingMode: s.version === 2 ? 'legacy-practice' : s.timingMode === 'first-answer' ? 'first-answer' : 'legacy-practice' };
     } catch (_) { return null; }
   }
-  function resumeSession() {
+  function mostRecent(courses) {
+    for (const [id, lesson] of [...courses].sort((a, b) => b[1].updatedAt - a[1].updatedAt)) {
+      const session = validateSession(lesson.session);
+      if (session && !globalThis.ParkDirectory.parentMarked('math', id)) return { chapterId: id, round: session.round, updatedAt: lesson.updatedAt };
+    }
+    return null;
+  }
+  function recent() {
+    if (!Learners.current()) return null;
+    const reset = Learners.get(RESET_KEY, null);
+    const legacy = !reset?.skipLegacy && Learners.get('math.legacy', null);
+    return mostRecent(Core.chapters.map(c => [c.id, readLesson(c.id, legacy, reset)]));
+  }
+  function resumeOrStart(id) {
+    const draft = lessons.get(id)?.session;
+    const s = validateSession(draft);
+    if (s) { resumeSession(s); return; }
+    if (draft?.version >= 2) throw new Error('这份数学进度暂时无法恢复，原来的记录已保留。');
+    start(id);
+  }
+  function resumeSession(s) {
     stopVoice();
-    const s = readSession(); if (!s) { home(); return; }
     pauseTime(); elapsedMs = s.elapsedMs;
     const custom = s.task.kind === 'negative-operation' && s.operationStage !== undefined ? { stage: s.operationStage } : {};
+    if (Number.isInteger(s.remainderStep) && s.remainderStep >= 0 && s.remainderStep <= (s.task.model.groups || 0) + 1) custom.remainderStep = s.remainderStep;
+    if (Number.isInteger(s.remainderTrial) && s.remainderTrial >= 0 && s.remainderTrial <= s.task.model.perGroup) custom.remainderTrial = s.remainderTrial;
     Object.assign(state, s, { screen: 'game', chapter: Core.getChapter(s.chapterId), custom, codeDraft: s.codeDraft || '', feedback: s.solved ? s.task.success : '' });
     // Old completed questions already contributed to records. Only an unfinished
     // old wrong question has a known outcome that was never counted before.
-    if (s.version === 2 && !s.solved && currentOutcome() === 'incorrect') { const r = chapterRecord(); r.completed++; r.incorrect++; saveRecords(); }
+    if (s.version === 2 && !s.solved && currentOutcome() === 'incorrect') { const r = chapterRecord(); r.completed++; r.incorrect++; }
     if (!s.solved && s.feedbackSelected != null) state.feedback = globalThis.NumberForestFeedback.describe(s.task, s.feedbackSelected, s).message;
     persistSession();
     renderGame(); focusMain();
   }
-  function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(); state.screen = 'home'; renderHome(); focusMain(); }
-  function chapterCardHtml(c, index) {
-    return '<button class="chapter-card" data-chapter="' + esc(c.id) + '" style="--accent:' + esc(c.accent || '#63856c') + '"><span class="chapter-art-frame"><img class="chapter-picture" src="' + chapterPicture(c.id) + '" width="400" height="260" loading="lazy" decoding="async" alt=""><span class="chapter-number" aria-hidden="true">' + String(index + 1).padStart(2, '0') + '</span>' + (records[c.id]?.sessions ? '<span class="visited-mark"><span aria-hidden="true">✓</span> 来过这里</span>' : '') + '</span><span class="chapter-card-copy"><span class="chapter-card-title">' + esc(c.title) + '</span><span class="chapter-card-description">' + esc(c.subtitle) + '</span><span class="chapter-meta">' + esc(c.level || '') + '</span><span class="chapter-play" aria-hidden="true"><span>去探索</span><b>↗</b></span></span></button>';
-  }
-  function catalogResultsHtml() {
-    const groups = Catalog.groups(Core.chapters, { categoryId: homeFilter, query: homeQuery });
-    if (!groups.length) return '<div class="catalog-empty"><span aria-hidden="true">⌕</span><h3>没有找到匹配的知识点</h3><p>试试“加法”“单双数”或“时钟”，也可以换个主题。</p><div>' + (homeFilter !== 'all' ? '<button class="secondary-button" data-catalog-action="all">查看全部主题</button>' : '') + (homeQuery ? '<button class="secondary-button" data-catalog-action="clear">清空搜索</button>' : '') + '</div></div>';
-    return groups.map((group, index) => '<section class="catalog-group" data-catalog-group="' + esc(group.category.id) + '" aria-labelledby="catalog-heading-' + index + '"><div class="catalog-group-heading"><span class="catalog-mark" aria-hidden="true">' + esc(group.category.mark) + '</span><div><h3 id="catalog-heading-' + index + '">' + esc(group.category.title) + '</h3><p>' + esc(group.category.description) + '</p></div><span class="catalog-group-count">' + group.chapters.length + ' 个知识点</span></div><div class="chapter-grid">' + group.chapters.map(chapterCardHtml).join('') + '</div></section>').join('');
-  }
-  function catalogHtml() {
-    const categories = Catalog.categories(Core.chapters);
-    if (homeFilter !== 'all' && !categories.some(category => category.id === homeFilter)) homeFilter = 'all';
-    const filters = [{ id: 'all', title: '全部主题', count: Core.chapters.length, mark: '✦' }].concat(categories);
-    return '<section class="forest-trails course-catalog" id="forest-trails" aria-labelledby="chapters-title"><div class="section-heading"><div><div class="eyebrow">跟着好奇心，慢慢学</div><h2 id="chapters-title">今天，学点什么？</h2></div><p id="trail-count" role="status" aria-live="polite"></p></div><div class="catalog-search"><label class="sr-only" for="course-search">搜索知识点</label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input id="course-search" type="search" autocomplete="off" placeholder="搜索知识点，例如：加法、单双数、时钟" value="' + esc(homeQuery) + '"><button type="button" id="clear-course-search"' + (homeQuery ? '' : ' hidden') + '>清空</button></div><div class="catalog-filters" role="group" aria-label="按知识主题筛选">' + filters.map(category => '<button type="button" data-home-filter="' + esc(category.id) + '" aria-pressed="' + (homeFilter === category.id) + '"><span class="catalog-filter-mark" aria-hidden="true">' + esc(category.mark) + '</span><span>' + esc(category.title) + '</span><span class="catalog-filter-count">' + category.count + '</span></button>').join('') + '</div><div id="catalog-results">' + catalogResultsHtml() + '</div></section>';
-  }
-  function updateCatalog() {
-    main.querySelectorAll('[data-home-filter]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.homeFilter === homeFilter)));
-    const selected = Catalog.select(Core.chapters, { categoryId: homeFilter, query: homeQuery });
-    main.querySelector('#trail-count').textContent = (homeQuery ? '找到 ' : '共 ') + selected.length + ' 个知识点';
-    main.querySelector('#clear-course-search').hidden = !homeQuery;
-    main.querySelector('#catalog-results').innerHTML = catalogResultsHtml();
-    main.querySelectorAll('#catalog-results [data-chapter]').forEach(button => button.onclick = () => start(button.dataset.chapter));
-    main.querySelectorAll('#catalog-results .chapter-picture').forEach(image => image.addEventListener('error', () => {
-      image.dataset.fallback = 'true';
-      image.src = legacyChapterPicture(image.closest('[data-chapter]').dataset.chapter);
-    }, { once: true }));
-    main.querySelectorAll('[data-catalog-action]').forEach(button => button.onclick = () => {
-      if (button.dataset.catalogAction === 'all') homeFilter = 'all';
-      else { homeQuery = ''; main.querySelector('#course-search').value = ''; }
-      updateCatalog();
-      main.querySelector('#course-search').focus({ preventScroll: true });
+  function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
+  function chapterCardHtml(c, parentStatus) {
+    const position = globalThis.ParkLearningPaths.position('math',c.id);
+    return globalThis.ParkAtlas.course({
+      classes: 'chapter-card', attributes: 'data-chapter="' + esc(c.id) + '"',
+      art: '<img class="chapter-picture" ' + chapterImageAttrs(c.id) + ' width="400" height="260" loading="lazy" decoding="async" alt="">',
+      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: parentStatus !== 'unlearned' && globalThis.ForestMath.record(c.id)?.sessions ? '✓ 来过这里' : ''
     });
   }
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
-    const saved = readSession();
-    main.innerHTML = '<section class="hero story-hero"><div class="hero-copy"><div class="eyebrow"><span class="tiny-leaf" aria-hidden="true"></span>小松鼠的数学游乐场</div><h1>一起去森林，<br><em>发现数的秘密。</em></h1><p>数一数、摆一摆，再试一试。<br>每一条小路，都藏着一个新发现。</p><div class="hero-actions">' + (saved ? '<button class="primary-button resume-button" id="resume-button">继续刚才的' + esc(Core.getChapter(saved.chapterId).title) + ' · 第 ' + (saved.round + 1) + ' 关 <span aria-hidden="true">↗</span></button>' : '<button class="primary-button hero-start" id="hero-start"><span class="start-triangle" aria-hidden="true"></span>从分合与规律开始</button>') + '<button class="hero-browse" id="browse-trails">看看所有小路 <span aria-hidden="true">↓</span></button></div><div class="hero-note"><span aria-hidden="true">◷</span>每次 10 个小任务 · 不限时，慢慢来</div></div><div class="hero-world"><img class="hero-landscape" src="assets/storybook/forest-world.webp" width="1536" height="1024" fetchpriority="high" alt="纸艺森林里的松果小屋、花园、野餐草地和时钟树屋"><div class="hero-world-label"><span aria-hidden="true">✦</span>' + Core.chapters.length + ' 个知识点，慢慢发现</div><div class="hero-companion"><span class="hero-hello">我是' + companions[companionId].name + '，一起出发吧！</span><button class="hero-companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '打招呼">' + companionStage() + '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></span></button></div></div></section>' +
-      catalogHtml();
-    main.querySelector('.story-hero').insertAdjacentHTML('afterend', familyHtml());
-    main.insertAdjacentHTML('beforeend', '<section class="keepsake-shelf badge-shelf"><div class="section-heading"><div><div class="eyebrow">一点发现，慢慢长大</div><h2>我的森林徽章</h2><p>完成一趟探索，把小发现带回家</p></div><button class="text-button reset-records-button" id="reset-records" title="家长操作：重置当前浏览器的通关和练习记录"><span aria-hidden="true">↺</span> 重置通关记录</button></div><div class="keepsake-items badge-collection">' + Core.chapters.map(c => '<div class="keepsake ' + (records[c.id]?.sessions ? 'earned' : '') + '" data-badge="' + c.id + '" aria-label="' + esc(badgeName(c.id)) + '：' + (records[c.id]?.sessions ? '已点亮' : '完成' + esc(c.title) + '后点亮') + '"><img class="collection-badge" src="' + badgeImage(c.id) + '" alt="' + esc(badgeName(c.id)) + '徽章"><span class="keepsake-name">' + esc(badgeName(c.id)) + '</span><span class="keepsake-status">' + (records[c.id]?.sessions ? '已点亮' : '等你来发现') + '</span></div>').join('') + '</div></section>');
-    try { if (JSON.parse(localStorage.getItem(SESSION_KEY) || 'null')?.version === 1) main.querySelector('.hero-copy').insertAdjacentHTML('beforeend', '<p class="upgrade-note">小路升级为每趟 10 个任务啦。旧版已完成的记录保留，请从新的一趟出发。</p>'); } catch (_) {}
-    if (saved) {
-      document.getElementById('resume-button').onclick = resumeSession;
-    } else {
-      document.getElementById('hero-start').onclick = () => start('bonds');
-    }
-    main.querySelectorAll('[data-home-filter]').forEach(button => button.onclick = () => { homeFilter = button.dataset.homeFilter; updateCatalog(); });
-    const search = main.querySelector('#course-search');
-    function searchCourses(event) {
-      if (event?.isComposing || homeQuery === search.value) return;
-      homeQuery = search.value; updateCatalog();
-    }
-    search.addEventListener('input', searchCourses);
-    search.addEventListener('compositionend', searchCourses);
-    main.querySelector('#clear-course-search').onclick = () => { homeQuery = ''; search.value = ''; updateCatalog(); search.focus({ preventScroll: true }); };
-    updateCatalog();
-    document.getElementById('browse-trails').onclick = () => document.getElementById('forest-trails').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-    main.querySelector('.hero-landscape').addEventListener('error', event => { event.target.src = 'assets/playful/hero.svg#still'; event.target.classList.add('is-fallback'); }, { once: true });
-    main.querySelectorAll('.family-member img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy.svg#still'; }, { once: true }));
-    document.getElementById('reset-records').onclick = resetRecords;
-    main.querySelectorAll('[data-select-companion]').forEach(button => button.onclick = () => {
-      stopVoice(); companionId = button.dataset.selectCompanion;
-      try { localStorage.setItem('number-forest-companion-v1', companionId); } catch (_) {}
-      renderHome(); main.querySelector('[data-select-companion="' + companionId + '"]')?.focus({ preventScroll: true });
-      speak(characterText('welcome'));
+    const buddyName = companions[companionId].name;
+    const entry = '<button type="button" class="atlas-start" id="hero-start" hidden></button>';
+    main.innerHTML = globalThis.ParkAtlas.hero({
+      subject: '数学思维', title: '数感森林', description: '和小松鼠分松果、拨时钟，一起发现数的秘密。',
+      actions: entry + '<button class="atlas-browse" id="browse-trails">选一节课 ↓</button>',
+      scene: '<img class="atlas-landscape hero-landscape" src="assets/storybook/forest-world.webp" data-fallback-src="assets/storybook/forest-thumbnail.webp" width="1536" height="1024" fetchpriority="high" alt="小松鼠生活的森林">',
+      companion: '<div class="hero-companion"><span class="hero-hello">我是' + buddyName + '，一起出发吧！</span>' +
+        '<button class="hero-companion-talk" data-companion-talk aria-label="听' + buddyName + '打招呼">' + companionStage() +
+        '<span class="companion-talk"><span aria-hidden="true">♫</span> <span data-talk-label>听' + buddyName + '</span></span></button></div>'
+    }) + '<section id="forest-trails"></section>';
+    main.querySelector('.story-hero').insertAdjacentHTML('afterend', forestBuddyShelf());
+    main.insertAdjacentHTML('beforeend', '<footer class="forest-record-tools"><button type="button" class="text-button reset-records-button" id="reset-records" title="家长操作：清除当前用户的数学记录">重置数学记录</button></footer>');
+    main.insertAdjacentHTML('afterbegin', '<div class="game-topbar"><button type="button" class="back-button" id="return-park">← 返回幼小衔接园</button></div>');
+    document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
+    const startButton = document.getElementById('hero-start');
+    const refreshStart = () => globalThis.ParkAtlas.updateStart(startButton, 'math',
+      [recent(), globalThis.Preschool?.recent('math')]);
+    refreshStart();
+    startButton.onclick = () => globalThis.ParkShell.openCourse('math', startButton.dataset.courseId);
+    const directory = main.querySelector('#forest-trails');
+    globalThis.ParkDirectory.mount(directory, {
+      groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math', onProgressChange:refreshStart,
+      renderCard: (course, parentStatus) => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course, parentStatus) : chapterCardHtml(course, parentStatus), placeholder: '搜索知识点，例如：加法、单双数、时钟'
     });
+    directory.addEventListener('click', event => {
+      const card = event.target.closest('[data-chapter]');
+      if (card) resumeOrStart(card.dataset.chapter);
+    });
+    document.getElementById('browse-trails').onclick = () => document.getElementById('forest-trails').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
+    document.getElementById('reset-records').onclick = resetRecords;
+    main.querySelector('.atlas-crew').onclick = event => {
+      const button = event.target.closest('[data-buddy-action]');
+      if (!button) return;
+      const next = button.closest('[data-buddy]').dataset.buddy;
+      if (button.dataset.buddyAction === 'voice') { hearForestBuddy(next); return; }
+      if (companionId === next) return;
+      Learners.set('math.companion', next);
+      stopVoice();
+      companionId = next;
+      globalThis.ParkAtlas.selectBuddy(main, next, false);
+      main.querySelector('.hero-hello').textContent = '我是' + companions[next].name + '，一起出发吧！';
+      const talk = main.querySelector('[data-companion-talk]');
+      talk.setAttribute('aria-label', '听' + companions[next].name + '打招呼');
+      talk.querySelector('.companion-portrait').src = companionPicture('idle');
+      mountCompanion('home');
+      speak(characterText('welcome'));
+    };
     mountCompanion('home');
   }
-  function start(id) { stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
+  function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.practiceOrder = Core.practiceOrderFor(id); state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
   function nextTask() {
-    state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, random: seeded(state.seed) });
+    state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, practiceOrder: state.practiceOrder, random: seeded(state.seed) });
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
     state.bowls = Array(state.task.model.groups || 0).fill(0);
     renderGame(true);
     if (canReadTask(state.task)) speakQuestion(state.task);
   }
   function acorns(n, cls = '') { return Array.from({ length: Math.max(0, n) }, (_, i) => '<span class="acorn ' + cls + '" aria-hidden="true" style="--i:' + i + '"></span>').join(''); }
-  function basket(count, label, cls = '') { return '<div class="basket ' + cls + '"><div class="group-label">' + esc(label) + '</div><div class="basket-fruit" role="img" aria-label="' + count + ' 颗松果">' + (count ? acorns(count) : '<span class="zero-mark">空空的</span>') + '</div></div>'; }
+  function basket(count, label, cls = '', countIndividually = false) {
+    const items = countIndividually ? Array.from({length:count}, () => '<span role="img" aria-label="一颗松果">' + acorns(1) + '</span>').join('') : acorns(count);
+    const description = countIndividually ? 'role="group" aria-label="合起来的松果，可以逐颗数"' : 'role="img" aria-label="' + count + ' 颗松果"';
+    return '<div class="basket ' + cls + '"><div class="group-label">' + esc(label) + '</div><div class="basket-fruit" ' + description + '>' + (items || '<span class="zero-mark">空空的</span>') + '</div></div>';
+  }
   function sceneHtml() {
     const t = state.task, m = t.model;
     const custom = globalThis.NumberForestViews.get(t.kind);
@@ -264,7 +382,7 @@
     }
     if (t.kind === 'add') {
       const joined = state.manip > 0 || state.solved;
-      return '<div class="scene"><div class="basket-grid">' + (joined ? basket(m.a + m.b, '两篮合在一起', 'quantity-result') : basket(m.a, '原来有 ' + m.a + ' 颗', 'quantity-a') + '<span class="operator-symbol">＋</span>' + basket(m.b, '又送来 ' + m.b + ' 颗', 'quantity-b')) + '</div></div>' + (!state.solved ? '<div class="control-row"><button class="secondary-button" data-toggle="join">' + playIcon('join') + (joined ? '分开看看' : '把两篮合起来') + '</button></div>' : '');
+      return '<div class="scene"><div class="basket-grid">' + (joined ? basket(m.a + m.b, '两篮合在一起', 'quantity-result', !currentOutcome()) : basket(m.a, '原来有 ' + m.a + ' 颗', 'quantity-a') + '<span class="operator-symbol">＋</span>' + basket(m.b, '又送来 ' + m.b + ' 颗', 'quantity-b')) + '</div></div>' + (!state.solved ? '<div class="control-row"><button class="secondary-button" data-toggle="join">' + playIcon('join') + (joined ? '分开看看' : '把两篮合起来') + '</button></div>' : '');
     }
     if (t.kind === 'subtract') {
       const removed = state.manip > 0 || state.solved;
@@ -278,7 +396,7 @@
     if (t.kind === 'sharing') {
       const bowls = state.solved ? Array(m.groups).fill(m.perGroup) : state.bowls;
       const remaining = m.total - bowls.reduce((a, b) => a + b, 0);
-      return '<div class="scene sharing-scene"><div class="supply-row"><span>待分的松果</span><div aria-label="还剩 ' + remaining + ' 颗">' + (remaining ? acorns(remaining) : '<span class="all-shared">分完啦</span>') + '</div></div><div class="share-animals">' + bowls.map((n, i) => '<div class="animal-place"><button class="share-animal" data-bowl="' + i + '" aria-label="给第 ' + (i + 1) + ' 个小伙伴一颗，目前 ' + n + ' 颗" ' + (state.solved || !remaining ? 'disabled' : '') + '><span class="animal-avatar" aria-hidden="true">' + animalSvg(i) + '</span><span class="group-label">小伙伴 ' + (i + 1) + '</span><span class="animal-bowl">' + (n ? acorns(n) : '<span class="slot-dot"></span>') + '</span></button>' + (!state.solved ? '<button class="small-button bowl-return" data-return="' + i + '" aria-label="从第 ' + (i + 1) + ' 个小伙伴取回一颗" ' + (!n ? 'disabled' : '') + '>取回一颗</button>' : '') + '</div>').join('') + '</div><p class="scene-note">点小伙伴分松果，让每一份一样多。</p></div>';
+      return '<div class="scene sharing-scene"><div class="supply-row"><span>待分的松果</span><div aria-label="还剩 ' + remaining + ' 颗">' + (remaining ? acorns(remaining) : '<span class="all-shared">分完啦</span>') + '</div></div><div class="share-animals">' + bowls.map((n, i) => '<div class="animal-place"><button class="share-animal" data-bowl="' + i + '" aria-label="给第 ' + (i + 1) + ' 个小伙伴一颗，目前 ' + n + ' 颗" ' + (state.solved || !remaining ? 'disabled' : '') + '><span class="animal-avatar" aria-hidden="true">' + friendPortrait(i) + '</span><span class="group-label">小伙伴 ' + (i + 1) + '</span><span class="animal-bowl">' + (n ? acorns(n) : '<span class="slot-dot"></span>') + '</span></button>' + (!state.solved ? '<button class="small-button bowl-return" data-return="' + i + '" aria-label="从第 ' + (i + 1) + ' 个小伙伴取回一颗" ' + (!n ? 'disabled' : '') + '>取回一颗</button>' : '') + '</div>').join('') + '</div><p class="scene-note">点小伙伴分松果，让每一份一样多。</p></div>';
     }
     if (t.kind === 'compare') return '<div class="scene"><div class="compare-baskets">' + [m.a, m.b].map(n => '<button class="basket compare-basket ' + (state.selected === n ? 'selected' : '') + '" data-answer="' + n + '" aria-label="选择 ' + n + ' 颗的篮子" aria-pressed="' + (state.selected === n) + '" ' + (state.solved ? 'disabled' : '') + '><span class="basket-fruit">' + acorns(n) + '</span><strong>' + n + '</strong><span>选这篮</span></button>').join('') + '</div></div>';
     if (t.kind === 'sequence') return '<div class="scene"><div class="sequence-track">' + m.values.map((n, i) => (i ? '<span class="sequence-arrow" aria-hidden="true">→</span>' : '') + '<span class="sequence-tile ' + (n === null ? 'unknown' : '') + '">' + (n === null ? (state.solved ? t.answer : '?') : n) + '</span>').join('') + '</div>' + (state.hints || state.solved ? '<div class="scene-note">每次' + (m.step > 0 ? '增加 ' : '减少 ') + Math.abs(m.step) + '</div>' : '') + '</div>';
@@ -289,9 +407,9 @@
     if (t.kind === 'clock') return '<div class="scene clock-scene">' + clockSvg(m.hour, m.minute, state.hints) + '<div class="clock-legend"><span><i class="hand-key hour-key"></i>短的是时针</span><span><i class="hand-key minute-key"></i>长的是分针</span></div></div>';
     return '<div class="scene">请为这个章节添加操作场景。</div>';
   }
-  function animalSvg(i) {
+  function friendPortrait(i) {
     const friend = ['fox', 'rabbit', 'bear', 'hedgehog'][i % 4];
-    return '<img src="assets/playful/friend-' + friend + '.svg" width="120" height="114" alt="" decoding="async">';
+    return '<img src="assets/storybook/friend-' + friend + '.webp" width="120" height="114" alt="" decoding="async">';
   }
   function clockSvg(hour, minute, hint) {
     const ha = (hour % 12) * 30 + minute / 2, ma = minute * 6;
@@ -367,7 +485,7 @@
     if (state.solved) {
       const displayAnswer = displayedAnswer(t);
       const title = currentOutcome() === 'incorrect' ? '订正好啦！' : '答对啦！';
-      return '<section class="feedback answer-feedback success" tabindex="-1" aria-label="' + title + '"><div class="celebration-scene" aria-hidden="true"><div class="celebration-rays"></div><div class="celebration-stars">' + Array.from({ length: 8 }, (_, i) => '<span style="--i:' + i + '">✦</span>').join('') + '</div><div class="celebration-mascot"><img class="buddy-celebrate" src="' + companionPicture('happy') + '" alt=""></div><span class="celebration-check">✓</span></div><div class="celebration-copy"><h2>' + title + '</h2><div class="answer-reveal"><strong>' + esc(displayAnswer) + '</strong><span>' + esc(t.unit ?? (t.kind.startsWith('clock') ? '' : '颗')) + '</span></div><p>' + esc(state.feedback) + '</p></div><div class="feedback-actions">' + nextButtonHtml(true) + listen + '</div></section>';
+      return '<section class="feedback answer-feedback success" tabindex="-1" aria-label="' + title + '"><div class="celebration-scene" aria-hidden="true"><div class="celebration-rays"></div><div class="celebration-stars">' + Array.from({ length: 8 }, (_, i) => '<span style="--i:' + i + '">✦</span>').join('') + '</div><div class="celebration-mascot"><img class="buddy-celebrate" src="' + companionPicture('happy') + '" data-fallback-src="assets/companion/thumbnails/' + companionId + '.webp" alt=""></div><span class="celebration-check">✓</span></div><div class="celebration-copy"><h2>' + title + '</h2><div class="answer-reveal"><strong>' + esc(displayAnswer) + '</strong><span>' + esc(t.unit ?? (t.kind.startsWith('clock') ? '' : '颗')) + '</span></div><p>' + esc(state.feedback) + '</p></div><div class="feedback-actions">' + nextButtonHtml(true) + listen + '</div></section>';
     }
     const d = globalThis.NumberForestFeedback.describe(t, state.feedbackSelected, state);
     let visual = '';
@@ -375,7 +493,7 @@
       const m = d.model;
       visual = '<div class="clock-feedback-pair"><div class="clock-feedback-item"><span>你选的 ' + esc(m.selectedLabel) + '</span>' + clockSvg(m.selectedHour, m.selectedMinute, false) + '</div><span class="clock-compare-arrow" aria-hidden="true">↔</span><div class="clock-feedback-item"><span>再看这根针</span>' + clockSvg(m.targetHour, m.targetMinute, false).replace('class="clock-face"', 'class="clock-face ' + (m.hourMismatch ? 'focus-hour ' : '') + (m.minuteMismatch ? 'focus-minute' : '') + '"') + '</div></div>';
     } else if (d.kind === 'sharing' && d.direction === 'equal') {
-      visual = '<div class="feedback-visual sharing-compare">' + d.model.bowls.map((n, i) => '<div class="mini-bowl ' + (n !== t.model.perGroup ? 'needs-adjustment' : '') + '"><span class="mini-animal">' + animalSvg(i) + '</span><div>' + acorns(n) + '</div><strong>' + n + '</strong><span>' + (n < t.model.perGroup ? '＋' : n > t.model.perGroup ? '−' : '✓') + '</span></div>').join('') + '</div>' + (d.model.remaining > 0 ? '<div class="remaining-hint">还没分完 ' + acorns(d.model.remaining) + '</div>' : '');
+      visual = '<div class="feedback-visual sharing-compare">' + d.model.bowls.map((n, i) => '<div class="mini-bowl ' + (n !== t.model.perGroup ? 'needs-adjustment' : '') + '"><span class="mini-animal">' + friendPortrait(i) + '</span><div>' + acorns(n) + '</div><strong>' + n + '</strong><span>' + (n < t.model.perGroup ? '＋' : n > t.model.perGroup ? '−' : '✓') + '</span></div>').join('') + '</div>' + (d.model.remaining > 0 ? '<div class="remaining-hint">还没分完 ' + acorns(d.model.remaining) + '</div>' : '');
     } else if (d.kind === 'numberline') {
       visual = '<div class="feedback-visual">' + numberlineSvg(t.model.start, t.model.step, true, true, state.feedbackSelected) + '</div>';
     } else if (['quantity', 'sharing'].includes(d.kind)) {
@@ -390,7 +508,7 @@
     }
     const answer = displayedAnswer(t) + (t.unit || '');
     const explanation = d.kind === 'sharing' && d.direction === 'equal' ? '数字选对了，摆放还没完成。' : '这次没有选对。正确答案是 ' + answer + '。';
-    return '<section class="feedback answer-feedback retry" tabindex="-1" aria-label="本题已记为错题，一起看看原因"><div class="feedback-heading"><span aria-hidden="true"><img src="' + companionPicture('thinking') + '" alt=""></span><h2>' + esc(d.title) + '</h2></div><p class="feedback-verdict">' + esc(explanation) + '</p>' + visual + '<p class="feedback-message">' + esc(d.message) + '</p><p class="feedback-record-note">首次结果已记录。可以继续下一题，或在下面换答案订正。</p><div class="feedback-actions">' + nextButtonHtml(true) + listen + '</div></section>';
+    return '<section class="feedback answer-feedback retry" tabindex="-1" aria-label="本题已记为错题，一起看看原因"><div class="feedback-heading"><span aria-hidden="true"><img src="' + companionPicture('thinking') + '" data-fallback-src="assets/companion/thumbnails/' + companionId + '.webp" alt=""></span><h2>' + esc(d.title) + '</h2></div><p class="feedback-verdict">' + esc(explanation) + '</p>' + visual + '<p class="feedback-message">' + esc(d.message) + '</p><p class="feedback-record-note">首次结果已记录。可以继续下一题，或在下面换答案订正。</p><div class="feedback-actions">' + nextButtonHtml(true) + listen + '</div></section>';
   }
   function buddyState() {
     if (state.solved) return { mood: 'happy', message: companionId === 'songsong' ? '试出来啦！这个办法真有意思！' : '发现啦！给你一个大大的拥抱！' };
@@ -406,7 +524,7 @@
   }
   function buddyHtml() {
     const buddy = buddyState();
-    return '<div class="buddy-scene" data-mood="' + buddy.mood + '"><div class="companion-title"><span aria-hidden="true">✦</span> ' + companions[companionId].name + ' · 你的探索伙伴</div>' + companionStage(buddy.mood) + '<p class="buddy-speech">' + esc(buddy.message) + '</p><button class="companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '说话"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></button></div>';
+    return '<div class="buddy-scene" data-mood="' + buddy.mood + '"><img class="atlas-guide-art" src="assets/storybook/forest-glade.webp" alt=""><div class="companion-title"><span aria-hidden="true">✦</span> ' + companions[companionId].name + ' · 你的探索伙伴</div>' + companionStage(buddy.mood) + '<p class="buddy-speech">' + esc(buddy.message) + '</p><button class="companion-talk" data-companion-talk aria-label="听' + companions[companionId].name + '说话"><span aria-hidden="true">♫</span> <span data-talk-label>听' + companions[companionId].name + '</span></button></div>';
   }
   function buddyResponse(message, mood = 'idle') {
     const buddy = main.querySelector('.buddy-scene');
@@ -464,19 +582,17 @@
     main.dataset.screen = 'game'; main.dataset.chapter = state.chapter.id; main.dataset.outcome = currentOutcome() || 'empty'; main.dataset.motion = entering ? 'enter' : 'respond';
     globalThis.NumberForestEffects?.clear();
     const t = state.task, c = state.chapter;
-    main.innerHTML = '<div class="game-topbar"><button class="back-button" id="back-button">← 森林地图</button><div class="chapter-label"><img src="' + chapterPicture(c.id) + '" width="48" height="40" alt=""><span>' + esc(c.title) + '</span></div><div class="round-dots" aria-label="第 ' + (state.round + 1) + ' 个任务，共 ' + ROUND_COUNT + ' 个">' + state.outcomes.map((outcome, i) => '<span class="' + (outcome === 'correct' ? 'done' : outcome === 'incorrect' ? 'incorrect' : outcome === 'legacy' ? 'legacy' : i === state.round ? 'current' : '') + '" aria-label="第 ' + (i + 1) + ' 题：' + (outcome === 'correct' ? '首答正确' : outcome === 'incorrect' ? '首答错误' : outcome === 'legacy' ? '旧版已完成，未评分' : '未作答') + '"' + (i === state.round ? ' aria-current="step"' : '') + '>' + (outcome === 'correct' ? '✓' : outcome === 'incorrect' ? '×' : i + 1) + '</span>').join('') + '</div></div>' +
-      '<div class="game-layout"><section class="play-panel"><div class="mission-bridge"><div class="mission-heading"><div class="eyebrow mission-kicker">小发现 ' + String(state.round + 1).padStart(2, '0') + ' / 10' + (canReadTask(t) ? ' <button class="read-button" id="read-button" aria-label="朗读题目">♫ 听题目</button>' : '') + '</div><h1>' + esc(t.prompt) + '</h1><p>' + esc(t.instruction || '可以先摆一摆，再选出你的答案。') + '</p></div>' + formulaHtml(t, state.solved) + '</div>' + assessmentNote() + (state.solved ? feedbackHtml() : '') + sceneHtml() + (!state.solved ? feedbackHtml() : '') + (state.solved ? '<div class="relationship-card"><div class="eyebrow">原来它们是一家人</div><div class="equation-strip">' + t.relations.map(r => '<span class="equation">' + esc(r) + '</span>').join('') + '</div></div>' : answerHtml()) + '</section><aside class="guide-panel" aria-label="小松鼠陪你探索">' + buddyHtml() + (state.hints && !state.solved ? '<div class="hint-box"><strong>一起想一想</strong><p>' + esc(t.hint) + '</p></div>' : '') + '<details class="guide-tip"><summary class="guide-heading">给爸爸妈妈的小提示</summary><p class="tip-copy">' + chapterTip(c.id) + '</p></details><div class="guide-footnote">可以数，可以摆，<br>慢慢来，我陪你！</div></aside></div>';
+    main.innerHTML = '<div class="game-topbar"><button class="back-button" id="back-button">← 森林地图</button><div class="chapter-label"><img ' + chapterImageAttrs(c.id) + ' width="48" height="40" alt=""><span>' + esc(c.title) + '</span></div>' + globalThis.ParkAtlas.progress(state.outcomes, state.round, false, 'round-dots') + '</div>' +
+      '<div class="game-layout atlas-practice"><section class="play-panel atlas-workpage"><div class="mission-bridge"><div class="mission-heading"><div class="eyebrow mission-kicker">小发现 ' + String(state.round + 1).padStart(2, '0') + ' / 10' + (canReadTask(t) ? ' <button class="read-button" id="read-button" aria-label="朗读题目">♫ 听题目</button>' : '') + '</div><h1>' + esc(t.prompt) + '</h1><p>' + esc(practiceInstruction(t) || '可以先摆一摆，再选出你的答案。') + '</p></div>' + formulaHtml(t, state.solved) + '</div>' + assessmentNote() + (state.solved ? feedbackHtml() : '') + sceneHtml() + (!state.solved ? feedbackHtml() : '') + (state.solved ? '<div class="relationship-card"><div class="eyebrow">原来它们是一家人</div><div class="equation-strip">' + t.relations.map(r => '<span class="equation">' + esc(r) + '</span>').join('') + '</div></div>' : answerHtml()) + '</section><aside class="guide-panel atlas-guide" aria-label="小松鼠陪你探索">' + buddyHtml() + (state.hints && !state.solved ? '<div class="hint-box"><strong>一起想一想</strong><p>' + esc(practiceHint(t)) + '</p></div>' : '') + '<details class="guide-tip"><summary class="guide-heading">给爸爸妈妈的小提示</summary><p class="tip-copy">' + chapterTip(c.id) + '</p></details><div class="guide-footnote">可以数，可以摆，<br>慢慢来，我陪你！</div></aside></div>';
     if (tipOpen) main.querySelector('.guide-tip').open = true;
     if (formulaOpen && main.querySelector('.formula-more')) main.querySelector('.formula-more').open = true;
     bindGame();
-    main.querySelectorAll('.animal-avatar img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy-thinking.svg#still'; }, { once: true }));
-    main.querySelectorAll('.buddy-celebrate, .feedback-heading img').forEach(image => image.addEventListener('error', () => { image.src = 'assets/playful/buddy.svg#still'; }, { once: true }));
     globalThis.NumberForestStoryInteractions?.mount(main);
     mountCompanion('game');
     resumeTime(); persistSession();
-    if (state.sound) {
-      if (canReadTask(t)) globalThis.NumberForestSpeech?.prepareParts(questionParts(t), { character: companionId });
-      globalThis.NumberForestSpeech?.prepareParts(hintParts(t, true), { character: companionId });
+    if (state.sound || globalThis.NumberForestCache?.supported) {
+      const upcoming = canReadTask(t) ? questionParts(t) : [];
+      globalThis.NumberForestSpeech?.prepareParts(upcoming.concat(hintParts(t, true)), { character: companionId });
     }
   }
   function chapterTip(id) {
@@ -526,7 +642,7 @@
     if (hint) hint.onclick = () => {
       state.hints = true;
       if (state.task.kind === 'negative-operation') delete state.custom.stage;
-      renderGame(); announce(state.task.hint);
+      renderGame(); announce(practiceHint(state.task));
       speakParts(hintParts(state.task, true));
       const box = main.querySelector('.hint-box');
       if (window.innerWidth < 800) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -571,7 +687,7 @@
     document.getElementById('code-delete').onclick = () => setDraft(state.codeDraft.slice(0, -1));
   }
   function viewContext() {
-    return { task: state.task, solved: state.solved, checked: !!currentOutcome(), hinted: state.hints, local: state.custom,
+    return { task: state.task, solved: state.solved, checked: !!currentOutcome(), hinted: state.hints, hint: practiceHint(state.task), local: state.custom,
       escape: esc, acorns, update(patch) { Object.assign(state.custom, patch); renderGame(); },
       explain(patch) { state.hints = true; Object.assign(state.custom, patch); renderGame(); announce(state.task.kind.startsWith('remainder-') ? '一袋一袋装好，再看看剩下的松果。' : '一步一步看看，这些卡代表的数怎么变。'); },
       announce };
@@ -601,14 +717,13 @@
     } else r.retries++;
     if (!diagnosis.correct) {
       state.feedback = diagnosis.message;
-      saveRecords(); renderGame(); revealFeedback(); announce('本题已记为错题。' + state.feedback); speakFeedback(); return;
+      renderGame(); revealFeedback(); announce('本题已记为错题。' + state.feedback); speakFeedback(); return;
     }
     pauseTime(); state.solved = true;
     const independent = assessment.first && !state.hints;
     if (independent) { state.independent++; r.independent++; } else r.assisted++;
     if (assessment.outcome === 'incorrect') r.corrected++;
     state.feedback = state.task.success || '你发现了这些数之间的关系！';
-    saveRecords(); persistSession();
     if (state.round === ROUND_COUNT - 1) {
       finish(); focusMain(); announce('完成十个任务，首次作答结果已经保留，获得' + badgeName(state.chapter.id) + '徽章。');
       speak(characterText('complete') || (state.task.practice ? feedbackSpeech() : '答对啦！这趟探索完成了。看看你的' + badgeName(state.chapter.id) + '徽章！')); return;
@@ -627,43 +742,20 @@
     r.sessions++; r.timingRounds = ROUND_COUNT; r.timingMode = 'first-answer';
     if (state.timingMode === 'first-answer') { r.lastMs = elapsedMs; r.bestMs = r.bestMs ? Math.min(r.bestMs, elapsedMs) : elapsedMs; }
     else { r.legacyTenLastMs = elapsedMs; r.legacyTenBestMs = r.legacyTenBestMs ? Math.min(r.legacyTenBestMs, elapsedMs) : elapsedMs; }
-    saveRecords();
-    try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
+    pendingResult = true;
+    persistSession();
     const id = state.chapter.id;
-    main.innerHTML = '<section class="result-panel badge-result"><section class="badge-reveal is-loading" aria-label="获得' + esc(badgeName(id)) + '徽章"><p class="eyebrow">' + (firstBadge ? '探索完成 · 点亮专属徽章' : '再次完成 · 你的徽章闪闪发光') + '</p><div class="badge-stage"><div class="badge-beams" aria-hidden="true"></div><div class="badge-orbits" aria-hidden="true"><i></i><i></i></div><div class="badge-charge" aria-hidden="true"></div><div class="badge-shockwave" aria-hidden="true"></div><div class="badge-floor" aria-hidden="true"></div><div class="badge-aura" aria-hidden="true"></div><div class="badge-stars" aria-hidden="true">' + Array.from({ length: 12 }, () => '<span>✦</span>').join('') + '</div><span class="badge-fallback" aria-hidden="true">✦</span><div class="badge-coin"><div class="badge-edge" aria-hidden="true"></div><div class="badge-face badge-front"><img src="' + badgeImage(id) + '" alt="' + esc(badgeName(id)) + '徽章"></div><div class="badge-face badge-back" aria-hidden="true"><img src="' + badgeImage('reverse') + '" alt=""></div></div></div><h1 class="badge-title">' + esc(badgeName(id)) + '</h1><p class="badge-description">' + esc(state.chapter.title) + '的 10 个任务，全部完成！<br>' + (firstBadge ? '这枚徽章已经放进你的森林收藏。' : '同一枚徽章，记住又一次新的发现。') + '</p></section><div class="result-actions"><button class="primary-button" id="result-home">看看我的徽章 →</button><button class="secondary-button" id="replay">再探索一次</button></div>' + resultScoreHtml(score) + formulaHtml(state.task, true, true, !state.solved) + '<div class="stat-row"><div class="stat-item"><strong>10</strong><span>次小发现</span></div><div class="stat-item"><strong>' + Object.values(records).filter(row => row.sessions > 0).length + '</strong><span>枚森林徽章</span></div><div class="stat-item"><strong class="time-stat">' + formatTime(elapsedMs) + '</strong><span>' + (state.timingMode === 'first-answer' ? '这趟首答用时' : '含旧进度的练习用时') + '</span></div></div><details class="last-discovery"><summary>再看看最后一题的发现</summary><p>' + esc(state.feedback) + '</p><div class="equation-strip">' + state.task.relations.map(rel => '<span class="equation">' + esc(rel) + '</span>').join('') + '</div></details><div class="offline-idea"><strong>离开屏幕，也能玩</strong><p>' + offlineIdea(id) + '</p></div><p class="result-note">今天也可以到这里，明天再来。</p></section>';
+    const award = Badges.badge('math', id);
+    const ceremony = Badges.awardStage(award,
+      firstBadge ? '探索完成 · 点亮专属徽章' : '再次完成 · 你的徽章闪闪发光',
+      state.chapter.title + '的 10 个任务，全部完成！');
+    main.innerHTML = '<section class="result-panel badge-result">' + ceremony + '<div class="result-actions"><button class="primary-button" data-park-action="badges">我的徽章册 →</button><button class="secondary-button" id="result-home">回到课程目录</button><button class="secondary-button" id="replay">再探索一次</button></div>' + resultScoreHtml(score) + formulaHtml(state.task, true, true, !state.solved) + '<div class="stat-row"><div class="stat-item"><strong>10</strong><span>次小发现</span></div><div class="stat-item"><strong>' + Object.values(records).filter(row => row.sessions > 0).length + '</strong><span>枚森林徽章</span></div><div class="stat-item"><strong class="time-stat">' + formatTime(elapsedMs) + '</strong><span>' + (state.timingMode === 'first-answer' ? '这趟首答用时' : '含旧进度的练习用时') + '</span></div></div><details class="last-discovery"><summary>再看看最后一题的发现</summary><p>' + esc(state.feedback) + '</p><div class="equation-strip">' + state.task.relations.map(rel => '<span class="equation">' + esc(rel) + '</span>').join('') + '</div></details><div class="offline-idea"><strong>离开屏幕，也能玩</strong><p>' + offlineIdea(id) + '</p></div><p class="result-note">今天也可以到这里，明天再来。</p></section>';
     document.getElementById('result-home').onclick = home;
     document.getElementById('replay').onclick = () => start(id);
-    revealBadge(main.querySelector('.badge-reveal'));
+    Badges.reveal(main.querySelector('.badge-reveal'));
   }
   function resultScoreHtml(score) {
     return '<section class="result-score" aria-label="这趟首次作答结果"><h2>这趟首次作答</h2><div class="score-correct"><strong>' + score.correct + '</strong><span>题首答正确</span></div><div class="score-incorrect"><strong>' + score.incorrect + '</strong><span>题首答错误</span></div>' + (score.legacy ? '<p class="score-legacy">另有 ' + score.legacy + ' 题为旧版已完成，首答结果未知，不计入本次评分。</p>' : '') + '<p>按每题第一次检查的结果记录，订正不会把错题变成首答正确。</p></section>';
-  }
-  function revealBadge(reveal) {
-    // Start the entire reveal from one clock, after the actual DOM images decode.
-    // A small gold medal is visible immediately, including a failed-image case.
-    const pictures = [...reveal.querySelectorAll('.badge-face img')];
-    const loaded = pictures.map(image => image.decode ? image.decode() : new Promise((resolve, reject) => {
-      if (image.complete) return image.naturalWidth ? resolve() : reject();
-      image.onload = resolve; image.onerror = reject;
-    }));
-    Promise.all(loaded).then(() => {
-      if (!reveal.isConnected || state.screen !== 'result') return;
-      requestAnimationFrame(() => {
-        if (!reveal.isConnected || state.screen !== 'result') return;
-        reveal.classList.remove('is-loading');
-        reveal.dataset.artReady = 'true';
-        if (document.hidden || reveal.classList.contains('is-settled') || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          reveal.classList.add('is-settled');
-        } else {
-          reveal.classList.add('is-animating');
-          globalThis.NumberForestEffects?.celebrate(reveal.querySelector('.badge-stage'), { finale: true });
-        }
-      });
-    }).catch(() => {
-      if (!reveal.isConnected) return;
-      reveal.classList.add('is-fallback', 'is-settled');
-      reveal.dataset.artReady = 'fallback';
-    });
   }
   function offlineIdea(id) {
     return ({ remainder: '拿出一些积木，每盒放三块。装满几盒以后，还剩几块？试着再添一块，看看能不能再装满一盒。', bonds: '拿出 7 块积木，藏起一部分。看看外面的，猜猜里面有多少。', arithmetic: '用餐时摆好几只勺子，再拿走两只，一起想想还剩几只。', groups: '摆 3 排积木，每排 3 块。再添一排，多了几块？总共呢？', sharing: '把 6 块积木平均分给 3 个玩偶，再把它们合起来。', clock: '找一面家里的钟，看看现在的时针在两个数字之间的哪里。', decimal: '画一条分成 10 格的纸带，涂几格，再说说涂了零点几。', negative: '在纸上标出 0，左右各走几步，给每一个位置写上数。', parity: '摆两排纽扣，先看看能不能配成对。再给家人出一道逐位变数字的密码。', 'negative-operations': '用两种颜色的纸片写 +1 和 −1，一正一负配成零对，再试试添入或拿走负卡。' })[id] || '找一些身边的物品，把今天发现的数量关系再摆一遍。';
@@ -672,8 +764,8 @@
     globalThis.NumberForestStoryInteractions?.stop();
     globalThis.NumberForestCompanion?.stop();
     globalThis.NumberForestEffects?.clear();
-    stopVoice(); pauseTime(); persistSession(); state.screen = 'parent'; main.dataset.screen = 'parent'; main.dataset.motion = 'enter';
-    main.innerHTML = '<section class="parent-panel"><div class="parent-head"><div><div class="eyebrow">观察，比排名更有帮助</div><h1>家长小记</h1><p>这些记录描述练习经历，不代表已经掌握。可以在生活中换个情境，再观察一次。</p></div><button class="back-button" id="parent-back">← 回到森林</button></div><div class="record-grid">' + Core.chapters.map(c => { const r = records[c.id] || { completed: 0, firstCorrect: 0, incorrect: 0, corrected: 0, sessions: 0 }; const graded = r.firstCorrect + r.incorrect; const legacy = Math.max(0, r.completed - graded); return '<article class="record-card"><div class="chapter-icon"><img src="' + chapterPicture(c.id) + '" width="64" height="52" alt=""></div><h2>' + esc(c.title) + '</h2><p>' + esc(c.subtitle) + '</p><dl><div><dt>首答正确</dt><dd data-record="correct">' + r.firstCorrect + '</dd></div><div><dt>首答错误</dt><dd data-record="incorrect">' + r.incorrect + '</dd></div><div><dt>错题中已订正</dt><dd data-record="corrected">' + r.corrected + '</dd></div><div><dt>首次正确率</dt><dd>' + (graded ? Math.round(r.firstCorrect / graded * 100) + '%' : '—') + '</dd></div>' + (legacy ? '<div><dt>旧版已完成 · 未评分</dt><dd>' + legacy + '</dd></div>' : '') + '<div><dt>完整探索</dt><dd>' + r.sessions + ' 次</dd></div></dl></article>'; }).join('') + '</div><div class="parent-explainer"><strong>怎么看这些数字？</strong><p>第一次点击“检查答案”后就保留结果，订正不会抹掉错题；点过提示但首次提交正确，仍记为首答正确。平均分时，开始摆放后尚未分完或不均分也计为未通过，画面会说明是操作还未完成。旧版记录无法推算首答对错，因此单独保留，不计入正确率。这些数字不等于脱离实物的口算能力。</p><p>所有记录只保存在当前浏览器，换设备不会同步。' + (storageAvailable ? '清除浏览器数据也会清除记录。' : '当前浏览器无法保存记录，这次浏览结束后记录可能丢失。') + '</p></div><div class="settings-row"><button class="text-button" id="reset-records">重置通关记录</button><span>不影响任何章节的使用</span></div></section>';
+    stopVoice(); pauseTime(); persistSession(true); state.screen = 'parent'; main.dataset.screen = 'parent'; main.dataset.motion = 'enter';
+    main.innerHTML = '<section class="parent-panel"><div class="parent-head"><div><div class="eyebrow">观察，比排名更有帮助</div><h1>家长小记</h1><p>这些记录描述练习经历，不代表已经掌握。可以在生活中换个情境，再观察一次。</p></div><button class="back-button" id="parent-back">← 回到森林</button></div><div class="record-grid">' + Core.chapters.map(c => { const r = records[c.id] || { completed: 0, firstCorrect: 0, incorrect: 0, corrected: 0, sessions: 0 }; const graded = r.firstCorrect + r.incorrect; const legacy = Math.max(0, r.completed - graded); return '<article class="record-card"><div class="chapter-icon"><img ' + chapterImageAttrs(c.id) + ' width="64" height="52" alt=""></div><h2>' + esc(c.title) + '</h2><p>' + esc(c.subtitle) + '</p><dl><div><dt>首答正确</dt><dd data-record="correct">' + r.firstCorrect + '</dd></div><div><dt>首答错误</dt><dd data-record="incorrect">' + r.incorrect + '</dd></div><div><dt>错题中已订正</dt><dd data-record="corrected">' + r.corrected + '</dd></div><div><dt>首次正确率</dt><dd>' + (graded ? Math.round(r.firstCorrect / graded * 100) + '%' : '—') + '</dd></div>' + (legacy ? '<div><dt>旧版已完成 · 未评分</dt><dd>' + legacy + '</dd></div>' : '') + '<div><dt>完整探索</dt><dd>' + r.sessions + ' 次</dd></div></dl></article>'; }).join('') + '</div><div class="parent-explainer"><strong>怎么看这些数字？</strong><p>第一次点击“检查答案”后就保留结果，订正不会抹掉错题；点过提示但首次提交正确，仍记为首答正确。平均分时，开始摆放后尚未分完或不均分也计为未通过，画面会说明是操作还未完成。旧版记录无法推算首答对错，因此单独保留，不计入正确率。这些数字不等于脱离实物的口算能力。</p><p>所有记录只保存在当前浏览器，换设备不会同步。' + (storageAvailable ? '清除浏览器数据也会清除记录。' : '当前浏览器无法保存记录，这次浏览结束后记录可能丢失。') + '</p></div><div class="settings-row"><button class="text-button" id="reset-records">重置通关记录</button><span>不影响任何章节的使用</span></div></section>';
     document.getElementById('parent-back').onclick = home;
     main.querySelectorAll('.record-card').forEach((card, i) => {
       const r = records[Core.chapters[i].id];
@@ -682,49 +774,56 @@
       card.querySelector('dl').insertAdjacentHTML('beforeend', '<div><dt>首答最快 · 10 题</dt><dd>' + (r?.bestMs ? formatTime(r.bestMs) : '还没完成一趟') + '</dd></div><div><dt>最近一趟首答用时</dt><dd>' + (r?.lastMs ? formatTime(r.lastMs) : '—') + '</dd></div>');
     });
     main.querySelector('.parent-explainer').insertAdjacentHTML('beforeend', '<p>“首答用时”累计每题第一次检查前的前台时间，包含读题、思考、摆放和主动查看提示；检查后的讲解、订正、地图和后台时间不计。旧版直到答对的用时另行保留，不与新记录比较。随机题目难度不同，用时不能单独当作口算速度。</p>');
+    const mainCourseRows=(globalThis.Preschool?.list('math') || []).flatMap(c=>{
+      const entry=globalThis.Preschool.record(c);
+      if(!entry.active && !entry.history.length)return [];
+      const last=entry.history.at(-1);
+      return '<article class="record-card"><h2>'+esc(c.title)+'</h2><p>'+ (entry.active?'学习中 · ':'')+
+        '已完成 '+entry.history.length+' 轮'+(last?' · 最近首答正确 '+last.firstCorrect+' / 10':'')+'</p></article>';
+    });
+    if(mainCourseRows.length)main.querySelector('.parent-explainer').insertAdjacentHTML('beforebegin',
+      '<h2>幼小衔接主线</h2><div class="record-grid">'+mainCourseRows.join('')+'</div>');
     document.getElementById('reset-records').onclick = resetRecords;
     focusMain();
   }
-  function clearRecordState(screen, clearSaved = true) {
-    pauseTime(); stopVoice(); globalThis.NumberForestEffects?.clear();
-    records = {}; elapsedMs = 0;
-    // Leave the game before any render or lifecycle callback can save again.
-    Object.assign(state, { screen, chapter: null, task: null, round: 0, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', solved: false, selected: null, feedback: '', feedbackSelected: null });
-    let saved = true;
-    for (const key of clearSaved ? [KEY, SESSION_KEY] : []) {
-      try { localStorage.removeItem(key); } catch (_) { saved = false; storageAvailable = false; }
-    }
-    return saved;
-  }
-  function showResetNotice(message) {
-    main.querySelector('.badge-shelf, .settings-row').insertAdjacentHTML('afterend', '<p class="reset-notice" role="status">' + esc(message) + '</p>');
-    announce(message);
-  }
   function resetRecords() {
-    if (!window.confirm('确定重置当前浏览器的所有通关记录吗？\n\n徽章、通关次数、最快用时和练习统计都会清空，未完成的探索也会清除。\n此操作不能撤销，所有章节仍可重新探索。')) return;
-    const screen = state.screen === 'parent' ? 'parent' : 'home';
-    const saved = clearRecordState(screen);
-    // Notify other open game tabs so their periodic saves cannot restore old progress.
-    let synchronized = true;
-    try { localStorage.setItem(RESET_KEY, Date.now() + ':' + Math.random()); } catch (_) { synchronized = false; storageAvailable = false; }
-    if (screen === 'parent') parent(); else renderHome();
-    document.getElementById('reset-records').focus({ preventScroll: true });
-    showResetNotice(saved ? ('记录已重置，所有徽章可以重新收集啦。' + (synchronized ? '' : '其他已打开页面尚未同步，请刷新它们。')) : '当前页面的记录已重置，但浏览器未允许清除保存的数据；刷新后可能仍有旧记录。');
+    if (!window.confirm('确定清除当前用户的全部数学徽章、家长设置的课程状态、练习进度和用时记录吗？')) return;
+    const previous = Learners.get(RESET_KEY, null);
+    try {
+      // A single generation switch makes every old row invisible together, even
+      // if storage becomes full or another tab has a stale draft open.
+      Learners.set(RESET_KEY, { id: Date.now().toString(36) + Math.random().toString(36).slice(2), skipLegacy: !!(previous?.skipLegacy || Learners.get('math.legacy', null)) });
+    } catch (_) { announce('没有完成清除，请检查本地存储后重试。'); return; }
+    // Old rows are inaccessible after the switch. Remove them for compact backups.
+    for (const c of [...Core.chapters, ...(globalThis.Preschool?.list('math') || [])]) {
+      try { Learners.remove(courseKey(c.id, previous?.id)); } catch (_) { /* Old generation remains hidden. */ }
+    }
+    const nextScreen = state.screen;
+    pendingResult = false;
+    state.screen = 'home';
+    loadLessons();
+    if (nextScreen === 'parent') parent(); else renderHome();
+    announce('当前用户的数学记录已清除。');
   }
   window.addEventListener('storage', event => {
-    if (event.key !== RESET_KEY || !event.newValue || event.storageArea !== localStorage) return;
-    // A delayed notification must not delete progress created after the reset.
-    clearRecordState('home', false);
-    records = readRecords();
-    renderHome(); focusMain();
-    showResetNotice('另一页已重置记录，回到森林重新探索吧。');
+    if (!owner || Learners.current()?.id !== owner || event.key !== Learners.storageKey(RESET_KEY)) return;
+    pauseTime(); stopVoice(); pendingResult = false;
+    state.screen = 'home';
+    loadLessons();
+    renderHome(); focusMain(); announce('另一页已清除当前用户的数学记录。');
   });
-  function updateSound() { const b = document.getElementById('sound-button'); b.textContent = state.sound ? '朗读：开' : '朗读：关'; b.setAttribute('aria-pressed', String(state.sound)); }
-  function updateMusic() { const b = document.getElementById('music-button'), enabled = globalThis.NumberForestAudio.isEnabled(); b.textContent = enabled ? '音乐：开' : '音乐：关'; b.setAttribute('aria-pressed', String(enabled)); }
-  window.addEventListener('numberforest:music', updateMusic);
+  function setSound(enabled) {
+    state.sound = !!enabled;
+    updateSound();
+    if (!state.sound && owner) stopVoice();
+  }
+  function updateSound() {
+    window.dispatchEvent(new Event('numberforest:readaloud'));
+  }
   function updateSpeechLabels() {
     const value = lastSpeech.status;
-    const isCharacter = lastSpeech.channel === 'character';
+    const isCharacter = lastSpeech.channel === 'character' && (!previewBuddy || previewBuddy === companionId);
+    if (state.screen === 'home') globalThis.ParkAtlas.showBuddyVoice(main, previewBuddy, value, false);
     const name = companions[companionId].name;
     main.querySelectorAll('[data-talk-label]').forEach(label => { label.textContent = isCharacter && value === 'loading' ? '准备声音…' : isCharacter && value === 'playing' ? name + '在说话' : '听' + name; });
     const read = document.getElementById('read-button');
@@ -735,33 +834,61 @@
     }
   }
   window.addEventListener('numberforest:speech', event => {
+    if (!owner) return;
     lastSpeech = event.detail;
+    if (lastSpeech.channel !== 'character' || !['loading', 'playing'].includes(lastSpeech.status)) previewBuddy = null;
     updateSpeechLabels();
     if (lastSpeech.status === 'unavailable') announce('这段语音暂时无法播放，可以再点一次，或者请家长一起读题。');
   });
-  document.getElementById('home-button').onclick = home;
-  document.getElementById('parent-button').onclick = parent;
-  document.getElementById('sound-button').onclick = () => {
-    if (!globalThis.NumberForestSpeech) { announce('这个浏览器不支持朗读，仍然可以正常探索。'); return; }
-    state.sound = !state.sound; updateSound(); if (state.sound) speak(characterText('welcome') || '欢迎来到数感森林。慢慢来，一起发现数的秘密。'); else stopVoice();
-  };
-  document.getElementById('music-button').onclick = async () => {
-    const b = document.getElementById('music-button');
-    b.disabled = true;
-    try {
-      const enabled = await globalThis.NumberForestAudio.setEnabled(!globalThis.NumberForestAudio.isEnabled());
-      updateMusic();
-      if (!enabled) announce('背景音乐已关闭。');
-    } catch (_) { announce('暂时无法播放音乐，仍然可以正常探索。'); }
-    finally { b.disabled = false; }
-  };
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { pauseTime(); persistSession(); stopVoice(); main.querySelector('.badge-reveal')?.classList.add('is-settled'); } else resumeTime(); });
-  window.addEventListener('pagehide', () => { pauseTime(); persistSession(); });
-  window.addEventListener('pageshow', resumeTime);
+  function leave() {
+    if (!owner) return;
+    pauseTime(); stopVoice();
+    try { persistSession(true); }
+    catch (error) { resumeTime(); throw error; }
+    discard();
+  }
+  function discard() {
+    pauseTime(); stopVoice();
+    pendingResult = false;
+    globalThis.NumberForestCompanion?.stop();
+    globalThis.NumberForestStoryInteractions?.stop();
+    globalThis.NumberForestEffects?.clear();
+    state.screen = 'inactive';
+    state.chapter = state.task = null;
+    elapsedMs = 0;
+    owner = null;
+  }
+  function open(id) {
+    leave();
+    const user = Learners.current();
+    if (!user) throw new Error('请先创建或选择用户。');
+    if (id && !Core.getChapter(id)) throw new Error('找不到这节数学课。');
+    loadLessons();
+    owner = user.id;
+    state.screen = 'home';
+    storageAvailable = true;
+    homeDirectory.categoryId = 'all'; homeDirectory.query = '';
+    if (id) resumeOrStart(id); else { renderHome(); focusMain(); }
+  }
+  globalThis.ForestMath = Object.freeze({
+    open, leave, discard, recent,
+    pause() { if (owner) { pauseTime(); stopVoice(); } },
+    resume() { if (owner) resumeTime(); },
+    lastLesson: () => recent()?.chapterId || null,
+    record(id) {
+      if (!Learners.current() || !Core.getChapter(id)) return null;
+      const reset = Learners.get(RESET_KEY, null);
+      return readLesson(id, !reset?.skipLegacy && Learners.get('math.legacy', null), reset).record;
+    },
+    parent() { if (!owner) open(); parent(); },
+    setSound, soundEnabled: () => state.sound
+  });
+  document.addEventListener('visibilitychange', () => { if (!owner) return; if (document.hidden) { pauseTime(); persistSession(); stopVoice(); main.querySelector('.badge-reveal')?.classList.add('is-settled'); } else resumeTime(); });
+  window.addEventListener('pagehide', () => { if (!owner) return; pauseTime(); persistSession(); });
+  window.addEventListener('pageshow', () => { if (owner) resumeTime(); });
   setInterval(persistSession, 15000);
   document.addEventListener('keydown', e => {
-    if (state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey || ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (!owner || document.querySelector('dialog[open]') || state.screen !== 'game' || e.altKey || e.ctrlKey || e.metaKey || ['BUTTON', 'INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
     if (e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; if (state.solved || (currentOutcome() && state.feedback)) main.querySelector('[data-next]')?.click(); else checkAnswer(); }
   });
-  renderHome();
 })();

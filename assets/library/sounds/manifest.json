@@ -1,0 +1,38 @@
+{
+  "wave": {
+    "seconds": 2.25,
+    "sha256": "d223e45ef37d66664b8784b3af0be21e53a5b7e85ef11c911c145d16ef8bf4ad"
+  },
+  "rain": {
+    "seconds": 1.65,
+    "sha256": "848d4b6b69967ff096b8dfbb8ca45cb69670e0a4b5338b80afd053012137c18f"
+  },
+  "water": {
+    "seconds": 1.4,
+    "sha256": "33cf95062dd164f2cf55af2e7973b3ffa9160d8af4a5d7e3aacd3e0409c9557c"
+  },
+  "rustle": {
+    "seconds": 1.4,
+    "sha256": "06bebaa6b390c6ce339444b163535b1ba7af0017c269af641821978e4c6727dd"
+  },
+  "wind": {
+    "seconds": 1.8,
+    "sha256": "8d38bb4b47566f3dd870e5d142001084f10de302c887fe44ef18368f2fd5ed86"
+  },
+  "chime": {
+    "seconds": 1.55,
+    "sha256": "efd40376e51129b93eb9767dcb2cbd989bfd9d3e31fe294107583f59af6bffac"
+  },
+  "knock": {
+    "seconds": 1.25,
+    "sha256": "fa9db3e3c926767cbcf0f63381487a32d9565a1cb36cdab19e23225e1aa8bbe3"
+  },
+  "tap": {
+    "seconds": 1.06,
+    "sha256": "ad3bb2c93091fcdf8db5fa6786819dc343ab99bb3b244b728873854efec8bdbe"
+  },
+  "bird": {
+    "seconds": 1.38,
+    "sha256": "7b7e2164f1f2dc819fc303af97ba9f01bc14a87abc8806af72bc5458f2a42a4b"
+  }
+}

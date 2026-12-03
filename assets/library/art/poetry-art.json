@@ -1,0 +1,61 @@
+{
+  "method": "OpenAI built-in image generation with an approved Oasis character reference; one original illustration per poem",
+  "encoding": "cwebp, 960 px wide, quality 83",
+  "items": [
+    {
+      "id": "oasis-goose",
+      "file": "oasis-goose.webp",
+      "width": 960,
+      "height": 640,
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "prompt": "Children’s picture book single full-bleed landscape spread, three to two aspect ratio. Use case: illustration-story. Image 1 is the official model sheet; keep the same character’s species, body proportions, facial markings, clothing, and identifying props, but depict a new pose doing the specific activity below. A subtle East Asian watercolor and gouache on fibrous warm paper, velvety colored pencil linework, exquisite expressive child-friendly forms, luminous color, a timeless Chinese landscape, careful varied edges. Compose as one coherent original scene, with no UI, lettering, words, watermarks, labels, music notes, markers, panels or decorative frame. A lush spring pond seen at water level, a single large natural WHITE DOMESTIC GOOSE glides over pale jade water at middle right, long upturned curved neck open in song, clear orange-red webbed foot just visible beneath transparent rippling water in lower right. Momo, the young tortoise from the reference, peeks out from a low limestone bank at left, focused on the goose. Reeds, tiny flecks of light, warm daylight, soft green bank and three crescent-shaped ripples make the sound visible. Do not replace the goose with a duck or a swan.",
+      "originalSha256": "963845abbf6fa5a3bd223f9087b503c50cdc26446468e131b08d79569fa5acb2",
+      "webpSha256": "503bc6848716dc8141bb10fd5003f14afa16f9d0194ad375aa15988a034efe7c"
+    },
+    {
+      "id": "oasis-spring-dawn",
+      "file": "oasis-spring-dawn.webp",
+      "width": 960,
+      "height": 640,
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "prompt": "Children’s picture book single full-bleed landscape spread, three to two aspect ratio. Use case: illustration-story. Image 1 is the official model sheet; keep the same character’s species, body proportions, facial markings, clothing, and identifying props, but depict a new pose doing the specific activity below. A subtle East Asian watercolor and gouache on fibrous warm paper, velvety colored pencil linework, exquisite expressive child-friendly forms, luminous color, a timeless Chinese landscape, careful varied edges. Compose as one coherent original scene, with no UI, lettering, words, watermarks, labels, music notes, markers, panels or decorative frame. Morning after a spring shower in a Chinese courtyard. Inside at left, Shasha the fennec from the reference pushes open a simple wooden lattice casement window and listens. Outside, two small singing sparrows in sharp profile on a slender flowering branch at upper right. Water glistens as droplets fall from the tiled eaves. Several pink petals have dropped onto the grey damp courtyard flags, a shallow puddle reflects the pale blue of dawn. Warm morning gold through moist pink blossom. Make both the bird and the hanging eaves droplets easy for children to spot.",
+      "originalSha256": "edc59c54e9baf4aa88331d6996e70fe3153c87f9e0addee7bce89acd3d086a97",
+      "webpSha256": "e1e3fe5672b78229f2357b1c222b8c46e27c949ecc9244a29632392194ab570d"
+    },
+    {
+      "id": "oasis-moonlight",
+      "file": "oasis-moonlight.webp",
+      "width": 960,
+      "height": 640,
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "prompt": "Children’s picture book single full-bleed landscape spread, three to two aspect ratio. Use case: illustration-story. Image 1 is the official model sheet; keep the same character’s species, body proportions, facial markings, clothing, and identifying props, but depict a new pose doing the specific activity below. A subtle East Asian watercolor and gouache on fibrous warm paper, velvety colored pencil linework, exquisite expressive child-friendly forms, luminous color, a timeless Chinese landscape, careful varied edges. Compose as one coherent original scene, with no UI, lettering, words, watermarks, labels, music notes, markers, panels or decorative frame. Quiet and tender night in a small timber guest room. Momo the little tortoise from the reference sits on his low wooden bed at left, glancing UP toward a clearly visible ROUND FULL MOON framed by open lattice window at the upper right. Slightly moving tree branches and visible silhouetted leaves outside the window, soft blue-violet night, faint distant hills. A distinct broad pool of silver moonlight falls through the window onto plain floorboards in front of the bed in the foreground. The silvery patch is light, not actual frost or snow. Minimal warm homey details and folded blanket; the emotional focus is looking out and missing home.",
+      "originalSha256": "913f360ce8d0b41187d136f51124d244bc70b52e2f1f08545bff26a1f0b9bc84",
+      "webpSha256": "799f3e8c26e81234d373fc6dca2aae9b37e990751e2cdca288daa0496509ac3a"
+    },
+    {
+      "id": "oasis-little-pond",
+      "file": "oasis-little-pond.webp",
+      "width": 960,
+      "height": 640,
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "prompt": "Children’s picture book single full-bleed landscape spread, three to two aspect ratio. Use case: illustration-story. Image 1 is the official model sheet; keep the same character’s species, body proportions, facial markings, clothing, and identifying props, but depict a new pose doing the specific activity below. A subtle East Asian watercolor and gouache on fibrous warm paper, velvety colored pencil linework, exquisite expressive child-friendly forms, luminous color, a timeless Chinese landscape, careful varied edges. Compose as one coherent original scene, with no UI, lettering, words, watermarks, labels, music notes, markers, panels or decorative frame. Early summer by a tiny clear pond in China. A close-up low angle at water level. A single vivid red dragonfly with four fine translucent wings rests visibly on the pointed top of a small upright rolled green lotus leaf at right-centre. It must be perched ON THE ROLLED LEAF TIP, not in the air, not on a flower; no lotus flowers. Shasha, the young fennec girl from the reference, crouches at the left side in wonder, finger resting across knees, quietly observing. Willow leaves hang in elegant strokes upper left, dappled green shadows reflected into the exceptionally still jade water. Very fine trickle from a tiny spring at lower left, no splashing falls. Composition warm and intimate, dragonfly enlarged enough to be instantly legible on mobile.",
+      "originalSha256": "6bc4af7ce1d5214d6238b071d19ba48220baec7f3556d4813d01fc008ec00031",
+      "webpSha256": "0eb7bab631cfa44956fe14308583418b1c2ae87458a8474fcb6949bf654b73cf"
+    },
+    {
+      "id": "oasis-plum",
+      "file": "oasis-plum.webp",
+      "width": 960,
+      "height": 640,
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "prompt": "Children’s picture book single full-bleed landscape spread, three to two aspect ratio. Use case: illustration-story. Image 1 is the official model sheet; keep the same character’s species, body proportions, facial markings, clothing, and identifying props, but depict a new pose doing the specific activity below. A subtle East Asian watercolor and gouache on fibrous warm paper, velvety colored pencil linework, exquisite expressive child-friendly forms, luminous color, a timeless Chinese landscape, careful varied edges. Compose as one coherent original scene, with no UI, lettering, words, watermarks, labels, music notes, markers, panels or decorative frame. Quiet winter courtyard in an old Chinese garden, at a sharp corner of the pale warm ochre plaster wall grows a twisted ink-brown flowering plum tree. Branches stretch diagonally across right, bearing clusters of distinct WHITE FIVE-PETALLED blossoms with yellow stamens and a few round buds; a little snow on the dark tiled wall and on the path but the white blossoms must clearly read as flowers. Momo the small turtle from reference stands downwind on path at left a few steps away from tree, his eyes gently closed and muzzle raised catching the scent in the cold air. Storm-blue tips to the afternoon shadows and warmer sun on the blossoms, simple poetic composition. No smell-lines or cartoony symbols.",
+      "originalSha256": "8d0b34a37af27c92cce390ab3370c5fcdba84229df9366b524bc359f84e2f960",
+      "webpSha256": "026ad370bfcdab23fe48d85759da26d33235fc7922dfad1ed92fcd3ee458a4b6"
+    }
+  ]
+}

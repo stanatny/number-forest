@@ -1,0 +1,649 @@
+{
+  "generator": "image_gen.imagegen",
+  "courses": [
+    {
+      "id": "pre-en-01",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Hello, Harbour!\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听问候、动作、家人和用品，指认后用 “It's my…” 回应；从第一课听韵律和重复句。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "a8e52ee2f36cad3310cf45a19f1c5578854855dc7c183227adc132b77d0dac8b",
+      "webpSha256": "8f26dc385b4c84942aadff4efa978671eec168469654f0063401e4eb66600297",
+      "thumbnailSha256": "db86c8c77e51a9ae40a5fa4908ee7fb3c327ffdb69e238d40e0064249d4b0254"
+    },
+    {
+      "id": "pre-en-02",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Move with Me\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听问候、动作、家人和用品，指认后用 “It's my…” 回应；从第一课听韵律和重复句。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "80131b6fe557c311869810f5e294aa9eb75ce1bcc1b1e9a4f18ca1563566b1f4",
+      "webpSha256": "d087dfa3e8427b73e101f00a12831228d6bcf5844ee3333970f399ab0e062f79",
+      "thumbnailSha256": "a8e09e85407b95f0711a9d3a5b6a3b52450dd9119b45c6a350d676be9d95093c"
+    },
+    {
+      "id": "pre-en-03",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"My Family Boat\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听问候、动作、家人和用品，指认后用 “It's my…” 回应；从第一课听韵律和重复句。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "f7cd99f09093c706113811bb8b0af26f7887e2c34afde2633816ca39aada8d9b",
+      "webpSha256": "46f1ddeec673127019edf403c5939dd05462ceab84477f0d62e9ae9061438542",
+      "thumbnailSha256": "598350b4c056a70710280939616d18ca7470c1c7742f6fd4602bab2ccd4f8843"
+    },
+    {
+      "id": "pre-en-04",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"What's in My Bag?\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听问候、动作、家人和用品，指认后用 “It's my…” 回应；从第一课听韵律和重复句。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "bdfc7c059095fe44c522d078f322d99bd212f41cea212ab15b8c24b3b19cbf22",
+      "webpSha256": "095ca2a60472af6e55705c23b8eb2fa56bad2d380185346147d09f929460d529",
+      "thumbnailSha256": "d3bf18942f510e03905df19dad1d44e8d4c2b254b218b979155039d882c11781"
+    },
+    {
+      "id": "pre-en-05",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Colours on Deck\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 逐步听全颜色、物品和位置，从跟做转为向伙伴要东西；换颜色和位置检验听懂了哪个词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "0434feb5be3e700aea21ae95da30f07c7d3d00498b4b1dabd4311eff9aa0787c",
+      "webpSha256": "eb0c4681470b239a2812a6538a2e9046709195da1773090d400122b06f08a52e",
+      "thumbnailSha256": "c386af6f0ca40fd97125cc3744d2cbcf0a69178d177c7c8a923ef352a08e419d"
+    },
+    {
+      "id": "pre-en-06",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"The Missing Lunchbox\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 逐步听全颜色、物品和位置，从跟做转为向伙伴要东西；换颜色和位置检验听懂了哪个词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "62cc948c3d220aece2f927159bb41398fc444f5605d4b644322c19e58142f149",
+      "webpSha256": "9e2028aeb75981f22a5d784fed3957a92b6c9dbcd4671e20d6c061caa4fc3e90",
+      "thumbnailSha256": "dcdeae0d499719010fa6a937358d0e17230c3576fb9432962e705af54824a02a"
+    },
+    {
+      "id": "pre-en-07",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Where Is Teddy?\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 逐步听全颜色、物品和位置，从跟做转为向伙伴要东西；换颜色和位置检验听懂了哪个词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "779901fa7e849631d7e248ce14bafbc139024d7bb6515e1792c99eb4f87ca2ca",
+      "webpSha256": "c53ad337e20e8fb1509a3dde6d8e89c0ec987dd93726ca2164430465ffdea0a7",
+      "thumbnailSha256": "1b3c30751dc4b934892abc46e5654fcb23388d0f3bdbbe3e0bceb0c3a63ff853"
+    },
+    {
+      "id": "pre-en-08",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"At the Snack Shop\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 逐步听全颜色、物品和位置，从跟做转为向伙伴要东西；换颜色和位置检验听懂了哪个词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "5acf7ccb181671c9d67be4d01d9326f1a4260d71592cf0d29c378b3511e81f30",
+      "webpSha256": "f4c37b98e5471f5f197dbdbebf689ad3492c0d9978459629a83cecffa54caf82",
+      "thumbnailSha256": "c0cfc564cd46c88bb65cd7b17d1a6c95fd92f6a7223947b04a823dbae575cb8c"
+    },
+    {
+      "id": "pre-en-09",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Dress for the Weather\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 办一件事过渡到按顺序办两件事；用 “Put … under …” 指挥伙伴，接触熟悉词的首音、韵脚。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "178ae8d7719c5470f60db9ba6744d0c2b6fd665111ddb29006e4cf168c33cb16",
+      "webpSha256": "2d2a4041fb68dc0f7ff9f5edabf23ee210de48c39802782023d247a85f14ed88",
+      "thumbnailSha256": "be899a0d74015c44b9e2a43286a31794023c4c65233fdc8808017e075b35e196"
+    },
+    {
+      "id": "pre-en-10",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Pack for a Picnic\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 办一件事过渡到按顺序办两件事；用 “Put … under …” 指挥伙伴，接触熟悉词的首音、韵脚。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "dda8a891802951f1ce91cb6ca3190e6dc4fc7d5e1c9b412bfda85d67f20c4625",
+      "webpSha256": "def8826390f3359693aeb290d22bc1dd668aa6438d2b7be82dc213b2d56f6b1f",
+      "thumbnailSha256": "89fc47bc358ce6cf2277cf24300f6b7babf128bc63f8f44ae291dcfe162a6709"
+    },
+    {
+      "id": "pre-en-11",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"First, Then\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 办一件事过渡到按顺序办两件事；用 “Put … under …” 指挥伙伴，接触熟悉词的首音、韵脚。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "57e74fd88e162aa3991229782d92b14a13f032ec7178b180f441aa3e5e80f7ee",
+      "webpSha256": "e7165e50a58dcdaa8eedcbc00184c86dd0a2a7ca86821129b0f8d66d7163e81f",
+      "thumbnailSha256": "8e9067705823cb1de0a315298adf97de4ec092ae0ae48c98f1c8dc0d2b5739ef"
+    },
+    {
+      "id": "pre-en-12",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Follow My Map\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 办一件事过渡到按顺序办两件事；用 “Put … under …” 指挥伙伴，接触熟悉词的首音、韵脚。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "9148111f3f0d73a290e135d2dd033f572b8699d16e077b3b13e6e6b40da47ae9",
+      "webpSha256": "82a151c04f2929b60cc49eb0e9b9a0390dfc414e95befb8a4658142d2b6dea76",
+      "thumbnailSha256": "1733323f829644c4074442409ed66948db5bb893da369b3dbd020b883629fea9"
+    },
+    {
+      "id": "pre-en-13",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Who Took the Hat?\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听两人对话、找物主；先借图预测，再听 3–5 句排图，发现自己猜错时重新听线索。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "c3aaba3b2c39c8782b67694f8958ac06b0ed67272ce3f820e97c07f3fa90a8fa",
+      "webpSha256": "ff4d6347746a93138c3cc82d1c69ee059837322cd576c9b8b1b672f63301f6d9",
+      "thumbnailSha256": "087bacf326a79614659c395be97ee4d3613005535618c1c32d29399048b9ff27"
+    },
+    {
+      "id": "pre-en-14",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"A Boat for Two\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听两人对话、找物主；先借图预测，再听 3–5 句排图，发现自己猜错时重新听线索。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "b550496d34a03b5b12fa4dfc84bd4b3e2d6c8c16d72e5df039b8498b72a9a4cd",
+      "webpSha256": "1005dd240c1a1e68714d764c26bf319a23d88fb51209f7c5e660cb9f34e5121b",
+      "thumbnailSha256": "c0e42052151e13aa42a3291d22e38a724bcc4ea42ef91887229bc41dfb8120a7"
+    },
+    {
+      "id": "pre-en-15",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"A Rainy Day Mystery\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听两人对话、找物主；先借图预测，再听 3–5 句排图，发现自己猜错时重新听线索。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "41709945be46dc80092908e03b17b727162a557b9a0224791f0936d7cc41666e",
+      "webpSha256": "c39a87802c5dc3c61ff597aee8478eba8ea26c37fed73cf14ddfd729b0354eac",
+      "thumbnailSha256": "7795e496f0e42469b5c411e556a577e1278b0959779b50f70955c1a3b7958a19"
+    },
+    {
+      "id": "pre-en-16",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Tell It with Pictures\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 听两人对话、找物主；先借图预测，再听 3–5 句排图，发现自己猜错时重新听线索。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "7c89ce36e6b4c8bc07c2130b8caf80eff5501809e81385a33c16e114015f5f2a",
+      "webpSha256": "336514de7013e5d9b342adf6cb1b4ff9764714f0c76cefeae5588623d5a692d6",
+      "thumbnailSha256": "8cf5b800a060e36ad402eeadb00599de537361620ef35f6c67cd7d0b3ff0ec78"
+    },
+    {
+      "id": "pre-en-17",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"A Cat on the Map\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 在理解场景后认常见词；试拼已学字母音组成的 cat、map 等规则短词，读一条便签。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "626c343e66232344efccc533cd2045e847b76fe8e9312e4545a04316eb8091a8",
+      "webpSha256": "87491de41f02e71f7b35f5e29704c17b49286a9f813afe769482bef924d87099",
+      "thumbnailSha256": "425005e53a606888fa371571c5fe9a1d160ae095424dfdd4ff2fc8a147592635"
+    },
+    {
+      "id": "pre-en-18",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Signs by the Sea\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 在理解场景后认常见词；试拼已学字母音组成的 cat、map 等规则短词，读一条便签。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "b393ace7cbad87d625edf8a1dcfdb5b9cd29beb8bac9cd9d6e17c939238ff1de",
+      "webpSha256": "7612f6ed1ffb8e3cc3706d239d413ee149bb1c0bf2b032c5839febf271279982",
+      "thumbnailSha256": "07a25fa18be028dcae03370e49ad32976990352a1b013a6c6f22e01b7ce4489e"
+    },
+    {
+      "id": "pre-en-19",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Tickets, Please\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 在理解场景后认常见词；试拼已学字母音组成的 cat、map 等规则短词，读一条便签。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "43d13ac901f530ebac04d62e10864b54aa2e55f885ba5d39964739e1de601dbf",
+      "webpSha256": "89d9afa80c788b4dacfa482eb18c229654f27c01c3a5385666ff81f9a7cf8854",
+      "thumbnailSha256": "517dd4097443f27f58afaad1645e736a1f23ded4a95e50f7a857bf636120460c"
+    },
+    {
+      "id": "pre-en-20",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Piper's Little Note\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 在理解场景后认常见词；试拼已学字母音组成的 cat、map 等规则短词，读一条便签。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "372ade19a0cace3f94baa503c3a7cb816832096afebd57d5e0baabda53f22709",
+      "webpSha256": "4911f0b9cd68be3c254adc391c3f2cc609ad48715a9ed0fc66b294222e79fe13",
+      "thumbnailSha256": "ef39665f24014468eee4583aba51acd04af980690bdd9690fe632d3a5a979222"
+    },
+    {
+      "id": "pre-en-21",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Can I Have a Ticket?\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 独立听新故事、排事件、回答谁和为什么，并在新商店或新地图里说出请求或指令。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "4e61eb3a534ad6ccd8c8dcb927e63fb65ac73683803d20ba6e2241894ede0fff",
+      "webpSha256": "815c0d337d2f9bd6219f92fb03fd40d034576e594281383fc261bd0a2bfa867f",
+      "thumbnailSha256": "729addb5c59ac90208dd1b294e29441a511c99893e5f5262e76e689f991c3ef3"
+    },
+    {
+      "id": "pre-en-22",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"Give Finn Directions\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 独立听新故事、排事件、回答谁和为什么，并在新商店或新地图里说出请求或指令。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "46f59176b38778bb66b6b3540959fb265ea2d9b5a636b40c858480988eae3a14",
+      "webpSha256": "95e9412f8a5d1eb61465e069730c00edcf01000ff078a79278513ee89a702191",
+      "thumbnailSha256": "9a89ead4c5d9c1bf1a1030320704cbddd83fa03fd747f393b8964145ce69c58f"
+    },
+    {
+      "id": "pre-en-23",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"One Windy Morning\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 独立听新故事、排事件、回答谁和为什么，并在新商店或新地图里说出请求或指令。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/paopao-wave.webp",
+      "referenceSha256": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+      "sourceSha256": "a17e9bd704b61448fb6dcfc1ce820dcbde817b28aa84ae4b6ebb528735d989cc",
+      "webpSha256": "088a2579c1ebb4d6b392922591710ae0ec8e6a4cd19a198ba02a577fea80c3bf",
+      "thumbnailSha256": "68f93cd2cfbdc5b7f47b4d8e88435a4c1768437d3bfe5c6585708eb7f3b094eb"
+    },
+    {
+      "id": "pre-en-24",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"The Harbour Picnic\". Setting: turquoise harbour. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 独立听新故事、排事件、回答谁和为什么，并在新商店或新地图里说出请求或指令。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/fanfan-wave.webp",
+      "referenceSha256": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+      "sourceSha256": "2f3615ff27c7dd5118414aa820f51e8dc8ee9c3e2a413371f6b1aeca00c7ac54",
+      "webpSha256": "69ddc4598e4c97c66a34987d965c17fa824c37c23fe38b0c6938ba3b5009fece",
+      "thumbnailSha256": "f431ef07a6f10ec3057ba30659ef2566c94c1ac705a3c78bbfbf79d17f1af1e6"
+    },
+    {
+      "id": "pre-ma-01",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"百以内数位与比较\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 用十格、数轴或拆分解释进退位；能从 18＋□＝25 反推缺数，再代回去检验。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "b91d6c99d53a70eaa6dce2229bb5c75aeadb6f20af513eeba466d9dce1290032",
+      "webpSha256": "29ddd96f12f6f13026800b2ef08d8944dd2a4902d4715394be618fca416f1807",
+      "thumbnailSha256": "a1c68b627bebe82f32d750bafcae8eb3f1e2dd964ab677d04020f900efc719b9"
+    },
+    {
+      "id": "pre-ma-02",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"20 以内加减与凑十\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 用十格、数轴或拆分解释进退位；能从 18＋□＝25 反推缺数，再代回去检验。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "e82090c085106a5b2f5de09e59f5f5795a357423e1916fa63ecfdf7ee3a2c832",
+      "webpSha256": "4bed0cc5486b5a97802bc96b70e7984c5a3c32f35571372524d171bee9aa1e73",
+      "thumbnailSha256": "f3ddb72f0b7c4cc79d6e6c41807fc5d2641f7614239f4a2495f0b274202c82c6"
+    },
+    {
+      "id": "pre-ma-03",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"拆整十算百以内加减\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 用十格、数轴或拆分解释进退位；能从 18＋□＝25 反推缺数，再代回去检验。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "5970e97ff2e19f07bfc871fa43f130ef8b59eaaf016540e09b7dbd418f6294ca",
+      "webpSha256": "16822f283069b2298b1ad4f43aa8ed5264be8bdbb8cafaecaa097cdf180dde58",
+      "thumbnailSha256": "a6931d392c037b5567195beb4f2831d359cbac14e627887850680488fd89f038"
+    },
+    {
+      "id": "pre-ma-04",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"缺数与等量\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 用十格、数轴或拆分解释进退位；能从 18＋□＝25 反推缺数，再代回去检验。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "544b9b364188dde70ce352bb64d3a8a4cfbfe7919495ac3241d3695d0c1caa08",
+      "webpSha256": "b7517240ff8a8de695fafb819dad31e7a9913a57b9ee6c0f4b126283b05e0769",
+      "thumbnailSha256": "82ea0c03fce96a54f9fb0a7ca0f2aa317f07f70efde3624e8113e9d33e80fd6a"
+    },
+    {
+      "id": "pre-ma-05",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"拼图、搭块与正视图\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从实物搭建立体，移动一块后选正视图；比较同重物件，读出不同时间之间过了多久。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "a34fb09e9edfc5b773604c58227d008983cc7ad4ca2390f3860d783bc8897532",
+      "webpSha256": "1d2144fb11b032b888a319ac7ae78feba48bdce50aaa3329c4e3454df8ace6bd",
+      "thumbnailSha256": "fd18aaa22a757b9116b853007a9f951f59d748b8e2f735f09a02e56157dfe94a"
+    },
+    {
+      "id": "pre-ma-06",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"长度和天平\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从实物搭建立体，移动一块后选正视图；比较同重物件，读出不同时间之间过了多久。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "0d0da531ce8fe9799951a5d5c8e5a529401b26ba545fb2246f46bfacf6e91479",
+      "webpSha256": "14bb7dc76e65db410b19db164cf381b03a1c8f780c489196f97c88247bcf8303",
+      "thumbnailSha256": "262c6751317f4a55a29c1403525eb573745d9d9fe69d3cf645e1784e201fe478"
+    },
+    {
+      "id": "pre-ma-07",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"时钟与经过时间\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从实物搭建立体，移动一块后选正视图；比较同重物件，读出不同时间之间过了多久。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "d29ebaf58222cea488a0d55b9956110f5da45258e77fd4145e73312412ff737c",
+      "webpSha256": "aca73a19a2962dcba0d889d5da2a2032ebed65a7dd052854145778e50eb40bb8",
+      "thumbnailSha256": "cabfd401dcf6c5405eff913f144fc8e64ca7e0a610ec1d05a8df60ca8c32705a"
+    },
+    {
+      "id": "pre-ma-08",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"分类、图表与比较\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从实物搭建立体，移动一块后选正视图；比较同重物件，读出不同时间之间过了多久。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "2c3c82c4f5b0f45b481e9ab827b88d39fb5e95ea896581b2ebf5f261bc7b22a4",
+      "webpSha256": "e5442ae4341c352bf5400cb5f413b3c017e3203d9b7616eb405facb4a8d24d2d",
+      "thumbnailSha256": "6ebebaed0b0e6984c72181213cdb7be54d05a973261c762e4492c58c8420ad2a"
+    },
+    {
+      "id": "pre-ma-09",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"等量分组、加法和点阵\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 按每组数和组数摆阵。用学过的一行推出相邻一行；图转动后能说明总数为什么相同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "4dda17a37108ae9e6ce41a7b7abdd27087a0065d1cc24ac160306429bde2d8cb",
+      "webpSha256": "80c91a88eb1e001618fd60d6c605432a252f34f70537473f08efc11f5d5c5d35",
+      "thumbnailSha256": "aba05d99f2f09f516f8c061616ee626692b08025b1a5436d72c2916700e83a92"
+    },
+    {
+      "id": "pre-ma-10",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"一至三的口诀\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 按每组数和组数摆阵。用学过的一行推出相邻一行；图转动后能说明总数为什么相同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "68c63f3eaaf6562e8b13e17deaafafd9ddf4576d22421f1450cfecbd8676214f",
+      "webpSha256": "7c0fb9f0eb9553e1f15d0075db64542f890c86c27651f9e4863a665c234d2897",
+      "thumbnailSha256": "bc06e28d70211539f0a3643bae4e5ad6b926c56ea6af3f07d66281a731767aae"
+    },
+    {
+      "id": "pre-ma-11",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"四和五的口诀\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 按每组数和组数摆阵。用学过的一行推出相邻一行；图转动后能说明总数为什么相同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "8735e668fa3a6fd89b45e2961d2e81173a16bd168d8e60375d1276ddfd818024",
+      "webpSha256": "06cd1311dad06b4018edc030b9026b2a75d0fa98309bdad16f52c4ebaad02bb3",
+      "thumbnailSha256": "b03366f90d0d528f92bd8de8eaf19d2d1de65af698f2d4318af56d37ab9cd4a0"
+    },
+    {
+      "id": "pre-ma-12",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"从五盘推到六盘\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 按每组数和组数摆阵。用学过的一行推出相邻一行；图转动后能说明总数为什么相同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "f80c4d44b9eea6f0acc3c0743cb72a1626aa8038239a23404a732be6d18e2a9c",
+      "webpSha256": "df5eafbf5b93b97ac1329573ec5557a49377b97282128619287c85b1bef37e8f",
+      "thumbnailSha256": "a13219152c1caab8abb3dce11fe47e8cc0db9d81f1f50c847d17b9572d433afa"
+    },
+    {
+      "id": "pre-ma-13",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"从五和二推出七\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 前后两单元按较大因数覆盖 45 句口诀，连同换序能处理 81 个有序组合。跨日抽查易混项。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "6af67db1e08873a4b8fad7e857e7895f9da4aa6b6264c33f873312c62e5547f3",
+      "webpSha256": "1df387822e12857e1b9532bb406ab39291106e5df61660638e624f57ced657ca",
+      "thumbnailSha256": "2c45068c5f659307d292efae9c329892da7148ef32a7d92ebb3e65ee523fae0d"
+    },
+    {
+      "id": "pre-ma-14",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"从双倍推出八\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 前后两单元按较大因数覆盖 45 句口诀，连同换序能处理 81 个有序组合。跨日抽查易混项。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "a37e07ea35de6c1e3786c139fd1fff83eba77109a5617feb144cdbcd7bdfe70d",
+      "webpSha256": "373deccc368a277fa35661e1c822f18554ee235907be5f9be9ba0bf585d70249",
+      "thumbnailSha256": "da136bd7ab61aeb21faf96d1dc732c274897185b0a7db4756e05b478eebeace7"
+    },
+    {
+      "id": "pre-ma-15",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"用十减一推出九\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 前后两单元按较大因数覆盖 45 句口诀，连同换序能处理 81 个有序组合。跨日抽查易混项。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "ec1055cea18c3425a18441762ce881b2bd3fe630b819a38de112a6ff17403125",
+      "webpSha256": "4790ac0a7c09295cdb125c1e1ac64aa26846d1bb70879e68fb3458bb59b0a76b",
+      "thumbnailSha256": "ca1a36f77e79ba2d32b33f134a8ebda977d67082aef0f989595652cf55e09d51"
+    },
+    {
+      "id": "pre-ma-16",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"整表打乱、换序和缺因数\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 前后两单元按较大因数覆盖 45 句口诀，连同换序能处理 81 个有序组合。跨日抽查易混项。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "e1fffd075d02dac526d154f0eeb1394ec50ac4cae288343033e94a46c6e3005e",
+      "webpSha256": "17fcf5466f22670a37d53e62f00d1e7e2237a4da37c63ae50624c9353b98fa97",
+      "thumbnailSha256": "720394639114b5e66e819458cd6b048bde601bb266b01337b90abb7363b75d9b"
+    },
+    {
+      "id": "pre-ma-17",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"平均分与按份装\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 同一总数分别问「每袋几个」和「要几袋」；能说明商、余数的单位，并自检。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "6a901fb3634a2d7b730ba260dc51f4b7eb2680e60e57b46ec6be595a7eec8167",
+      "webpSha256": "77fa785fed0f418f0d7fa32adf9532f14c33b78d42b969f3e575520cd044bd29",
+      "thumbnailSha256": "1aea7f40d8b7f2ab5c221c3869a3adac956df2c51817d800f299dfa7ea63f4ab"
+    },
+    {
+      "id": "pre-ma-18",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"余数为什么要比每份数小\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 同一总数分别问「每袋几个」和「要几袋」；能说明商、余数的单位，并自检。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "8bf9a5b28b54c41ba72bbd53db9eaf759ded5302e6b11c0662d1d8876bfdff2a",
+      "webpSha256": "e1b158145d49bddac2679f5c441840eca23bb01a350e2c73fd31f02fa42284ec",
+      "thumbnailSha256": "92bf161f7f2d4d5d28a894772902fc3bbfa2684ebe4f672ac548d7e1fd89e4eb"
+    },
+    {
+      "id": "pre-ma-19",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"两步应用题\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 同一总数分别问「每袋几个」和「要几袋」；能说明商、余数的单位，并自检。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "e915a32f0318b53ebc8b6e3077cf67f956faa13fbfb61ebb3753f72f94f98691",
+      "webpSha256": "428aa3f70eb9a9df966f1b12beb8d913fef7c7eaba159b8f513da7634b8b615a",
+      "thumbnailSha256": "dbfd172d56dde5849007965bdd2e0091a5ada6af120b7e2cb39f0f4db1501bee"
+    },
+    {
+      "id": "pre-ma-20",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"倒着想，正着验\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 同一总数分别问「每袋几个」和「要几袋」；能说明商、余数的单位，并自检。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "aa4c2d478b29b1fc6b37b9fc5d99e103c41bfe66b0b21ea5416e1dcdae137b17",
+      "webpSha256": "53363c842af392839e905e2ced64e3728f134ee9ccac2ed7e12465c3afaf352e",
+      "thumbnailSha256": "b45ecdc4a592f78dc0e99e8e37bbcb5f3f541c093ea81a634e4cde325ac1e3c5"
+    },
+    {
+      "id": "pre-ma-21",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"规律、奇偶与密码\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 列出所有搭配，说明怎样避免遗漏；从两三个约束排除选项，并换一个条件重算。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "0e1c7a90cab2dec330070343300c24dc3c8944f436d483eba7279e69bd896b64",
+      "webpSha256": "0f0dd7ad6bfdf2507ec2b82661426e04d8fc2ba90d02ddd6b4c2b30479ed06a7",
+      "thumbnailSha256": "d12c23061edc87ed569fce785d45e2ca4bb107b351b26f25e6e85ed7c667a960"
+    },
+    {
+      "id": "pre-ma-22",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"真假线索找宝箱\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 列出所有搭配，说明怎样避免遗漏；从两三个约束排除选项，并换一个条件重算。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "82a091d982046988ff85bc374c03f5770413a27f83971d6aed3b18212561a2c6",
+      "webpSha256": "6cc701c5a1a48813348d4c9205ef87d31e7844bab4d697c60509e3e9c55479b5",
+      "thumbnailSha256": "70527d0ee7928e32523c7239a85a6a826ccedc4f7dade728fad65a7e227f6dfe"
+    },
+    {
+      "id": "pre-ma-23",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"搭配、路线和排队\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 列出所有搭配，说明怎样避免遗漏；从两三个约束排除选项，并换一个条件重算。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/lili-idle.webp",
+      "referenceSha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+      "sourceSha256": "056b17d592354bff5409f87cdb3399822f90a78983d9e853f00e84f573cd0b44",
+      "webpSha256": "69f5abfaf6e8e6640c2038f17349110f42e37f1f3cdbc2280e1961b44534711a",
+      "thumbnailSha256": "82ce64c6b3d4aa915013014a9905bd184a0084135c80545bf2d9a7eeec279929"
+    },
+    {
+      "id": "pre-ma-24",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"森林推理游园会\". Setting: green woodland. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 列出所有搭配，说明怎样避免遗漏；从两三个约束排除选项，并换一个条件重算。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/companion/songsong-idle.webp",
+      "referenceSha256": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+      "sourceSha256": "d789f23d9d642f732e389f0f1a98b4981237f1ff1ecd9e8f63e46252b6861597",
+      "webpSha256": "a96724c95da2fda25333a955bdf7a66aa1c1352c20210ba17208a36f8e7472fe",
+      "thumbnailSha256": "c9dc317785d82a9488d8fb42ac14ff093d63057fe1cf6dfd5952334899c92ad7"
+    },
+    {
+      "id": "pre-zh-01",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"山下有一家\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从名词读到人物和动作；同一张图配「拿来」「拿走」两句话，能读出方向。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "008dd632bff5f1e7b773407052f9f83c7113af94a17d4410fa97474bde574742",
+      "webpSha256": "15274000a127a913aafcda7142a5bd3c5641bf2e4db4fe414ebad7c8326a7913",
+      "thumbnailSha256": "71b306c554e3d6e90a0c2a3ae830ad6a704184b700db3beb278d36749d9d1684"
+    },
+    {
+      "id": "pre-zh-02",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"门开了\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从名词读到人物和动作；同一张图配「拿来」「拿走」两句话，能读出方向。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "de6985cb4e3453643e1197121a35b19c2118800d8f655cab9168aed0053d1377",
+      "webpSha256": "5d51ac0dfe8ab5bfa9ccedf6216ce015c5e627f3c0c3ab894fb97af362b131e0",
+      "thumbnailSha256": "809532d8298e960163319b58a23aded5be2868e845bed3ceabbe1232d0a2daea"
+    },
+    {
+      "id": "pre-zh-03",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"谁的红雨伞\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从名词读到人物和动作；同一张图配「拿来」「拿走」两句话，能读出方向。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "6f44d087896b015bbf97567809f8f55de1b8598cd53ec3915dfb840609628619",
+      "webpSha256": "b4b2bbc2c247a3b151f74b5115647cfb3cbbe197c266fd310c41261c60661907",
+      "thumbnailSha256": "1e664ae2d4c5bbe04a5cf2d016e5c6e87c16ab97d49bb711024967876137708c"
+    },
+    {
+      "id": "pre-zh-04",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"是谁拿了伞？\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从名词读到人物和动作；同一张图配「拿来」「拿走」两句话，能读出方向。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "5254ec24d3e1b262601226a3c1439a5f4648c869a4fb39dcf56f6811276f4560",
+      "webpSha256": "ea5e9f375bc3927e41ea6f4d70a9e982ec1551c129278889707b43f24d79763c",
+      "thumbnailSha256": "980a604bfb37b9466c2c542fa2cba85e37df31329bc640f639ae8a02d0b6b1a4"
+    },
+    {
+      "id": "pre-zh-05",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"一张借书卡\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 读懂地点、否定与请求；照一条新留言把信放对地方。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "56b8bcf82970bf2b330e7639406454c00ea03b0655930511f4363d8ebbbe5d83",
+      "webpSha256": "6acebc85fe57021010d467b8b810f298370b6ef73fb04b558cd2a0cacd012399",
+      "thumbnailSha256": "e8e31621bf98c6943e410b2b7312499eabe0f75033ba001426442e9f1cdf65fb"
+    },
+    {
+      "id": "pre-zh-06",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"书包里的留言\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 读懂地点、否定与请求；照一条新留言把信放对地方。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "aac2ee407aeb129bf990c510be2ee790102fc1ebf119a7d2d3757fbe1ae3a720",
+      "webpSha256": "458655075db7104af5a66a467915a89348db74c8bcc145e5def444bfe1efa476",
+      "thumbnailSha256": "672c35e4105b8946ae0fc983237679ca0a5a5e8925a5a93465e01ee2863ba28b"
+    },
+    {
+      "id": "pre-zh-07",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"跟着路牌找门\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 读懂地点、否定与请求；照一条新留言把信放对地方。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "c0537f09488278bcdc34c292b5df1fd9014c11e58a7b5a90f6ce701ec66dc5b2",
+      "webpSha256": "835fe009eca44bb69e7d43a647d626533783a16a4a887fd775cc378f5fd275a6",
+      "thumbnailSha256": "5f5ee6accc2c8a73c11ce94e104c92827455810103b685b56a1100acd5811f41"
+    },
+    {
+      "id": "pre-zh-08",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"给小龟送一封信\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 读懂地点、否定与请求；照一条新留言把信放对地方。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "e485e4948dc43f0a03ad1f72476fd21bca5aacf338aca89d5b4db20af28af74f",
+      "webpSha256": "421ce4a965a9d60339b6bc08d927238d771878ab9a21a48749cb56ce1d0828b7",
+      "thumbnailSha256": "8324bf66ea586bc70d333edfb19167f33c97f63a393c92a8263118bd5ac7ddc8"
+    },
+    {
+      "id": "pre-zh-09",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"种子醒了\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 区分「我／他」、对白和叙述。合上书说三件事，翻开书核对顺序。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "6bfa89a328764ff675293694a5172ba86f416aa7385e7afb5bab81b5f62596c9",
+      "webpSha256": "3db846a0bcd840b9775a8a7445fc33a2289ffbed1bf79f73c534da453424b010",
+      "thumbnailSha256": "3377cb82d6d3a08b6dd88174533292efc6b3a029944ad50515ec125e0c2bdaad"
+    },
+    {
+      "id": "pre-zh-10",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"小芽先去哪儿\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 区分「我／他」、对白和叙述。合上书说三件事，翻开书核对顺序。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "3affc99f5e14231bb2965b596ae8b9fd4c8812263202edf84fda626d92376177",
+      "webpSha256": "c02798270d53b1d4a96baa192e504b43f4490cd8b312ce87315dbb2d52867366",
+      "thumbnailSha256": "54883722820a7c3ec4d4fa2c48e151d62b6ffe759b991e4855e15cf29eab1af6"
+    },
+    {
+      "id": "pre-zh-11",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"是谁说的「我」\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 区分「我／他」、对白和叙述。合上书说三件事，翻开书核对顺序。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "6b74dc63c93b50838e71ebf7de88babc6d107ad710187539c03e819267da3e0a",
+      "webpSha256": "03df589d27342a57a1963fe5610c0edfb692c9eb0ebc0063f1b7e670b8966c78",
+      "thumbnailSha256": "73c532f95f2ad1cb7eb26966649fb390ffe36e2c02b3704203599319f9002e42"
+    },
+    {
+      "id": "pre-zh-12",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"讲给没读过的人\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 区分「我／他」、对白和叙述。合上书说三件事，翻开书核对顺序。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "e9b823dac32dcd7bbe11ea107978d4a96ed62f95647625bad3fb6bfca7994f82",
+      "webpSha256": "afbaa44e724c90eaf06f31d9dd85ebe946f9c32a633bb5780a613e44e74a52f0",
+      "thumbnailSha256": "0d33fd05dd3cd5d42e5209c252f6c180e94f3046235b82181cf4b8b9e9b86cbf"
+    },
+    {
+      "id": "pre-zh-13",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"两位朋友一把伞\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 辨「才、已经、还没、因为」等词；遇到同图不同文，能指到决定答案的词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "42dc43afce128d80f989e262660fff6b708aca930c194ee27b7f7f64097cc4b3",
+      "webpSha256": "4b4d37993d087fc28d9ab298af8ff32279559aa527a441cdd89580043463dedf",
+      "thumbnailSha256": "3b1ae6c5f8c40eb223d07ae1ed6345131de35394b4349c0d70818ec0c86dd910"
+    },
+    {
+      "id": "pre-zh-14",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"过桥前还是过桥后\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 辨「才、已经、还没、因为」等词；遇到同图不同文，能指到决定答案的词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "c487250afebb75053628ac9039dd2dd0de400cb3a042517b86252f86c67dadd0",
+      "webpSha256": "02f29833df1e51dfd37cb6d3847ea066d88635572aaec3b83b276944ce0138ee",
+      "thumbnailSha256": "29b5faf90c64b1fe372a6e7b34016db96431abb6fb5dcf105628afba4bee1058"
+    },
+    {
+      "id": "pre-zh-15",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"门为什么关了\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 辨「才、已经、还没、因为」等词；遇到同图不同文，能指到决定答案的词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "11e0ca59633e752e4e9eceb83cbc7fd9f610e33cc901d6b9ae1b6035774dd8c0",
+      "webpSha256": "7f34e6469dd2eb390c6e03fdd82c7616d72a6b0ac368e686cc41f4a88c762b1e",
+      "thumbnailSha256": "7245d410abd00ae16d471d0b508960be0b19b89bd6580529696940a14c2f8dfb"
+    },
+    {
+      "id": "pre-zh-16",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"换一句，结局变了吗\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 辨「才、已经、还没、因为」等词；遇到同图不同文，能指到决定答案的词。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "86d740774803aed84f53d31105b49479c5ed902cf29cc641d20f99b036dd89ef",
+      "webpSha256": "9e1d156fae370d5b269e10b4602d839f302992cdf018235a479733f732a2b7d0",
+      "thumbnailSha256": "94245f3fbfe054ee80ea20fa7205fe94286917fded6036a5d8debcfdb037e2ad"
+    },
+    {
+      "id": "pre-zh-17",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"叶子观察簿\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从故事走向简短图文说明；按问题找信息，并比较两段话的不同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "3aee71187041f9a799982ce139b2884684de72acfea0c60b16cb8db93449334a",
+      "webpSha256": "c1f26ef56eec9a3f0da71ef082e1226deaeb3bf14ab5379dfaf06962bc3cff5a",
+      "thumbnailSha256": "a935da07e18b68e5d71dd5fa37054f86afe8e4e4d01425d920f36ed77bd1c891"
+    },
+    {
+      "id": "pre-zh-18",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"读一张寻猫启事\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从故事走向简短图文说明；按问题找信息，并比较两段话的不同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "02976e50186d7a9b391dc2cfcd75136fac3c891c85e0a86d245f38706106f6ef",
+      "webpSha256": "49aebcf5812ae80396dba888dacdf47a41288f5d5301d12a3b989b2dc132ff17",
+      "thumbnailSha256": "a10f32f53aa734f85897508e5370b5b536f3ca054ac380c63c92af8ee1d8d52b"
+    },
+    {
+      "id": "pre-zh-19",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"两位伙伴讲同一天\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从故事走向简短图文说明；按问题找信息，并比较两段话的不同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "7985718eefd7388abb092145c4980d13c111ef328278e89c120774e3bc57eafb",
+      "webpSha256": "118097dea635c579fd620f1a4b710b15e2f0805397ed5618b90509711f3b8cca",
+      "thumbnailSha256": "75de2fcd72f8add19594ad123ebe8f94b5ac998489751ffc67b8ff05a68e844f"
+    },
+    {
+      "id": "pre-zh-20",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"看目录找答案\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 从故事走向简短图文说明；按问题找信息，并比较两段话的不同。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "c8ae126d6074f62fd5f00a6e59cf978b9f60cfc9a016ca66c642e96607ad398c",
+      "webpSha256": "7a5c5c667d9197839cf8562ad7b2b51390e0886cadf6483bedd73273f6656950",
+      "thumbnailSha256": "f1a15039074b4c07ecac8919a6534bf99638d687d6d6b0ec35285f73038fb5bf"
+    },
+    {
+      "id": "pre-zh-21",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"封面能告诉我什么\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 尝试读完整本，遇到生词先用上下文猜，再回读。最后两节各用一本保留的新书。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/shasha-wave.webp",
+      "referenceSha256": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+      "sourceSha256": "1c19ef072979c1ca250725488ea5eeb41d5b05b530d76bf451ddb007e25e77a2",
+      "webpSha256": "f6f23839f02c63fdca8a8600ee838dee021be01d6a1221436e528b6bad242797",
+      "thumbnailSha256": "9d155998e179753c99a686ad9f7d0485170f87c52ec257e0267497361e4c8ca9"
+    },
+    {
+      "id": "pre-zh-22",
+      "prompt": "One beautifully illustrated horizontal full-bleed picture-book scene, wider than tall, for the lesson \"遇到生词怎么办\". Setting: warm desert oasis. Show the referenced little animal character actively doing the central narrative action or discovering the main object of this named lesson. 尝试读完整本，遇到生词先用上下文猜，再回读。最后两节各用一本保留的新书。 is curricular context only; do not render it as text. Invent a very concrete scene matching this particular lesson, with a clear foreground focal object, varied framing, warm gouache, tactile cream paper and soft colored-pencil outlines, like the reference, recognizable same character markings and attire. Do not draw words, letters, numbers, worksheet, diagrams, captions or borders. The actual countable tasks are displayed separately by the app.",
+      "reference": "assets/languages/companions/momo-wave.webp",
+      "referenceSha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+      "sourceSha256": "66237a480ca82713a42cd7572cd0a13c6ddeb3dd5c74478142a645f7d14d9c92",
+      "webpSha256": "e60533377c5b438ed39bbfef3cce12cfececa938bb755adfb3f2e9d5b037af57",
+      "thumbnailSha256": "64a69a96b1dd0bf56710f4593109bfe380182a92aa53e599ca8875b719dc4dd9"
+    },
+    {
+      "id": "pre-zh-23",
+      "openingPage": "assets/preschool/reading/zh23-river.webp",
+      "sourceSha256": "d75321ac63e30e0f06bbe32cdd745d7643d59ed6628579bec0ba680928346a80",
+      "webpSha256": "e10ea4a479dd1e436ea41fa0cba14312fd8dea6663f25edc6ce0b6f2c55a09ce",
+      "thumbnailSha256": "11e776296540de3ea32a0a51e86bf24141c13b146e398f4836a0388d34a918c6"
+    },
+    {
+      "id": "pre-zh-24",
+      "openingPage": "assets/preschool/reading/zh24-porch.webp",
+      "sourceSha256": "6bdb1f3bbae14bc857a0639363ae83f65b66ab172085b530b0b0f07ee41624ae",
+      "webpSha256": "70cc793489c890b36201a258eddb78c589eb379a1ee99788be0dfeba3fb4e423",
+      "thumbnailSha256": "b89ef941f5cc71f3b40131d7f36e5f5a4ac1be3fcc7422b125f3581264d54578"
+    }
+  ]
+}

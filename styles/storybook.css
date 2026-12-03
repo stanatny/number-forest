@@ -115,7 +115,7 @@ main[data-screen="game"] .formula-card:not([data-state="preview"]):not([data-sta
 main[data-screen="game"] .formula-card > h2 { font-size: 11px; }
 main[data-screen="game"] .formula-card[data-state="preview"] > h2, main[data-screen="game"] .formula-card[data-state="retry"] > h2 { font-size: 12px; }
 main[data-screen="game"] .formula-label { color: #687458; }
-main[data-screen="game"] .scene { min-height: 183px; padding: 20px 17px; margin-top: 17px; border: 1px solid var(--chapter-edge); border-radius: 22px; background: linear-gradient(180deg, #fffdf8 0%, var(--chapter-soft) 100%); box-shadow: inset 0 2px 0 #fffef8, 0 3px 0 #e7e8d787; }
+main[data-screen="game"] .scene { min-height: 183px; padding: 20px 17px; margin-top: 17px; border: 1px solid var(--chapter-edge); border-radius: 22px; background: #fbf8e9 var(--park-glade-image, url('../assets/storybook/forest-glade.webp')) center / cover no-repeat; box-shadow: inset 0 2px 0 #fffef8, 0 3px 0 #e7e8d787; }
 main[data-screen="game"] .scene::before { height: 12px; opacity: .4; }
 main[data-screen="game"] .scene-note { color: #6e7f5e; font-size: 12px; }
 main[data-screen="game"] .basket { border-color: #ceab70; background: #f0d8a6; box-shadow: inset 0 3px 0 #fff0ca, 0 4px 0 #dcc797; }
@@ -309,13 +309,11 @@ main[data-screen="result"] .result-actions .primary-button { color: #4a341d; bac
 
 main[data-screen="home"] .chapter-card-title { display: block; font-weight: 850; }
 .chapter-card-description { display: block; }
-main[data-screen="game"] .animal-avatar img { display: block; width: 100%; height: 100%; object-fit: contain; }
+main[data-screen="game"] :is(.animal-avatar, .mini-animal) img { display: block; width: 100%; height: 100%; object-fit: contain; }
 main[data-screen="parent"] .chapter-icon { overflow: hidden; width: 65px; height: 52px; margin-bottom: 13px; border-radius: 13px; }
 main[data-screen="parent"] .chapter-icon img { width: 100%; height: 100%; object-fit: cover; }
 
 main[data-screen="game"] .formula-more summary { min-height: 44px; }
-.hero-landscape.is-fallback { object-fit: contain; object-position: center; background: #f1f3df; }
-.hero-world:has(.hero-landscape.is-fallback) .hero-companion { display: none; }
 
 /* 栗栗: actual illustrated poses and a registered six-frame wave, with long rests. */
 .family-panel { display: grid; grid-template-columns: 180px minmax(0,1fr); gap: 20px; align-items: center; margin: 0 0 32px; padding: 20px; border: 1px solid #dedfc4; border-radius: 26px; background: #f4f3e2; }

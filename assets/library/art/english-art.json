@@ -1,0 +1,84 @@
+{
+  "generator": "OpenAI image_gen.imagegen (built-in)",
+  "encoding": "WebP quality 84, 960 px wide, original aspect ratio",
+  "promptPrefix": "Illustration-story. Paint a beautiful finished two-page landscape illustration for a premium English picture book for five-year-olds. One single continuous landscape, 3:2 ratio, scene filling every edge. Reference 1 is the exact model for Finn, a navy-and-cream puffin boy with orange beak, short stripey navy-and-cream scarf, feathered wings and orange webbed feet. Reference 2 is the exact model for Piper, a warm brown young sea otter girl, round ears, visible whiskers, green ribbon near one ear, cream shirt, moss-green overalls and long tail. Both children should look like their respective reference in every new pose; Finn is a bird and Piper is an otter. Reference 3 supplies the setting and warm tactile cut-paper and painted gouache technique. Fine coloured-pencil marks, rich depth, thoughtful framing through natural foreground, distinct pale shapes against dark ones, clear generous silhouettes, faces with personality. Compose for a tappable picture book. Make the physical objects described clearly visible; draw natural things only, no text, labels, letters, type, page numbers, icons, borders, panel dividers, book crease, circuits or overlays. Show the exact story action; keep unmentioned props to a minimum.",
+  "references": {
+    "assets/languages/companions/fanfan-wave.webp": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+    "assets/languages/companions/paopao-wave.webp": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+    "assets/languages/bay-scene.webp": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+  },
+  "images": [
+    {
+      "file": "little-boat-1.webp",
+      "scenePrompt": "Finn is finishing the final fold of one very simple red origami paper boat on a weathered dock bench. Piper leans over in delight, the sea behind. Large red paper boat with a visible central fold in foreground; sunny early ochre morning. Quiet wave trough along left edge.",
+      "sourceSha256": "f21b03d00d2b9471a80df5e8c2df79fb6a880160e0a505ee65598b68e959787d",
+      "webpSha256": "bba4243f571fbe90cc4fc1e4472e7ef193c902174dea1c497bfc6cafd3c47c1c"
+    },
+    {
+      "file": "little-boat-2.webp",
+      "scenePrompt": "Low view at the sandy edge of the harbour. Gentle wave has nudged the same little red origami paper boat against a forked twig rooted in the sand. Piper has just let go, Finn leans forward, faces surprised. Water clear with little reflected light. Make the forked twig clearly visible poking out of water beside the red boat, in the foreground.",
+      "sourceSha256": "599b89281faa42c8a3cf252ccfa3b88015bd42ac0982400596979eccb5d25d03",
+      "webpSha256": "728d9b58da314a5ca6cad400c3428576f42f04fd078d4b85a79ec36c4d4e538c"
+    },
+    {
+      "file": "little-boat-3.webp",
+      "scenePrompt": "Dynamic child-height side view: Finn at left and Piper at right, both crouch at the edge of a shallow stream. They have puffed cheeks, lips/beak pursed, blowing the same red paper boat away from the forked twig. A leafy tuft bends in the breeze. A single large strip of rippling sunlit water at foreground. No hands touch the boat.",
+      "sourceSha256": "90323a245556f246990a3be68563aa9dc157865d9476a2cc81254b70d5cec2dc",
+      "webpSha256": "37f74c878f8ed0f0d30127838df586c8cdf7c4c28b1ecceccaf35ef9749445a0"
+    },
+    {
+      "file": "little-boat-4.webp",
+      "scenePrompt": "Wide ending shot as the same red paper boat sails beside a single large yellow leaf like two tiny sailing friends. Both visibly side by side in the centre of foreground, unobscured. An amused Piper and smiling Finn cheer from a low wooden bridge. Bright aqua bay, patches of flowering sea thrift and soft gold sunlight.",
+      "sourceSha256": "7f11c18d19ec465f78bf9f089883fb14beb358826216ce5e1c5d08691faa95c4",
+      "webpSha256": "d2ad01248c684f044c3e11f1c5df2eadcd4a7b84e7b5bc14af36dd209a95ac19"
+    },
+    {
+      "file": "rain-song-1.webp",
+      "scenePrompt": "Cozy seaside cottage porch, twilight rain lit warm amber against teal garden. Through a side-on cutaway the ROOF of the veranda is prominent; tiny raindrops visibly strike its metal roof. Piper holds a paw to her ear and Finn looks up with her. No musical instruments. Captivating close camera at child height.",
+      "sourceSha256": "769e86ee9e61888316028b7c3bf6b3f25ddee01f62f093d9ad2526f0ce9a0301",
+      "webpSha256": "79f5ef844055c6dc6776996b3d2e341173c58751323078ea10ddf85d4550db56"
+    },
+    {
+      "file": "rain-song-2.webp",
+      "scenePrompt": "Under dripping cottage eave, Finn holds up a single broad silver tin cup to catch one fat drop. Low macro angle: clearly visible lip and dented reflective side of cup in foreground; Piper listens beside him curiously and the rain makes diagonal soft strokes beyond. Warm rainlight. Focus on cup and drip.",
+      "sourceSha256": "fbadd18324b065e05e0c11c66f9899cac0a7b2d47cd8fd264d013371901893ae",
+      "webpSha256": "9053ad11e3e91c1b85bc1c924a0cfbf55621d9207974ffa834710a293bce47d8"
+    },
+    {
+      "file": "rain-song-3.webp",
+      "scenePrompt": "Piper sits on patterned porch mat and drums happily on a little warm wooden crate turned upside down with one paw. The crate is in unobstructed foreground with beautiful wood grain, Finn with his tin cup watches and grins from beside her. Frontal intimate medium shot, late afternoon in the rain.",
+      "sourceSha256": "d81e26047b7f0930c3d4681f2ccfad6c0495fc9383d57d61db17fce55febde21",
+      "webpSha256": "b6c2c88b3664a3431a6a900d28a8b113adc9762c578cc946e7c8cba1810ff990"
+    },
+    {
+      "file": "rain-song-4.webp",
+      "scenePrompt": "The shower has stopped. Golden sun breaks through. Open composition on same porch: Finn taps silver cup with a little spoon and Piper plays the wooden box. A distinct small red-breasted robin, perched on a green branch at top right, sings with open beak. Their delighted expressions make the bird the narrative payoff. Colour the far-off bay in misty sea greens.",
+      "sourceSha256": "ab8016491c11665d4fb7d758f3b4f4b5394a6e6bf52120fe33a049d1910b6086",
+      "webpSha256": "cebd559c457bc819455d7d41a7367869d6d9f90adcf499c8fc1eb735844190af"
+    },
+    {
+      "file": "borrowed-shell-1.webp",
+      "scenePrompt": "Early sandy beach at low tide. Piper kneels to put down one small, thick, boldly coral-and-cream striped spiral shell beside a flat gray stone. Finn stands beside her. Warm apricot beach grass in the breeze at right and small ocean waves at the edge. Close view of the sand, shell prominent near lower middle.",
+      "sourceSha256": "9f7b4f3080945a0f70717d8981ab5dd01d981d38f3e0b1475345354d1cf57f4f",
+      "webpSha256": "0f1ae44688304183d3c8eb64877494a8b138c891b0322e7a24d311d7773ef7b7"
+    },
+    {
+      "file": "borrowed-shell-2.webp",
+      "scenePrompt": "Overhead three-quarter close view of a flat grey stone and a clear wiggling line of tiny crab footprints in wet sand winding toward a large driftwood log. Finn points along the track, Piper bends low to look. The striped shell is hidden from sight. Two large tiny pools of water glisten in grooves. A small visible breaking wave at top.",
+      "sourceSha256": "3ce8249afb2e7a296b878716d231eb2628b15f9f3c0c5899f1d9cee8fd9f4a57",
+      "webpSha256": "ea1d69e9b29b828d0e7d2fce46d1d9d49683a4b760046d0803161f822a862b70"
+    },
+    {
+      "file": "borrowed-shell-3.webp",
+      "scenePrompt": "Reveal scene from low down in warm light: a small, charming anatomically recognizable hermit crab in the same coral-and-cream spiral shell emerges from behind a horizontal driftwood log. Its tiny reddish legs, two claws and stalk eyes are visible. Piper and Finn crouch on the other side, looking down with surprised affectionate smiles. Crab and log occupy foreground.",
+      "sourceSha256": "4671f18d14f686728eb22e6a6f29d1549cc934e51f05599a3a12efb8c68d5e79",
+      "webpSha256": "2687dd7b0acb525ba56d099b92191c96f89fc075dc763bc46c3c148abfb7b86a"
+    },
+    {
+      "file": "borrowed-shell-4.webp",
+      "scenePrompt": "Sunset tide line. Wide overhead view: Finn and Piper happily draw one big simple spiral shell into wet sand together using a stick. Tiny hermit crab stays peacefully in its striped shell nearby and scuttles toward a skinny wave. The drawn spiral clearly visible and never becomes a real shell. Honey, coral, jade and ultramarine light, beautiful quiet final spread.",
+      "sourceSha256": "4e52c7235b1d5c514335fcb33f8ff2415c976a47e0359bb972c0990c8e2a2eaf",
+      "webpSha256": "41cc67bebdba5f2d9a3d3351205a997f60902030a574ce07f1d33a9fc98c83fb"
+    }
+  ]
+}

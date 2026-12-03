@@ -1,0 +1,92 @@
+.pre-interact {
+  --interaction-ink: #254b5b;
+  --interaction-edge: #b5cecf;
+  color: var(--interaction-ink);
+  margin: 1rem 0;
+}
+.pre-interact-prompt {
+  text-align: center;
+  font-size: clamp(1rem, 2.8vw, 1.25rem);
+  margin: .4rem 0 .7rem;
+}
+.pre-interact-slots, .pre-interact-bank {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(6.5rem, 100%), 1fr));
+  gap: .45rem;
+}
+.pre-interact-slots { margin: 0; padding: 0; list-style: none; }
+.pre-interact-slot, .pre-interact-choice {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: .8rem;
+  font: inherit;
+  color: inherit;
+  line-height: 1.25;
+}
+.pre-interact-slot {
+  position: relative;
+  min-height: 3.1rem;
+  height: 100%;
+  padding: .45rem .3rem .45rem 1.5rem;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--interaction-edge);
+  background: #f1f7f5;
+}
+.pre-interact-number {
+  position: absolute;
+  top: .3rem;
+  left: .4rem;
+  color: #456b72;
+  font-size: .8rem;
+  font-weight: 700;
+}
+.pre-interact-slot.is-filled {
+  cursor: pointer;
+  border: 1.5px solid #82aab0;
+  background: #e9f5f2;
+}
+.pre-interact-bank { margin-top: .65rem; }
+.pre-interact-choice {
+  min-height: 3.4rem;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .25rem;
+  padding: .5rem;
+  background: #fffdf5;
+  border: 1.5px solid #b3aaa0;
+  box-shadow: 0 2px 0 #daceb7;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pre-interact-art {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: clamp(3.5rem, 9vw, 6.5rem);
+  object-fit: contain;
+  border-radius: .4rem;
+}
+.pre-interact-symbol { font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.15; }
+.pre-interact-slot .pre-interact-art { height: 3rem; }
+.pre-interact-caption { overflow-wrap: anywhere; font-size: .92rem; }
+.pre-interact button:focus-visible { outline: 3px solid #006d80; outline-offset: 2px; }
+.pre-interact button:disabled { cursor: default; }
+@media (max-width: 500px) {
+  .pre-interact-slots { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pre-interact.is-story .pre-interact-slots { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pre-interact-bank { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pre-interact-choice { padding: .38rem .22rem; }
+}
+
+.pre-dock{margin:.65rem auto;max-width:48rem;border-radius:1rem;border:1px solid #b5d1cc;background:#f3fbf9;color:#16494d}
+.pre-dock-toggle{display:flex;justify-content:space-between;align-items:center;gap:.75rem;width:100%;padding:.6rem .95rem;min-height:44px;border:0;border-radius:1rem;background:transparent;color:inherit;font:inherit;font-weight:750;text-align:left;cursor:pointer}
+.pre-dock-body{display:flex;align-items:center;gap:clamp(.7rem,2vw,1.4rem);flex-wrap:wrap;border-top:1px dashed #a4c8c0;padding:.8rem 1rem}
+.pre-dock-body small{margin-inline-start:auto;color:#3c6469}
+.pre-dock-face{display:grid;place-items:center;min-width:4.2rem;min-height:4rem;border:2px solid #d5aa68;border-radius:.65rem;background:#fff7df;box-shadow:0 2px #d4ba95;line-height:1;font-size:2.4rem;padding:.25rem}
+.pre-dock-face img{width:4rem;height:3.6rem;object-fit:contain}
+.pre-dock-options{display:flex;gap:.45rem;flex-wrap:wrap;margin:.55rem 0}
+.pre-dock-pick{min-width:3.1rem;min-height:44px;padding:.25rem .65rem;border:1px solid #81aca9;border-radius:.65rem;background:#fff;color:#1c4044;font:inherit;cursor:pointer}
+.pre-dock-pick[aria-pressed="true"]{background:#e0f1ee;border-color:#2d726c}
+.pre-dock button:focus-visible{outline:3px solid #006e81;outline-offset:2px}
