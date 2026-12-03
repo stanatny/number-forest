@@ -23,7 +23,7 @@
 }
 #main .sd-progress:focus-within { outline:3px solid var(--atlas-accent, #365c41); outline-offset:2px; border-radius:8px; }
 .sd-filters { display:flex; align-items:start; flex-wrap:wrap; gap:9px; margin-bottom:24px; }
-.sd-filters button,.sd-more summary,.sd-empty button,.sd-search button {
+.sd-filters button,.sd-more summary,.sd-empty button,.sd-search button,.sd-parent-toggle,.sd-parent-action {
   display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:45px; padding:7px 12px;
   border:1px solid var(--atlas-rule); border-radius:13px; background:#fffdf6;
   color:var(--atlas-ink); font:inherit; font-size:15px; font-weight:700; cursor:pointer;
@@ -39,6 +39,16 @@
 #main .sd-group-heading h3 { margin:0; font-size:clamp(18px,1.8vw,23px); color:var(--atlas-ink); }
 #main .sd-group-heading p { margin:1px 0 0; color:var(--atlas-accent); line-height:1.5; font-size:14px; }
 .sd-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.7vw,22px); }
+.sd-lesson { display:flex; flex-direction:column; min-width:0; }
+.sd-lesson > .atlas-course { flex:1; }
+.sd-parent-toggle { color:var(--atlas-accent); }
+.sd-parent-toggle[aria-expanded=true] { background:var(--atlas-tint); border-color:var(--atlas-accent); }
+#main .sd-parent-help { margin:-4px 0 16px; padding:8px 12px; border-left:3px solid var(--atlas-accent); color:var(--atlas-ink); font-size:15px; line-height:1.5; }
+.sd-parent-row { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; margin-top:6px; }
+.sd-marked-label,.sd-practised { padding:3px 8px; color:var(--atlas-ink); font-size:14px; line-height:1.4; }
+.sd-marked-label { background:var(--atlas-tint); border-radius:6px; font-weight:700; }
+.sd-parent-action { margin-left:auto; border-color:var(--atlas-accent); color:var(--atlas-accent); }
+.sd-mark-error { flex-basis:100%; color:#883221; font-size:14px; }
 .sd-search button { border:0; color:var(--atlas-accent); background:var(--atlas-tint); }
 .sd-more { position:relative; margin-left:auto; }
 .sd-more summary { list-style:none; }

@@ -443,11 +443,7 @@
   }
   function catalog() {
     const l = currentLesson();
-    const previous = recent(subject), advanced = root.Preschool?.recent(subject);
-    const saved = advanced && (!previous || advanced.updatedAt >= previous.updatedAt) ? advanced : previous;
-    const firstId = root.ParkLearningPaths.first(subject) || coursesOf(subject)[0].id;
-    const entry = button('start', saved ? copy('继续学习 →','Continue →') : copy('开始第一课 →','Start lesson one →'),
-      'atlas-start', 'data-course-id="' + (saved?.courseId || firstId) + '"');
+    const entry = button('start', '', 'atlas-start', 'hidden');
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
       description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
@@ -640,7 +636,12 @@
     shell(page === 'catalog' ? catalog() : page === 'result' ? resultPage() : (page === 'intro' || reviewing) ? intro() : practice());
     if (page === 'catalog') {
       const order = new Map(coursesOf(subject).map((course, index) => [course.id, index + 1]));
+      const startButton = main.querySelector('.atlas-actions .atlas-start');
+      const refreshStart = () => root.ParkAtlas.updateStart(startButton, subject,
+        [recent(subject), root.Preschool?.recent(subject)]);
+      refreshStart();
       root.ParkDirectory.mount(main.querySelector('#ll-lesson-list'), {
+        onProgressChange:refreshStart,
         groups: options => [...(root.Preschool?.groups(subject,options) || []),...languageGroups(options)], state:directoryState, subject, renderCard:course => root.Preschool?.get(course.id) ? root.Preschool.card(course) : courseCard(course,order.get(course.id)),
         english:subject === 'english',
         placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
@@ -832,7 +833,7 @@
     let newest=null;
     for (const l of recordsFor(subjectId,id)) {
       const r=dataFor(l.id).active;
-      if (r && (!newest || r.updatedAt >= newest.updatedAt)) newest={courseId:l.id,lessonId:l.id,title:l.title,
+      if (r && !root.ParkDirectory?.parentMarked?.(subjectId, l.id) && (!newest || r.updatedAt >= newest.updatedAt)) newest={courseId:l.id,lessonId:l.id,title:l.title,
         round:r.phase === 'intro' ? 0 : r.index+1,updatedAt:r.updatedAt || 0};
     }
     return newest;

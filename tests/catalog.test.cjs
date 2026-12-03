@@ -178,6 +178,8 @@ test('each open course has one learning position shared by the full directory an
     assert.equal(new Set(ids(ordered)).size,items.length);
     assert.equal(ordered[0].id,starter);
     assert.equal(paths.first(subject),starter);
+    assert.equal(paths.first(subject,id => id !== starter),ordered[1].id);
+    assert.equal(paths.first(subject,() => false),undefined);
     ordered.forEach((c,i)=>assert.equal(paths.position(subject,c.id),i+1));
     const subset = items.filter((_,i)=>i%2===0);
     assert.deepEqual(ids(paths.stages(subject,[{category:{id:'filter'},chapters:subset}]).flatMap(g=>g.chapters)),

@@ -116,16 +116,18 @@
     main.focus({preventScroll:true});
     window.scrollTo(0,0);
   }
-  function overview() {
-    const returning = screen !== 'overview';
-    leave();
-    const p = learners.current();
-    resumeTarget = p ? latest() : null;
+  function updateResume() {
+    resumeTarget = learners.current() ? latest() : null;
     const label = resumeTarget ? subjects[resumeTarget.subject] + ' · ' + resumeTarget.title + (resumeTarget.round ? ' · 第 ' + resumeTarget.round + ' 题' : ' · 认识卡片') : '';
-    showPage('overview', views.overview);
     const resume = main.querySelector('.park-resume');
     resume.hidden = !label;
     resume.querySelector('small').textContent = label;
+  }
+  function overview() {
+    const returning = screen !== 'overview';
+    leave();
+    showPage('overview', views.overview);
+    updateResume();
     root.NumberForestCache?.checkRelease?.(returning);
   }
   function showDialog(html) {
@@ -256,7 +258,10 @@
       const matches = catalog.list({query:query.value, subject:subject.value || undefined});
       const visible = matches.filter(c => include(c.subject, c.id));
       if (visible.length) {
-        results.innerHTML = visible.map(c => '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area)+'</small></button>').join('');
+        results.innerHTML = visible.map(c => {
+          const mark = root.ParkDirectory.parentMarked(c.subject, c.id) ? ' · 家长标记已学' : '';
+          return '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area+mark)+'</small></button>';
+        }).join('');
       } else {
         results.innerHTML = '<div class="sd-empty"><p>' + (matches.length ? '这里的课都学过啦！' : '没有找到课程，试试「字母」「时钟」或「识字」。') + '</p>' +
           (progress.checked ? '<button type="button" data-directory-action="include-finished">也看已学课程</button>' : '') + '</div>';
@@ -426,6 +431,7 @@
     }
     if (event.key !== learners.resetKey(profile.id)) {
       root.ParkDirectory.refreshProgress(event.key);
+      if (screen === 'overview' && event.key?.startsWith(learners.storageKey('parent-mark.'))) updateResume();
       return;
     }
     root.PreschoolPlayer?.discard();

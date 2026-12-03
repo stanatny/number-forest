@@ -10,6 +10,25 @@
       '<div class="atlas-scenery">' + scene + companion + '</div></section>';
   }
 
+  function updateStart(button, subject, candidates) {
+    const saved = candidates.filter(Boolean).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+    const paths = window.ParkLearningPaths;
+    const id = saved?.courseId || saved?.chapterId ||
+      paths.first(subject, courseId => !window.ParkDirectory.courseFinished(subject, courseId));
+    button.hidden = !id;
+    if (!id) { delete button.dataset.courseId; return; }
+    button.dataset.courseId = id;
+    const english = subject === 'english';
+    if (saved) {
+      const title = saved.title || window.NumberForestCore.getChapter(id).title;
+      button.textContent = (english ? 'Continue: ' : '继续') + title + ' →';
+    } else if (id === paths.first(subject)) {
+      button.textContent = english ? 'Start lesson one →' : '开始第一课 →';
+    } else {
+      button.textContent = english ? 'Start next lesson →' : '开始下一节未学课程 →';
+    }
+  }
+
   function pickLabel(name, selected, english) {
     if (selected) return english ? '✓ My buddy' : '✓ 正在陪我';
     return english ? 'Choose ' + name : '选' + name + '陪我';
@@ -79,5 +98,5 @@
         stateNames[outcome || 'empty'] + '">' + (outcome === 'correct' ? '✓' : outcome === 'incorrect' ? '×' : i + 1) + '</span>').join('') + '</div>';
   }
 
-  window.ParkAtlas = {hero, course, progress, buddyCards, buddyShelf, selectBuddy, showBuddyVoice};
+  window.ParkAtlas = {hero, updateStart, course, progress, buddyCards, buddyShelf, selectBuddy, showBuddyVoice};
 })();

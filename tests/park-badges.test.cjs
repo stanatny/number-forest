@@ -6,9 +6,9 @@ const vm = require('node:vm');
 const root = path.resolve(__dirname, '..');
 
 // Load the production record readers, without visiting a subject or rendering a lesson.
-function park() {
+function park(sharedStorage) {
   const values = new Map();
-  const storage = {
+  const storage = sharedStorage || {
     get length() { return values.size; },
     key(i) { return [...values.keys()][i] ?? null; },
     getItem(k) { return values.get(k) ?? null; },
@@ -171,4 +171,104 @@ test('an open unfinished filter follows other tabs for this learner and retains 
   env.ParkDirectory.refreshProgress(key);
   assert.equal(renders, 3, 'a former screen must not repaint after navigation');
   assert.notEqual(other.id, first.id);
+});
+
+test('a parent mark changes catalogue learning status while preserving the round, group history and awards', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  const lesson = 'alphabet-a-d';
+  assert.equal(dir.parentMarked('english', lesson), false);
+  assert.equal(dir.courseFinished('english', lesson), false);
+  assert.throws(() => dir.setParentMarked('english', lesson, true), /用户/);
+  assert.equal(env.localStorage.length, 0);
+  store.create('小池', '🐟');
+  const round = require('../src/language-lessons.js').newRound(lesson);
+  const key = 'course.' + lesson;
+  store.set(key, {version:1, active:round, history:[]});
+  const draft = env.localStorage.getItem(store.storageKey(key));
+  dir.setParentMarked('english', lesson, true);
+  assert.equal(dir.parentMarked('english', lesson), true);
+  assert.equal(dir.parentMarked('chinese', lesson), false);
+  assert.equal(dir.courseFinished('english', lesson), true);
+  assert.equal(env.localStorage.getItem(store.storageKey(key)), draft);
+  assert.equal(env.ForestLanguages.letterGroupProgress().completed, 0);
+  assert.deepEqual(earnedIds(env), []);
+  dir.setParentMarked('english', lesson, false);
+  assert.equal(dir.courseFinished('english', lesson), false);
+  assert.equal(env.localStorage.getItem(store.storageKey(key)), draft);
+
+  dir.setParentMarked('chinese', 'hanzi-sun-moon', true);
+  store.set('course.hanzi-sun-moon', {version:1, active:null, history:[{firstCorrect:3, hinted:2, corrected:1}]});
+  dir.setParentMarked('chinese', 'hanzi-sun-moon', false);
+  assert.equal(dir.courseFinished('chinese', 'hanzi-sun-moon'), true);
+  assert.deepEqual(earnedIds(env), ['chinese:first-lesson','chinese:hanzi-sun-moon']);
+});
+
+test('marks follow their learner through backup, mathematics-only reset and full reset', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  const a = store.create('小池', '🐟');
+  dir.setParentMarked('math', 'clock', true);
+  dir.setParentMarked('english', 'alphabet-a-d', true);
+  const b = store.create('小溪', '🍃');
+  assert.equal(dir.parentMarked('math', 'clock'), false);
+  dir.setParentMarked('math', 'bonds', true);
+  store.select(a.id);
+
+  const restored = park();
+  restored.ForestLearners.importBackup(store.exportBackup());
+  assert.equal(restored.ParkDirectory.parentMarked('math', 'clock'), true);
+  assert.equal(restored.ParkDirectory.parentMarked('english', 'alphabet-a-d'), true);
+  assert.deepEqual(earnedIds(restored), []);
+
+  store.set('math.reset', {id:'new-generation'});
+  assert.equal(dir.parentMarked('math', 'clock'), false);
+  assert.equal(dir.parentMarked('english', 'alphabet-a-d'), true);
+  assert.equal(store.exportBackup().entries.some(([key]) => key.startsWith('parent-mark.math.')), false);
+  dir.setParentMarked('math', 'clock', true);
+  assert.equal(dir.parentMarked('math', 'clock'), true);
+  store.resetProgress();
+  assert.equal(dir.parentMarked('math', 'clock'), false);
+  assert.equal(dir.parentMarked('english', 'alphabet-a-d'), false);
+  assert.equal(store.exportBackup().entries.length, 0);
+  store.select(b.id);
+  assert.equal(dir.parentMarked('math', 'bonds'), true);
+});
+
+test('mark changes refresh a catalogue in either filter state, including changes from another tab', () => {
+  const env = park(), store = env.ForestLearners, dir = env.ParkDirectory;
+  const learner = store.create('小池', '🐟');
+  const other = park(env.localStorage);
+  const toggle = new EventTarget();
+  toggle.isConnected = true;
+  let changed = 0;
+  const include = dir.bindProgressFilter({querySelector: () => toggle}, () => { changed++; });
+  const lesson = 'hanzi-sun-moon';
+  const key = store.storageKey(store.parentMarkKey('chinese', lesson));
+  dir.setParentMarked('chinese', lesson, true);
+  assert.equal(changed, 1);
+  assert.equal(include('chinese', lesson), true);
+  assert.equal(other.ParkDirectory.parentMarked('chinese', lesson), true);
+  other.ParkDirectory.setParentMarked('chinese', lesson, false);
+  dir.refreshProgress(key);
+  assert.equal(changed, 2);
+  assert.equal(dir.parentMarked('chinese', lesson), false);
+  toggle.checked = true;
+  toggle.dispatchEvent(new Event('change'));
+  assert.equal(include('chinese', lesson), true);
+  other.ParkDirectory.setParentMarked('chinese', lesson, true);
+  dir.refreshProgress(key);
+  assert.equal(include('chinese', lesson), false);
+  dir.setParentMarked('chinese', lesson, false);
+  assert.equal(include('chinese', lesson), true);
+  assert.equal(changed, 5);
+
+  other.ForestLearners.create('小溪', '🍃');
+  other.ParkDirectory.setParentMarked('chinese', lesson, true);
+  dir.refreshProgress(other.ForestLearners.storageKey(other.ForestLearners.parentMarkKey('chinese', lesson)));
+  assert.equal(changed, 5);
+  assert.equal(store.current().id, learner.id);
+  assert.equal(include('chinese', lesson), true);
+  env.localStorage.setItem = () => { throw new Error('QuotaExceeded'); };
+  assert.throws(() => dir.setParentMarked('chinese', lesson, true), /QuotaExceeded/);
+  assert.equal(changed, 5);
+  assert.equal(dir.parentMarked('chinese', lesson), false);
 });

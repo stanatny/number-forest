@@ -77,7 +77,7 @@
     let best=null;
     for(const c of list(subject)){
       const a=record(c).active;
-      if(a && (!best || a.updatedAt>best.updatedAt)) best={courseId:c.id,subject:c.subject,title:c.title,round:a.phase==='quiz'?a.index+1:0,updatedAt:a.updatedAt};
+      if(a && !root.ParkDirectory?.parentMarked?.(c.subject, c.id) && (!best || a.updatedAt>best.updatedAt)) best={courseId:c.id,subject:c.subject,title:c.title,round:a.phase==='quiz'?a.index+1:0,updatedAt:a.updatedAt};
     }
     return best;
   }

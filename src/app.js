@@ -266,7 +266,7 @@
   function mostRecent(courses) {
     for (const [id, lesson] of [...courses].sort((a, b) => b[1].updatedAt - a[1].updatedAt)) {
       const session = validateSession(lesson.session);
-      if (session) return { chapterId: id, round: session.round, updatedAt: lesson.updatedAt };
+      if (session && !globalThis.ParkDirectory.parentMarked('math', id)) return { chapterId: id, round: session.round, updatedAt: lesson.updatedAt };
     }
     return null;
   }
@@ -309,13 +309,8 @@
   function renderHome() {
     globalThis.NumberForestStoryInteractions?.stop();
     main.dataset.screen = 'home'; main.dataset.motion = 'enter'; delete main.dataset.chapter;
-    const classic = mostRecent(lessons);
-    const advanced = globalThis.Preschool?.recent('math');
-    const saved = advanced && (!classic || advanced.updatedAt >= (classic.updatedAt || 0)) ? advanced : classic;
     const buddyName = companions[companionId].name;
-    const entry = saved
-      ? '<button class="atlas-start" id="resume-button">继续' + esc(saved.title || Core.getChapter(saved.chapterId).title) + ' →</button>'
-      : '<button class="atlas-start" id="hero-start">开始第一课 →</button>';
+    const entry = '<button type="button" class="atlas-start" id="hero-start" hidden></button>';
     main.innerHTML = globalThis.ParkAtlas.hero({
       subject: '数学思维', title: '数感森林', description: '和小松鼠分松果、拨时钟，一起发现数的秘密。',
       actions: entry + '<button class="atlas-browse" id="browse-trails">选一节课 ↓</button>',
@@ -328,14 +323,14 @@
     main.insertAdjacentHTML('beforeend', '<footer class="forest-record-tools"><button type="button" class="text-button reset-records-button" id="reset-records" title="家长操作：清除当前用户的数学记录">重置数学记录</button></footer>');
     main.insertAdjacentHTML('afterbegin', '<div class="game-topbar"><button type="button" class="back-button" id="return-park">← 返回幼小衔接园</button></div>');
     document.getElementById('return-park').onclick = () => globalThis.ParkShell.openMap();
-    if (saved) {
-      document.getElementById('resume-button').onclick = () => saved.courseId ? globalThis.ParkShell.openCourse('math',saved.courseId) : resumeOrStart(saved.chapterId);
-    } else {
-      document.getElementById('hero-start').onclick = () => globalThis.ParkShell.openCourse('math',globalThis.ParkLearningPaths.first('math'));
-    }
+    const startButton = document.getElementById('hero-start');
+    const refreshStart = () => globalThis.ParkAtlas.updateStart(startButton, 'math',
+      [mostRecent(lessons), globalThis.Preschool?.recent('math')]);
+    refreshStart();
+    startButton.onclick = () => globalThis.ParkShell.openCourse('math', startButton.dataset.courseId);
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
-      groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math',
+      groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math', onProgressChange:refreshStart,
       renderCard: course => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course) : chapterCardHtml(course), placeholder: '搜索知识点，例如：加法、单双数、时钟'
     });
     directory.addEventListener('click', event => {
@@ -792,7 +787,7 @@
     focusMain();
   }
   function resetRecords() {
-    if (!window.confirm('确定清除当前用户的全部数学徽章、练习进度和用时记录吗？')) return;
+    if (!window.confirm('确定清除当前用户的全部数学徽章、家长已学标记、练习进度和用时记录吗？')) return;
     const previous = Learners.get(RESET_KEY, null);
     try {
       // A single generation switch makes every old row invisible together, even

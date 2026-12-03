@@ -18,7 +18,12 @@
     return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
   }
   function isProgress(key) {
-    return key.startsWith('course.') || key.startsWith('reading.') || key.startsWith('math.lesson.') || key === 'math.legacy' || key === 'math.reset';
+    return key.startsWith('course.') || key.startsWith('reading.') || key.startsWith('parent-mark.') ||
+      key.startsWith('math.lesson.') || key === 'math.legacy' || key === 'math.reset';
+  }
+  function mathMarkPrefix(reset) { return 'parent-mark.math.' + (reset?.id || 'initial') + ':'; }
+  function parentMarkKey(subject, id) {
+    return subject === 'math' ? mathMarkPrefix(get('math.reset')) + id : 'parent-mark.' + subject + '.' + id;
   }
   function resetKey(id) { return prefix + 'reset:' + id; }
   function generationPrefix(id, reset) {
@@ -108,6 +113,16 @@
     if (raw === null) store.removeItem(k);
     else store.setItem(k, raw);
     observed.set(k, raw);
+    if (key === 'math.reset') {
+      // The new mathematics generation already hides its predecessor's marks.
+      // Remove just the retired generation so a backup stays compact.
+      try {
+        const prior = mathMarkPrefix(JSON.parse(before));
+        if (prior !== mathMarkPrefix(JSON.parse(raw))) {
+          for (const retired of keys(storageKey(prior))) store.removeItem(retired);
+        }
+      } catch (_) { /* A cleanup failure does not undo the reset. */ }
+    }
   }
   function set(key, value) {
     const raw = JSON.stringify(value);
@@ -209,5 +224,5 @@
       throw err;
     }
   }
-  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey, hasLegacy, claimLegacy, exportBackup, importBackup });
+  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey, parentMarkKey, hasLegacy, claimLegacy, exportBackup, importBackup });
 });

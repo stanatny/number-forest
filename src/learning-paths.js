@@ -56,5 +56,8 @@
     }
     return result;
   }
-  root.ParkLearningPaths = Object.freeze({position, sort, stages, first:subject => paths[subject]?.[0][1][0]});
+  function first(subject, include = () => true) {
+    for (const id of ranks[subject]?.keys() || []) if (include(id)) return id;
+  }
+  root.ParkLearningPaths = Object.freeze({position, sort, stages, first});
 })(globalThis);
