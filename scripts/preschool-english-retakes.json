@@ -1,0 +1,18 @@
+{
+  "paopao": {
+    "Look at the picture. Which word belongs with it?": {
+      "url": "assets/preschool/paopao/f84833a2cbdd0e317313.mp3",
+      "seconds": 3.186,
+      "sha256": "f84833a2cbdd0e31731384888fb597c0040887dcfdcf305e2bf37ae58beab1fe",
+      "codecTokens": 49,
+      "decodedWithReference": 99,
+      "spoken": "Look at the picture. Which word belongs with it?",
+      "single": true,
+      "seed": 43,
+      "profile": "7546b2b16bc67d8f75e74d229423a684ce92846dfb67476d746532cf9e7528d3",
+      "batch": "0aec778fd8cf64df93d8f8f6a55277aaf479efadaa562d4dbd2ff8fcb9ffcefc",
+      "maxTokens": 180,
+      "temperature": 0.7
+    }
+  }
+}

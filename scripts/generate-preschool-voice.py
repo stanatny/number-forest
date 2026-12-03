@@ -225,6 +225,13 @@ def reviewed_mandarin():
     return records
 
 
+def reviewed_recordings(speaker):
+    if speaker == "teacher":
+        return reviewed_mandarin()
+    path = ROOT / "scripts/preschool-english-retakes.json"
+    return json.loads(path.read_text()).get(speaker, {})
+
+
 def load_receipts(speaker, cache=CACHE, published=True):
     path = dbpath(speaker, cache)
     saved = ROOT / "scripts/preschool-voice-receipts.json.gz"
@@ -257,8 +264,8 @@ def load_receipts(speaker, cache=CACHE, published=True):
         # The two assessment recordings use verified, pitch-preserved sentence pauses.
         # Apply their accepted render after scratch entries from an earlier raw batch.
         accepted.update(json.loads(story_manifest.read_text()).get(speaker, {}))
-    if published and speaker == "teacher":
-        accepted.update(reviewed_mandarin())
+    if published:
+        accepted.update(reviewed_recordings(speaker))
     return accepted
 
 
@@ -445,7 +452,7 @@ def generate(
     plan_dir = cache / "batch-plans"
     plan_dir.mkdir(parents=True, exist_ok=True)
     failures = []
-    checked_mandarin = reviewed_mandarin() if speaker == "teacher" else {}
+    reviewed = reviewed_recordings(speaker)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         for i in range(0, len(pending), batch_size):
             batch = pending[i : i + batch_size]
@@ -490,15 +497,19 @@ def generate(
                     if speaker != "teacher"
                     else 260
                 )
-                approved = checked_mandarin.get(part)
+                approved = reviewed.get(part)
                 if approved:
                     mx.random.seed(approved["seed"])
+                    cast_settings = (
+                        dict(voice="Serena", instruct=approved["instruct"])
+                        if speaker == "teacher"
+                        else dict(ref_audio=opts["ref_audio"], ref_text=opts["ref_text"])
+                    )
                     regenerated = list(
                         model.generate(
                             text=approved["spoken"],
-                            voice="Serena",
-                            instruct=approved["instruct"],
-                            lang_code="Chinese",
+                            **cast_settings,
+                            lang_code=opts["lang_code"],
                             temperature=approved["temperature"],
                             max_tokens=approved["maxTokens"],
                             stream=False,
@@ -577,11 +588,11 @@ def generate(
                 recording = encode(v.audio, v.sample_rate, mp3dir, Path(tmp))
                 approved = retakes.get(part, {})
                 if (
-                    part in checked_mandarin
+                    part in reviewed
                     and recording["sha256"] != approved["sha256"]
                 ):
                     raise ValueError(
-                        "Reviewed pronunciation changed; verify the replacement before publishing: "
+                        "Reviewed recording changed; verify the replacement before publishing: "
                         + part
                     )
                 db[part] = {
