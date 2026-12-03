@@ -131,6 +131,9 @@
     var task = ctx.task, m = task.model, content = '';
     var guide = '<div class="decimal-scale-key"><span class="decimal-mini-cell" aria-hidden="true"></span><span>1 小格 = 0.1</span><span class="decimal-key-dot" aria-hidden="true">·</span><span>10 小格 = 1 整条</span></div>';
     if (task.kind === 'decimal-tenths') {
+      if (m.tenths === 1 && !ctx.checked && !ctx.solved) {
+        guide = '<div class="decimal-scale-key"><span>一整条 = 10 个同样大的小格</span></div>';
+      }
       content = strip(ctx, m.tenths, '涂色的小花带', 'a');
     } else if (task.kind === 'decimal-compare') {
       content = strip(ctx, m.aTenths, '左边 ' + decimal(m.aTenths), 'a') + strip(ctx, m.bTenths, '右边 ' + decimal(m.bTenths), 'b');
@@ -150,7 +153,7 @@
       var text = task.kind === 'decimal-compare' ? decimal(m.aTenths) + (m.aTenths > m.bTenths ? ' > ' : ' < ') + decimal(m.bTenths) : '表示的小数：' + decimal(task.answer);
       result = '<div class="decimal-answer">' + ctx.escape(text) + '</div>';
     }
-    var hint = ctx.hinted && !ctx.solved ? '<p class="decimal-scene-hint">' + ctx.escape(task.hint) + '</p>' : '';
+    var hint = ctx.hinted && !ctx.solved ? '<p class="decimal-scene-hint">' + ctx.escape(ctx.hint || task.hint) + '</p>' : '';
     return '<div class="scene decimal-scene" data-decimal-kind="' + ctx.escape(task.kind) + '"><div class="decimal-garden-heading"><span aria-hidden="true">✿</span><strong>一样大的小格，慢慢数</strong></div>' +
       '<div class="decimal-boards">' + content + '</div>' + guide + hint + result + '</div>';
   }

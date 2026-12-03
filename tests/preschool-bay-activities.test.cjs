@@ -85,7 +85,9 @@ test('every current English question offers a visual task with a neutral startin
         for(const step of q.bay.kind==='pairs'?[0,1]:[0]){
           a.selections=step?['x']:[];
           const model=globalThis.PreschoolBayActivities.help(q,a);
-          assert.ok(model.model&&q.options.includes(model.line),q.prompt);
+          assert.ok(model.model && !q.options.includes(model.line),q.prompt);
+          assert.ok(!q.bay.faces?.some(f=>f.label===model.model));
+          assert.notEqual(model.model,q.bay.word);
         }
         assert.match(render(c,q,a,false),/<output>/);
       }
@@ -106,4 +108,39 @@ test('illustrated details follow each spoken situation without changing other us
   assertCards(q(8,7),{Water:['water-glass.webp'],'An empty cup':['empty-glass.webp'],Milk:['milk.webp']});
   assert.equal(path.basename(q(13,4).bay.targets.find(t=>t.label==='A wave').art),'ocean-wave.webp');
   assert.notEqual(q(13,4).bay.targets.find(t=>t.label==='A wave').art,q(1,1).bay.art);
+});
+
+test('word and sentence reading require choosing between the printed meanings or interpreting an unlabelled illustration',()=>{
+  const q=(course,n)=>courses.find(c=>+c.id.slice(-2)===course).questions[n-1];
+  const state=row=>({order:row.options.map((_,i)=>i),draft:null,selections:[],checked:null});
+  const html=(c,n)=>render(courses.find(c1=>+c1.id.slice(-2)===c),q(c,n),state(q(c,n)),false);
+  assert.equal(q(8,8).displayPrompt.includes('pear'),false);
+  assert.ok(q(8,8).prompt.includes('pear'));
+  for(const [c,n] of [[17,2],[20,1]]) {
+    const x=html(c,n);
+    assert.equal((x.match(/class="bay-pick bay-art-choice"/g)||[]).length,3);
+    for(const label of q(c,n).options)assert.ok(!x.slice(x.indexOf('class="bay-bank"')).includes('>'+label+'<'));
+  }
+  for(const [c,n] of [[17,3],[17,6],[17,7],[19,1],[20,6]]) {
+    const x=html(c,n);
+    assert.doesNotMatch(x,/data-pre-action="hear-option"/);
+    assert.ok(!/<button[^>]+data-pre-action="pick"[^>]*>[^<]*<img/.test(x));
+  }
+  assert.match(html(17,7),/cap\.webp/);
+  assert.equal((html(20,6).match(/class="bay-base"/g)||[]).length,1);
+});
+
+test('every English print task, including earlier editions, can play a recorded instruction without speaking its printed target',()=>{
+  require('../assets/preschool/voice-map.js');
+  let count=0;
+  for(const c of courses)for(const edition of [c.questions,c.previousQuestions]){
+    for(const q of edition.filter(q=>q.silentPrompt)){
+      count++;
+      assert.ok(q.silentOptions && q.spokenPrompt, c.id+' '+q.prompt);
+      for(const speaker of ['paopao','fanfan'])assert.ok(globalThis.PreschoolAudio[speaker][q.spokenPrompt],q.spokenPrompt);
+      if(q.skill==='Letter matching')assert.equal(q.spokenPrompt,'Which pair belongs together?');
+      if(/“/.test(q.prompt))assert.doesNotMatch(q.spokenPrompt,/“/);
+    }
+  }
+  assert.equal(count,108);
 });

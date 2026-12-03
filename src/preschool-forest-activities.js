@@ -245,7 +245,7 @@
         const first=s.steps[0];s.steps=[];if(first===i)return;mark(s,'mark:'+first,f.count);mark(s,'mark:'+i,f.count);}
     },
     lock:{
-      title:'双轮密码锁',help:'分别转动两只数字轮。经过 9 之后会回到 0。',
+      title:'双轮密码锁',help:'分别转动两只数字轮，让它们停在你算出的位置。',
       render(f,s){return row(f.digits.map((v,i)=>'<div class="fw-dial"><small>第'+(i+1)+'位</small>'+
         button('dial:'+i+':1','▲',{name:'第'+(i+1)+'位向前转'})+'<b>'+digitOf(v+(i?s.b:s.a))+'</b>'+
         button('dial:'+i+':-1','▼',{name:'第'+(i+1)+'位向后转'})+'</div>').join(''));},

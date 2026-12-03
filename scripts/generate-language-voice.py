@@ -60,6 +60,12 @@ NEW_CHINESE = {
     'hint-story': '想一想，哪件事先发生，后来又发生了什么。',
 }
 
+# Keep these recordings in a separate batch so the established recordings retain their seeded context.
+READING_DIRECTIONS = {
+    'word-read-picture': '自己读一读这个词，再选一幅意思相同的图。',
+    'pick-sign': '看图，选一张意思相同的字牌。',
+}
+
 STYLE = '用温暖清楚的标准普通话，像亲切的儿童老师一样自然地说话。不要拖长音节。'
 
 # Preserve the original sentences in CHINESE for the other recordings that
@@ -101,7 +107,7 @@ def generate(model_path, only):
         subprocess.run(['ffmpeg','-v','error','-xerror','-i',str(candidate),'-f','null','-'],check=True)
         candidate.replace(output/(key+'.mp3'))
         print(key,round(raw.size/result.sample_rate,2),flush=True)
-    for texts in [CHINESE, NEW_CHINESE]:
+    for texts in [CHINESE, NEW_CHINESE, READING_DIRECTIONS]:
         rows=list(texts.items())
         batches=[(85+offset,rows[offset:offset+4]) for offset in range(0,len(rows),4)]
         batches.extend((retakes[k],[(k,line)]) for k,line in rows if k in retakes)

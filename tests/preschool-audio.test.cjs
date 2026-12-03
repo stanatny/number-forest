@@ -15,7 +15,7 @@ require('../assets/preschool/voice-map.js');
 function spokenLines(course) {
   return [
     ...[...course.pages, ...(course.reading || [])].map(p => p.text),
-    ...[...course.questions, ...(course.previousQuestions || []), ...Object.values(course.workshopQuestions || {})].flatMap(q => [q.prompt, q.listen, q.passage, q.explain, q.reasoning?.spoken, ...q.options, ...globalThis.Preschool.operationCues(q)]),
+    ...[...course.questions, ...(course.previousQuestions || []), ...Object.values(course.workshopQuestions || {})].flatMap(q => [q.prompt, q.spokenPrompt, q.listen, q.passage, q.explain, q.reasoning?.spoken, q.bay?.example?.line, ...q.options, ...globalThis.Preschool.operationCues(q)]),
     course.transfer
   ].filter(Boolean);
 }
@@ -145,7 +145,7 @@ test('the recorded multiplication table contains all 45 facts, and the two passw
   assert.equal(facts.reduce((n, line) => n + line.split('。').filter(Boolean).length, 0), 45);
   const transcript = line => [].concat(recordings[line]).map(url => heard.get(url)).join('').replace(/[\s\p{P}]/gu, '');
   for (const line of facts) assert.equal(transcript(line), line.replace(/。/g,''), line);
-  const passwords = Object.keys(recordings).filter(line => line.includes('密码') && line.includes('09'));
+  const passwords = Object.keys(recordings).filter(line => line.includes('密码') && /09|零、九/.test(line));
   assert.equal(passwords.length,2);
   for (const line of passwords) assert.match(transcript(line), /零九/);
   assert.match(transcript('1·0'), /一零/);

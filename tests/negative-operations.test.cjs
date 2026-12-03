@@ -161,3 +161,18 @@ test('common formula and feedback modules display signed labels, not offset tran
     assert.equal(JSON.stringify(task), before);
   }
 });
+
+test('a hint or previously saved last step cannot show the final equation before an answer check', () => {
+  require('../src/views.js');
+  require('../src/negative-operation-view.js');
+  const view = globalThis.NumberForestViews.get('negative-operation');
+  for (let round = 0; round < 10; round++) {
+    const task = make(round);
+    const render = extra => view.render({task, escape: String, ...extra});
+    for (const state of [{}, {hinted:true}, {hinted:true,local:{stage:3}}]) {
+      assert.doesNotMatch(render(state), /class="nops-discovery|data-nops-stage="3"|is-end/);
+    }
+    assert.match(render({checked:true}), /class="nops-discovery/);
+    assert.ok(render({solved:true}).includes(task.model.equation));
+  }
+});

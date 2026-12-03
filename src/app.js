@@ -146,6 +146,19 @@
     'clock-forward': '让分针往前走，再看看时针走到了哪里。'
   };
   function hintSpeech() { return voiceHints[state.task.kind === 'bonds' && state.task.model.equation ? 'missing-addend' : state.task.kind] || '一起看看提示，动手摆一摆吧。'; }
+  function practiceInstruction(task) {
+    if (task.kind === 'decimal-tenths' && task.model.tenths <= 1) {
+      return '小数点前表示几个整条，小数点后这一位表示另外几个小格。';
+    }
+    return task.instruction;
+  }
+  function practiceHint(task) {
+    if (task.kind === 'clock' || task.kind === 'clock-forward') return voiceHints[task.kind];
+    if ((task.kind === 'negative-temperature' && task.model.below === 0) ||
+        (task.kind === 'decimal-tenths' && task.model.tenths <= 1) ||
+        (task.kind === 'parity-pairs' && task.model.count === 0)) return practiceInstruction(task);
+    return task.hint;
+  }
   function speak(text) {
     if (!state.sound || !text) return;
     globalThis.NumberForestSpeech?.speak(text, { character: companionId });
@@ -154,8 +167,10 @@
   function hintParts(task, includeInstruction = false) {
     if (!task.practice) return [hintSpeech()];
     const narration = globalThis.NumberForestNarration;
-    if (!narration) return task.hint ? [task.hint] : [];
-    return (includeInstruction ? narration.instruction(task) : []).concat(narration.hint(task));
+    const hint = practiceHint(task);
+    if (!narration) return hint ? [hint] : [];
+    const instruction = includeInstruction ? [practiceInstruction(task)].filter(Boolean) : [];
+    return [...new Set(instruction.concat(hint === task.hint ? narration.hint(task) : [hint]))];
   }
   function speakParts(parts) {
     if (!state.sound || !parts.length) return;
@@ -218,7 +233,7 @@
         pendingResult = false;
         return;
       }
-      const session = { version: 3, chapterId: state.chapter.id, round: state.round, practiceOrder: state.practiceOrder, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, elapsedMs };
+      const session = { version: 3, chapterId: state.chapter.id, round: state.round, practiceOrder: state.practiceOrder, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, remainderTrial: state.custom.remainderTrial, elapsedMs };
       writeLesson(state.chapter.id, session, item.pendingSession);
     } catch (error) {
       storageAvailable = false;
@@ -273,6 +288,7 @@
     pauseTime(); elapsedMs = s.elapsedMs;
     const custom = s.task.kind === 'negative-operation' && s.operationStage !== undefined ? { stage: s.operationStage } : {};
     if (Number.isInteger(s.remainderStep) && s.remainderStep >= 0 && s.remainderStep <= (s.task.model.groups || 0) + 1) custom.remainderStep = s.remainderStep;
+    if (Number.isInteger(s.remainderTrial) && s.remainderTrial >= 0 && s.remainderTrial <= s.task.model.perGroup) custom.remainderTrial = s.remainderTrial;
     Object.assign(state, s, { screen: 'game', chapter: Core.getChapter(s.chapterId), custom, codeDraft: s.codeDraft || '', feedback: s.solved ? s.task.success : '' });
     // Old completed questions already contributed to records. Only an unfinished
     // old wrong question has a known outcome that was never counted before.
@@ -356,7 +372,11 @@
     if (canReadTask(state.task)) speakQuestion(state.task);
   }
   function acorns(n, cls = '') { return Array.from({ length: Math.max(0, n) }, (_, i) => '<span class="acorn ' + cls + '" aria-hidden="true" style="--i:' + i + '"></span>').join(''); }
-  function basket(count, label, cls = '') { return '<div class="basket ' + cls + '"><div class="group-label">' + esc(label) + '</div><div class="basket-fruit" role="img" aria-label="' + count + ' 颗松果">' + (count ? acorns(count) : '<span class="zero-mark">空空的</span>') + '</div></div>'; }
+  function basket(count, label, cls = '', countIndividually = false) {
+    const items = countIndividually ? Array.from({length:count}, () => '<span role="img" aria-label="一颗松果">' + acorns(1) + '</span>').join('') : acorns(count);
+    const description = countIndividually ? 'role="group" aria-label="合起来的松果，可以逐颗数"' : 'role="img" aria-label="' + count + ' 颗松果"';
+    return '<div class="basket ' + cls + '"><div class="group-label">' + esc(label) + '</div><div class="basket-fruit" ' + description + '>' + (items || '<span class="zero-mark">空空的</span>') + '</div></div>';
+  }
   function sceneHtml() {
     const t = state.task, m = t.model;
     const custom = globalThis.NumberForestViews.get(t.kind);
@@ -367,7 +387,7 @@
     }
     if (t.kind === 'add') {
       const joined = state.manip > 0 || state.solved;
-      return '<div class="scene"><div class="basket-grid">' + (joined ? basket(m.a + m.b, '两篮合在一起', 'quantity-result') : basket(m.a, '原来有 ' + m.a + ' 颗', 'quantity-a') + '<span class="operator-symbol">＋</span>' + basket(m.b, '又送来 ' + m.b + ' 颗', 'quantity-b')) + '</div></div>' + (!state.solved ? '<div class="control-row"><button class="secondary-button" data-toggle="join">' + playIcon('join') + (joined ? '分开看看' : '把两篮合起来') + '</button></div>' : '');
+      return '<div class="scene"><div class="basket-grid">' + (joined ? basket(m.a + m.b, '两篮合在一起', 'quantity-result', !currentOutcome()) : basket(m.a, '原来有 ' + m.a + ' 颗', 'quantity-a') + '<span class="operator-symbol">＋</span>' + basket(m.b, '又送来 ' + m.b + ' 颗', 'quantity-b')) + '</div></div>' + (!state.solved ? '<div class="control-row"><button class="secondary-button" data-toggle="join">' + playIcon('join') + (joined ? '分开看看' : '把两篮合起来') + '</button></div>' : '');
     }
     if (t.kind === 'subtract') {
       const removed = state.manip > 0 || state.solved;
@@ -568,7 +588,7 @@
     globalThis.NumberForestEffects?.clear();
     const t = state.task, c = state.chapter;
     main.innerHTML = '<div class="game-topbar"><button class="back-button" id="back-button">← 森林地图</button><div class="chapter-label"><img ' + chapterImageAttrs(c.id) + ' width="48" height="40" alt=""><span>' + esc(c.title) + '</span></div>' + globalThis.ParkAtlas.progress(state.outcomes, state.round, false, 'round-dots') + '</div>' +
-      '<div class="game-layout atlas-practice"><section class="play-panel atlas-workpage"><div class="mission-bridge"><div class="mission-heading"><div class="eyebrow mission-kicker">小发现 ' + String(state.round + 1).padStart(2, '0') + ' / 10' + (canReadTask(t) ? ' <button class="read-button" id="read-button" aria-label="朗读题目">♫ 听题目</button>' : '') + '</div><h1>' + esc(t.prompt) + '</h1><p>' + esc(t.instruction || '可以先摆一摆，再选出你的答案。') + '</p></div>' + formulaHtml(t, state.solved) + '</div>' + assessmentNote() + (state.solved ? feedbackHtml() : '') + sceneHtml() + (!state.solved ? feedbackHtml() : '') + (state.solved ? '<div class="relationship-card"><div class="eyebrow">原来它们是一家人</div><div class="equation-strip">' + t.relations.map(r => '<span class="equation">' + esc(r) + '</span>').join('') + '</div></div>' : answerHtml()) + '</section><aside class="guide-panel atlas-guide" aria-label="小松鼠陪你探索">' + buddyHtml() + (state.hints && !state.solved ? '<div class="hint-box"><strong>一起想一想</strong><p>' + esc(t.hint) + '</p></div>' : '') + '<details class="guide-tip"><summary class="guide-heading">给爸爸妈妈的小提示</summary><p class="tip-copy">' + chapterTip(c.id) + '</p></details><div class="guide-footnote">可以数，可以摆，<br>慢慢来，我陪你！</div></aside></div>';
+      '<div class="game-layout atlas-practice"><section class="play-panel atlas-workpage"><div class="mission-bridge"><div class="mission-heading"><div class="eyebrow mission-kicker">小发现 ' + String(state.round + 1).padStart(2, '0') + ' / 10' + (canReadTask(t) ? ' <button class="read-button" id="read-button" aria-label="朗读题目">♫ 听题目</button>' : '') + '</div><h1>' + esc(t.prompt) + '</h1><p>' + esc(practiceInstruction(t) || '可以先摆一摆，再选出你的答案。') + '</p></div>' + formulaHtml(t, state.solved) + '</div>' + assessmentNote() + (state.solved ? feedbackHtml() : '') + sceneHtml() + (!state.solved ? feedbackHtml() : '') + (state.solved ? '<div class="relationship-card"><div class="eyebrow">原来它们是一家人</div><div class="equation-strip">' + t.relations.map(r => '<span class="equation">' + esc(r) + '</span>').join('') + '</div></div>' : answerHtml()) + '</section><aside class="guide-panel atlas-guide" aria-label="小松鼠陪你探索">' + buddyHtml() + (state.hints && !state.solved ? '<div class="hint-box"><strong>一起想一想</strong><p>' + esc(practiceHint(t)) + '</p></div>' : '') + '<details class="guide-tip"><summary class="guide-heading">给爸爸妈妈的小提示</summary><p class="tip-copy">' + chapterTip(c.id) + '</p></details><div class="guide-footnote">可以数，可以摆，<br>慢慢来，我陪你！</div></aside></div>';
     if (tipOpen) main.querySelector('.guide-tip').open = true;
     if (formulaOpen && main.querySelector('.formula-more')) main.querySelector('.formula-more').open = true;
     bindGame();
@@ -627,7 +647,7 @@
     if (hint) hint.onclick = () => {
       state.hints = true;
       if (state.task.kind === 'negative-operation') delete state.custom.stage;
-      renderGame(); announce(state.task.hint);
+      renderGame(); announce(practiceHint(state.task));
       speakParts(hintParts(state.task, true));
       const box = main.querySelector('.hint-box');
       if (window.innerWidth < 800) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -672,7 +692,7 @@
     document.getElementById('code-delete').onclick = () => setDraft(state.codeDraft.slice(0, -1));
   }
   function viewContext() {
-    return { task: state.task, solved: state.solved, checked: !!currentOutcome(), hinted: state.hints, local: state.custom,
+    return { task: state.task, solved: state.solved, checked: !!currentOutcome(), hinted: state.hints, hint: practiceHint(state.task), local: state.custom,
       escape: esc, acorns, update(patch) { Object.assign(state.custom, patch); renderGame(); },
       explain(patch) { state.hints = true; Object.assign(state.custom, patch); renderGame(); announce(state.task.kind.startsWith('remainder-') ? '一袋一袋装好，再看看剩下的松果。' : '一步一步看看，这些卡代表的数怎么变。'); },
       announce };

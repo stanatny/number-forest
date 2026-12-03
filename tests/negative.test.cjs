@@ -103,7 +103,7 @@ test('resuming the same round and seed recreates all numbers, shuffled choices, 
   }
 });
 
-test('scenes disclose the target only through help or validated completion, without changing the task', () => {
+test('scenes keep the target open during help and explain it after an answer check, without changing the task', () => {
   for (let round = 0; round < 10; round++) {
     const task = core.createTask('negative', { round, random: rng(452) });
     const before = JSON.stringify(task);
@@ -114,16 +114,18 @@ test('scenes disclose the target only through help or validated completion, with
     assert.doesNotMatch(initial, /is-solved|is-destination|negative-journey|class="negative-walk"/);
     assert.doesNotMatch(hinted, /is-solved/);
     assert.ok(!initial.includes(escape(task.practice.explanation)));
-    assert.ok(hinted.includes(escape(task.practice.explanation)));
+    assert.ok(!hinted.includes(escape(task.practice.explanation)));
+    assert.ok(render(task, {checked: true}).includes(escape(task.practice.explanation)));
     assert.ok(solved.includes(escape(task.practice.explanation)));
     if (task.kind === 'negative-temperature') {
       assert.match(initial, /class="negative-temperature-reading">\?<small>℃/);
-      assert.ok(hinted.includes('class="negative-temperature-reading">' + display(task.model.target)));
+      assert.match(hinted, /class="negative-temperature-reading">\?<small>℃/);
     } else if (task.kind === 'negative-order') {
       assert.match(initial, /negative-order-tile is-blank">\?/);
-      assert.ok(hinted.includes('negative-order-tile is-blank">' + display(task.model.target)));
+      assert.match(hinted, /negative-order-tile is-blank">\?/);
     } else if (task.kind === 'negative-steps') {
-      assert.match(hinted, /negative-journey/);
+      assert.doesNotMatch(hinted, /negative-journey|is-destination/);
+      assert.match(hinted, /<strong>\?<\/strong><\/li><\/ol>/);
       assert.match(hinted, /class="negative-walk"/);
       assert.match(solved, /is-destination is-solved/);
     }
@@ -135,7 +137,7 @@ test('renderers escape variable explanations and never emit interactive answer e
   for (const round of [0, 2, 4, 8]) {
     const task = core.createTask('negative', { round, random: () => 0 });
     task.practice.explanation = '<img src=x onerror="bad()">';
-    const html = render(task, { hinted: true });
+    const html = render(task, { checked: true });
     assert.ok(html.includes('&lt;img src=x onerror=&quot;bad()&quot;&gt;'));
     assert.doesNotMatch(html, /<img|data-answer=/);
   }

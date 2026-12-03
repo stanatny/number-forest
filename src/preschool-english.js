@@ -1022,7 +1022,12 @@
           : {kind:q.interaction?'story-work':'story-choices'};
       }
       sceneAnswers(course,index,q);
-      if(n<=4 && ['picture','spelling','pairs','reply'].includes(q.bay.kind))q.bay.supported=true;
+      if(n<=4 && ['picture','spelling','pairs','reply'].includes(q.bay.kind)){
+        q.bay.supported=true;
+        q.bay.example=q.bay.kind==='reply'
+          ? {context:'Someone helped you.',model:'Thank you.',line:'Thank you.'}
+          : {art:'assets/languages/cat.webp',model:q.bay.kind==='spelling'?'c · a · t':'cat',line:'Cat'};
+      }
       q.bay.scene={backdrop:'assets/languages/bay-scene.webp', props};
     }
   }
@@ -1050,6 +1055,56 @@
   for(const card of drinks.bay.targets){
     if(card.label==='Water')card.art=movementArt+'water-glass.webp';
     if(card.label==='An empty cup')card.art=movementArt+'empty-glass.webp';
+  }
+
+  // Keep the stimulus on one side of a reading task. A labelled picture next to
+  // every printed answer lets a child complete it by comparing the pictures alone.
+  function at(lesson, number) {
+    return lessons.find(c => Number(c.id.slice(-2)) === lesson).questions[number-1];
+  }
+  function printTask(lesson, number, kind, details={}) {
+    const q=at(lesson,number);
+    q.bay={...q.bay,kind,...details};
+    delete q.optionArt;
+    return q;
+  }
+  printTask(17,2,'word-to-pictures',{face:'map'}).displayPrompt='Read the word on the sign. Which picture matches?';
+  printTask(17,3,'printed-options');
+  printTask(17,6,'printed-options');
+  printTask(17,7,'read-label',{art:getArt('cap'),word:'cap'}).displayPrompt='Read the labels. Which one belongs on this picture?';
+  printTask(19,1,'read-label',{art:'assets/languages/bay-scene.webp',word:'bay'}).displayPrompt='Look at the harbour. Which ticket is for this place?';
+  printTask(20,1,'word-to-pictures');
+  const note=at(20,6);
+  printTask(20,6,'read-position',{sample:note.bay.targets[note.answer]}).displayPrompt='Read the notes. Which one describes the picture?';
+  // Listening for the initial sound requires hearing "pear", not seeing its first letter.
+  for(const edition of ['questions','previousQuestions']) {
+    const sounds=lessons.find(c=>c.id==='pre-en-08')[edition][7];
+    sounds.displayPrompt='Listen. Which little letter starts the word?';
+  }
+
+  // Children still hear directions on print tasks. The tested letter, word or full
+  // written note stays on the page; an existing recording supplies the oral instruction.
+  const independentDirections = {
+    '17.2':'Match the pictures to their words.', '17.3':'Which word ends with p?',
+    '17.6':'A cat can sit on this. Read the word ending in t.', '17.7':'Look at the picture. Which word belongs with it?',
+    '17.10':'Which place matches?', '18.2':'Which sign tells you to leave?',
+    '18.3':'Which sign asks you to wait?', '18.5':'Which sign tells you to leave?',
+    '18.9':'A friend is about to run onto a slippery dock. Which sign could help?',
+    '19.1':'Which ticket can you hand over?', '19.3':'Which ticket can you hand over?',
+    '19.5':'Which ticket can you hand over?', '19.6':'Which two tickets share a destination?',
+    '20.1':'Match the pictures to their words.', '20.2':'Which place matches?',
+    '20.6':'What does it mean here?', '21.6':'Which ticket can you hand over?',
+    '24.8':'Which place matches?'
+  };
+  for(const course of lessons){
+    const number=Number(course.id.slice(-2));
+    for(const edition of [course.questions,course.previousQuestions]){
+      edition.forEach((q,index)=>{
+        if(!q.silentPrompt)return;
+        q.spokenPrompt=q.skill==='Letter matching' ? 'Which pair belongs together?'
+          : independentDirections[number+'.'+(index+1)] || 'What does it mean here?';
+      });
+    }
   }
 
   (root.PreschoolCourses ||= []).push(...lessons.sort((a, b) => a.id.localeCompare(b.id)));

@@ -123,3 +123,20 @@ test('a running workshop keeps touched manipulatives and new rounds persist a se
   const fresh=JSON.parse(JSON.stringify({activityEdition:3,questionOrder:[2,0,1]}));
   assert.deepEqual([0,1,2].map(i=>lib.questionFor(course,fresh,i)),[course.questions[2],course.questions[0],course.questions[1]]);
 });
+
+test('independent print and listening tasks keep distinct plans on replay and automatic reading',()=>{
+  const {lib}=library();
+  const read=lib.get('pre-en-17').questions[1];
+  assert.deepEqual([...lib.questionSpeech(read).lines],[read.spokenPrompt]);
+  assert.doesNotMatch(read.spokenPrompt,/\bmap\b/i);
+  const chinese=lib.get('pre-zh-10').questions[9];
+  assert.deepEqual([...lib.questionSpeech(chinese).lines],[chinese.spokenPrompt]);
+  assert.doesNotMatch(chinese.spokenPrompt,/小芽|叶子/);
+  const gallery=lib.get('pre-zh-01').questions[3];
+  assert.deepEqual([...lib.questionSpeech(gallery).clips],['assets/languages/voice/pick-picture.mp3']);
+  const story=lib.get('pre-en-23').questions[0];
+  assert.ok(story.listen);
+  assert.deepEqual([...lib.questionSpeech(story).lines],[story.prompt,story.listen]);
+  assert.deepEqual([...lib.questionSpeech(story,true).lines],[story.prompt]);
+  assert.equal(lib.questionSpeech({prompt:'Read MAP.',silentPrompt:true}),null);
+});

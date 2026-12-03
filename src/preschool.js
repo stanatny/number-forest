@@ -60,6 +60,14 @@
     if (active?.workshopQuestionIndices?.includes(index) && course.workshopQuestions?.[index]) return course.workshopQuestions[index];
     return course.questions[active?.questionOrder?.[index] ?? index];
   }
+  // Auto-read, replay and offline warming must use the same assessment instructions.
+  function questionSpeech(q, omitListeningPassage=false) {
+    if (q.silentPrompt && !q.spokenPrompt) return null;
+    if (!q.spokenPrompt && q.studioVoice?.promptClips) return {clips:q.studioVoice.promptClips};
+    const lines=[q.spokenPrompt || q.prompt];
+    if (q.listen && !omitListeningPassage) lines.push(q.listen);
+    return {lines};
+  }
   function operationCues(q) {
     if (q.forest) return [root.PreschoolForestActivities?.instruction?.(q)].filter(Boolean);
     if (q.interaction?.oasis) return q.interaction.steps.map(step=>step.prompt);
@@ -122,5 +130,5 @@
     const lessonEn = c.subject==='english' ? c.title : (c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+position;
     return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn,zh:zh+' · '+position,en:en+' '+position,image,glyph};
   }
-  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,operationCues,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
+  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,questionSpeech,operationCues,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
 })(globalThis);

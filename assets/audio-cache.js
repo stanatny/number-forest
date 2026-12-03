@@ -110,6 +110,7 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/languages/voice/pick-moon.mp3": "410694a73276dcedb660d9215456cdea1e44ccf4ba66cae1f482217d947efe5c",
   "assets/languages/voice/pick-mountain.mp3": "a5ec6b0e0c384d1c3771f6459372d26a1d038cee96b4d1b31229c48abf523cff",
   "assets/languages/voice/pick-picture.mp3": "3b30703c7c2ae9402ee20283d322b68963bb96831b49679ac2badf2bf7924ab5",
+  "assets/languages/voice/pick-sign.mp3": "7274a27cd216382ba21068950de4c616d2e0db5682140a6129235f5fee9c96ed",
   "assets/languages/voice/pick-sun.mp3": "cac8da95b88002f121b0aa9ec8584977d0e6cf4beb444d7efef236b3d91fa0eb",
   "assets/languages/voice/pick-water.mp3": "83ba5d42d0f104bb64c6d5f7c01fd48d54bfeacbf36ff43106c045ff79909017",
   "assets/languages/voice/ri.mp3": "4e08a6becde5d92ecf2175184cf988bcfc678150e8a31b1621bc2b0283ca53f2",
@@ -144,6 +145,7 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/languages/voice/word-moon.mp3": "3aaa16732c4de45abb15ede4802454b8de2181955efe5dacaef9551b0ccba232",
   "assets/languages/voice/word-mountain.mp3": "28ceb59a774f01c934367ea1ed95f918a68f20690ccb0d81b3ac8380cf0a27fd",
   "assets/languages/voice/word-picture.mp3": "b80990c4733836bab3d09b8501c237a25011872e10bb76af268d167028b4e304",
+  "assets/languages/voice/word-read-picture.mp3": "dab44b2d009ebacf07fb3e54215ba1b2018aed3112d114e8038c426edcf149c6",
   "assets/languages/voice/word-rising.mp3": "fbe3bb7dbbb5484c2b6c5b3902d4e608ecb458d125e8a94e336d36d0c102c063",
   "assets/languages/voice/word-river.mp3": "b58679d7351aacfe96a559e0fd83d0716b2f3dd5c8880d75a3ef6ccd9013f25f",
   "assets/languages/voice/yue.mp3": "5c9eb5f717388b94a075561b173bc42d908e4884eaae925cb03de7aaa3491611",
@@ -161,6 +163,6 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/music/math.mp3": "d8bae8ffb015e892326d52108f6570071d0c49b70d45073daee621b26d7a5e16",
   "assets/music/park.mp3": "2e27145b185b87158dea1199422d3712568d6a32c08b042ef33d006408f3d4aa"
 };
-self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "7f5db1940e8623121b304513feefe6090a6c16bde65cbd430e59b3ac5a1a2c57";
+self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "1c1b08acaa08a4c91ae93bb7780b3f7432a4e66c7cc1f356e20e93101ddabc09";
 self.NUMBER_FOREST_LETTER_AUDIO_REVISION = "c5f39450359b9439995648174c97cd77a0c13b3ff2f580e04f0e286cfca64c5a";
 self.NUMBER_FOREST_MATH_AUDIO_REVISION = "c312d17c2e765010590bfb820a059a99efd8af98ad95c1336a55c596a9782ab4";

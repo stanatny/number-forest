@@ -55,9 +55,11 @@ def lesson_lines(c):
     for p in [*c["pages"], *c.get("reading", [])]:
         yield p["text"]
     for q in questions:
-        for k in ("prompt", "explain", "passage"):
+        for k in ("prompt", "spokenPrompt", "explain", "passage"):
             if q.get(k):
                 yield q[k]
+        if q.get("bay", {}).get("example"):
+            yield q["bay"]["example"]["line"]
         yield from q["options"]
         yield from q.get("operationCues", [])
         if q.get("reasoning"):

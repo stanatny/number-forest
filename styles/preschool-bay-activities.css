@@ -131,3 +131,9 @@
   .bay-listen-pictures .bay-illustrated {height:clamp(128px,36vw,173px);width:100%;}
   .bay-position,.bay-serving {height:clamp(108px,32vw,154px);}
 }
+
+.bay-learning-help output {display:inline-flex;align-items:center;gap:8px}
+.bay-learning-help output img {height:65px;width:76px;object-fit:contain}
+.bay-learning-help output small {font-size:1rem;font-weight:500}
+.bay-sample-position {max-width:350px;margin:0 auto 12px}
+.bay-sample-position .bay-position {width:100%}

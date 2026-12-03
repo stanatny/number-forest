@@ -36,12 +36,15 @@
     'listen-lower': 'Listen. Can you find the little letter?',
     'match-upper': 'Which big letter goes with this little one?',
     'match-lower': 'Which little letter goes with this big one?',
-    'pick-sun': '天亮了。给升起的太阳找到字牌。',
-    'pick-moon': '天黑了。给弯弯的月亮找到字牌。',
-    'pick-mountain': '小河旁边，哪张字牌表示高高的山峰？',
-    'pick-water': '山脚下，哪张字牌表示流动的河水？'
+    'word-picture': '自己读一读这个词，再选一幅意思相同的图。'
   };
-  const contexts = { 日: 'word-rising', 月: 'word-moon', 山: 'valley', 水: 'valley' };
+  const signs = {
+    日:{art:'word-rising', description:'天边升起一个明亮的圆盘。'},
+    月:{art:'word-moon', description:'夜空中一道弯弯的亮光。'},
+    山:{art:'word-mountain', description:'远处一座座高耸的尖峰。'},
+    水:{art:'word-river', description:'溪流顺着两岸向前流淌。'}
+  };
+  const signInstruction = '看图，选一张意思相同的字牌。';
   const meaning = { 日: '日，在这里表示太阳。', 月: '月，在这里表示月亮。', 山: '山，指高高的山峰。', 水: '水，小河里流动着水。' };
 
   function shuffle(array, random) {
@@ -185,7 +188,9 @@
   }
   function questionClips(task) {
     const {kind,target} = task;
-    if (kind === 'word-picture' || kind === 'word-build') return [kind,'say-' + words[target].id];
+    if (kind === 'word-picture') return ['word-read-picture'];
+    if (kind.startsWith('pick-') && kind !== 'pick-picture') return ['pick-sign'];
+    if (kind === 'word-build') return [kind,'say-' + words[target].id];
     if (kind === 'word-clue') return ['guess-' + words[target].id];
     if (kind.startsWith('story-') || kind === 'same-upper') return [kind];
     if (kind.startsWith('cargo-')) return [kind,(kind === 'cargo-find' ? 'find-' : 'cargo-') + target];
@@ -480,20 +485,21 @@
   }
   function promptText(t) {
     if (directions[t.kind]) return directions[t.kind];
+    if (t.kind.startsWith('pick-')) return signInstruction;
     if (t.kind === 'word-clue') return words[t.target].clue;
     if (t.kind.startsWith('story-')) return storyQuestions.find(row => row[0] === t.kind)[2];
-    return {'same-upper':'Which sign has the same letter?','word-picture':'给这个词找一幅图。','word-build':'听词语，补上缺的字。',
+    return {'same-upper':'Which sign has the same letter?','word-build':'听词语，补上缺的字。',
       'cargo-hear':'Which picture did you hear?', 'cargo-find':'Listen. What can you find?', 'cargo-initial':'Which big letter starts this word?'}[t.kind];
   }
   function audioPrompt(t) {
     return t.kind.startsWith('listen-') || t.kind === 'word-clue' || t.kind.startsWith('story-') || t.kind === 'cargo-hear' || t.kind === 'cargo-find';
   }
   function promptArt(t) {
-    if (t.kind === 'cargo-initial') return picture(t.target,t.target) + '<b class="ll-word-strip" lang="en">' + t.target + '</b>';
+    if (t.kind === 'cargo-initial') return picture(t.target,t.target);
     if (t.kind === 'word-build') return picture(words[t.target].art,words[t.target].label) + '<b class="ll-word-strip">' + [...t.target][0] + ' □</b>';
     if (t.kind === 'word-picture' || t.kind === 'pick-picture' || t.kind === 'same-upper') return '<strong class="ll-target">' + t.target + '</strong>';
     if (t.kind.startsWith('match-')) return '<strong class="ll-target" lang="en">' + (t.kind === 'match-upper' ? t.target.toLowerCase() : t.target) + '</strong>';
-    if (t.kind.startsWith('pick-')) return picture(contexts[t.target], {日:'天亮时的太阳',月:'夜晚的月亮',山:'山和河',水:'山和河'}[t.target]);
+    if (t.kind.startsWith('pick-')) return picture(signs[t.target].art,signs[t.target].description);
     return button('listen','<span aria-hidden="true">◖))</span><small>' + copy('听一听','Listen') + '</small>','ll-sound-tile');
   }
   function choiceArt(t,value) {
@@ -536,10 +542,10 @@
         ? {mood:'happy', pose:'happy', line:copy('找到了！你看得真仔细！','You found it! Nice work!'), key:'correct'}
         : {mood:'gentle', pose:'thinking', line:copy('我们一起看看这道题吧。',"Let's look at this one together."), key:'retry'};
     }
-    const l = currentLesson();
+    const hintMode = t.kind === 'word-picture' ? 'char' : currentLesson().mode;
     const showing = a.hinted || clueShown;
     return {mood:showing ? 'thinking' : 'ready', pose:showing ? 'thinking' : 'wave',
-      line:showing ? hints[l.mode] : copy('点我听提示。','Tap me for a clue.'), key:'hint-' + l.mode};
+      line:showing ? hints[hintMode] : copy('点我听提示。','Tap me for a clue.'), key:'hint-' + hintMode};
   }
   function actorLabel(pal, state) {
     if (state.key.startsWith('hint-')) return copy('听' + pal.name + '给提示', 'Hear a clue from ' + pal.name);

@@ -31,7 +31,7 @@ test('every ordinary reading task presents its own usable material, with origina
     assert.equal(oasis.sourceVoice(c,q,999),'');
     for(const n of [0,...info.leaves||[]]){
       const text=oasis.sourceVoice(c,q,n);
-      if(['pre-zh-23','pre-zh-24'].includes(c.id)){
+      if(q.independentSource){
         assert.equal(text,'');assert.ok(!html.includes('data-pre-action="hear-source"'));
       }else if(text){assert.ok(globalThis.PreschoolAudio.teacher[text],text);}
     }
@@ -46,4 +46,20 @@ test('new transfer materials stay independent of the first story, and physical s
   assert.equal(book(7)[9].oasisReading.form,'doors');
   assert.equal(book(8)[8].oasisReading.form,'letter');
   for(const q of books.flatMap(c=>c.questions).filter(q=>q.passage&&q.oasisReading))assert.equal(q.oasisReading.leaves,undefined);
+});
+
+test('printed notes and source-dependent tasks reserve exact source audio for feedback; oral comprehension can use it earlier',()=>{
+  const c=books[6],q=c.questions[8];
+  assert.equal(q.independentSource,true);
+  assert.equal(oasis.sourceVoice(c,q,0),'');
+  assert.equal(oasis.sourceVoice(c,q,0,true),q.passage);
+  assert.ok(!oasis.readingDesk(c,q).includes('data-pre-action="hear-source"'));
+  assert.ok(oasis.readingDesk(c,q,true).includes('data-pre-action="hear-source"'));
+  assert.ok(!oasis.readingChoices(q,{order:[0,1,2],draft:null}).includes('hear-option'));
+  const heard=books[2].questions[8];
+  assert.equal(oasis.sourceVoice(books[2],heard,0),heard.passage);
+  for(const q of [books[9].questions[9],books[15].questions[7],books[21].questions[9]]){
+    assert.ok(q.spokenPrompt && !q.spokenPrompt.includes('「'));
+    assert.notEqual(q.spokenPrompt,q.prompt);
+  }
 });

@@ -721,7 +721,7 @@
   locate(2,4,pageArt('zh02-door'),'沙沙站在屋外，墨墨站在敞开的门里。','先点正在屋里迎接朋友的伙伴。',[['门外的沙沙',39,54],['门内的墨墨',67,49]],1);
   wordTiles(2,7,'关/着','开/送');
   wordTiles(3,4,'墨墨/的','沙沙/和');
-  pictureWords(5,1,pageArt('zh05-library'),'柜台上叠着好几本书，沙沙拿着一张卡片。','看柜台上叠着的东西，给它配一个字。','书','手/书/本');
+  pictureWords(5,1,pageArt('zh05-library'),'柜台上叠着好几本书，沙沙拿着一张卡片。','看柜台上叠着的东西，给它配一个字。','书','手/书/木');
   locate(6,1,pageArt('zh06-schoolbag'),'沙沙正在收拾包，旁边还放着叠好的围巾。','点出故事开头找到留言的地方。',[['书包',54,64],['卷起的围巾',82,70],['后面的书架',85,28]],0);
   wordTiles(7,7,'花/房','屋/芳');
   pictureWords(8,5,pageArt('zh08-envelope'),'沙沙拿着信封，来到一扇蓝色的门前。','看图，为门的颜色找一个字。','蓝','篮/蓝/绿');
@@ -739,7 +739,7 @@
     [5,'草丛里又钻出一只猫，|尾尖黑，|左耳旁果然有块灰毛。','左耳旁果然有块灰毛。','再圈出他们看见的耳边特征。']
   ]);
   locate(19,5,pageArt('zh19-blue-cart'),'河边，一位伙伴推着装了篮子的蓝车。','点出故事里推车的人物。',[['小鹿',24,52],['蓝车',51,60],['铜铃',58,33]],0);
-  pictureWords(20,6,pageArt('zh20-handbook'),'朋友们在靠近河岸的码头上查手册。','读「码头」，选出表示它靠近水边的字。','岸','崖/岸/崩');
+  pictureWords(20,6,pageArt('zh20-handbook'),'朋友们在靠近河岸的码头上查手册。','哪张字牌表示紧挨着河水的陆地？','岸','崖/岸/崩');
   wordTiles(21,1,'一双/很大的/鞋','两把/伞');
   pictureWords(21,6,pageArt('zh21-shoe'),'花地边，一辆木车拉着鞋，鞋尖上搭着便车的小客人。','看看鞋尖上的小客人，哪张词卡和它相配？','蚂蚁','蚯蚓/蚱蜢/蚂蚁');
   evidence(22,5,5,'故事还没读完。|小猫听到屋内有人呼唤，|慢慢舒展开身体。','小猫听到屋内有人呼唤，');
@@ -787,11 +787,10 @@
   // edition; the live prompt, feedback and playback all come from the same studio entry.
   const spoken = {
     gallery:['看一看这个字，哪幅图和它是一对？','pick-picture'],
-    wordGallery:['听一听这个词，把词语送到它的图画上。','word-picture'],
+    wordGallery:['自己读一读这个词，再选一幅意思相同的图。','word-read-picture'],
     fill:['听听要拼的词，选一个字，补在空格里。','word-build'],
     hear:['听一听，找到你听到的汉字。','listen-char'],
-    water:['山脚下有条小河。请给流动的河水找到字牌。','pick-water'],
-    moon:['天黑了。请给弯弯的月亮找到字牌。','pick-moon'],
+    label:['看图，选一张意思相同的字牌。','pick-sign'],
     moonMeaning:['这是月亮的月。','meaning-yue'],
     waterMeaning:['水，小河里流动着水。','meaning-shui'],
     mountainMeaning:['山，高高的山峰。','meaning-shan']
@@ -828,7 +827,7 @@
     const words = faces.map(key => sceneBank[key][1]);
     workshop(b,n,'gallery',{choices:words,right:words[correct],instruction:'把字卡贴到图画上。',
       board:{face:target,images:faces.map(key => sceneBank[key][0])}},
-      [...target].length===1 ? 'gallery' : 'wordGallery',why,[...target].length===1 ? null : target);
+      [...target].length===1 ? 'gallery' : 'wordGallery',why);
   }
   function fill(b,n,target,blank,choices,why) {
     const letters = [...target];
@@ -840,14 +839,14 @@
   function hear(b,n,target,choices,why) {
     workshop(b,n,'hear',{choices:choices.split('/'),right:target,instruction:'听清字音，再看笔画。',board:{}},'hear',why,target);
   }
-  function labelScene(b,n,scene,mode,choices,right,why) {
+  function labelScene(b,n,scene,choices,right,why) {
     const [art,alt]=sceneBank[scene];
-    workshop(b,n,'label',{choices:choices.split('/'),right,instruction:'选一张字牌，配给这幅图。',board:{art,alt}},mode,why);
+    workshop(b,n,'label',{choices:choices.split('/'),right,instruction:'选一张字牌，配给这幅图。',board:{art,alt}},'label',why);
   }
 
   gallery(1,4,'山',['water','moon','mountain'],2,'mountainMeaning');
-  labelScene(1,7,'water','water','火/水/木','水','waterMeaning');
-  labelScene(1,5,'moon','moon','目/日/月','月','moonMeaning');
+  labelScene(1,7,'water','火/水/木','水','waterMeaning');
+  labelScene(1,5,'moon','目/日/月','月','moonMeaning');
   hear(2,1,'风','几/凤/风','风来了。');
   gallery(2,6,'门',['bag','door','books'],1,'小门开了。');
   fill(3,2,'蓝伞',0,'篮/蓝/兰','沙沙拿起蓝伞，递给墨墨。');
@@ -964,6 +963,28 @@
       if(key==='6.10')q.oasisReading.scales=[1,1,.52];
     });
   });
+
+  // The question asks for a meaning; naming the printed symbol or reading its source
+  // before checking changes what the learner has to do. Include saved older activities.
+  const printedPrompts = new Set(['10.10','16.8','21.9','22.3','22.6','22.9','22.10']);
+  const readingModes = new Set(['picture','word','sentence','label','gallery','document','evidence','sort']);
+  for (const [b, course] of courses.entries()) {
+    for (const edition of [course.questions, course.previousQuestions]) {
+      for (const [i,q] of edition.entries()) {
+        const key = (b+1)+'.'+(i+1);
+        const mode = q.interaction?.oasis?.mode;
+        const printedSource = Boolean(q.passage && key !== '3.9' || readingModes.has(mode) ||
+          printedPrompts.has(key) || q.oasisReading && ['loan','note','doors','sign','letter','index','headings','revisions','quote'].includes(q.oasisReading.form));
+        if (printedSource || b >= 22) q.independentSource = true;
+        if (q.independentSource || mode === 'fill' || mode === 'hear') q.silentOptions = true;
+        if (printedPrompts.has(key)) q.spokenPrompt = '先自己读一读纸上的文字，再选出答案。';
+      }
+    }
+  }
+  // The original comprehension question remains in saved older rounds. The
+  // active exercise begins by reading a printed label for the pictured posture.
+  courses[21].questions[2].displayPrompt = '小猫这时是什么姿势？';
+  courses[21].questions[2].spokenPrompt = '小猫这时是什么姿势？';
 
   (root.PreschoolCourses ||= []).push(...courses);
 })(globalThis);

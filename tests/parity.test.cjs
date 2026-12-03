@@ -193,7 +193,7 @@ test('original and decoded leading zeros stay visible, including the all-zero an
   assert.match(zeros.success, /0 也占一位/);
 });
 
-test('scene scaffolds reveal worked solutions only after hint or completion', () => {
+test('scene scaffolds retain the last operation for the child until an answer is checked', () => {
   const pairs = task(0);
   const before = render(pairs);
   assert.equal((before.match(/class="parity-dot"/g) || []).length, pairs.model.count);
@@ -203,7 +203,8 @@ test('scene scaffolds reveal worked solutions only after hint or completion', ()
   assert.equal((paired.match(/class="parity-pair(?:"| )/g) || []).length, pairs.model.pairs + pairs.model.remainder);
   const trail = task(4);
   assert.doesNotMatch(render(trail), /parity-trail|例如/);
-  assert.equal((render(trail, { hinted: true }).match(/<li>/g) || []).length, 3);
+  assert.equal((render(trail, { hinted: true }).match(/<li>/g) || []).length, 2);
+  assert.equal((render(trail, { checked: true }).match(/<li>/g) || []).length, 3);
   const code = task(5);
   const question = render(code);
   assert.doesNotMatch(question, /parity-code-worked|31537|3 \+ 2 = 5/);

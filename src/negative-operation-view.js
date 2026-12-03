@@ -6,8 +6,9 @@
   function currentStage(ctx) {
     var saved = ctx.local && ctx.local.stage;
     // explain() also sets hinted. An explicit step must therefore take priority.
-    if (Number.isInteger(saved) && saved >= 0 && saved <= MAX_STAGE) return saved;
-    return ctx.hinted || ctx.solved ? MAX_STAGE : 0;
+    var limit = ctx.checked || ctx.solved ? MAX_STAGE : MAX_STAGE - 1;
+    if (Number.isInteger(saved) && saved >= 0 && saved <= MAX_STAGE) return Math.min(saved, limit);
+    return ctx.checked || ctx.solved ? MAX_STAGE : ctx.hinted ? 1 : 0;
   }
   function card(positive, extra) {
     return '<span class="nops-card ' + (positive ? 'nops-positive' : 'nops-negative') + (extra ? ' ' + extra : '') + '">' +
@@ -130,9 +131,10 @@
     }).join('') + '</ol>';
     var controls = '<div class="nops-controls">';
     if (stage > 0) controls += '<button type="button" class="nops-button nops-button-quiet" data-nops-stage="0">收起步骤</button>';
-    if (stage < MAX_STAGE) controls += '<button type="button" class="nops-button nops-button-primary" data-nops-stage="' + escape(stage + 1) + '">' +
+    if (stage < (ctx.checked || ctx.solved ? MAX_STAGE : MAX_STAGE - 1)) controls += '<button type="button" class="nops-button nops-button-primary" data-nops-stage="' + escape(stage + 1) + '">' +
       (stage === 0 ? '看一步' : '下一步') + '<span aria-hidden="true"> →</span></button>';
-    else controls += '<button type="button" class="nops-button nops-button-primary" data-nops-stage="1">重新看一遍</button>';
+    else if (stage === MAX_STAGE) controls += '<button type="button" class="nops-button nops-button-primary" data-nops-stage="1">重新看一遍</button>';
+    else controls += '<p>数数留在台上的卡，再填你的结果。</p>';
     if (ctx.solved && stage < MAX_STAGE) controls += '<button type="button" class="nops-button nops-button-quiet" data-nops-stage="3">展开全部</button>';
     controls += '</div>';
     var related = stage === MAX_STAGE ? '<details class="nops-related"><summary>换个运算符，再比较一下</summary><strong>' + escape(m.pair.equation) + '</strong><p>' +

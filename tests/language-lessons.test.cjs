@@ -125,3 +125,24 @@ test('the six separately selectable letter groups teach both cases of every lett
   assert.match(voices['fanfan-z'].text,/zed/i);
   assert.match(voices['paopao-z'].text,/zee/i);
 });
+
+test('printed words and picture signs give a target-independent instruction until checked', () => {
+  const words = coursesById.get('hanzi-living-words');
+  for (const [target,id] of [['日出','rising'],['月亮','moon'],['高山','mountain'],['河水','river']]) {
+    const savedTask = {kind:'word-picture',target,correct:target};
+    assert.deepEqual(questionClips(savedTask), ['word-read-picture']);
+    assert.deepEqual(explainClips(words,target,savedTask), ['word-'+id]);
+    assert.deepEqual(questionClips({kind:'word-build',target}), ['word-build','say-'+id],
+      'the word is the listening stimulus when filling in a missing written character');
+  }
+  for (const [kind,target] of [['pick-sun','日'],['pick-moon','月'],['pick-mountain','山'],['pick-water','水']]) {
+    assert.deepEqual(questionClips({kind,target}), ['pick-sign']);
+    assert.deepEqual(questionClips({kind:'pick-picture',target}), ['pick-picture']);
+  }
+  for (const group of require('../src/language-lessons.js').letterGroups) {
+    for (const task of newRound('alphabet-a-d',group).tasks) {
+      const expected = task.kind.startsWith('listen-') ? [task.kind,task.target.toLowerCase()] : [task.kind];
+      assert.deepEqual(questionClips(task),expected);
+    }
+  }
+});

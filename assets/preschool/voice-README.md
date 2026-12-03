@@ -4,7 +4,7 @@
 
 ## 配音与播放
 
-课程稿中的 `pages[].text`、`reading[].text`、`questions[].prompt/listen/passage/options/explain` 和 `transfer` 是配音来源。两个英语角色独立关联显示原文，缓存和播放遵循每段 MP3 内容指纹。儿童在末考独立读本时，是否提供朗读由课程交互决定。播放器按顺序播放完整分段，Finn 使用 0.84 倍速，Piper 使用 0.75 倍速，普通话教师使用原速。
+课程稿中的 `pages[].text`、`reading[].text`、`questions[].prompt/listen/passage/options/explain`、必要的中性读题 `spokenPrompt`、英语异例示范 `bay.example.line` 和 `transfer` 是配音来源。看词选图只读操作指令。听音辨字播放目标音；书面识读材料和本题答案在对应讲解环节开放。两个英语角色独立关联显示原文，缓存和播放遵循每段 MP3 内容指纹。儿童在末考独立读本时，是否提供朗读由课程交互决定。播放器按顺序播放完整分段，Finn 使用 0.84 倍速，Piper 使用 0.75 倍速，普通话教师使用原速。
 
 普通英文题干与听力的制作目标为每分钟约 130–145 词，极短问句另留听清词尾的时间。按角色原生语速逐句测量，只对偏快的成品使用保调变速。这个区间是本项目的制作目标。实际时长随句子和角色变化。例如第 6 课的 “What is in the bag?” 在 Chromium 的“听题”按钮实播对照中，Finn 从 1.10 秒调整为 2.14 秒，Piper 从 1.48 秒调整为 2.12 秒。
 

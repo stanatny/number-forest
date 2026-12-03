@@ -110,6 +110,9 @@ test('standalone grapheme, photo and listening tasks use the exact recorded Mand
       assert.equal(o.face.replace('□',answer),v.heardTarget);
     }
     if(o.mode==='gallery'){
+      assert.equal(v.heardTarget,undefined);
+      assert.equal(v.promptClips.length,1);
+      assert.ok(!v.prompt.includes(o.face));
       assert.equal(o.images.length,q.interaction.steps[0].choices.length);
       assert.equal(new Set(o.images).size,o.images.length);
     }
@@ -117,4 +120,21 @@ test('standalone grapheme, photo and listening tasks use the exact recorded Mand
   const moon=tasks.find(q=>q.studioVoice.explainClips.includes('assets/languages/voice/meaning-yue.mp3'));
   assert.ok(moon);
   assert.equal(retakes['meaning-yue'].pinyin,'yuè');
+});
+
+test('picture-to-print board instructions do not supply the spoken label; intentional listening items retain their target recording',()=>{
+  for(const q of questions.filter(q=>q.studioVoice)){
+    const mode=q.interaction.oasis.mode;
+    const v=q.studioVoice;
+    if(mode==='label'){
+      const s=q.interaction.steps[0], target=s.choices.find(card=>card.id===s.answer).label;
+      assert.ok(!v.prompt.includes(target));
+      assert.deepEqual(v.promptClips,['assets/languages/voice/pick-sign.mp3']);
+    }else if(mode==='fill'||mode==='hear'){
+      assert.ok(v.heardTarget && v.promptClips.length>=2);
+    }
+  }
+  const bank=books[19].questions[5].interaction.steps[0];
+  assert.equal(bank.choices.find(c=>c.id===bank.answer).label,'岸');
+  assert.ok(!bank.prompt.includes('码头'));
 });

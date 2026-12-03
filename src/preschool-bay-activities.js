@@ -24,7 +24,7 @@
     return '<figure class="bay-object">'+wordFace(key,art,'Picture to read: '+(descriptions[key]||key))+'</figure>';
   }
   // Spoken descriptions explain pictures for a nonvisual reader without spelling a target word.
-  const descriptions={wave:'a raised hand moving from side to side',boat:'a small sailing vessel',nose:'the part of the face used to smell',feet:'two bare body parts used for walking',dad:'a father standing beside his child',grandma:'an older woman with glasses and grey hair',book:'bound paper pages',key:'a small metal tool for opening a lock',red:'the colour of a ripe strawberry',blue:'the colour of a clear sky',chair:'a single seat with a back',apple:'a round fruit on a stalk',teddy:'a soft toy bear',bed:'furniture for sleeping',milk:'a glass of white drink',pear:'a green fruit narrow at the top',boots:'a pair of sturdy high shoes',coat:'an outdoor garment with sleeves',spoon:'cutlery with a rounded scoop',cup:'a drinking container with a handle',bag:'a container with handles',hat:'a covering for the head',tree:'a leafy crown on a trunk',bridge:'a crossing above water',wind:'leaves blowing sideways',hook:'curved metal for hanging clothes',seat:'a place for one person to sit',raft:'logs tied together on the water',bell:'metal that rings when shaken',leaf:'one green blade from a branch',hole:'a dark opening in sand',crab:'a sea animal with two claws',map:'a drawing of places and routes',cat:'an animal that meows',dog:'an animal that barks',shop:'a place where things are sold',ticket:'a paper admission pass',park:'an outdoor place with grass and a slide',pen:'a tool for writing with ink',box:'a cardboard container',one:'a single paper pass',two:'a pair of paper passes',left:'arrow towards the side where English print begins',right:'arrow towards the side where English print ends',glove:'clothing with a space for each finger',net:'a handle with a mesh for catching things',puppy:'a very young dog',bowl:'a deep round dish'};
+  const descriptions={cap:'a head covering with a brim',bay:'boats moored by buildings beside the water',wave:'a raised hand moving from side to side',boat:'a small sailing vessel',nose:'the part of the face used to smell',feet:'two bare body parts used for walking',dad:'a father standing beside his child',grandma:'an older woman with glasses and grey hair',book:'bound paper pages',key:'a small metal tool for opening a lock',red:'the colour of a ripe strawberry',blue:'the colour of a clear sky',chair:'a single seat with a back',apple:'a round fruit on a stalk',teddy:'a soft toy bear',bed:'furniture for sleeping',milk:'a glass of white drink',pear:'a green fruit narrow at the top',boots:'a pair of sturdy high shoes',coat:'an outdoor garment with sleeves',spoon:'cutlery with a rounded scoop',cup:'a drinking container with a handle',bag:'a container with handles',hat:'a covering for the head',tree:'a leafy crown on a trunk',bridge:'a crossing above water',wind:'leaves blowing sideways',hook:'curved metal for hanging clothes',seat:'a place for one person to sit',raft:'logs tied together on the water',bell:'metal that rings when shaken',leaf:'one green blade from a branch',hole:'a dark opening in sand',crab:'a sea animal with two claws',map:'a drawing of places and routes',cat:'an animal that meows',dog:'an animal that barks',shop:'a place where things are sold',ticket:'a paper admission pass',park:'an outdoor place with grass and a slide',pen:'a tool for writing with ink',box:'a cardboard container',one:'a single paper pass',two:'a pair of paper passes',left:'arrow towards the side where English print begins',right:'arrow towards the side where English print ends',glove:'clothing with a space for each finger',net:'a handle with a mesh for catching things',puppy:'a very young dog',bowl:'a deep round dish'};
   function picks(q,ans,locked,style,content) {
     return '<div class="bay-bank">'+ans.order.map((n,i)=>{
       const choice=pick(ans,locked,n,content(n),q.bay.printed?.[n] || q.options[n],style);
@@ -63,20 +63,17 @@
     return stage('places','<div class="bay-surface">'+exhibits+places+'</div><p class="bay-caption" aria-live="polite">'+esc(ans.draft===null?'Touch a place in the picture.':q.options[ans.draft])+
       (ans.draft==null || q.silentOptions?'':' <button type="button" class="bay-hear" data-pre-action="hear-option" data-i="'+ans.draft+'" aria-label="Hear the selected place">♫</button>')+'</p>');
   }
-  function help(q,ans) {
-    if(!q.bay?.supported)return null;
-    const b=q.bay, stepNumber=Math.min(ans.selections?.length||0,1);
-    const word=b.kind==='pairs'?b.faces[stepNumber].label:b.word;
-    if(b.kind==='reply')return {model:q.options[q.answer],line:q.options[q.answer]};
-    const index=b.printed.indexOf(word);
-    return {model:word,line:q.options[index]};
+  function help(q) {
+    return q.bay?.example || null;
   }
   function modelButton(q,ans){
-    const support=help(q,ans);
-    if(!support)return '';
+    const example=help(q);
+    if(!example)return '';
     const visible=Boolean(ans.bayHelp);
+    const content=(example.art?image(example.art,'An animal that meows'):'')+
+      (example.context?'<small>'+esc(example.context)+'</small>':'')+'<strong>'+esc(example.model)+'</strong>';
     return '<div class="bay-learning-help"><button type="button" data-pre-action="bay-help" aria-expanded="'+visible+'">'+
-      (visible?'Hide model':'Hear & see a model')+'</button>'+(visible?'<output>'+esc(support.model)+'</output>':'')+'</div>';
+      (visible?'Hide example':'Show an example')+'</button>'+(visible?'<output>'+content+'</output>':'')+'</div>';
   }
   function setting(bay){
     if(!bay.scene)return '';
@@ -90,10 +87,19 @@
       (b.face?'<strong aria-label="Target letter">'+esc(b.face)+'</strong>':'')+'</div>':esc(b.face||'');
     return stage('flags',illustration+picks(q,ans,locked,'bay-flag',n=>esc(q.options[n]).replace(' and ','<span class="bay-conjunction">and</span>')));
   }
+  function position(t) {
+    return '<span class="bay-position bay-position-'+esc(t.where)+'"><img class="bay-base" src="'+esc(t.base)+'" alt=""><img class="bay-located" src="'+esc(t.object)+'" alt=""></span>';
+  }
   function renderBoard(course,q,ans,locked) {
     const bay=q.bay;
     if(!bay || course.subject!=='english')return '';
     switch(bay.kind) {
+      case 'word-to-pictures':return stage('listening-cards',(bay.face?'<div class="bay-flag-dock">'+image('assets/languages/harbor-sign.webp')+
+        '<strong>'+esc(bay.face)+'</strong></div>':'')+picks(q,ans,locked,'bay-art-choice',n=>image(bay.targets[n].art)));
+      case 'printed-options':return stage('signs',setting(bay)+picks(q,ans,locked,'bay-tag',n=>esc(q.options[n])));
+      case 'read-label':return stage('picture',pageFace(bay.word,bay.art)+'<div class="bay-work">'+picks(q,ans,locked,'bay-tag',n=>esc(q.options[n]))+'</div>');
+      case 'read-position':return stage('positions','<figure class="bay-sample-position" aria-label="A cup inside a cardboard box">'+position(bay.sample)+'</figure>'+
+        picks(q,ans,locked,'bay-tag',n=>esc(q.options[n])));
       case 'picture':return stage('picture',pageFace(bay.word,bay.art)+'<div class="bay-work">'+picks(q,ans,locked,'bay-tag',n=>esc(bay.printed[n]))+'</div>');
       case 'spelling':case 'pairs':case 'reply':case 'write-ticket':return (['reply','write-ticket'].includes(bay.kind)?setting(bay):'')+sequence(q,ans,locked);
       case 'turns':case 'handling':case 'evidence':case 'story-work':{
@@ -104,7 +110,7 @@
       case 'flags':return letters(q,ans,locked);
       case 'positions':return stage('positions',picks(q,ans,locked,'bay-art-choice',n=>{
         const t=bay.targets[n];
-        return '<span class="bay-position bay-position-'+esc(t.where)+'"><img class="bay-base" src="'+esc(t.base)+'" alt=""><img class="bay-located" src="'+esc(t.object)+'" alt=""></span><span>'+esc(t.label)+'</span>';
+        return position(t)+(q.silentOptions && !ans.checked?'':'<span>'+esc(t.label)+'</span>');
       }));
       case 'turn-arrows':return stage('turn-arrows',setting(bay)+picks(q,ans,locked,'bay-speech',n=>'<b class="bay-turn-arrow" aria-hidden="true">'+bay.signs[n]+'</b>'+esc(q.options[n])));
       case 'servings':return stage('servings',picks(q,ans,locked,'bay-art-choice',n=>'<span class="bay-serving">'+image(bay.dish)+'<span>'+Array(bay.counts[n]).fill(image(bay.food)).join('')+'</span></span>'+esc(q.options[n])));

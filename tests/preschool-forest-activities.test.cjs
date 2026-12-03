@@ -96,3 +96,17 @@ test('matching the number alone cannot pass an incorrect construction or unsuppo
     assert.equal(forest.correct(q,ans),false,q.prompt);
   }
 });
+
+test('the two-wheel lock asks for the transformed code without announcing the wrap-around result', () => {
+  const course = courses.find(c => c.id === 'pre-ma-21');
+  const q = course.questions[5];
+  for (const variant of [q, course.previousQuestions[5]]) {
+    assert.match(variant.prompt, /原密码是零、九/);
+    assert.doesNotMatch(variant.prompt, /回到|变成零/);
+    assert.equal(variant.options[variant.answer], '1·0');
+  }
+  assert.doesNotMatch(forest.instruction(q), /回到|变成零/);
+  const ans = {};
+  apply(q, ans, ['dial:0:1','dial:1:1']);
+  assert.equal(forest.correct(q,ans),true);
+});

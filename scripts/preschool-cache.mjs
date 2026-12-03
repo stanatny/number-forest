@@ -33,7 +33,7 @@ export function preschoolCache(root, audioRevisions) {
   for (const c of lessons.PreschoolCourses) {
     const lines = new Set([c.transfer, ...c.pages.map(p => p.text), ...(c.reading || []).map(p => p.text)]);
     for (const q of [...c.questions, ...(c.previousQuestions || []), ...Object.values(c.workshopQuestions || {})]) {
-      for (const text of [q.prompt, q.listen, q.passage, q.explain, q.reasoning?.spoken, ...q.options, ...lessons.Preschool.operationCues(q)]) if (text) lines.add(text);
+      for (const text of [q.prompt, q.spokenPrompt, q.listen, q.passage, q.explain, q.reasoning?.spoken, q.bay?.example?.line, ...q.options, ...lessons.Preschool.operationCues(q)]) if (text) lines.add(text);
     }
     const tables = {};
     for (const speaker of c.subject === 'english' ? ['fanfan','paopao'] : ['teacher']) {

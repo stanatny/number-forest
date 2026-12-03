@@ -85,10 +85,14 @@
     ++voiceRequest;
     root.NumberForestSpeech.playClips(clips.map(url=>({url,channel:'narration',playbackRate:1,pauseAfterMs:350})));
   }
-  function speakQuestion(){
+  function speakQuestion(automatic=false){
+    if(pane!=='quiz')return;
     const q=questionAt(round().index),speaker=en()?buddy()[0]:'teacher';
-    if (q.studioVoice?.promptClips) { playStudioClips(q.studioVoice.promptClips); return; }
-    if(!q.silentPrompt)play([q.prompt,q.listen],()=>{
+    const repeat=automatic && q.listen && lastAutoStory?.text===q.listen && lastAutoStory.speaker===speaker;
+    const speech=library.questionSpeech(q,repeat);
+    if(!speech)return;
+    if(speech.clips){playStudioClips(speech.clips);return;}
+    play(speech.lines,()=>{
       if(q.listen)lastAutoStory={text:q.listen,speaker};
     });
   }
@@ -130,10 +134,15 @@
       pageNav('prev-teach','next-teach',{first:!a.page,index:a.page+1,total:course.pages.length,next:a.page+1<course.pages.length?tr('下一页 →','Next page →'):(back?tr('回到这道题','Back to my question'):course.reading?tr('打开小书 →','Open the book →'):tr('开始练习 →','Start practice →'))})+
       '<div class="pre-quiet">'+button('quiz',back?tr('回到这道题','Back to my question'):tr('跳过教学，直接做题 →','Skip teaching · Start questions →'),'pre-link')+'</div>';
   }
+  function canHearBookPage(){
+    if(['pre-zh-23','pre-zh-24'].includes(course.id))return false;
+    const a=round();
+    return a.phase!=='quiz' || !questionAt(a.index).independentSource;
+  }
   function book(){
     const a=round(), p=course.reading[a.leaf];
     return '<div class="pre-spread">'+illustrate(p)+'<article class="pre-paper pre-leaf"><small>'+tr('小读本','Storybook')+' · '+(a.leaf+1)+' / '+course.reading.length+'</small><h2>'+esc(p.title)+'</h2><p>'+esc(p.text)+'</p>'+
-      (course.id==='pre-zh-23'||course.id==='pre-zh-24'?'':readBtn('hear-leaf',tr('听这页','Hear this page')))+'</article></div>'+
+      (canHearBookPage()?readBtn('hear-leaf',tr('听这页','Hear this page')):'')+'</article></div>'+
       pageNav('prev-leaf','next-leaf',{first:!a.leaf,index:a.leaf+1,total:course.reading.length,next:a.leaf+1<course.reading.length?tr('下一页 →','Next page →'):tr('去答题 →','Go to questions →')})+
       '<div class="pre-quiet">'+button('quiz',a.phase==='quiz'?tr('回到这道题','Back to my question'):tr('开始答题','Start questions'),'pre-link')+'</div>';
   }
@@ -185,10 +194,10 @@
       (q.reasoning && ans.reasoningChoice!==q.reasoning.answer?'<p>'+esc(q.reasoning.explain || q.reasoning.choices[q.reasoning.answer])+'</p>':'')+
       '<p>'+esc(q.studioVoice?.explain || q.explain)+'</p>'+readBtn('hear-why',tr('听解释','Hear why'))+'</div>';
     return '<article class="pre-paper pre-quiz"><div class="pre-question-head"><div class="pre-question-copy"><small>'+
-      esc(course.title)+' · '+tr('第 '+(i+1)+' / 10 题','Question '+(i+1)+' of 10')+'</small><h1>'+esc(q.studioVoice?.prompt || q.prompt)+'</h1>'+
-      '<div class="pre-actions pre-listening">'+(q.silentPrompt?'':readBtn('hear-question',q.listen?tr('听线索','Listen to the clue'):tr('听题目','Hear the question')))+
+      esc(course.title)+' · '+tr('第 '+(i+1)+' / 10 题','Question '+(i+1)+' of 10')+'</small><h1>'+esc(q.displayPrompt || q.studioVoice?.prompt || q.prompt)+'</h1>'+
+      '<div class="pre-actions pre-listening">'+(library.questionSpeech(q)?readBtn('hear-question',q.listen?tr('听线索','Listen to the clue'):tr('听题目','Hear the question')):'')+
       (operationCue(q,ans)?readBtn('hear-operation','听玩法'):'')+(course.reading?button('book',tr('翻原文','Open the book'),'text-button'):'')+button('review',tr('回看教学','Review the lesson'),'pre-link')+'</div></div>'+guide()+'</div>'+
-      '<div class="pre-question-body">'+(root.PreschoolOasisActivities?.readingDesk?.(course,q) || (q.passage?'<blockquote>'+esc(q.passage)+'</blockquote>':''))+
+      '<div class="pre-question-body">'+(root.PreschoolOasisActivities?.readingDesk?.(course,q,ans.first!==null) || (q.passage?'<blockquote>'+esc(q.passage)+'</blockquote>':''))+
       (q.reasoning?root.PreschoolForestReasoning.renderClues(q):'')+diagram+(q.reasoning?root.PreschoolForestReasoning.render(q,ans):'')+mathRelation(q,ans)+'<div class="pre-options">'+answerOptions(q,ans,locked)+'</div>'+feedback+'</div>'+
       '<footer class="pre-question-footer">'+root.ParkAtlas.progress(a.answers.map(v=>v.first===null?'':v.first?'correct':'incorrect'),i,en(),'pre-track')+
       '<div class="pre-actions pre-submit">'+
@@ -241,11 +250,7 @@
   }
   function auto(){
     if(pane!=='quiz' || document.getElementById('sound-button')?.getAttribute('aria-pressed')!=='true')return;
-    const q=questionAt(round().index), speaker=en()?buddy()[0]:'teacher';
-    if(q.silentPrompt)return;
-    // Several questions can follow one story. The replay button always reads the whole clue.
-    const repeated=q.listen && lastAutoStory?.text===q.listen && lastAutoStory.speaker===speaker;
-    if(repeated)play([q.prompt]);else speakQuestion();
+    speakQuestion(true);
   }
   function move(next){stop();stopClock();pane=next;save();paint();main.focus({preventScroll:true});startClock();}
   function handle(event){
@@ -267,15 +272,15 @@
       if(action==='hear-transfer'){play([course.transfer]);return;}
       if(action==='note'){data.history.at(-1).note=main.querySelector('.pre-note').value.trim().slice(0,300);save();notice(tr('小记已保存。','Note saved.'));return;}
       if(action==='observe'){data.history.at(-1).observation=n;save();main.querySelectorAll('[data-pre-action="observe"]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===b)));return;}
-      if(action==='hear-page'){play([course.pages[a.page].text]);return;}
-      if(action==='hear-leaf'){a.assistedBook=true;save();play([course.reading[a.leaf].text]);return;}
-      if(action==='hear-source'){
-        const text=root.PreschoolOasisActivities?.sourceVoice?.(course,q,Number(b.dataset.leaf));
+      if(action==='hear-page' && pane==='teach'){play([course.pages[a.page].text]);return;}
+      if(action==='hear-leaf' && pane==='book' && canHearBookPage()){a.assistedBook=true;save();play([course.reading[a.leaf].text]);return;}
+      if(action==='hear-source' && pane==='quiz'){
+        const text=root.PreschoolOasisActivities?.sourceVoice?.(course,q,Number(b.dataset.leaf),ans.first!==null);
         if(text){if(course.reading && !a.assistedBook){a.assistedBook=true;save();}play([text]);}
         return;
       }
       if(action==='hear-question'){speakQuestion();return;}
-      if(action==='bay-help' && q.bay?.supported){
+      if(action==='bay-help' && pane==='quiz' && q.bay?.example && ans.checked!==true){
         ans.bayHelp=!ans.bayHelp;
         if(ans.bayHelp && ans.first===null)ans.hinted=true;
         stop();save();paint();
@@ -289,8 +294,8 @@
         main.querySelector('[data-pre-action=reason][data-i="'+n+'"]')?.focus({preventScroll:true});return;
       }
       if(action==='hear-operation'){const cue=operationCue(q,ans);if(cue)play([cue]);return;}
-      if(action==='hear-option'){play([q.options[n]]);return;}
-      if(action==='hear-why'){if(q.studioVoice?.explainClips)playStudioClips(q.studioVoice.explainClips);else play([q.explain]);return;}
+      if(action==='hear-option' && pane==='quiz' && !q.silentOptions && Number.isInteger(n) && n>=0 && n<q.options.length){play([q.options[n]]);return;}
+      if(action==='hear-why' && pane==='quiz' && ans.checked!==null){if(q.studioVoice?.explainClips)playStudioClips(q.studioVoice.explainClips);else play([q.explain]);return;}
       if(action==='prev-leaf'||action==='next-leaf'){
         if(action==='next-leaf'&&a.leaf===course.reading.length-1){a.phase='quiz';move('quiz');auto();return;}
         a.leaf+=action==='prev-leaf'?-1:1;move('book');return;

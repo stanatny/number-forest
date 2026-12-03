@@ -241,25 +241,31 @@ test('packing demonstration conserves every object and keeps rule examples and i
     const before = JSON.stringify(task);
     for (let step = 0; step <= m.groups + 1; step++) {
       const html = render(task, { local: { remainderStep: step } });
-      const ruleInitial = (m.mode === 'valid' || m.mode === 'maximum') && step === 0;
+      const ruleInitial = m.mode === 'valid' || m.mode === 'maximum';
       assert.equal((html.match(/class="test-counted-acorn"/g) || []).length, ruleInitial ? 0 : m.total,
         `${m.mode} step${step}: packed and loose objects must sum to the same model total`);
       if (ruleInitial) {
         assert.doesNotMatch(html, /remainder-workbench|remainder-discovery|data-remainder-group=/);
-        assert.match(html, /摆一个例子/);
+        assert.match(html, /放入一颗/);
+        assert.doesNotMatch(html, /摆一个例子/);
+        const trial = render(task, { hinted: true, local: { remainderTrial: 1 } });
+        assert.equal((trial.match(/class="test-counted-acorn"/g) || []).length, 1);
+        assert.doesNotMatch(trial, /remainder-discovery/);
       }
       if (step === 0 && m.mode === 'total') {
         // Inverse givens are whole bags and the remainder; the total is still
-        // a countable unknown until a requested explanation or answer check.
+        // a countable unknown until an answer check.
         const initial = render(task);
         assert.ok(initial.includes(escape(`${m.perGroup} × ${m.groups} + ${m.remainder} = ?`)));
         assert.ok(!initial.includes(escape(`${m.perGroup} × ${m.groups} + ${m.remainder} = ${m.total}`)));
       }
-      if (m.mode !== 'total' && !ruleInitial && step < m.groups + 1) assert.doesNotMatch(html, /remainder-discovery/);
-      if (step === m.groups + 1) {
+      if (m.mode !== 'total') assert.doesNotMatch(html, /remainder-discovery/);
+      if (!ruleInitial && step === m.groups + 1) {
         assert.equal((html.match(/data-remainder-group=/g) || []).length, m.groups);
-        assert.match(html, /remainder-discovery/);
-        assert.doesNotMatch(html, /remainder-discovery is-checked/);
+        if (m.mode !== 'total' && m.mode !== 'quotient') {
+          assert.match(html, /role="group" aria-label="待装的松果，可以逐颗数"/);
+          assert.equal((html.match(/aria-label="一颗松果"/g)||[]).length,m.remainder);
+        }
       }
       assert.equal(JSON.stringify(task), before);
     }

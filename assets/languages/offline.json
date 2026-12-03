@@ -51,6 +51,7 @@
     "assets/languages/voice/pick-moon.mp3",
     "assets/languages/voice/pick-mountain.mp3",
     "assets/languages/voice/pick-picture.mp3",
+    "assets/languages/voice/pick-sign.mp3",
     "assets/languages/voice/pick-sun.mp3",
     "assets/languages/voice/pick-water.mp3",
     "assets/languages/voice/ri.mp3",
@@ -85,6 +86,7 @@
     "assets/languages/voice/word-moon.mp3",
     "assets/languages/voice/word-mountain.mp3",
     "assets/languages/voice/word-picture.mp3",
+    "assets/languages/voice/word-read-picture.mp3",
     "assets/languages/voice/word-rising.mp3",
     "assets/languages/voice/word-river.mp3",
     "assets/languages/voice/yue.mp3"

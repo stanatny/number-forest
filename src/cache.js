@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.28';
+  const version = '0.14.0-preview.30';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -82,22 +82,25 @@
           if(art) for(const name of art) images.push('assets/preschool/forest-studio/'+name+'.webp');
         }
         if(includeChoices && q.oasisReading && q.passage){
-          const spoken=root.PreschoolOasisActivities?.sourceVoice?.(course,q,0);
+          const spoken=root.PreschoolOasisActivities?.sourceVoice?.(course,q,0,true);
           if(spoken) texts.push(spoken);
         }
         for(const leaf of q.oasisReading?.leaves || []){
           const page=course.reading?.[leaf-1];
           if(page?.art) images.push(page.art);
-          if(includeChoices && page && root.PreschoolOasisActivities?.sourceVoice?.(course,q,leaf)) texts.push(page.text);
+          if(includeChoices && page && root.PreschoolOasisActivities?.sourceVoice?.(course,q,leaf,true)) texts.push(page.text);
         }
-        if (q.studioVoice) recordings.push(...q.studioVoice.promptClips, ...q.studioVoice.explainClips);
-        else if (!q.silentPrompt) texts.push(q.prompt, q.listen);
+        const speech=root.Preschool.questionSpeech(q);
+        if (speech?.clips) recordings.push(...speech.clips);
+        if (speech?.lines) texts.push(...speech.lines);
         if (includeChoices) {
-          if (q.bay?.supported || (!q.silentOptions && !q.interaction)) texts.push(...q.options);
-          if (!q.studioVoice) texts.push(q.explain);
+          if (q.bay?.example) texts.push(q.bay.example.line);
+          if (!q.silentOptions && !q.interaction) texts.push(...q.options);
+          if (q.studioVoice?.explainClips) recordings.push(...q.studioVoice.explainClips);
+          else texts.push(q.explain);
           texts.push(...root.Preschool.operationCues(q));
         }
-        images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
+        images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.example?.art,q.bay?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
         if (q.bay?.scene) images.push(...q.bay.scene.props,q.bay.scene.backdrop);
         for (const face of q.bay?.faces || []) images.push(face.art);
         for (const target of q.bay?.targets || []) images.push(target.art,target.base,target.object,...target.parts || []);

@@ -144,7 +144,7 @@
   });
 
   function renderPairs(ctx) {
-    var m = ctx.task.model, reveal = ctx.hinted || ctx.solved;
+    var m = ctx.task.model, reveal = ctx.hinted || ctx.checked || ctx.solved;
     var dots = function (count) { return Array.from({ length: count }, function () { return '<i class="parity-dot" aria-hidden="true"></i>'; }).join(''); };
     var contents = m.count === 0 ? '<span class="parity-empty">0<span>这里没有松果</span></span>' :
       reveal ? Array.from({ length: m.pairs }, function () { return '<span class="parity-pair">' + dots(2) + '</span>'; }).join('') +
@@ -154,11 +154,12 @@
   }
 
   function renderTrail(ctx) {
-    var m = ctx.task.model, reveal = ctx.hinted || ctx.solved;
+    var m = ctx.task.model, reveal = ctx.hinted || ctx.checked || ctx.solved;
     if (!reveal) return '<div class="scene parity-scene"><div class="parity-mystery" aria-hidden="true">?</div><h2 class="parity-scene-title">先想第一步，再接着走</h2><p class="parity-scene-note">每做完一步，就用它的奇偶继续想。<br>需要帮助时，点提示查看一步一步的例子。</p></div>';
-    return '<div class="scene parity-scene"><ol class="parity-trail">' + m.steps.map(function (step, index) {
+    var steps = ctx.checked || ctx.solved ? m.steps : m.steps.slice(0, -1);
+    return '<div class="scene parity-scene"><ol class="parity-trail">' + steps.map(function (step, index) {
       return '<li><span class="parity-step-number">' + (index + 1) + '</span><div><strong>' + ctx.escape(parityName(step.leftParity) + ' ' + step.operator + ' ' + parityName(step.rightParity) + ' → ' + parityName(step.resultParity)) + '</strong><p>例如 ' + ctx.escape(step.left + ' ' + step.operator + ' ' + step.right + ' = ' + step.result) + '</p></div></li>';
-    }).join('') + '</ol></div>';
+    }).join('') + '</ol>' + (steps.length < m.steps.length ? '<p>把上一步的结果带入最后一步，最后是奇数还是偶数？</p>' : '') + '</div>';
   }
 
   function renderCode(ctx) {
