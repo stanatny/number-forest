@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.37';
+  const version = '0.14.0-preview.38';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -100,7 +100,7 @@
           else texts.push(q.explain);
           texts.push(...root.Preschool.operationCues(q));
         }
-        images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.example?.art,q.bay?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
+        images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.example?.art,q.bay?.art,q.bay?.sample?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
         if (q.bay?.scene) images.push(...q.bay.scene.props,q.bay.scene.backdrop);
         for (const face of q.bay?.faces || []) images.push(face.art);
         for (const target of q.bay?.targets || []) images.push(target.art,target.base,target.object,...target.parts || []);

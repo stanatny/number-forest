@@ -149,7 +149,20 @@ test('word and sentence reading require choosing between the printed meanings or
     assert.ok(!/<button[^>]+data-pre-action="pick"[^>]*>[^<]*<img/.test(x));
   }
   assert.match(html(17,7),/cap\.webp/);
-  assert.equal((html(20,6).match(/class="bay-base"/g)||[]).length,1);
+  assert.match(html(20,6),/class="bay-position-scene"/);
+  assert.doesNotMatch(html(20,6),/class="bay-base"|class="bay-located"/);
+});
+
+test('in-box pictures show containment without placing an object over a closed lid',()=>{
+  const cupCourse=courses.find(c=>c.id==='pre-en-20'),hatCourse=courses.find(c=>c.id==='pre-en-13');
+  const cup=cupCourse.questions[5],hat=hatCourse.questions[1];
+  assert.match(cup.bay.sample.art,/bay-positions\/cup-in-box-[a-f0-9]+\.webp$/);
+  assert.match(hat.bay.targets.find(t=>t.where==='in').art,/bay-positions\/hat-in-box-[a-f0-9]+\.webp$/);
+  for(const [course,q] of [[cupCourse,cup],[hatCourse,hat]]){
+    const html=render(course,q,{order:q.options.map((_,i)=>i),draft:null,selections:[],checked:null},false);
+    assert.match(html,/class="bay-position-scene"/);
+  }
+  assert.ok(cup.silentOptions && cup.silentPrompt);
 });
 
 test('every English print task, including earlier editions, can play a recorded instruction without speaking its printed target',()=>{

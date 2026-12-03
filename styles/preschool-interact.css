@@ -18,6 +18,8 @@
 .pre-interact-slot, .pre-interact-choice {
   box-sizing: border-box;
   width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
   border-radius: .8rem;
   font: inherit;
   color: inherit;
