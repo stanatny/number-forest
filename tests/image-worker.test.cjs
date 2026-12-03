@@ -53,7 +53,7 @@ function makeDevice() {
   return device;
 }
 
-function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory, letterRevision) {
+function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory, letterRevision, aiRevision) {
   const events = {};
   const self = {
     registration: { scope, active:{postMessage() {}} },
@@ -69,6 +69,7 @@ function startWorker(device, revisions, voices = {}, mathRevision, lessonInvento
       self.NUMBER_FOREST_AUDIO = voices;
       self.NUMBER_FOREST_MATH_AUDIO_REVISION = mathRevision;
       self.NUMBER_FOREST_LETTER_AUDIO_REVISION = letterRevision;
+      self.NUMBER_FOREST_AI_AUDIO_REVISION = aiRevision;
       self.NUMBER_FOREST_PRESCHOOL_INVENTORY = lessonInventory;
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
@@ -222,7 +223,7 @@ test('verified legacy recordings migrate offline without deleting another projec
   assert.ok(!(await device.caches.keys()).includes(names[0]));
 });
 
-test('both audio inventories match deployed recordings, with large math indices off the startup path', () => {
+test('audio inventories match deployed recordings while math, letter and AI indices stay off startup', () => {
   require('node:child_process').execFileSync(process.execPath, ['scripts/image-cache.mjs','--audio','--check'], {cwd:path.resolve(__dirname,'..')});
   const manifest = { self:{} };
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname,'../assets/audio-cache.js'),'utf8'), manifest);
@@ -236,7 +237,11 @@ test('both audio inventories match deployed recordings, with large math indices 
   assert.equal(digest(letters),manifest.self.NUMBER_FOREST_LETTER_AUDIO_REVISION);
   assert.equal(Object.keys(JSON.parse(letters)).length,44);
   assert.equal(manifest.self.NUMBER_FOREST_AUDIO['assets/languages/voice/fanfan-z.mp3'],undefined);
-
+  const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
+  assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);
+  assert.ok(Object.keys(JSON.parse(ai)).length>=400);
+  assert.ok(Object.keys(JSON.parse(ai)).every(file=>file.startsWith('assets/ai/voice/')));
+  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>file.startsWith('assets/ai/voice/')));
 });
 
 test('letter recordings load their own small index and replay offline with the selected accent', async () => {
@@ -251,6 +256,54 @@ test('letter recordings load their own small index and replay offline with the s
   device.bytes=()=>{throw Error('offline');};
   assert.equal(await (await worker.fetch(gb)).text(),'zed');
   assert.equal(await (await worker.fetch(us)).text(),'zee');
+});
+
+const aiIndex='assets/ai/audio-cache.json';
+const polarVoice='assets/ai/voice/xiaobei-welcome-fixture.mp3';
+const foxVoice='assets/ai/voice/xueya-welcome-fixture.mp3';
+test('first AI playback fetches only its own index, switches peers and replays both voices offline',async()=>{
+  const device=makeDevice(),index=JSON.stringify({[polarVoice]:digest('polar voice'),[foxVoice]:digest('fox voice')});
+  device.bytes=file=>({[aiIndex]:index,[polarVoice]:'polar voice',[foxVoice]:'fox voice'})[file];
+  const worker=startWorker(device,{}, {},undefined,undefined,undefined,digest(index));
+  await worker.warm();assert.deepEqual(device.requests,[],'unvisited AI does not add a startup index download');
+  await Promise.all([worker.warm({type:'prime-audio',paths:[polarVoice]}),worker.fetch(polarVoice)]);
+  assert.deepEqual(device.requests,[aiIndex,polarVoice]);
+  await worker.warm({type:'prime-lesson',audio:[foxVoice],art:[]});
+  assert.equal(await (await worker.fetch(foxVoice)).text(),'fox voice');
+  assert.deepEqual(device.requests,[aiIndex,polarVoice,foxVoice]);
+  const requests=device.requests.slice();device.bytes=()=>{throw Error('offline');};
+  const reopened=startWorker(device,{}, {},undefined,undefined,undefined,digest(index));
+  await reopened.warm({type:'tidy-audio'});
+  assert.equal(await (await reopened.fetch(polarVoice)).text(),'polar voice');
+  assert.equal(await (await reopened.fetch(foxVoice,{Range:'bytes=0-2'})).text(),'fox');
+  assert.deepEqual(device.requests,requests);
+  assert.ok(!device.requests.includes(mathIndex));
+  assert.ok(!device.requests.includes('assets/languages/letter-audio-cache.json'));
+  assert.ok(!device.requests.includes('assets/preschool/audio-inventory.json'));
+});
+
+test('AI indices verify their digest and changed inventories prune only stale AI entries',async()=>{
+  const device=makeDevice(),first=JSON.stringify({[polarVoice]:digest('polar voice'),[foxVoice]:digest('fox voice')});
+  const audio={[aiIndex]:'incomplete',[polarVoice]:'polar voice',[foxVoice]:'fox voice'};
+  device.bytes=file=>audio[file];
+  const worker=startWorker(device,{}, {},undefined,undefined,undefined,digest(first));
+  assert.equal((await worker.fetch(polarVoice)).status,503);
+  assert.deepEqual(device.requests,[aiIndex],'unverified indices never permit a clip fetch');
+  audio[aiIndex]=first;await worker.warm({type:'prime-audio',paths:[polarVoice,foxVoice]});
+  const nextVoice='assets/ai/voice/xueya-next-fixture.mp3';
+  const next=JSON.stringify({[polarVoice]:digest('polar voice'),[nextVoice]:digest('new fox voice')});
+  audio[aiIndex]=next;audio[nextVoice]='new fox voice';device.requests.length=0;
+  const updated=startWorker(device,{}, {},undefined,undefined,undefined,digest(next));
+  await updated.warm({type:'tidy-audio'});
+  assert.deepEqual(device.requests,[aiIndex]);
+  assert.equal(await (await updated.fetch(polarVoice)).text(),'polar voice');
+  assert.equal(await (await updated.fetch(nextVoice)).text(),'new fox voice');
+  assert.equal((await updated.fetch(foxVoice)).status,503,'a removed voice is not served under the current inventory');
+  const keys=(await (await device.caches.open('number-forest:/number-forest/:audio-v1')).keys()).map(r=>r.url);
+  assert.ok(keys.includes(new URL(aiIndex+'?rev='+digest(next),scope).href));
+  assert.ok(!keys.includes(new URL(aiIndex+'?rev='+digest(first),scope).href));
+  assert.ok(!keys.some(url=>new URL(url).pathname.endsWith(foxVoice)));
+  assert.deepEqual(device.requests,[aiIndex,nextVoice]);
 });
 test('shelf narration uses its filename digest for warming, offline replay and byte ranges', async () => {
   const device = makeDevice();

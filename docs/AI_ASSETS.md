@@ -1,0 +1,104 @@
+# 冰川人工智能通识：图像与本地配音
+
+本主题使用暖色水粉、纸艺层次和柔和纸纹，与汉字绿洲和字母海湾同属一套绘本语言。图物是课程材料；点击区域、数量、题目规则、首答与模型实际输入仍由课程代码生成，静态插画本身不构成交互功能或判题依据。
+
+## 角色与场景
+
+| 入口 | 内容 |
+| --- | --- |
+| `assets/ai/scene.webp` | 冰川学习营地。无人、无文字，前景留白，供课程层放入当前伙伴与真实操作材料 |
+| `assets/ai/xiaobei.webp` | 小北，北极熊男孩，暖黄色围巾、蓝外套。全身透明立绘，面部可辨 |
+| `assets/ai/xueya.webp` | 雪芽，北极狐女孩，青绿外套。全身透明立绘，面部与尾巴可辨 |
+
+两位都是虚构的同龄伙伴，角色设计与配音指令面向五六岁；这描述设计目标，不是对合成声音年龄的客观测定。角色偏好不改变题目、作答、首次结果或学习记录。
+
+## 六类学习插画
+
+| 文件 | 材料与适用边界 |
+| --- | --- |
+| `materials-clothes.webp` | 米白蓝条五指手套、黄色雨靴一双、蓝外套、黄外套。与现有四张物件图的配色一致；黄外套蓝条纹内衬清楚可见，按“有蓝色”判断时不能只看物品名称 |
+| `materials-shelter.webp` | 平纸卡、三块木积木、杯子与折纸庇护都清楚可见，物件彼此分开，不被角色的手挡住。实际操作仍用课程提供的材料卡与实物 |
+| `materials-red-hat-story.webp` | 小北、雪芽、戴红帽子的小海豹与冰块穹顶冰屋。用于虚构故事导入，不是事实查证图或唯一故事答案 |
+| `materials-fish-box.webp` | 彼此分开的单条鱼和盖紧的盒子，透明物件素材板。数量由课程决定；不能把这张同时有鱼的图当成“只看关闭盒子”的输入 |
+| `materials-example-learning.webp` | 绘本中的例子与已经做好的图卡工具。必须标“训练教学示意”，不表示本课真的训练了模型 |
+| `materials-evidence.webp` | 观察实物红帽子与书上的帽子图，说明对照和寻找依据。不能替代衣物识别、可数物或遮挡盒子的实际题图 |
+
+### 独立语义图卡与奖章
+
+| 文件 | 内容 |
+| --- | --- |
+| `seal.webp` | 独立海豹图卡，逐字节复用已验收的 `assets/preschool/bay-actions/seal.webp`；原生成记录标注 OpenAI ImageGen |
+| `ice-house.webp` | 由冰块砌成的穹顶冰屋和拱形入口 |
+| `paper.webp` | 一张薄而可弯折的空白纸卡，保留纸边与轻微卷角 |
+| `blocks.webp` | 木方块、圆柱和三角柱，物体完整、木纹可辨 |
+| `materials-friend-a.webp` | 虚构伙伴甲在纸上画画，纸张与蜡笔都可见 |
+| `materials-friend-b.webp` | 虚构伙伴乙用木积木搭建 |
+| `materials-friend-c.webp` | 虚构伙伴丙同时有画画与积木材料，表示课程设定的“两样都愿意” |
+| `badge-glacier.webp` | 独立冰川探索奖章：冰晶边框、布带、放大镜与书本。奖章的领取条件和动画由产品层实现，插画不自行判定通关 |
+
+偏好卡表达课程事先给出的虚构信息，不根据动物、衣服、性别或一张图片推断真实儿童的兴趣。
+
+正式包共 17 张 WebP、1,401,358 字节，约 1.40 MB；主场景约 117 KB。原始多 MB PNG 保留于 ignored `.local/ai-assets/sources/`，不放入正式资源目录。`assets/ai/manifest.json` 保存实际尺寸、透明通道、文件大小、SHA-256、用途和逐张成品 `view_image` 检查记录。
+
+## 题目实际图物与迁移材料
+
+当前课程的独立物件继续使用已有原始插画，按 `item.image` 放入明确的课程操作区：
+
+- 四件衣物：`assets/preschool/bay-cards/glove.webp`、`assets/preschool/props/boots.webp`、`assets/preschool/bay-cards/blue-coat.webp`、`assets/preschool/bay-cards/yellow-coat.webp`。
+- 遮挡内部数量：`assets/preschool/props/box.webp`，盖紧、不透明，不能画出内部数量。
+- 新衣物迁移：`assets/preschool/props/mittens.webp`，与原先米白蓝条五指手套不同的蓝色连指手套。
+- 新计数迁移：`assets/preschool/props/cup.webp`，由程序排成另一组杯子；原组鱼使用 `assets/preschool/oasis-cards/fish.webp`。
+- 故事角色、地点与物品用独立 `assets/ai/seal.webp`、`assets/ai/ice-house.webp` 和已有 `assets/preschool/bay-actions/red-hat.webp`，不以整幅背景场景替代某一张语义图卡。
+
+“清楚图”“遮挡图”和“新材料图”应由同一课程对象渲染真实、彼此对应的场景；模型收到的图与孩子看到的操作材料一致。不要用一张通用插画替代缺少的场景，也不要在文字请求中补出被遮住或待判断的答案。
+
+## 配音接口
+
+`assets/ai/voice-index.json` 按伙伴分别映射到本地 MP3，角色缺音不能回退到另一伙伴。每个伙伴的键包括：
+
+```js
+{
+  xiaobei: {
+    welcome: 'assets/ai/voice/xiaobei-welcome-....mp3',
+    operate: 'assets/ai/voice/xiaobei-operate-....mp3',
+    retry: 'assets/ai/voice/xiaobei-retry-....mp3',
+    finish: 'assets/ai/voice/xiaobei-finish-....mp3',
+    'ai-01': 'assets/ai/voice/...mp3',
+    'ai-01:teach:0': 'assets/ai/voice/...mp3',
+    'ai-01:ai-01-stage-1': 'assets/ai/voice/...mp3',
+    'label:手套': 'assets/ai/voice/xiaobei-label-....mp3'
+  },
+  xueya: { /* 同一套键，自己的声音 */ }
+}
+```
+
+导读取课程 `voiceIntro`，教学页取 `teaching[index].text`，阶段取 `stage.instruction`。英文缩写 `AI` 的朗读转换为“人工智能”，转换前正文另存 `sourceText`。所有阶段的 `items`、`choices`、`groups` 的唯一 `label` 各有两位伙伴的本地录音，键为 `label:` 加原文；标签文件名使用 ASCII 哈希。界面可先播操作说明，再依次播当前选项，也可点图卡单独点听。选项包含有待孩子判断的说法，照读选项不表示该说法为真。本主题不以独立认字为目标，图卡与选项可听；模型自由生成的回应和家长私密信息不自动朗读。“训练示意”和“案例演练”的身份不能省略。相同文字在同一角色、模型、指令与编码条件下可共享一条已经检查过的录音，索引仍保留各教学页的稳定键。
+
+生成工具为项目已有的本地 Qwen3-TTS VoiceDesign 1.7B 8-bit，模型在本机；模型卡标注 Apache-2.0。使用纯虚构普通话声线设计，没有使用真人或儿童参考音，也没有外部推理请求、用户 API Key 或云端付费。两位角色都要求标准普通话、自然慢读、短句与语义停顿，不使用方言。
+
+`assets/ai/voice-generation.json` 记录逐条文字、角色指令、模型/实现身份、随机种子策略、完整解码、后处理、时长、哈希和重复使用关系。编码使用已安装的 Homebrew FFmpeg 9，保留原调；较长的教学短段允许 12–25 秒，仍受观察到的单次完整声码器解码限制。原始 WAV 和生成候选保存在 ignored `.local/ai-assets/voice/`。
+
+实际覆盖与技术检查见 `assets/ai/voice-quality.json`。ASR、文件完整解码和信号检查不能替代自然度、年龄感与口音的实际试听；检查记录明确区分这几类证据。浏览器中的换伙伴、暂停、重听和离线播放属于产品层验收，不能从音频文件存在就推定已通过。
+
+2026-12-04 的当前正式包有每伙伴 228 个键，共 456 个映射、414 个不同 MP3；两声线都覆盖 12 课导读、36 页教学说明、84 条阶段指令和 92 个唯一图卡、选项与组名标签。数量以最终课程的实际标签集合为准，已经包含“拇指、分开的手指、手腕口”。小鱼与杯子不读物品序号；旧编号候选保留于 ignored `.local`，不会进入当前点听队列。全量覆盖与解码结论见 `voice-quality.json`。独立抽查使用两套本地 ASR；小北第一课指令和雪芽第一课导读出现的两处识别歧义，已按等义完整口播修复并双 ASR 复核；编号标签只做过一轮自然口播转换，随后随课程去序号而退役。短名“伙伴甲乙丙”仍有 ASR 同音/短片段歧义，保留为试听项，不继续刷种子追识别分。实际 `sourceText`、`spokenText` 与变体理由均记录，屏幕题文不变；未将识别器结果冒充人耳听感结论。
+
+## 来源、生成与复核
+
+插画使用内置 `image_gen` 生成，参考本项目原有水粉场景和原创冰川概念；海豹图卡复用已验收的项目生成素材，没有使用外部图库、品牌或真人肖像。`assets/ai/sources/image-prompts.json` 保存最终采用的 prompt、生成文件标识、原图位置与 SHA-256；早期三衣物、企鹅、木屋故事、缺少物件的桌面和厚纸板候选仅留在 `.local`，不会冒充当前课程素材。这里不声称素材属于公有领域，也不声称有第三方机构认可。
+
+在仓库根目录重新压缩已保留的原图：
+
+```sh
+python3 assets/ai/sources/prepare-images.py
+```
+
+按最终课程稿准备的本地朗读清单生成录音：
+
+```sh
+node assets/ai/sources/export-voice-plan.cjs
+.local/tts-research/.venv/bin/python assets/ai/sources/generate-voice.py \
+  --plan .local/ai-assets/voice-course-plan.json
+.local/tts-research/.venv/bin/python assets/ai/sources/check-voice.py
+```
+
+生成器只接收课程文字，强制模型离线，不自行下载权重或请求任何服务。新增或修订教学文字后应更新清单、重新生成受影响录音，并用实际引用的文件检查覆盖和播放行为。

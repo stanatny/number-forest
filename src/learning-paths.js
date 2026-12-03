@@ -6,6 +6,11 @@
   const en = (...numbers) => series('en', ...numbers);
   const ma = (...numbers) => series('ma', ...numbers);
   const paths = {
+    ai: [
+      ['认识具体本领', ['ai-01','ai-02','ai-03','ai-04']],
+      ['表达与协作', ['ai-05','ai-06','ai-07','ai-08']],
+      ['核对与自主创作', ['ai-09','ai-10','ai-11','ai-12']]
+    ],
     chinese: [
       ['看图识字，听音组词', ['hanzi-sun-moon', 'hanzi-living-words']],
       ['从一幅图读到一句话', ['hanzi-seed-story', ...zh(1, 2, 3, 4)]],

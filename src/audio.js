@@ -5,7 +5,8 @@
     park: 'assets/music/park.mp3',
     math: 'assets/music/math.mp3',
     chinese: 'assets/music/chinese.mp3',
-    english: 'assets/music/english.mp3'
+    english: 'assets/music/english.mp3',
+    ai: 'assets/music/park.mp3'
   };
   const key = 'number-forest:background-music';
   let enabled = true;

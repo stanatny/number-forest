@@ -41,6 +41,14 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 
 把图片当作孩子做题的材料。可数的水果要一枚枚能圈，认词的实物要能看清轮廓，方位题要保留物体之间的位置关系。手机上核对图物的实际大小和最小 44 CSS 像素的操作区。需要独立读字、听音找图或推理的题，配图负责交代情境，保留让孩子自己判断的关键线索。
 
+## 冰川 AI 探索
+
+- 维护规则与课程表见 `docs/AI_GLACIER.md`。DeepSeek 和 OpenRouter 并列可选，服务和型号都不预选；推荐候选不等于默认。读取真实模型列表，选择、测试后再应用；免费路线失败不得静默改为付费或其他服务。
+- Key 只由本机同源连接器在会话内存持有。不得写入源码、浏览器存储、学习备份、日志或产物。只监听 `127.0.0.1`；公开接口、局域网或云端部署是单独的工作，不能把静态发布当作后端已经上线。
+- 每个孩子、每轮、每个实时节点分别记录。模型只提供待核对材料，不给孩子打分。真实、案例、回放明确区分，失败和跳过不得记为真实完成。先确认转写文字，再提交；模型回应先由家长核对，再给孩子展示。
+- 独立视觉或计数实验不能携带上一题答案。只有接话、续写和改稿课带本轮已审核的真实前文。重试同一请求复用编号，明确新尝试才产生新编号；所有尝试受单课与会话预算约束。
+- 每张任务图卡须有可辨认的大图及两位伙伴的本地普通话点读。页面图物、发送的图片和课程指定的材料一致；数量由代码呈现，不依赖生成插图精确计数。图解训练不代表真的训练了模型。
+
 ## Current mathematics runtime rules
 
 - Read README.md before changing behavior. Keep source independent of build tools and external CDNs. index.html must run via file:// as well as a static HTTP server.

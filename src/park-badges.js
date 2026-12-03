@@ -56,6 +56,11 @@
     return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, image, glyph};
   }
   function badge(subject, courseId, locale = 'zh') {
+    if(subject==='ai' && park.AiLessons?.get(courseId)) {
+      const c=park.AiLessons.get(courseId);
+      return describe({subject:'ai',courseId,zh:'冰川探索 · '+c.order,en:'Glacier Explorer '+c.order,
+        lessonZh:c.title,lessonEn:'AI exploration '+c.order,image:'assets/ai/badge-glacier.webp',glyph:'✦'},locale);
+    }
     const definition = catalogue.find(item => item.subject === subject && item.courseId === courseId);
     if (definition) return describe(definition, locale);
     const advanced=park.Preschool?.get(courseId);
@@ -65,6 +70,7 @@
   }
   function courseRounds(subject, courseId) {
     if (!park.ForestLearners.current()) return 0;
+    if(subject==='ai') return park.AiGlacier?.summary(courseId).completedRounds || 0;
     const advanced=park.Preschool?.get(courseId);
     if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length;
     return subject === 'math' ? park.ForestMath.record(courseId)?.sessions || 0
@@ -76,7 +82,9 @@
     const knownMath = new Set(catalogue.filter(item => item.subject === 'math').map(item => item.courseId));
     const moreMath = (park.NumberForestCore?.chapters || []).filter(chapter => !knownMath.has(chapter.id)).map(genericForestBadge);
     const advanced=(park.Preschool?.list() || []).map(c=>park.Preschool.award(c));
-    const items = [...catalogue, ...advanced, ...moreMath].map(definition => {
+    const ai=(park.AiLessons?.list() || []).map(c=>({subject:'ai',courseId:c.id,zh:'冰川探索 · '+c.order,en:'Glacier Explorer '+c.order,
+      lessonZh:c.title,lessonEn:'AI exploration '+c.order,image:'assets/ai/badge-glacier.webp',glyph:'✦'}));
+    const items = [...catalogue, ...advanced, ...moreMath, ...ai].map(definition => {
       const item = describe(definition, locale);
       const earned = Boolean(item.courseId) && courseCompleted(item.subject, item.courseId);
       if (earned) earnedSubjects.add(item.subject);

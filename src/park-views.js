@@ -48,7 +48,8 @@
   const lands = [
     { id: 'math', icon: 'forest', subject: '数学思维', title: '数感森林' },
     { id: 'chinese', icon: 'book', subject: '语文', title: '汉字绿洲' },
-    { id: 'english', icon: 'sail', subject: '英语', title: '字母海湾' }
+    { id: 'english', icon: 'sail', subject: '英语', title: '字母海湾' },
+    { id: 'ai', icon: 'compass', subject: 'AI 通识', title: '冰川 AI 探索' }
   ];
 
   function map() {
@@ -59,7 +60,7 @@
     return '<section class="park-page park-map" aria-labelledby="park-map-title"><div class="park-heading"><div><p class="park-crumb">' + icon('compass') +
       '学科地图</p><h1 id="park-map-title">幼小衔接园</h1></div><button type="button" data-park-action="overview" class="park-back">' + icon('back') +
       '换个乐园</button></div><div class="park-atlas"><img class="park-atlas-art" src="' + mapArt + '" alt="" width="1440" height="811" fetchpriority="high">' + signs +
-      '<span class="park-ice">' + icon('lock') + '冰川 · 建设中</span></div></section>';
+      '</div></section>';
   }
 
   function panelHead(title, en = false) {
@@ -106,14 +107,15 @@
   }
   function resetConfirmation(profile) {
     return '<section class="park-panel" data-reset-owner="' + esc(profile.id) + '">' + panelHead('重置' + esc(profile.name) + '的学习进度？') +
-      '<p>将清除这位孩子三门学科的成绩、勋章、家长设置的课程状态和未完成的练习。头像与伙伴会保留，其他孩子的记录也会保留。</p>' +
+      '<p>将清除这位孩子各学科的成绩、冰川探索记录、勋章、家长设置的课程状态和未完成的练习。头像与伙伴会保留，其他孩子的记录也会保留。</p>' +
       '<div class="park-reset-actions"><button class="text-button" data-park-action="close">保留进度</button>' +
       '<button class="text-button park-reset" data-park-action="reset-confirm">确认重置</button></div></section>';
   }
   const bookSubjects = {
     math: ['数感森林', 'Number Forest', 'forest'],
     chinese: ['汉字绿洲', 'Hanzi Oasis', 'book'],
-    english: ['字母海湾', 'Letter Bay', 'sail']
+    english: ['字母海湾', 'Letter Bay', 'sail'],
+    ai: ['冰川 AI 探索', 'AI Glacier', 'compass']
   };
 
   function medalPicture(badge) {

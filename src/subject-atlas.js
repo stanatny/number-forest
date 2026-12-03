@@ -42,7 +42,7 @@
       const chooseLabel = english ? 'Choose ' + name + ' as your buddy' : '选' + name + '做学习伙伴';
       return '<article class="atlas-buddy" data-buddy="' + escape(id) + '" data-chosen="' + selected + '">' +
         '<button type="button" class="atlas-buddy-portrait" data-buddy-action="voice" aria-label="' + escape(hearLabel) + '" aria-pressed="false">' +
-        '<img src="assets/companions-gallery/' + escape(id) + '.webp" data-fallback-src="' + escape(fallback) + '" alt="">' +
+        '<img src="' + escape(buddy.portrait || 'assets/companions-gallery/' + id + '.webp') + '" data-fallback-src="' + escape(fallback) + '" alt="">' +
         '<span class="atlas-hear-label"><i aria-hidden="true"></i><span>' + (english ? 'Hear my voice' : '听介绍') + '</span></span></button>' +
         '<div class="atlas-buddy-copy"><h3>' + escape(name) + '</h3><b>' + escape(about) + '</b><p>' + escape(prop) + '</p>' +
         '<button type="button" class="atlas-buddy-pick" data-buddy-action="pick" aria-pressed="' + selected + '" aria-label="' +

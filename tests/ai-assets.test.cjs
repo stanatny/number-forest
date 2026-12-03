@@ -1,0 +1,67 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {createHash}=require('node:crypto');
+const lessons=require('../src/ai-lessons.js');
+const root=path.resolve(__dirname,'..');
+const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
+
+test('each companion has complete exact teaching, instruction and non-numbered material narration',()=>{
+  const index=read('assets/ai/voice-index.json'),quality=read('assets/ai/voice-quality.json');
+  const keys=new Set(['welcome','operate','retry','finish']);
+  for(const course of lessons.list()){
+    keys.add(course.id);
+    course.teaching.forEach((_,i)=>keys.add(course.id+':teach:'+i));
+    for(const stage of course.stages){
+      keys.add(course.id+':'+stage.id);
+      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[]])keys.add('label:'+item.label);
+    }
+  }
+  const checked=new Set();
+  for(const companion of lessons.companions){
+    assert.deepEqual(Object.keys(index[companion.id]).sort(),[...keys].sort(),companion.id);
+    for(const key of keys){
+      const file=index[companion.id][key],report=quality.files[file];
+      assert.ok(file.startsWith('assets/ai/voice/'+companion.id+'-'),key+' cannot fall back to another child');
+      assert.ok(report && report.characterId===companion.id && report.keys.includes(key),key);
+      assert.ok(Number.isFinite(report.seconds) && report.seconds>0 && Number.isFinite(report.peak),file);
+      if(!checked.has(file)){
+        const bytes=fs.readFileSync(path.join(root,file));
+        assert.equal(createHash('sha256').update(bytes).digest('hex'),report.sha256,file);
+        checked.add(file);
+      }
+    }
+    assert.ok(index[companion.id]['label:小鱼']);
+    assert.ok(index[companion.id]['label:杯子']);
+    assert.ok(!Object.hasOwn(index[companion.id],'label:小鱼三'));
+  }
+  assert.equal(quality.coverageComplete,true);
+  assert.equal(quality.allAvailableFilesDecode,true);
+  for(const field of ['missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags'])assert.deepEqual(quality[field],[]);
+});
+
+test('published glacier illustrations match their inspected manifest bytes',()=>{
+  const manifest=read('assets/ai/manifest.json');
+  for(const item of Object.values(manifest.images)){
+    assert.ok(item.path.startsWith('assets/ai/') && item.path.endsWith('.webp'));
+    const bytes=fs.readFileSync(path.join(root,item.path));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),item.sha256,item.path);
+    assert.equal(bytes.length,item.bytes,item.path);
+    assert.ok(item.width>=252 && item.height>=252,item.path);
+    assert.equal(item.visualReview.productionWebPInspected,true,item.path);
+  }
+});
+
+test('the offline worker never intercepts or caches AI status, configuration or model requests',()=>{
+  const listeners=new Map();
+  const self={registration:{scope:'https://example.test/games/'},NUMBER_FOREST_IMAGES:{},NUMBER_FOREST_AUDIO:{},
+    addEventListener:(name,fn)=>listeners.set(name,fn)};
+  const vm=require('node:vm');
+  vm.runInNewContext(fs.readFileSync(path.join(root,'sw.js'),'utf8'),{self,URL,Map,Set,Response,importScripts(){}});
+  for(const method of ['GET','POST','DELETE'])for(const resource of ['status','models?draftId=fixture','connect','apply','config','chat','transcribe']){
+    let intercepted=false;
+    listeners.get('fetch')({request:{method,url:'https://example.test/games/api/ai/'+resource},respondWith(){intercepted=true;}});
+    assert.equal(intercepted,false,method+' '+resource);
+  }
+});

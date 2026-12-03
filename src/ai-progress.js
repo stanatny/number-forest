@@ -1,0 +1,159 @@
+/* Learner-owned glacier exploration records. Credentials never belong in this store. */
+(function(root,factory){
+  'use strict';
+  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'));
+  else root.AiProgress=factory(root.AiLessons);
+})(globalThis,function(lessons){
+  'use strict';
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const sources=['live','rehearsal','replay'];
+  const statuses=['pending','received','failed','unusable','cancelled'];
+  function text(value,max=2000){
+    if(typeof value!=='string')return '';
+    if(/data:(?:image|audio)\/|\bBearer\s+\S+|\bsk-(?:or-v1-)?[a-z\d_-]{12,}/i.test(value))return '';
+    return value.slice(0,max);
+  }
+  function ids(value){return Array.isArray(value)?value.slice(0,80).filter(v=>typeof v==='string').map(v=>text(v,100)).filter(Boolean):[];}
+  function draftOf(input){
+    const out={};if(!input || typeof input!=='object')return out;
+    for(const key of ['selectedIds','order','sequence','evidenceIds'])if(Array.isArray(input[key]))out[key]=ids(input[key]);
+    for(const key of ['text','confirmedText','transcript','requestText','choiceId','reason','prediction','value','requestId','attemptInput','contextStamp']){
+      if(typeof input[key]==='string')out[key]=text(input[key]);
+    }
+    if(input.assignments && typeof input.assignments==='object' && !Array.isArray(input.assignments)){
+      out.assignments={};
+      for(const [key,value]of Object.entries(input.assignments).slice(0,80)){
+        if(/^[a-z\d_-]{1,100}$/i.test(key) && !/api.?key|authorization|secret|credential|token|config|password|base64/i.test(key) && typeof value==='string')out.assignments[key]=text(value,100);
+      }
+    }
+    for(const key of ['checked','completed'])if(typeof input[key]==='boolean')out[key]=input[key];
+    if(typeof input.outcome==='boolean' || typeof input.outcome==='string')out.outcome=typeof input.outcome==='string'?text(input.outcome,100):input.outcome;
+    return out;
+  }
+  function create(learners,options={}){
+    if(!learners?.get || !learners?.set || !learners?.current || !learners?.storageKey)throw Error('需要学习者存储接口。');
+    const now=options.now || Date.now;
+    const makeId=options.makeId || (()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+    let binding=null;
+    const getCourse=id=>{const c=lessons.get(id);if(!c)throw Error('找不到这节冰川课。');return c;};
+    const keyOf=id=>'course.'+getCourse(id).id;
+    function read(id){
+      const value=learners.get(keyOf(id),{version:1,active:null,history:[],archived:[]});
+      if(value?.version!==1 || !Array.isArray(value.history) || (value.archived && !Array.isArray(value.archived)))throw Error('冰川学习记录无法读取，原记录已保留。');
+      return {...copy(value),archived:copy(value.archived || [])};
+    }
+    function verify(id){
+      if(!binding || binding.courseId!==id || binding.owner!==learners.current()?.id || binding.storageKey!==learners.storageKey(keyOf(id)))
+        throw Error('学习者或进度已变化，请重新进入这节课。');
+      if(JSON.stringify(read(id))!==binding.snapshot)throw Error('另一页已更新本课，请重新进入后继续。');
+      return binding;
+    }
+    function persist(){
+      verify(binding.courseId);
+      if(binding.snapshot!==JSON.stringify(binding.record))learners.set(keyOf(binding.courseId),copy(binding.record));
+      binding.snapshot=JSON.stringify(binding.record);
+      return copy(binding.record);
+    }
+    function update(id,fn){
+      const current=verify(id),before=copy(current.record);
+      try{fn(current.record);if(current.record.active)current.record.active.updatedAt=now();return persist();}
+      catch(error){current.record=before;throw error;}
+    }
+    function counts(session,course){
+      const expected=(session?.stageSnapshots || course.stages).filter(s=>s.type==='live');
+      let liveCompleted=0,rehearsalCompleted=0,liveAttempts=0;
+      for(const stage of expected){
+        const result=session?.results?.[stage.id] || {};
+        const real=result.live || [];
+        liveAttempts+=real.length;
+        if(real.some(v=>v.status==='received' && v.reviewed===true))liveCompleted++;
+        if((result.rehearsal || []).some(v=>v.status==='received' && v.reviewed===true))rehearsalCompleted++;
+      }
+      return {expectedLive:expected.length,liveCompleted,rehearsalCompleted,liveAttempts};
+    }
+    function start(id,{restart=false}={}){
+      const course=getCourse(id),owner=learners.current()?.id;
+      if(!owner)throw Error('请先选择学习者。');
+      if(binding && binding.owner!==owner)binding=null;
+      if(binding && binding.courseId!==id)leave();
+      const record=read(id);
+      binding={courseId:id,owner,storageKey:learners.storageKey(keyOf(id)),snapshot:JSON.stringify(record),record};
+      if(record.active && record.active.courseId!==id)throw Error('本课记录标识不一致，原记录已保留。');
+      if(!record.active || restart){
+        if(record.active)record.archived.push({...copy(record.active),archivedAt:now()});
+        record.active={sessionId:makeId(),courseId:id,contentVersion:course.contentVersion,stageIndex:0,stageId:course.stages[0].id,
+          stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],startedAt:now(),updatedAt:now()};
+        persist();
+      }
+      return copy(record);
+    }
+    function load(id){return read(id);}
+    function currentStage(id){const record=read(id);return record.active?copy(record.active.stageSnapshots[record.active.stageIndex]):null;}
+    function saveDraft(id,draft){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束，请重新开始。');
+      a.drafts[a.stageId]={...a.drafts[a.stageId],...draftOf(draft)};
+    });}
+    function recordResult(id,input){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束。');
+      if(input?.sessionId && input.sessionId!==a.sessionId)throw Error('这不是当前学习轮次的结果。');
+      const stageId=input?.stageId || a.stageId;
+      const stage=a.stageSnapshots.find(s=>s.id===stageId);
+      if(!stage || stage.type!=='live')throw Error('只能把模型结果记录在实时活动节点。');
+      const source=input?.source || input?.mode;
+      if(!sources.includes(source))throw Error('请区分实时、案例演练与历史回看。');
+      if(source==='live' && input.sessionId!==a.sessionId)throw Error('实时结果需要绑定发起请求时的学习轮次。');
+      const status=input.status || 'received';if(!statuses.includes(status))throw Error('模型结果状态无效。');
+      const requestId=text(input.requestId,180)||makeId();
+      const bucket=a.results[stageId] || (a.results[stageId]={live:[],rehearsal:[],replay:[]});
+      const prior=bucket[source].findIndex(v=>v.requestId===requestId);
+      const previous=prior>=0?bucket[source][prior]:{};
+      const entry={...previous,source,status,sessionId:a.sessionId,
+        text:typeof input.text==='string'?text(input.text,8000):(previous.text || ''),
+        provider:typeof input.provider==='string'?text(input.provider,100):(previous.provider || ''),
+        model:typeof input.model==='string'?text(input.model,160):(previous.model || ''),
+        requestId,reviewed:status==='received' && input.reviewed!==false,recordedAt:now()};
+      if(entry.status==='received' && !entry.text.trim())entry.status='unusable';
+      for(const field of ['requestedModel','errorCode','confirmedText'])if(typeof input[field]==='string')entry[field]=text(input[field],field==='confirmedText'?2000:180);
+      if(Array.isArray(input.imageIds))entry.imageIds=ids(input.imageIds);
+      if(prior>=0)bucket[source][prior]=entry;else bucket[source].push(entry);
+    });}
+    function advance(id){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束。');
+      if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
+    });}
+    function finish(id,{observation=null,note=''}={}){return update(id,record=>{
+      const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
+      if(a.stageIndex!==a.stageSnapshots.length-1 || a.completedStageIds.length<a.stageSnapshots.length-1)throw Error('请先走完本轮活动，再完成探索。');
+      if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      record.history.push({...copy(a),...counts(a,getCourse(id)),finishedAt:now(),
+        observation:typeof observation==='number' && [0,1,2].includes(observation)?observation:typeof observation==='string'?text(observation,300):null,
+        note:text(note,1000),completion:'exploration-complete'});
+      record.active=null;
+    });}
+    function summary(id){
+      const course=getCourse(id),record=read(id),latest=record.history.at(-1),session=record.active || latest;
+      return {courseId:id,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
+        activeStageId:record.active?.stageId ?? null,...counts(session,course),observation:latest?.observation ?? null,note:latest?.note || '',
+        updatedAt:session?.updatedAt || latest?.finishedAt || 0};
+    }
+    function recent(){
+      let best=null;
+      for(const course of lessons.list()){
+        const a=read(course.id).active;
+        const mark=learners.parentMark?.('ai',course.id);
+        // {roundsAtMark} is the explicit "unlearned" marker, despite being truthy.
+        const learned=mark===true || mark==='learned';
+        if(a && !learned && (!best || a.updatedAt>best.updatedAt))best={courseId:course.id,subject:'ai',title:course.title,round:a.stageIndex+1,stageIndex:a.stageIndex,updatedAt:a.updatedAt};
+      }
+      return best;
+    }
+    function leave(){
+      if(!binding)return null;
+      const result=persist();binding=null;return result;
+    }
+    function discard(){binding=null;}
+    return Object.freeze({start,load,saveDraft,recordResult,advance,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+  }
+  return Object.freeze({create});
+});

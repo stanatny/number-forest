@@ -8,13 +8,13 @@ const ruler = { id: 'ruler', subject: 'math', title: '用尺量长度', gradeLev
 const planned = { id: 'planned', subject: 'english', title: '未来课程', availability: 'building' };
 const courses = [letters, words, ruler, planned];
 
-test('the first release only shows published courses in the three open preschool areas', () => {
+test('published courses appear only in the four open preschool areas', () => {
   const directory = catalog.create(courses);
   assert.deepEqual(directory.list().map(c => c.id), ['alphabet', 'hanzi']);
   assert.deepEqual(directory.list({ parkId: 'primary' }), []);
   assert.equal(directory.parks.find(p => p.id === 'primary').availability, 'building');
   assert.deepEqual(directory.parks[0].areas.filter(a => a.availability === 'open').map(a => a.worldId),
-    ['number-forest', 'hanzi-oasis', 'letter-bay']);
+    ['number-forest', 'hanzi-oasis', 'letter-bay', 'glacier']);
   assert.deepEqual(directory.list({ parkId: 'preschool', grade: 6 }).map(c => c.id), ['alphabet', 'hanzi']);
   assert.deepEqual(directory.list({ query: '字母 ＡｂＣｄ', subject: 'english' }).map(c => c.id), ['alphabet']);
   assert.deepEqual(directory.list({ query: '字母', subject: 'chinese' }), []);

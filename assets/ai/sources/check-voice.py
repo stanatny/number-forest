@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Check actual Mandarin files, current text mapping and complete curriculum coverage."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import re
+import numpy as np
+import soundfile as sf
+
+ROOT = Path(__file__).resolve().parents[3]
+
+
+def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def main():
+    plan_path = ROOT/'.local/ai-assets/voice-course-plan.json'
+    plan = json.loads(plan_path.read_text())
+    index = json.loads((ROOT/'assets/ai/voice-index.json').read_text())
+    receipt = json.loads((ROOT/'assets/ai/voice-generation.json').read_text())
+    expected = {row['key']:row for row in plan}
+    missing, mismatched = [], []
+    files = {}
+    for cid in ['xiaobei','xueya']:
+        for key, row in expected.items():
+            original = row.get('textByCharacter',{}).get(cid,row.get('text'))
+            text = row.get('spokenByCharacter',{}).get(cid,original)
+            path = index.get(cid,{}).get(key)
+            record = receipt['clips'].get(cid+'/'+key)
+            if not path or not record or not (ROOT/path).is_file():
+                missing.append(cid+'/'+key)
+                continue
+            if record['path'] != path or record['text'] != text or record['locale'] != 'zh-CN' or sha(ROOT/path) != record['sha256']:
+                mismatched.append(cid+'/'+key)
+            files.setdefault(path, {'sha256':record['sha256'],'text':text,'characterId':cid,'keys':[]})['keys'].append(key)
+    invalid, flagged = [], []
+    for relative, record in files.items():
+        path = ROOT/relative
+        info = sf.info(path)
+        pcm = subprocess.check_output(['/opt/homebrew/bin/ffmpeg','-nostdin','-v','error','-xerror','-i',str(path),'-ac','1','-ar','24000','-f','f32le','-'])
+        samples = np.frombuffer(pcm,'<f4')
+        seconds = len(samples)/24000
+        peak = float(np.max(np.abs(samples))) if len(samples) else 0
+        valid = bool(.24 < seconds < 25.1 and len(samples) and np.isfinite(samples).all() and .02 < peak <= 1 and info.channels == 1 and info.samplerate == 24000)
+        frames = np.pad(samples,(0,(-len(samples))%480)).reshape(-1,480)
+        rms = np.sqrt(np.mean(frames*frames,axis=1))
+        quiet = rms < 10**(-54/20)
+        longest = run = 0
+        for q in quiet:
+            run = run+1 if q else 0
+            longest = max(longest,run)
+        chars = len(re.findall(r'[\u3400-\u9fffA-Za-z0-9]', record['text']))
+        cps = chars/seconds if seconds else 0
+        record.update({'seconds':round(seconds,3),'spokenCharacterCount':chars,'charactersPerSecond':round(cps,3),
+                       'sampleRate':info.samplerate,'channels':info.channels,'peak':round(peak,6),
+                       'longestQuietSeconds':round(longest*.02,3),'completeDecodePassed':valid})
+        if not valid: invalid.append(relative)
+        if longest*.02 > 1.5: flagged.append({'path':relative,'reason':'quiet-run-over-1.5s','seconds':round(longest*.02,3)})
+        if cps < .65 or cps > 10: flagged.append({'path':relative,'reason':'character-duration-screen','charactersPerSecond':round(cps,3)})
+    asr_path = ROOT/'.local/ai-assets/voice-audit.json'
+    review = json.loads(asr_path.read_text()) if asr_path.exists() else {'status':'Independent local ASR sample review in progress.'}
+    extra_reviews = {}
+    for key, name in [('directedRepairReview','voice-repair-audit.json'),('labelSampleReview','voice-label-audit.json'),('labelRepairReview','voice-label-repair-audit.json'),('glovePartLabelReview','voice-glove-label-audit.json')]:
+        p=ROOT/'.local/ai-assets'/name
+        extra_reviews[key]=json.loads(p.read_text()) if p.exists() else {'status':'not yet available'}
+    quality = {'schemaVersion':1,'checkedOn':'2026-12-04','expectedKeysPerCompanion':len(expected),
+               'actualKeysPerCompanion':{cid:len(v) for cid,v in index.items()},'uniqueFiles':len(files),
+               'missingKeys':missing,'mappingOrHashMismatches':mismatched,'invalidFiles':invalid,'silenceFlags':flagged,
+               'coverageComplete':not missing and not mismatched,'allAvailableFilesDecode':not invalid,
+               'planSha256':sha(plan_path),'files':files,'initialIndependentSampleReview':review,**extra_reviews,
+               'sampleReviewPolicy':'The initial report preserves its original hashes. The two revised files are judged by the directed repair report, not the superseded initial bytes.',
+               'listening':{'agentListeningPerformed':False,'subjectiveVoiceAgeNaturalnessAndAccent':'Not independently listened; synthesis instructions and ASR do not prove these qualities.'},
+               'productPlayback':'Runtime companion switching, replay, cancellation and offline checks belong to the consuming app verification.'}
+    dest=ROOT/'assets/ai/voice-quality.json'
+    dest.write_text(json.dumps(quality,ensure_ascii=False,indent=2)+'\n')
+    print(json.dumps({k:quality[k] for k in ['expectedKeysPerCompanion','actualKeysPerCompanion','uniqueFiles','coverageComplete','allAvailableFilesDecode','missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags']},ensure_ascii=False))
+
+
+if __name__ == '__main__': main()
