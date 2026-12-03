@@ -349,7 +349,7 @@ test('no lesson recording or per-course phrase map belongs to the startup invent
 const edition = require('../package.json').version;
 const shellName = release => 'number-forest:/number-forest/:' + release + ':shell';
 const indexURL = new URL('index.html', scope).href;
-const index = release => '<html><script src="src/cache.js?v=' + release + '"></script></html>';
+const index = (release, base = '') => '<html>' + base + '<script src="src/cache.js?v=' + release + '"></script></html>';
 
 test('a slow online navigation keeps waiting for new HTML; offline still opens its installed edition', async () => {
   const device = makeDevice();
@@ -372,8 +372,9 @@ test('a slow online navigation keeps waiting for new HTML; offline still opens i
   device.respond = () => { throw new Error('offline'); };
   assert.equal(await (await worker.fetch('index.html?nf-update=next')).text(), index(edition));
   const launcher = new URL('src/open.html', scope).href;
-  await installed.put(launcher, new Response('offline launcher'));
-  assert.equal(await (await worker.fetch('src/open.html?nf-update=next')).text(), 'offline launcher');
+  const nestedEntry = index(edition, '<base href="../">');
+  await installed.put(launcher, new Response(nestedEntry));
+  assert.equal(await (await worker.fetch('src/open.html?nf-update=next')).text(), nestedEntry);
   // A release probe cannot mistake an offline cache for the server's release.
   for (const probe of ['src/release.json', 'version.json']) {
     await installed.put(new URL(probe, scope).href, new Response('{"version":"stale"}'));
@@ -408,7 +409,13 @@ test('a partial deployment cannot activate and a retry repairs incomplete entrie
   const file = 'styles/parks.css', url = new URL(file, scope).href;
   await saved.put(url, new Response('partial install'));
   let htmlRelease = 'prior', fallback = true;
+  let nestedEntry = index('prior', '<base href="../">');
   device.respond = (request, options) => {
+    if (request.pathname.endsWith('/src/open.html')) {
+      assert.equal(options.cache, 'no-store');
+      assert.equal(request.searchParams.get('v'), edition);
+      return new Response(nestedEntry, {headers:{'Content-Type':'text/html'}});
+    }
     if (request.pathname.endsWith('/index.html')) {
       assert.equal(options.cache, 'no-store');
       return new Response(index(htmlRelease), {headers:{'Content-Type':'text/html'}});
@@ -421,6 +428,14 @@ test('a partial deployment cannot activate and a retry repairs incomplete entrie
   await assert.rejects(worker.lifecycle('install'), /Matching offline homepage/);
   assert.equal(device.activated, undefined);
   htmlRelease = edition;
+  // A release can arrive piecemeal, or a host can return the root page for the nested URL.
+  for (const mismatched of [index('prior', '<base href="../">'), index(edition)]) {
+    nestedEntry = mismatched;
+    await assert.rejects(worker.lifecycle('install'), /src\/open\.html/);
+    assert.equal(device.activated, undefined);
+    assert.equal(await saved.match(indexURL), undefined);
+  }
+  nestedEntry = index(edition, '<base href="../">');
   await assert.rejects(worker.lifecycle('install'), /Offline shell unavailable/);
   assert.equal(await saved.match(indexURL), undefined);
   assert.equal(device.activated, undefined);
@@ -429,6 +444,12 @@ test('a partial deployment cannot activate and a retry repairs incomplete entrie
   assert.equal(await (await saved.match(url)).text(), 'complete');
   assert.equal(await (await saved.match(indexURL)).text(), index(edition));
   assert.equal(device.activated, true);
+  device.respond = () => { throw new Error('offline'); };
+  for (const entry of ['', 'index.html', 'src/open.html']) {
+    const html = await (await worker.fetch(entry + '?keep=1')).text();
+    assert.equal(html, entry === 'src/open.html' ? nestedEntry : index(edition));
+    assert.equal(await (await worker.fetch('styles/parks.css?v=' + edition)).text(), 'complete');
+  }
 });
 
 test('activation retains the preceding shell and cannot delete a newer in-progress installation', async () => {

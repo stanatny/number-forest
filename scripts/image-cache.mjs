@@ -58,17 +58,22 @@ if (audio) {
 // Pack the entrance animation into the document so the first frame can move
 // even while a slow connection is still fetching every other resource.
 if (!audio) {
-  const launcher = path.join(root, 'src/open.html');
-  const source = readFileSync(launcher, 'utf8');
+  const index = path.join(root, 'index.html');
+  const source = readFileSync(index, 'utf8');
   const motion = readFileSync(path.join(root, 'styles/arrival-motion.css'), 'utf8').trimEnd();
   const artwork = 'assets/companion/arrival-relay.webp';
   const relativeURL = '../' + artwork;
   if (!motion.includes(relativeURL)) throw new Error('Arrival animation is missing its character artwork.');
   const poses = readFileSync(path.join(root, artwork)).toString('base64');
   const block = /(<style id="arrival-motion">)[\s\S]*?(<\/style>)/;
-  if (!block.test(source)) throw new Error('Launcher is missing its arrival-motion style block.');
+  if (!block.test(source)) throw new Error('index.html is missing its arrival-motion style block.');
   const inlineMotion = motion.replace(relativeURL, `data:image/webp;base64,${poses}`);
-  files.push([launcher, source.replace(block, (_, start, end) => `${start}\n${inlineMotion}\n  ${end}`)]);
+  const home = source.replace(block, (_, start, end) => `${start}\n${inlineMotion}\n  ${end}`);
+  // Shared links open the full app at src/open.html. Resolve all relative URLs
+  // against the same directory as the homepage, including on subpath hosts.
+  const charset = '<meta charset="utf-8">';
+  if (!home.includes(charset)) throw new Error('index.html is missing its UTF-8 charset declaration.');
+  files.push([index, home], [path.join(root, 'src/open.html'), home.replace(charset, charset + '\n  <base href="../">')]);
 }
 // Write the content-addressed packs before exposing the new index to a live
 // preview. Each replacement is atomic, including when generation is interrupted.

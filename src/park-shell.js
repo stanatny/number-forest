@@ -465,4 +465,5 @@
     main.innerHTML=views.overview();
     notify(errorMessage(error));
   }
+  root.dispatchEvent(new Event('numberforest:park-ready'));
 })(window);

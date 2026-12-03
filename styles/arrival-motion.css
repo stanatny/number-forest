@@ -45,11 +45,6 @@
   border-radius: 50%;
   background: #76522955;
 }
-.park-gate-info > .arrival-trail {
-  margin-top: 0;
-  border-radius: 18px;
-  background: linear-gradient(0deg, #fff2cbe6, #fff6d800 76%);
-}
 @media (prefers-reduced-motion: no-preference) {
   .arrival-walker {
     animation: arrival-cross var(--turn) linear infinite;

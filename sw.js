@@ -8,7 +8,7 @@ const LETTER_INDEX = 'assets/languages/letter-audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.33';
+const VERSION = '0.14.0-preview.35';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -18,7 +18,7 @@ const CACHES = Object.freeze({
 });
 const SHELL = [
   'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
-  'styles/arrival-motion.css', 'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
+  'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/preschool-math.js', 'src/preschool-chinese.js', 'src/preschool-english.js', 'src/preschool.js', 'src/preschool-interact.js', 'src/preschool-word-dock.js', 'src/preschool-player.js', 'src/preschool-math-tools.js', 'assets/preschool/voice-index.js', 'styles/preschool-interact.css', 'styles/preschool.css',
@@ -33,6 +33,7 @@ const SHELL = [
   'assets/voice/manifest.js', 'assets/narration/voice/manifest.js', 'assets/remainder/voice/manifest.js'
 ];
 const INDEX = new URL('index.html', SCOPE).href;
+const LAUNCHER = new URL('src/open.html', SCOPE).href;
 const SHELL_SET = new Set(SHELL);
 const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/storybook/acorn.webp', 'assets/storybook/forest-world.webp',
   'assets/languages/oasis.webp', 'assets/languages/bay.webp', 'assets/companion/lili-idle.webp'];
@@ -216,11 +217,8 @@ self.addEventListener('install', event => {
     const shell = await caches.open(CACHES.shell);
     // A host can briefly serve the old HTML during deployment. Do not pair
     // that document (or a partial cache left by a failed install) with this worker.
-    const index = await fetch(INDEX + '?v=' + VERSION, {cache:'no-store'});
-    if (!cacheable(index) || !(await index.clone().text()).includes('src/cache.js?v=' + VERSION + '"')) {
-      throw new Error('Matching offline homepage unavailable');
-    }
-    const queue = SHELL.filter(path => path !== 'index.html');
+    const [index, launcher] = await Promise.all([offlineEntry(INDEX), offlineEntry(LAUNCHER)]);
+    const queue = SHELL.filter(path => path !== 'index.html' && path !== 'src/open.html');
     async function fetchShell() {
       while (queue.length) {
         const path = queue.shift();
@@ -253,10 +251,21 @@ self.addEventListener('install', event => {
     const downloads = await Promise.allSettled([...Array.from({length:3}, fetchShell), preserveAudioIndexes()]);
     const failure = downloads.find(job => job.status === 'rejected');
     if (failure) throw failure.reason;
+    await shell.put(LAUNCHER, launcher);
     await shell.put(INDEX, index);
     await self.skipWaiting();
   })());
 });
+
+async function offlineEntry(url) {
+  const response = await fetch(url + '?v=' + VERSION, {cache:'no-store'});
+  const html = cacheable(response) ? await response.clone().text() : '';
+  const hasBase = html.includes('<base href="../">');
+  if (!html.includes('src/cache.js?v=' + VERSION + '"') || hasBase !== (url === LAUNCHER)) {
+    throw new Error('Matching offline homepage unavailable: ' + url);
+  }
+  return response;
+}
 
 function warmFirstImages() {
   return (async () => {
@@ -647,7 +656,7 @@ self.addEventListener('fetch', event => {
   const kind = kindOf(url);
   if (!kind) return;
   if (kind === 'document') {
-    const fallbackURL = relativePath(url) === 'src/open.html' ? new URL('src/open.html', SCOPE).href : INDEX;
+    const fallbackURL = relativePath(url) === 'src/open.html' ? LAUNCHER : INDEX;
     event.respondWith(navigate(request, fallbackURL));
   }
   else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(null, {status:503})));
