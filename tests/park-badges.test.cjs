@@ -114,7 +114,11 @@ test('the unfinished filter uses full rounds across subjects and remembers only 
   const languages = openFilter();
   assert.equal(languages.toggle.checked, true);
   assert.equal(languages.visible('chinese', 'hanzi-sun-moon'), false);
-  assert.equal(languages.visible('english', 'alphabet-a-d'), false);
+  assert.equal(languages.visible('english', 'alphabet-a-d'), true, 'the original A–D round completes only the first group');
+  assert.equal(env.ParkBadges.courseCompleted('english','alphabet-a-d'), true, 'keep the original badge');
+  const groups = ['ABCD','EFGH','IJKL','MNOP','QRSTU','VWXYZ'];
+  store.set('course.alphabet-a-d', {version:1, active:null, history:groups.map(letterGroup => ({...history[0],letterGroup}))});
+  assert.equal(openFilter().visible('english','alphabet-a-d'), false, 'all six groups have been completed');
 
   store.create('小雨', '🌻');
   const other = openFilter();

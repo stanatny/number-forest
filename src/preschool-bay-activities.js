@@ -63,26 +63,67 @@
     return stage('places','<div class="bay-surface">'+exhibits+places+'</div><p class="bay-caption" aria-live="polite">'+esc(ans.draft===null?'Touch a place in the picture.':q.options[ans.draft])+
       (ans.draft==null || q.silentOptions?'':' <button type="button" class="bay-hear" data-pre-action="hear-option" data-i="'+ans.draft+'" aria-label="Hear the selected place">♫</button>')+'</p>');
   }
-  function render(course,q,ans,locked) {
+  function help(q,ans) {
+    if(!q.bay?.supported)return null;
+    const b=q.bay, stepNumber=Math.min(ans.selections?.length||0,1);
+    const word=b.kind==='pairs'?b.faces[stepNumber].label:b.word;
+    if(b.kind==='reply')return {model:q.options[q.answer],line:q.options[q.answer]};
+    const index=b.printed.indexOf(word);
+    return {model:word,line:q.options[index]};
+  }
+  function modelButton(q,ans){
+    const support=help(q,ans);
+    if(!support)return '';
+    const visible=Boolean(ans.bayHelp);
+    return '<div class="bay-learning-help"><button type="button" data-pre-action="bay-help" aria-expanded="'+visible+'">'+
+      (visible?'Hide model':'Hear & see a model')+'</button>'+(visible?'<output>'+esc(support.model)+'</output>':'')+'</div>';
+  }
+  function setting(bay){
+    if(!bay.scene)return '';
+    return '<figure class="bay-listening-table" aria-label="Objects from the story">'+
+      '<img class="bay-setting" src="'+esc(bay.scene.backdrop)+'" alt="" draggable="false">'+
+      '<div class="bay-table-props">'+bay.scene.props.map(src=>'<span>'+image(src)+'</span>').join('')+'</div></figure>';
+  }
+  function letters(q,ans,locked){
+    const b=q.bay;
+    const illustration=b.scene?'<div class="bay-flag-dock">'+image('assets/languages/harbor-sign.webp')+
+      (b.face?'<strong aria-label="Target letter">'+esc(b.face)+'</strong>':'')+'</div>':esc(b.face||'');
+    return stage('flags',illustration+picks(q,ans,locked,'bay-flag',n=>esc(q.options[n]).replace(' and ','<span class="bay-conjunction">and</span>')));
+  }
+  function renderBoard(course,q,ans,locked) {
     const bay=q.bay;
     if(!bay || course.subject!=='english')return '';
     switch(bay.kind) {
       case 'picture':return stage('picture',pageFace(bay.word,bay.art)+'<div class="bay-work">'+picks(q,ans,locked,'bay-tag',n=>esc(bay.printed[n]))+'</div>');
-      case 'spelling':case 'pairs':case 'reply':case 'write-ticket':return sequence(q,ans,locked);
-      case 'turns':case 'handling':case 'evidence':return stage(bay.kind,root.PreschoolInteract.render(q,ans.selections,locked));
+      case 'spelling':case 'pairs':case 'reply':case 'write-ticket':return (['reply','write-ticket'].includes(bay.kind)?setting(bay):'')+sequence(q,ans,locked);
+      case 'turns':case 'handling':case 'evidence':case 'story-work':{
+        const work=root.PreschoolInteract.render(q,ans.selections,locked);
+        return stage(bay.kind,(work.includes('<img')?'':setting(bay))+work);
+      }
       case 'set':return place(q,ans,locked);
-      case 'flags':return stage('flags',(bay.face?'<span class="bay-master-flag" aria-hidden="true">'+esc(bay.face)+'</span>':'')+
-        picks(q,ans,locked,'bay-flag',n=>esc(q.options[n]).replace(' and ','<span class="bay-conjunction">and</span>')));
+      case 'flags':return letters(q,ans,locked);
+      case 'positions':return stage('positions',picks(q,ans,locked,'bay-art-choice',n=>{
+        const t=bay.targets[n];
+        return '<span class="bay-position bay-position-'+esc(t.where)+'"><img class="bay-base" src="'+esc(t.base)+'" alt=""><img class="bay-located" src="'+esc(t.object)+'" alt=""></span><span>'+esc(t.label)+'</span>';
+      }));
+      case 'turn-arrows':return stage('turn-arrows',setting(bay)+picks(q,ans,locked,'bay-speech',n=>'<b class="bay-turn-arrow" aria-hidden="true">'+bay.signs[n]+'</b>'+esc(q.options[n])));
+      case 'servings':return stage('servings',picks(q,ans,locked,'bay-art-choice',n=>'<span class="bay-serving">'+image(bay.dish)+'<span>'+Array(bay.counts[n]).fill(image(bay.food)).join('')+'</span></span>'+esc(q.options[n])));
+      case 'listening-cards':
+        return stage('listening-cards',picks(q,ans,locked,'bay-art-choice',n=>image(bay.targets[n].art)+'<span>'+esc(q.options[n])+'</span>'));
       case 'listen-pictures':case 'labelled-props':case 'map':return stage(bay.kind,picks(q,ans,locked,'bay-illustrated',n=>{
         const t=bay.targets[n];
         const face=t.parts?'<span class="bay-kit">'+t.parts.map(a=>image(a)).join('')+'</span>':wordFace(t.key,t.art);
         return face+(bay.kind==='labelled-props'||ans.draft===n?'<span>'+esc(t.label)+'</span>':'');
       }));
-      case 'tickets':return stage('tickets',picks(q,ans,locked,'bay-ticket',n=>'<span>'+esc(q.options[n])+'</span>'));
-      case 'signs':return stage('signs',picks(q,ans,locked,'bay-sign',n=>esc(q.options[n])));
-      case 'dialogue':return stage('dialogue',picks(q,ans,locked,'bay-speech',n=>esc(q.options[n])));
+      case 'tickets':return stage('tickets',setting(bay)+picks(q,ans,locked,'bay-ticket',n=>'<span>'+esc(q.options[n])+'</span>'));
+      case 'signs':return stage('signs',setting(bay)+picks(q,ans,locked,'bay-sign',n=>esc(q.options[n])));
+      case 'dialogue':case 'story-choices':return stage(bay.kind,setting(bay)+picks(q,ans,locked,'bay-speech',n=>esc(q.options[n])));
       default:return '';
     }
   }
-  root.PreschoolBayActivities={render,wordFace};
+  function render(course,q,ans,locked){
+    const content=renderBoard(course,q,ans,locked);
+    return content+(content&&q.bay.supported&&!locked?modelButton(q,ans):'');
+  }
+  root.PreschoolBayActivities={render,wordFace,help};
 })(globalThis);

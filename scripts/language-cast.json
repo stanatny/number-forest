@@ -26,7 +26,29 @@
     "find-apple": "Can you find the apple?",
     "find-boat": "Find the boat.",
     "find-cat": "Can you find the cat?",
-    "find-dog": "Find the dog."
+    "find-dog": "Find the dog.",
+    "e": "The letter E.",
+    "f": "The letter F.",
+    "g": "The letter G.",
+    "h": "The letter H.",
+    "i": "The letter I.",
+    "j": "The letter J.",
+    "k": "The letter K.",
+    "l": "The letter L.",
+    "m": "The letter M.",
+    "n": "The letter N.",
+    "o": "The letter O.",
+    "p": "The letter P.",
+    "q": "The letter Q.",
+    "r": "The letter R.",
+    "s": "The letter S.",
+    "t": "The letter T.",
+    "u": "The letter U.",
+    "v": "The letter V.",
+    "w": "The letter W.",
+    "x": "The letter X.",
+    "y": "The letter Y.",
+    "z": "The letter Z."
   },
   "chinese": {
     "hint-char": "看一看笔画，再想一想图里画的是什么。",
@@ -62,7 +84,8 @@
           "formantRatio": 1.15,
           "pitchContour": "Time-normalised voiced pitch contour from the synthetic VoiceDesign reading of the same text."
         }
-      }
+      },
+      "z": "The letter zed."
     },
     "paopao": {
       "name": "Piper",
@@ -78,7 +101,8 @@
         "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
         "seed": 43,
         "temperature": 0.7
-      }
+      },
+      "z": "The letter zee."
     },
     "shasha": {
       "name": "沙沙",

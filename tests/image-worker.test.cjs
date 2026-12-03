@@ -53,7 +53,7 @@ function makeDevice() {
   return device;
 }
 
-function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory) {
+function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory, letterRevision) {
   const events = {};
   const self = {
     registration: { scope, active:{postMessage() {}} },
@@ -68,6 +68,7 @@ function startWorker(device, revisions, voices = {}, mathRevision, lessonInvento
       assert.equal(audio, 'assets/audio-cache.js');
       self.NUMBER_FOREST_AUDIO = voices;
       self.NUMBER_FOREST_MATH_AUDIO_REVISION = mathRevision;
+      self.NUMBER_FOREST_LETTER_AUDIO_REVISION = letterRevision;
       self.NUMBER_FOREST_PRESCHOOL_INVENTORY = lessonInventory;
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
@@ -231,8 +232,26 @@ test('both audio inventories match deployed recordings, with large math indices 
   const math = fs.readFileSync(path.resolve(__dirname,'../assets/math-audio-cache.json'));
   assert.equal(digest(math), manifest.self.NUMBER_FOREST_MATH_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(math)).length > 1000);
+  const letters = fs.readFileSync(path.resolve(__dirname,'../assets/languages/letter-audio-cache.json'));
+  assert.equal(digest(letters),manifest.self.NUMBER_FOREST_LETTER_AUDIO_REVISION);
+  assert.equal(Object.keys(JSON.parse(letters)).length,44);
+  assert.equal(manifest.self.NUMBER_FOREST_AUDIO['assets/languages/voice/fanfan-z.mp3'],undefined);
+
 });
 
+test('letter recordings load their own small index and replay offline with the selected accent', async () => {
+  const device=makeDevice(), path='assets/languages/letter-audio-cache.json';
+  const gb='assets/languages/voice/fanfan-z.mp3', us='assets/languages/voice/paopao-z.mp3';
+  const index=JSON.stringify({[gb]:digest('zed'),[us]:digest('zee')});
+  device.bytes=file=>({[path]:index,[gb]:'zed',[us]:'zee'})[file];
+  const worker=startWorker(device,{}, {},undefined,undefined,digest(index));
+  await worker.warm({type:'prime-audio',paths:[gb,us]});
+  assert.equal(device.requests.filter(file=>file===path).length,1);
+  assert.ok(!device.requests.includes(mathIndex));
+  device.bytes=()=>{throw Error('offline');};
+  assert.equal(await (await worker.fetch(gb)).text(),'zed');
+  assert.equal(await (await worker.fetch(us)).text(),'zee');
+});
 test('shelf narration uses its filename digest for warming, offline replay and byte ranges', async () => {
   const device = makeDevice();
   const recording = 'a little paper boat', hash = digest(recording).slice(0,24);

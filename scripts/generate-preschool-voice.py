@@ -48,7 +48,7 @@ def load_course_data(path):
 
 def lesson_lines(c):
     # Prioritize listening passages, including shared stories within an assessment.
-    questions = [*c["questions"], *c.get("previousQuestions", [])]
+    questions = [*c["questions"], *c.get("previousQuestions", []), *c.get("workshopQuestions", {}).values()]
     for q in questions:
         if q.get("listen"):
             yield q["listen"]
@@ -60,6 +60,8 @@ def lesson_lines(c):
                 yield q[k]
         yield from q["options"]
         yield from q.get("operationCues", [])
+        if q.get("reasoning"):
+            yield q["reasoning"]["spoken"]
     yield c["transfer"]
 
 

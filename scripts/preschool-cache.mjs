@@ -13,7 +13,7 @@ export function preschoolCache(root, audioRevisions) {
   for (const language of ['math','chinese','english']) {
     vm.runInNewContext(readFileSync(path.join(root, 'src/preschool-' + language + '.js'), 'utf8'), lessons);
   }
-  for (const file of ['preschool-forest-activities', 'preschool']) {
+  for (const file of ['preschool-forest-chart', 'preschool-forest-activities', 'preschool']) {
     vm.runInNewContext(readFileSync(path.join(root,'src',file+'.js'),'utf8'),lessons);
   }
   // These files are immutable. The 80-bit prefix in each filename verifies playback
@@ -32,8 +32,8 @@ export function preschoolCache(root, audioRevisions) {
   const activeClips = new Set();
   for (const c of lessons.PreschoolCourses) {
     const lines = new Set([c.transfer, ...c.pages.map(p => p.text), ...(c.reading || []).map(p => p.text)]);
-    for (const q of [...c.questions, ...c.previousQuestions || []]) {
-      for (const text of [q.prompt, q.listen, q.passage, q.explain, ...q.options, ...lessons.Preschool.operationCues(q)]) if (text) lines.add(text);
+    for (const q of [...c.questions, ...(c.previousQuestions || []), ...Object.values(c.workshopQuestions || {})]) {
+      for (const text of [q.prompt, q.listen, q.passage, q.explain, q.reasoning?.spoken, ...q.options, ...lessons.Preschool.operationCues(q)]) if (text) lines.add(text);
     }
     const tables = {};
     for (const speaker of c.subject === 'english' ? ['fanfan','paopao'] : ['teacher']) {

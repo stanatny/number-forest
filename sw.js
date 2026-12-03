@@ -4,10 +4,11 @@
 importScripts('assets/image-cache.js', 'assets/audio-cache.js');
 const AUDIO = self.NUMBER_FOREST_AUDIO;
 const MATH_INDEX = 'assets/math-audio-cache.json';
+const LETTER_INDEX = 'assets/languages/letter-audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.26';
+const VERSION = '0.14.0-preview.28';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -17,12 +18,12 @@ const CACHES = Object.freeze({
 });
 const SHELL = [
   'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
-  'styles/arrival-motion.css', 'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
+  'styles/arrival-motion.css', 'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
   'src/preschool-math.js', 'src/preschool-chinese.js', 'src/preschool-english.js', 'src/preschool.js', 'src/preschool-interact.js', 'src/preschool-word-dock.js', 'src/preschool-player.js', 'src/preschool-math-tools.js', 'assets/preschool/voice-index.js', 'styles/preschool-interact.css', 'styles/preschool.css',
-  'src/preschool-oasis-activities.js', 'src/preschool-bay-activities.js', 'src/preschool-forest-activities.js',
-  'styles/preschool-workshop.css', 'styles/preschool-oasis-activities.css', 'styles/preschool-bay-activities.css', 'styles/preschool-forest-activities.css',
+  'src/preschool-oasis-activities.js', 'src/preschool-bay-activities.js', 'src/preschool-forest-chart.js', 'src/preschool-forest-reasoning.js', 'src/preschool-forest-activities.js',
+  'styles/preschool-workshop.css', 'styles/preschool-oasis-activities.css', 'styles/preschool-bay-activities.css', 'styles/preschool-forest-activities.css', 'styles/forest-materials.css', 'styles/preschool-forest-chart.css', 'styles/preschool-forest-reasoning.css',
   'src/reading-library-english.js', 'src/reading-library-poetry.js', 'assets/library/voice-map.js', 'src/reading-library.js', 'styles/reading-library.css',
   'src/core.js', 'src/catalog.js', 'assets/chapters/manifest.js', 'src/assessment.js', 'src/formulas.js', 'src/views.js', 'src/feedback.js', 'src/audio.js',
   'src/effects.js', 'src/badge-art.js', 'src/speech.js', 'src/narration.js',
@@ -53,7 +54,7 @@ function kindOf(url) {
   if (SHELL_SET.has(path)) return 'shell';
   if (Object.hasOwn(IMAGES, path)) return 'art';
   if (lessonPackRevision(path)) return 'lesson-pack';
-  if (Object.hasOwn(AUDIO, path) || isMathAudio(path) || immutableAudioRevision(path)) return 'audio';
+  if (Object.hasOwn(AUDIO, path) || audioIndexFor(path) || immutableAudioRevision(path)) return 'audio';
   return null;
 }
 
@@ -238,16 +239,18 @@ self.addEventListener('install', event => {
     // Devices with downloaded math questions need their verification index
     // before switching workers, even if they go offline immediately afterward.
     const names = (await caches.keys()).filter(name => name === CACHES.audio || legacyAudio(name));
-    const preserveMath = async () => {
+    const preserveAudioIndexes = async () => {
+      const needed = new Set();
       for (const name of names) {
         const keys = await (await caches.open(name)).keys();
-        if (keys.some(request => isMathAudio(relativePath(new URL(request.url))))) {
-          await getMathIndex();
-          return;
+        for (const request of keys) {
+          const index = audioIndexFor(relativePath(new URL(request.url)));
+          if (index) needed.add(index);
         }
       }
+      await Promise.all([...needed].map(getAudioIndex));
     };
-    const downloads = await Promise.allSettled([...Array.from({length:3}, fetchShell), preserveMath()]);
+    const downloads = await Promise.allSettled([...Array.from({length:3}, fetchShell), preserveAudioIndexes()]);
     const failure = downloads.find(job => job.status === 'rejected');
     if (failure) throw failure.reason;
     await shell.put(INDEX, index);
@@ -270,26 +273,34 @@ function immutableAudioRevision(path) {
 function lessonPackRevision(path) {
   return /^assets\/preschool\/voice-packs\/pre-(?:en|ma|zh)-\d{2}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
 }
-function isMathAudio(path) {
-  return /^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path);
+function audioIndexFor(path) {
+  if (/^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path)) return MATH_INDEX;
+  if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(path)) return LETTER_INDEX;
+  return null;
 }
-let mathIndex;
-function getMathIndex() {
-  if (!mathIndex) mathIndex = (async () => {
-    const hash = self.NUMBER_FOREST_MATH_AUDIO_REVISION;
-    const url = mediaKey(MATH_INDEX, hash);
+const audioIndexes = new Map();
+function getAudioIndex(path) {
+  if (audioIndexes.has(path)) return audioIndexes.get(path);
+  const request = (async () => {
+    const hash = path===MATH_INDEX ? self.NUMBER_FOREST_MATH_AUDIO_REVISION : self.NUMBER_FOREST_LETTER_AUDIO_REVISION;
+    const url = mediaKey(path,hash);
     let cache;
     try {
       cache = await caches.open(CACHES.audio);
       const saved = await cache.match(url);
       if (saved) return await saved.json();
     } catch (_) {}
-    const response = await fetch(url, {cache:'no-cache'});
-    if (!cacheable(response) || await contentDigest(response) !== hash) throw new Error('Mathematics audio index unavailable');
-    if (cache) await remember(cache, url, response);
+    const response = await fetch(url,{cache:'no-cache'});
+    if (!cacheable(response) || await contentDigest(response) !== hash) throw new Error('Recording index unavailable: '+path);
+    if (cache) await remember(cache,url,response);
     return response.json();
-  })().catch(error => { mathIndex = null; throw error; });
-  return mathIndex;
+  })().catch(error=>{audioIndexes.delete(path);throw error;});
+  audioIndexes.set(path,request);
+  return request;
+}
+async function audioHash(path) {
+  const index=audioIndexFor(path);
+  return immutableAudioRevision(path) || AUDIO[path] || (index && (await getAudioIndex(index))[path]);
 }
 
 function legacyAudio(name) {
@@ -313,7 +324,7 @@ async function loadAudio(path, background = false) {
   let job = fetchingAudio.get(path);
   if (!job) {
     job = (async () => {
-      const hash = immutableAudioRevision(path) || AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      const hash = await audioHash(path);
       if (!hash) throw new Error('Unknown audio');
       const key = mediaKey(path, hash);
       let cache, response;
@@ -349,7 +360,7 @@ const audioQueue = new Map();
 let warmingAudio;
 function warmAudio(paths, priority) {
   for (const path of paths) {
-    if (typeof path === 'string' && (Object.hasOwn(AUDIO, path) || isMathAudio(path) || immutableAudioRevision(path))) {
+    if (typeof path === 'string' && (Object.hasOwn(AUDIO, path) || audioIndexFor(path) || immutableAudioRevision(path))) {
       audioQueue.set(path, Math.min(audioQueue.get(path) ?? priority, priority));
     }
   }
@@ -463,7 +474,7 @@ async function tidyAudio() {
     const old = await caches.open(name);
     for (const request of await old.keys()) {
       const path = relativePath(new URL(request.url));
-      const revision = AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      const revision = await audioHash(path);
       if (!revision) continue;
       const key = mediaKey(path, revision);
       if (await cache.match(key)) continue;
@@ -497,7 +508,7 @@ async function tidyAudio() {
     if (path === LESSON_GRACE) continue;
     const revision = path === LESSON_INVENTORY ? self.NUMBER_FOREST_PRESCHOOL_INVENTORY :
       path === MATH_INDEX ? self.NUMBER_FOREST_MATH_AUDIO_REVISION :
-      AUDIO[path] || (isMathAudio(path) && (await getMathIndex())[path]);
+      path === LETTER_INDEX ? self.NUMBER_FOREST_LETTER_AUDIO_REVISION : await audioHash(path);
     if (!revision || request.url !== mediaKey(path, revision)) await cache.delete(request);
   }
   if (published && await published) {

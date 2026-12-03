@@ -99,3 +99,29 @@ test('new readers start with two uppercase signs, then receive larger sets and m
   assert.equal(story.find(t=>t.kind==='story-first').correct,'seed');
   assert.equal(story.find(t=>t.kind==='story-last').correct,'flower');
 });
+
+test('the six separately selectable letter groups teach both cases of every letter in ten steps',()=>{
+  const {letterGroups}=require('../src/language-lessons.js');
+  assert.equal(letterGroups.join(''),'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+  const voices=require('../assets/languages/voice-english.json').clips;
+  for(const group of letterGroups){
+    const round=newRound('alphabet-a-d',group);
+    assert.equal(round.letterGroup,group);
+    assert.equal(round.tasks.length,10);
+    for(const letter of group){
+      const attempts=round.tasks.filter(t=>t.target===letter);
+      assert.ok(attempts.some(t=>t.correct===letter),letter+' uppercase');
+      assert.ok(attempts.some(t=>t.correct===letter.toLowerCase()),letter+' lowercase');
+      assert.ok(attempts.some(t=>t.kind.startsWith('listen-')),letter+' listening');
+      assert.ok(attempts.some(t=>t.kind.startsWith('match-')),letter+' matching');
+      for(const pal of ['fanfan','paopao']){
+        const key=pal+'-'+letter.toLowerCase();
+        assert.ok(voices[key].seconds>.4);
+        assert.ok(fs.existsSync(path.join(__dirname,'../assets/languages/voice',key+'.mp3')));
+      }
+    }
+    for(const task of round.tasks)assert.ok(task.choices.every(choice=>group.includes(choice.toUpperCase())));
+  }
+  assert.match(voices['fanfan-z'].text,/zed/i);
+  assert.match(voices['paopao-z'].text,/zee/i);
+});

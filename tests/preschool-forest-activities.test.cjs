@@ -20,6 +20,17 @@ function answerMoves(q) {
     case 'clock': return repeat((f.end-f.start)/5,'n+');
     case 'shape': case 'pattern': return ['option:'+q.answer];
     case 'ruler': return Array.from({length:f.b-f.a},(_,i)=>'mark:'+(f.a+i));
+    case 'fruit-chart': {
+      if(f.mode==='move')return ['move:0'];
+      if(f.mode==='restore')return repeat(4,'stamp:1:+');
+      if(f.mode==='add')return repeat(2,'stamp:0:+');
+      if(f.mode==='rescale')return [...repeat(4,'stamp:0:+'),...repeat(2,'stamp:1:+')];
+      const firstUnpaired=Math.min(...f.rows);
+      const marks=f.rows.flatMap((n,row)=>Array.from({length:n},(_,i)=>i)
+        .filter(i=>f.mode==='total' || (f.mode==='row' ? row===f.target : i>=firstUnpaired))
+        .map(i=>'circle:'+row+':'+i));
+      return f.mode==='lead'?[...marks,...repeat(3,'paper:+')]:marks;
+    }
     case 'graph': return Array.from({length:f.a+f.b},(_,i)=>i).filter(i=>f.ask===1 || i<f.a && (f.ask===0||i>=f.b)).map(i=>'mark:'+i);
     case 'array-build': case 'equation': return [...repeat(f.per,'a+'),...repeat(f.groups,'b+')];
     case 'pack': return [...repeat(f.ask==='cars'?Math.ceil(f.total/f.size):Math.floor(f.total/f.size),'n+'), ...repeat(f.sent||0,'a+')];
@@ -42,7 +53,7 @@ test('all 240 forest problems have question-specific working material and resuma
     assert.equal(c.previousQuestions.length,10);
     for(const [i,q] of c.questions.entries()){
       count++;
-      assert.equal(c.previousQuestions[i].prompt,q.prompt);
+      assert.equal(c.previousQuestions[i].prompt,(c.workshopQuestions?.[i] || q).prompt);
       assert.equal(c.previousQuestions[i].forest,undefined);
       assert.ok(forest.instruction(q).length>5);
       assert.match(forest.render(q,{order:[2,0,1]}),/class="forest-workshop"/);

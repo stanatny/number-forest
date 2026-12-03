@@ -4,6 +4,10 @@
   const Badges = root.ParkBadges || (typeof module === 'object' && module.exports && require('./park-badges.js')(root));
   const media = 'assets/languages/';
   const letters = ['A', 'B', 'C', 'D'];
+  const letterGroups = ['ABCD','EFGH','IJKL','MNOP','QRSTU','VWXYZ'];
+  const firstLetterGroup = letterGroups[0];
+  function groupOf(round) { return round?.letterGroup || firstLetterGroup; }
+  function groupItems(course,round) { return course.mode==='pair' ? [...groupOf(round)] : course.items; }
   const characters = ['日', '月', '山', '水'];
   const pictures = {
     日: { id: 'ri', image: 'sun', label: '太阳' },
@@ -48,15 +52,19 @@
     }
     return result;
   }
-  function pilotTasks(subject, random = Math.random) {
+  function pilotTasks(subject, random = Math.random, group = firstLetterGroup) {
     const en = subject === 'english';
-    const choices = lessons[subject].items;
+    const choices = en ? [...group] : lessons[subject].items;
     let templates;
     if (en) {
-      const mixed = shuffle(letters, random);
-      templates = [['listen-upper','A'], ['match-lower','B'], ['listen-lower','C'], ['match-upper','D'],
-        ['match-upper','A'], ['listen-lower','B'], ['match-lower','C'], ['listen-upper','D'],
-        [random() < .5 ? 'match-upper' : 'match-lower', mixed[0]], [random() < .5 ? 'listen-upper' : 'listen-lower', mixed[1]]];
+      const kinds = ['listen-upper','match-lower','listen-lower','match-upper'];
+      const partners = ['match-lower','listen-upper','match-upper','listen-lower'];
+      templates = choices.map((target,i)=>[kinds[i % 4],target]);
+      templates.push(...choices.map((target,i)=>[partners[i%4],target]));
+      if(choices.length === 4){
+        const review = shuffle(choices,random);
+        templates.push(['match-upper',review[0]],['listen-lower',review[1]]);
+      }
     } else {
       const sky = random() < .5 ? '日' : '月', land = random() < .5 ? '山' : '水';
       templates = [['listen-char','日'], ['pick-picture','月'], ['listen-char','山'], ['pick-picture','水'],
@@ -102,7 +110,7 @@
     ['chinese','hanzi-living-words','把字读成生活词','word','words','拼出词语，听线索给画面挂牌。','日出',Object.keys(words)],
     ['chinese','hanzi-seed-story','听故事：种子长大了','story','stories','翻一翻图画，找出种子故事的先后。','小芽',Object.keys(storyPages)],
     ['english','alphabet-signs','Spot the big letters','sign','letter-names','Listen for A, B, C and D on the signs by the sea.','A B',letters],
-    ['english','alphabet-a-d','Big and little letters','pair','letter-pairs','Help each big letter find its little partner.','Aa Bb',letters],
+    ['english','alphabet-a-d','Big and little letters','pair','letter-pairs','Match A–Z in six letter groups. Tap each card to hear its name.','Aa Bb',letters],
     ['english','harbor-first-words','Listen at the docks','cargo','first-words','Listen for an apple, a boat, a cat and a dog.','apple',cargo]
   ];
   const languageTopics = {
@@ -115,7 +123,7 @@
     word:['组词','生活词','听解释','补字','词义','日出','月亮','高山','河水'],
     story:['排序','图画故事','先后','理解','复述','种子','浇水'],
     sign:['字母','听辨','大写','字母名','字形','ABCD','alphabet','uppercase','capital letters','A–D'],
-    pair:['字母','英文','大小写','配对','ABCD','alphabet','match','matching','uppercase','lowercase','A–D'],
+    pair:['字母','英文','大小写','配对','ABCD','alphabet','match','matching','uppercase','lowercase','A–Z',...letterGroups],
     cargo:['单词','词汇','口语','听指令','英语听力','sounds','listening','vocabulary',...cargo]
   };
   function awardFields(subject, id) {
@@ -146,9 +154,9 @@
     if (kind === 'cargo-initial') return target[0].toUpperCase();
     return kind.endsWith('-lower') ? target.toLowerCase() : target;
   }
-  function tasksFor(id, random = Math.random) {
+  function tasksFor(id, random = Math.random, group = firstLetterGroup) {
     const course = courseFor(id), items = course.items;
-    if (course.mode === 'char' || course.mode === 'pair') return pilotTasks(course.subjectId, random);
+    if (course.mode === 'char' || course.mode === 'pair') return pilotTasks(course.subjectId, random, letterGroups.includes(group) ? group : firstLetterGroup);
     const replay = shuffle(items,random);
     let rows;
     switch (course.mode) {
@@ -193,8 +201,9 @@
     default: return ['meaning-' + pictures[target].id];
     }
   }
-  function newRound(subject) {
-    return { phase: 'intro', updatedAt: Date.now(), index: 0, seen: [], tasks: tasksFor(subject),
+  function newRound(subject, letterGroup = firstLetterGroup) {
+    const group=letterGroups.includes(letterGroup)?letterGroup:firstLetterGroup;
+    return { ...(courseFor(subject).mode==='pair'?{letterGroup:group}:{}), phase: 'intro', updatedAt: Date.now(), index: 0, seen: [], tasks: tasksFor(subject,Math.random,group),
       answers: Array.from({length: 10}, () => ({ draft: '', first: null, checked: '', corrected: false, hinted: false, elapsedMs: 0 })) };
   }
   function check(task, answer) {
@@ -227,7 +236,7 @@
       return clip;
     });
   }
-  const model = { lessons, coursesById, explainClips, tasksFor, questionClips, lessonClips, newRound, check, totals };
+  const model = { letterGroups, lessons, coursesById, explainClips, tasksFor, questionClips, lessonClips, newRound, check, totals };
   if (typeof module === 'object' && module.exports) module.exports = model;
   if (!root.document) return;
 
@@ -237,21 +246,24 @@
   function dataFor(id) {
     const course = courseFor(id);
     const record = store().get(key(id), { version: 1, active: null, history: [] });
-    const round = record?.active;
-    const items = course.items;
-    const validRound = !round || (['practice', 'intro'].includes(round.phase) && Number.isInteger(round.index) &&
+    const validRound = round => {
+      if(course.mode==='pair' && !letterGroups.includes(groupOf(round))) return false;
+      const items = groupItems(course,round);
+      return !round || (['practice', 'intro'].includes(round.phase) && Number.isInteger(round.index) &&
       round.index >= 0 && round.index < 10 && Array.isArray(round.seen) && round.seen.every(v => items.includes(v)) &&
       Array.isArray(round.tasks) && round.tasks.length === 10 && round.tasks.every(t => {
         if (!t || !items.includes(t.target) || !allowedKind(course,t)) return false;
-        const options = optionsFor(course,t.kind);
+        const options = course.mode==='pair'?items.map(v=>correctFor(t.kind,v)):optionsFor(course,t.kind);
         return t.correct === correctFor(t.kind,t.target) && Array.isArray(t.choices) &&
           t.choices.length >= 2 && t.choices.length <= 4 && new Set(t.choices).size === t.choices.length &&
           t.choices.includes(t.correct) && t.choices.every(v => options.includes(v));
       }) && Array.isArray(round.answers) && round.answers.length === 10 && round.answers.every((a,i) =>
         a && [null, true, false].includes(a.first) && [a.draft,a.checked].every(v => v === '' || round.tasks[i].choices.includes(v)) &&
         Number.isFinite(a.elapsedMs) && a.elapsedMs >= 0));
+    };
     if (record?.version !== 1 || !Array.isArray(record.history) || !record.history.every(h =>
-      h && ['firstCorrect','hinted','corrected'].every(k => Number.isInteger(h[k]) && h[k] >= 0 && h[k] <= 10)) || !validRound) {
+      h && ['firstCorrect','hinted','corrected'].every(k => Number.isInteger(h[k]) && h[k] >= 0 && h[k] <= 10)) || !validRound(record.active) || (record.groupRounds &&
+        !Object.entries(record.groupRounds).every(([group,round])=>round && letterGroups.includes(group) && groupOf(round)===group && validRound(round)))) {
       throw new Error('这节课的存档格式暂时无法读取，原记录已保留。');
     }
     return record;
@@ -415,21 +427,22 @@
   }
   function courseCard(l, order) {
     const record = dataFor(l.id);
+    order = root.ParkLearningPaths.position(subject,l.id) ?? order;
     return root.ParkAtlas.course({
       classes: 'll-lesson', attributes: 'data-lang-action="start" data-course-id="' + l.id + '"',
       art: '<img class="ll-picture" src="' + media + 'covers/' + l.id + '.webp" data-fallback-src="' +
         media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">',
       title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
-      status: record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
+      status: l.mode==='pair' && record.history.length ? new Set(record.history.map(h=>groupOf(h))).size+' / '+letterGroups.length+' groups' : record.active ? copy('继续学习','Continue') : record.history.length ? copy('✓ 来过这里','✓ Finished') : ''
     });
   }
   function catalog() {
     const l = currentLesson();
     const previous = recent(subject), advanced = root.Preschool?.recent(subject);
     const saved = advanced && (!previous || advanced.updatedAt >= previous.updatedAt) ? advanced : previous;
-    const first = root.Preschool?.list(subject)[0] || coursesOf(subject)[0];
+    const firstId = root.ParkLearningPaths.first(subject) || coursesOf(subject)[0].id;
     const entry = button('start', saved ? copy('继续学习 →','Continue →') : copy('开始第一课 →','Start lesson one →'),
-      'atlas-start', 'data-course-id="' + (saved?.courseId || first.id) + '"');
+      'atlas-start', 'data-course-id="' + (saved?.courseId || firstId) + '"');
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
       description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
@@ -448,10 +461,19 @@
       case 'pair': return '<span class="ll-letter-upper" lang="en">' + value + '</span><strong lang="en">' + value.toLowerCase() + '</strong>';
     }
   }
+  function groupPicker(record,selected) {
+    const finished=new Set(record.history.map(h=>groupOf(h)));
+    return '<fieldset class="ll-letter-groups"><legend>Letter groups · '+finished.size+' / '+letterGroups.length+'</legend>'+
+      letterGroups.map(group=>{
+        const label=group[0]+'–'+group.at(-1), ready=finished.has(group), saved=record.groupRounds?.[group];
+        return button('letter-group',label+(ready?' <span aria-label="completed">✓</span>':saved?' <span aria-label="in progress">•</span>':''),
+          '', 'data-group="'+group+'" aria-pressed="'+(selected===group)+'"');
+      }).join('')+'</fieldset>';
+  }
   function intro() {
     const l = currentLesson(), r = data.active;
     return '<div class="ll-panel"><header class="ll-head"><div><h1>' + l.title + '</h1><p>' + (l.mode === 'story' ? '按顺序听四页故事' : copy('点图卡，听一听','Tap a card to hear it.')) + '</p></div>' + palBar() + '</header>' +
-      '<div class="ll-guide-row">' + companion() + '<div class="ll-cards">' + l.items.map((value,i) => button('card', introArt(l,value) + '<small>' + (l.mode === 'story' ? '第 ' + (i+1) + ' 页　' : '') +
+      (l.mode==='pair'?groupPicker(data,groupOf(r)):'')+'<div class="ll-guide-row">' + companion() + '<div class="ll-cards">' + groupItems(l,r).map((value,i) => button('card', introArt(l,value) + '<small>' + (l.mode === 'story' ? '第 ' + (i+1) + ' 页　' : '') +
         (r.seen.includes(value) ? copy('↻ 再听','↻ Again') : copy('◖)) 点听','◖)) Listen')) + '</small>','ll-specimen', 'data-i="' + i + '"')).join('') + '</div></div>' +
       '<div class="ll-actions">' + (l.mode === 'story' ? button('story','◖)) 听完整故事') : '') +
       button(reviewing ? 'back-task' : 'practice',reviewing ? copy('回到这道题 →','Back to the question →') : copy('来试一试 · 10 题 →','Play 10 questions →'),'ll-primary') + '</div></div>';
@@ -594,7 +616,7 @@
         '</strong><span>' + copy('第一次完成绿洲课程，也点亮了这枚徽章。', 'Your first lesson in Letter Bay earned this badge, too.') +
         '</span></figcaption></figure>';
     }
-    return '<div class="ll-result badge-result">' + stage + bonus +
+    return '<div class="ll-result badge-result">' + stage + bonus + (lesson.mode==='pair'?groupPicker(data,null):'')+
       companion() + '<p>' + copy('完成 10 题 · 首次答对 ' + last.firstCorrect + ' 题', '10 questions finished · ' + last.firstCorrect + ' right on your first try') + '</p>' +
       (last.hinted || last.corrected ? '<p>' + copy('用过提示 ' + last.hinted + ' 题 · 订正 ' + last.corrected + ' 题',
         'Hints used: ' + last.hinted + ' · Corrections: ' + last.corrected) + '</p>' : '') +
@@ -635,7 +657,12 @@
       const record=dataFor(l.id);
       courseId=l.id; data=record; savedSnapshot=JSON.stringify(data);
     }
-    if (!data.active) { data.active=newRound(courseId); save(); }
+    if (!data.active) {
+      const group=l.mode==='pair' ? (Object.keys(data.groupRounds||{})[0] || letterGroups.find(key=>!data.history.some(h=>groupOf(h)===key)) || firstLetterGroup) : firstLetterGroup;
+      data.active=data.groupRounds?.[group] || newRound(courseId,group);
+      if(data.groupRounds) delete data.groupRounds[group];
+      save();
+    }
     reviewing=false; switchingPal=false; clueShown=false;
     page=data.active.phase;
     render(); focus(); restartTimer();
@@ -659,6 +686,17 @@
       }
       if (action === 'start') { const id=node.dataset.courseId || courseId; if(root.Preschool?.get(id)) root.ParkShell.openCourse(subject,id); else { stop(); start(id); } return; }
       if (action === 'pals') { showPalDialog(); return; }
+      if(action==='letter-group' && l.mode==='pair'){
+        const group=node.dataset.group;
+        if(!letterGroups.includes(group)||(r&&groupOf(r)===group))return;
+        stop();accrue();data.groupRounds ||= {};
+        if(r)data.groupRounds[groupOf(r)]=r;
+        data.active=data.groupRounds[group] || newRound(courseId,group);
+        delete data.groupRounds[group];
+        reviewing=false;clueShown=false;page=data.active.phase;save();render();focus();restartTimer();
+        if(page==='practice'&&listenOn())playTask();
+        return;
+      }
       if (action === 'pal-close') { closePalDialog(); return; }
       if (node.dataset.buddyAction) {
         const pal = l.companions.find(p => p.id === node.closest('[data-buddy]').dataset.buddy);
@@ -677,7 +715,8 @@
         save(); render(); play(l.items.map(p => 'story-' + p)); return;
       }
       if (action === 'card') {
-        const v=l.items[idx];
+        const v=groupItems(l,r)[idx];
+        if(!v) return;
         if (!r.seen.includes(v)) r.seen.push(v);
         save(); node.querySelector('small').textContent=(l.mode === 'story' ? '第 ' + (idx+1) + ' 页　' : '') + copy('↻ 再听','↻ Again');
         play(l.mode === 'pair' ? [v.toLowerCase()] : explainClips(l,v)); return;
@@ -725,7 +764,7 @@
       if (action === 'next' && a.first !== null) {
         stop(); accrue(); clueShown=false;
         if (r.index === r.tasks.length-1) {
-          data.history.push({ ...totals(r.answers), finishedAt: Date.now(), evidence: r.answers.map((answer, i) => ({
+          data.history.push({ ...totals(r.answers), ...(l.mode==='pair'?{letterGroup:groupOf(r)}:{}), finishedAt: Date.now(), evidence: r.answers.map((answer, i) => ({
             kind: r.tasks[i].kind, target: r.tasks[i].target, first: answer.first,
             corrected: answer.corrected, hinted: answer.hinted, elapsedMs: Math.round(answer.elapsedMs)
           })) }); data.active=null; page='result';
@@ -800,9 +839,13 @@
     paused=false;
     restartTimer();
   }
+  function letterGroupProgress(){
+    const record=dataFor('alphabet-a-d');
+    return {completed:new Set(record.history.map(row=>groupOf(row))).size,total:letterGroups.length};
+  }
   function courses() {
     return [...coursesById.values()].map(l => ({subject:l.subjectId,id:l.id,courseId:l.id,lessonId:l.id,title:l.title,
       area:l.area,category:l.category,keywords:l.keywords.slice(),order:coursesOf(l.subjectId).indexOf(l)+1}));
   }
-  root.ForestLanguages=Object.freeze({open,resume,leave,discard,pause,unpause,summary,recent,courses,lastLesson: id => Boolean(recent(id))});
+  root.ForestLanguages=Object.freeze({open,resume,leave,discard,pause,unpause,summary,recent,courses,letterGroupProgress,lastLesson: id => Boolean(recent(id))});
 })(globalThis);

@@ -31,6 +31,16 @@ test('the English main practice assesses independent print in every lesson, with
       }
       if(!q.interaction)continue;
       const s=q.interaction;
+      if(s.kind==='order'){
+        let order=[];
+        for(const [i,id] of s.answer.entries()){
+          const face=render(c,q,{...draft,selections:order},false);
+          assert.match(face,new RegExp('data-value="pick:'+i+':'+id+'"'));
+          order=interact.select(q,order,'pick:'+i+':'+id);
+        }
+        assert.ok(interact.correct(q,order));
+        continue;
+      }
       let selections=[];
       for(const [i,step] of s.steps.entries()) {
         const face=render(c,q,{...draft,selections},false);
@@ -57,4 +67,43 @@ test('the English capstones still use fresh audio, three-picture ordering, evide
     assert.notEqual(c.questions[9].listen,c.questions[0].listen);
     if(n===24)assert.ok(c.questions.some(q=>!q.listen && /Read the new note/.test(q.prompt)));
   }
+});
+
+test('every current English question offers a visual task with a neutral starting state',()=>{
+  let count=0;
+  for(const c of courses){
+    for(const q of c.questions){
+      const ans={order:q.options.map((_,i)=>i),selections:[],draft:null,checked:null};
+      const html=render(c,q,ans,false);
+      assert.match(html,/<img |class="bay-sail|class="bay-arrow/);
+      assert.doesNotMatch(html,/aria-pressed="true"/);
+      if(q.bay.supported){
+        assert.ok(Number(c.id.slice(-2))<=4);
+        assert.match(html,/data-pre-action="bay-help"/);
+        assert.doesNotMatch(html,/<output>/);
+        const a={...ans,bayHelp:true};
+        for(const step of q.bay.kind==='pairs'?[0,1]:[0]){
+          a.selections=step?['x']:[];
+          const model=globalThis.PreschoolBayActivities.help(q,a);
+          assert.ok(model.model&&q.options.includes(model.line),q.prompt);
+        }
+        assert.match(render(c,q,a,false),/<output>/);
+      }
+      count++;
+    }
+  }
+  assert.equal(count,240);
+});
+
+test('illustrated details follow each spoken situation without changing other uses of the word',()=>{
+  const q=(lesson,number)=>courses.find(c=>c.id==='pre-en-'+String(lesson).padStart(2,'0')).questions[number-1];
+  function assertCards(row,expected){
+    const result=Object.fromEntries(row.bay.targets.map(t=>[t.label,(t.parts||[t.art]).map(file=>path.basename(file))]));
+    assert.deepEqual(result,expected);
+  }
+  assertCards(q(5,4),{'The cap':['green-cap.webp'],'The sock':['red-sock.webp'],Both:['green-cap.webp','red-sock.webp']});
+  assertCards(q(6,6),{'The box':['red-box.webp'],'The bag':['red-bag.webp'],Both:['red-box.webp','red-bag.webp']});
+  assertCards(q(8,7),{Water:['water-glass.webp'],'An empty cup':['empty-glass.webp'],Milk:['milk.webp']});
+  assert.equal(path.basename(q(13,4).bay.targets.find(t=>t.label==='A wave').art),'ocean-wave.webp');
+  assert.notEqual(q(13,4).bay.targets.find(t=>t.label==='A wave').art,q(1,1).bay.art);
 });

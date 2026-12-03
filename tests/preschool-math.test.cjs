@@ -75,10 +75,10 @@ test('boundaries of every remainder problem agree with integer arithmetic', () =
 });
 
 test('the quiz diagrams expose exact data and never leak an unselected computed answer', () => {
-  const q=courses[6].questions[6], g=courses[7].questions[3];
+  const q=courses[6].questions[6], g=courses[7].workshopQuestions[3];
   assert.equal(q.visual.kind,'clocks');
   assert.equal(q.visual.end-q.visual.start,Number.parseInt(q.options[q.answer],10));
   assert.match(tools.diagram(q.visual),/到达/);
-  assert.equal((tools.diagram(g.visual).match(/aria-hidden="true"/g)||[]).length,g.visual.a+g.visual.b);
-  assert.ok(courses[1].questions.every(q=>q.relation?.endsWith('＝ □')));
+  assert.equal((tools.diagram(g.visual).match(/class="fv-stamp fv-(?:apple|pear)"/g)||[]).length,g.visual.a+g.visual.b);
+  assert.ok(courses[1].questions.every(q=>q.reasoning ? q.reasoning.cards[0].text && q.reasoning.choices.length === 3 : q.relation?.endsWith('＝ □')));
 });

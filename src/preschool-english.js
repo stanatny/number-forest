@@ -933,5 +933,124 @@
   tasks(24,7,'turns',[tray('Who poured the water?',palCards,'piper'),tray('Who moved the sandwiches?',palCards,'finn')]);
 
   // Publish together in teaching order; the catalogue may load each subject independently.
+  // Each table lays out the setting without enacting the event the learner must infer.
+  const harbourMaterials=[
+    ['boat','wave'],['shoe','chair'],['boat','dad','sister'],['bag','pencil','rope'],
+    ['red-cup','blue-cup'],['bench','blue-lunchbox','red-lunchbox'],['teddy','bed','chair'],['bread','cup','milk'],
+    ['blue-coat','sun-hat','boots'],['basket','blanket','plate'],['book','chair','bag'],['tree','gate','shop'],
+    ['hat','hook','dog'],['raft','box','boat'],['tin','bell','gate'],['crab','hole','shell'],
+    ['cat','mat','map'],['gate','shop'],['ticket','map'],['cup','box','map'],
+    ['ticket','park','shop'],['map','gate','tree'],['towel','net','hat'],['bowl','bench','blanket']
+  ];
+  const movementArt='assets/preschool/bay-actions/';
+  const drawn='sit stand clap goodbye knee ears point-nose point-shoes jump walk freeze mum sam sister grandpa mouth morning bedtime night-boat rope sunny rainy snowy bag-pencil sandwich bucket gull sailor stream road field roof seal fish door fence twig latch shelf red-boot red-box ocean-wave blue-gate green-gate red-gate red-shop blue-scarf green-coat red-hat yellow-hat harbour-water'.split(' ');
+  const names={piper:'paopao',finn:'fanfan'};
+  function learningArt(key){
+    if(key==='bay-scene')return 'assets/languages/bay-scene.webp';
+    if(names[key])return 'assets/languages/companions/'+names[key]+'-wave.webp';
+    if(drawn.includes(key))return movementArt+key+'.webp';
+    return getArt(key);
+  }
+  // These aliases describe the WHOLE answer, rather than guessing from one word in a sentence.
+  const pictureNames={
+    'saying hello':'wave','saying goodbye':'goodbye','going to sleep':'bedtime',
+    'at the start of the day':'morning','at bedtime':'bedtime','when leaving at night':'night-boat',
+    'wave as a friend leaves':'goodbye','cover your ears':'ears','point to your shoes':'point-shoes',
+    'to your ear':'ears','to your nose':'point-nose','to your knee':'knee',
+    'walk faster':'walk','jump twice':'jump','your knee':'knee','your nose':'nose','your mouth':'mouth',
+    'his sister':'sister', "the dog’s":'dog', "the dog's":'dog', "sam's":'sam', "finn's":'finn', "piper's":'piper',
+    'more boots':'boots','a sun hat':'sun-hat','an empty cup':'cup',
+    'go to sleep':'bedtime','sit down.':'sit',
+    'a blue scarf':'blue-scarf','a green coat':'green-coat','a red hat':'red-hat',
+    'the red shop':'red-shop','the red gate':'red-gate','the blue gate':'blue-gate','the green gate':'green-gate',
+    'the park':'park','the shop':'shop','at the shop':'shop','at the tree':'tree','at the pond':'pond',
+    'the rope':'rope','a dry towel':'towel','a red boot':'red-boot','at the door':'door','at the gate':'gate',
+    'the window latch':'latch','the rain':'rainy','the bay':'bay-scene','a sailor':'sailor','the dog':'dog','the wind':'wind'
+  };
+  function conceptPicture(option){
+    const printed=option.toLowerCase();
+    const key=pictureNames[printed] || cleanNoun(printed);
+    const art=learningArt(key);
+    return art ? {key,art,label:option} : null;
+  }
+  const positionQuestions={
+    '4-2':['shell',{'On your head':['sam','above'],'Beside the bag':['bag','beside'],'Inside the bag':['bag','in']}],
+    '10-4':['fork',{'Under the blanket':['blanket','under'],'On the shelf':['shelf','on'],'In the basket':['basket','in']}],
+    '10-7':['apple',{'Under a plate':['plate','under'],'In the bag':['bag','in'],'On the blanket':['blanket','on']}],
+    '11-4':['bag',{'On the rug':['mat','on'],'Under the chair':['chair','under'],'On the chair':['chair','on']}],
+    '13-2':['yellow-hat',{'On the dog':['dog','on'],'In a box':['box','in'],'On a hook':['hook','on']}],
+    '17-10':['cat',{'On the map':['map','on'],'In the cap':['cap','in'],'On the mat':['mat','on']}],
+    '20-6':['cup',{'Put the box in the cup.':['cup','in','box'],'Put the cup in the box.':['box','in'],'Put the cup on the box.':['box','on']}],
+    '23-7':['red-hat',{'On a fence':['fence','on'],'Inside the boat':['boat','in'],'In the water':['harbour-water','in']}],
+    '24-5':['sandwich',{'Into the bowl':['bowl','in'],'Onto the bench':['bench','on'],'Under the blanket':['blanket','under']}],
+    '24-8':['cup',{'By the bowl':['bowl','beside'],'In the bag':['bag','in'],'On the mat':['mat','on']}]
+  };
+  function sceneAnswers(course,index,q){
+    if(q.bay.kind!=='story-choices')return;
+    const position=positionQuestions[Number(course.id.slice(-2))+'-'+(index+1)];
+    if(position){
+      q.bay={kind:'positions',targets:q.options.map(label=>{
+        const [base,where,object]=position[1][label];
+        return {label,base:learningArt(base),object:learningArt(object||position[0]),where};
+      })};
+      return;
+    }
+    const signs={Left:'←',Right:'→','Turn around':'↶','No, go straight.':'↑','Yes, turn left.':'←','Yes, turn right.':'→'};
+    if(q.options.every(t=>signs[t])){q.bay={kind:'turn-arrows',signs:q.options.map(t=>signs[t])};return;}
+    if(q.options.every(t=>['None','One','Two'].includes(t))){
+      q.bay={kind:'servings',counts:q.options.map(t=>({None:0,One:1,Two:2})[t]),dish:learningArt('plate'),food:learningArt('apple')};return;
+    }
+    if(q.options.every(t=>t.length===1)){q.bay={kind:'flags',face:''};return;}
+    const both=q.options.findIndex(label=>label==='Both'||label==='Both gates');
+    if(both>=0){
+      const single=q.options.map(conceptPicture);
+      const faces=single.filter(Boolean);
+      if(faces.length===2){
+        single[both]={label:q.options[both],parts:faces.map(f=>f.art)};
+        q.bay={kind:'labelled-props',targets:single};
+      }
+    }
+  }
+  function mountHarbourScenes(course){
+    const n=Number(course.id.slice(-2));
+    const props=harbourMaterials[n-1].map(learningArt);
+    for(const [index,q] of course.questions.entries()){
+      if(!q.bay){
+        const faces=q.options.map(conceptPicture);
+        q.bay=!q.interaction && faces.every(Boolean) && new Set(faces.map(f=>f.art)).size===faces.length
+          ? {kind:'listening-cards',targets:faces}
+          : {kind:q.interaction?'story-work':'story-choices'};
+      }
+      sceneAnswers(course,index,q);
+      if(n<=4 && ['picture','spelling','pairs','reply'].includes(q.bay.kind))q.bay.supported=true;
+      q.bay.scene={backdrop:'assets/languages/bay-scene.webp', props};
+    }
+  }
+  lessons.forEach(mountHarbourScenes);
+  const colourPair=lessons.find(c=>c.id==='pre-en-05').questions[3];
+  const sock=movementArt+'red-sock.webp', cap=movementArt+'green-cap.webp';
+  for(const card of colourPair.bay.targets){
+    if(card.key==='sock')card.art=sock;
+    if(card.key==='cap')card.art=cap;
+    if(card.key==='both')card.parts=[cap,sock];
+  }
+  const redThings=lessons.find(c=>c.id==='pre-en-06').questions[5];
+  const redBox=learningArt('red-box'),redBag=learningArt('red-bag');
+  for(const card of redThings.bay.targets){
+    if(card.key==='box')card.art=redBox;
+    if(card.key==='bag')card.art=redBag;
+    if(card.key==='both')card.parts=[redBox,redBag];
+  }
+  const door=lessons.find(c=>c.id==='pre-en-06').questions[7].bay.props.find(prop=>prop.art.endsWith('gate.webp'));
+  if(door)door.art=learningArt('door');
+  const wave=lessons.find(c=>c.id==='pre-en-13').questions[3].bay.targets.find(card=>card.key==='wave');
+  wave.art=learningArt('ocean-wave');
+  // A glass of drinking water and an empty glass must be distinguishable by sight.
+  const drinks=lessons.find(c=>c.id==='pre-en-08').questions[6];
+  for(const card of drinks.bay.targets){
+    if(card.label==='Water')card.art=movementArt+'water-glass.webp';
+    if(card.label==='An empty cup')card.art=movementArt+'empty-glass.webp';
+  }
+
   (root.PreschoolCourses ||= []).push(...lessons.sort((a, b) => a.id.localeCompare(b.id)));
 })(globalThis);

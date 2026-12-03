@@ -41,6 +41,26 @@
     return entry ? entry.metadata : undefined;
   }
 
+  // Numbers refer to the ten original generator slots. New sessions save a copy so
+  // a revised teaching order neither changes a seeded task nor regrades a child's first attempt.
+  var originalOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  var practiceOrders = {
+    bonds: [2, 1, 5, 4, 8, 7, 3, 10, 6, 9],                // Compare, fill visible sets, then complete forward and backward sequences.
+    arithmetic: [4, 6, 8, 1, 2, 5, 9, 10, 3, 7],          // Walk a short number line before regrouping and finding the hidden addend.
+    groups: [2, 5, 3, 1, 8, 6, 4, 7, 9, 10],              // Count complete baskets first, then change one group and reason in reverse.
+    sharing: [1, 3, 4, 2, 6, 7, 5, 9, 10, 8],             // Distribute one each. Apply the same grouping idea with a fixed bag capacity.
+    clock: [1, 2, 3, 4, 5, 6, 7, 9, 8, 10],              // Say a present time before moving the hands forward.
+    decimal: [1, 2, 3, 4, 5, 6, 8, 7, 9, 10],             // Read tenths and both comparisons before adding and completing a whole.
+    negative: originalOrder,            // The authored bank already progresses from zero to a walk across zero.
+    'negative-operations': [3, 5, 1, 2, 4, 6, 7, 8, 9, 10], // Start with the thermometer, connect to signs, then compare the cross-zero cases.
+    parity: [1, 2, 3, 4, 5, 6, 7, 9, 8, 10],              // Pairing, trails, the model password, then four and five independent digits.
+    remainder: [1, 2, 3, 4, 5, 10, 7, 8, 6, 9]            // Guided packing, real examples, changes and reconstruction, then bounds.
+  };
+  function practiceOrderFor(chapterId) {
+    var source = Object.prototype.hasOwnProperty.call(practiceOrders, chapterId) ? practiceOrders[chapterId] : originalOrder;
+    return source.map(function (number) { return number - 1; });
+  }
+
   function createTask(chapterId, options) {
     var entry = registry.get(chapterId);
     if (!entry) throw new RangeError('Unknown chapter: ' + chapterId);
@@ -48,6 +68,14 @@
     var round = options.round === undefined ? 0 : options.round;
     var random = options.random === undefined ? Math.random : options.random;
     if (!Number.isInteger(round) || round < 0) throw new RangeError('round must be a nonnegative integer.');
+    if (options.practiceOrder !== undefined) {
+      var order = options.practiceOrder;
+      if (!Array.isArray(order) || order.length !== 10 || new Set(order).size !== 10 ||
+          !Array.from(order).every(function (i) { return Number.isInteger(i) && i >= 0 && i < 10; }) || round >= order.length) {
+        throw new RangeError('practiceOrder must cover the ten task slots and contain this round.');
+      }
+      round = order[round];
+    }
     if (typeof random !== 'function') throw new TypeError('random must be a function.');
     function integer(min, max) {
       var sample = random();
@@ -348,6 +376,7 @@
     registerChapter: registerChapter,
     getChapter: getChapter,
     createTask: createTask,
+    practiceOrderFor: practiceOrderFor,
     answerText: answerText,
     checkAnswer: checkAnswer
   });

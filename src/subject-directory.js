@@ -16,6 +16,14 @@
     return '<label class="sd-progress"><input type="checkbox" data-unfinished-only><span>' +
       (english ? 'Show unfinished lessons' : '只看未学') + '</span></label>';
   }
+  function courseFinished(subject,id) {
+    if (!root.ForestLearners.current()) return false;
+    if (subject==='english' && id==='alphabet-a-d' && root.ForestLanguages?.letterGroupProgress) {
+      const {completed,total}=root.ForestLanguages.letterGroupProgress();
+      return completed===total;
+    }
+    return root.ParkBadges.courseCompleted(subject,id);
+  }
   function bindProgressFilter(host, onChange) {
     const control = host.querySelector('[data-unfinished-only]');
     const learnerId = root.ForestLearners.current()?.id ?? null;
@@ -32,7 +40,7 @@
     return (subject, id) => {
       if (!control.checked) return true;
       const key = subject + ':' + id;
-      if (!completed.has(key)) completed.set(key, {subject, id, done:root.ParkBadges.courseCompleted(subject, id)});
+      if (!completed.has(key)) completed.set(key, {subject, id, done:courseFinished(subject, id)});
       return !completed.get(key).done;
     };
   }
@@ -52,7 +60,7 @@
       // Both original and generation-scoped mathematics records end in the course ID.
       const relevant = subject === 'math' ? allMath || (mathChanged && storageKey.endsWith('.' + id))
         : storageKey === coursePrefix + id;
-      if (relevant && done !== root.ParkBadges.courseCompleted(subject, id)) {
+      if (relevant && done !== courseFinished(subject, id)) {
         filter.completed.clear();
         filter.onChange();
         return;
@@ -64,7 +72,9 @@
     const say = (zh, en) => english ? en : zh;
     const countLabel = n => english ? n + (n === 1 ? ' lesson' : ' lessons') : n + ' 节课';
     const full = groups({categoryId:'all', query:''});
-    const topics = full.map(group => ({...group.category, count:group.chapters.length}));
+    const path = root.ParkLearningPaths;
+    const topics = full.map(group => ({...group.category, count:group.chapters.length,
+      rank:Math.min(...group.chapters.map(c => path.position(subject,c.id) ?? Infinity))})).sort((a,b) => a.rank-b.rank);
     if (!topics.some(topic => topic.id === state.categoryId)) state.categoryId = 'all';
     const total = countLessons(full);
     const all = {id:'all', title:say('全部主题', 'All topics'), mark:'✦', count:total};
@@ -130,12 +140,10 @@
           (state.categoryId === 'all' ? '' : '<button type="button" data-directory-action="all">' +
             say('查看全部主题','Show all topics') + '</button>') +
           (state.query ? '<button type="button" data-directory-action="clear">' + say('清空搜索','Clear search') + '</button>' : '') + '</div>';
-      } else if (selected.length > 1 && full.every(group => group.chapters.length === 1)) {
-        // An introductory course per topic fits together on one shelf, in teaching order.
-        results.innerHTML = renderGroup({id:'sequence', mark:'↗', title:say('按学习顺序','Learning order')},
-          selected.flatMap(group => group.chapters));
       } else {
-        results.innerHTML = selected.map(group => renderGroup(group.category, group.chapters)).join('');
+        const lessons = state.categoryId === 'all' ? path.stages(subject,selected) :
+          selected.map(group => ({category:group.category, chapters:path.sort(subject,group.chapters)}));
+        results.innerHTML = lessons.map(group => renderGroup(group.category, group.chapters)).join('');
       }
     }
     function search(event) {

@@ -162,3 +162,30 @@ test('park directories find a whole topic or intersect it with a course keyword'
   assert.deepEqual(ids(Catalog.select(chinese, {query:'词语 组词'})), ['hanzi-living-words']);
   assert.deepEqual(ids(Catalog.select(chinese, {query:'排序 种子'})), ['hanzi-seed-story']);
 });
+
+test('each open course has one learning position shared by the full directory and filtered results', () => {
+  require('../src/learning-paths.js');
+  const paths = globalThis.ParkLearningPaths;
+  for (const file of ['math', 'english', 'chinese']) require('../src/preschool-'+file+'.js');
+  const {coursesById} = require('../src/language-lessons.js');
+  const originals = {math:Core.chapters};
+  for (const s of ['chinese','english']) originals[s] = [...coursesById.values()].filter(c=>c.subjectId===s);
+  for (const [subject, starter] of [['english','alphabet-signs'], ['chinese','hanzi-sun-moon'], ['math','bonds']]) {
+    const items = [...globalThis.PreschoolCourses.filter(c=>c.subject===subject), ...originals[subject]];
+    const groups = [{category:{id:'test'},chapters:items}];
+    const ordered = paths.stages(subject,groups).flatMap(g=>g.chapters);
+    assert.deepEqual(ids(ordered), ids(paths.sort(subject,items)));
+    assert.equal(new Set(ids(ordered)).size,items.length);
+    assert.equal(ordered[0].id,starter);
+    assert.equal(paths.first(subject),starter);
+    ordered.forEach((c,i)=>assert.equal(paths.position(subject,c.id),i+1));
+    const subset = items.filter((_,i)=>i%2===0);
+    assert.deepEqual(ids(paths.stages(subject,[{category:{id:'filter'},chapters:subset}]).flatMap(g=>g.chapters)),
+      ids(ordered.filter(c=>subset.includes(c))));
+  }
+  assert.ok(paths.position('english','alphabet-a-d')<paths.position('english','harbor-first-words'));
+  assert.ok(paths.position('english','pre-en-17')<paths.position('english','pre-en-23'));
+  assert.ok(paths.position('math','clock')<paths.position('math','pre-ma-07'));
+  const future = {id:'new-poem'};
+  assert.equal(paths.stages('chinese',[{category:{id:'poems'},chapters:[future]}])[0].chapters[0],future);
+});

@@ -104,7 +104,9 @@ test('every original book includes scene-specific artwork; companion choices use
     for (const q of c.questions) {
       if (!q.optionArt) continue;
       assert.equal(q.optionArt.length, q.options.length);
-      assert.equal(new Set(q.optionArt).size, q.options.length);
+      // A size comparison uses the same spoon at two deliberately different scales.
+      const appearances=q.optionArt.map((art,i)=>art+'@'+(q.oasisReading?.scales?.[i] ?? 1));
+      assert.equal(new Set(appearances).size, q.options.length);
       assert.ok(q.optionArt.every(target => fs.existsSync(path.join(root, target))));
     }
   }

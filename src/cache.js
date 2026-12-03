@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.26';
+  const version = '0.14.0-preview.28';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -56,6 +56,11 @@
     }
     return recordingMaps.get(pack);
   }
+  // Watercolour objects referenced by CSS cannot be discovered from question markup.
+  const forestMaterial = {
+    'fruit-chart':['market'], ruler:['twig'], clock:['clock'], weights:['weight'], balance:['weight'],
+    stacks:['cube'], skyline:['cube'], share:['tray'], pack:['pouch'], 'array-build':['tray'], parcel:['tray']
+  };
   function primeLesson(course, speaker, pane, round) {
     const current = pane === 'quiz' ? round?.index : pane === 'book' ? round?.leaf : round?.page;
     const key = [course.id, speaker, pane, current].join('/');
@@ -68,16 +73,34 @@
       const images = [], recordings = [];
       function addQuestion(q, includeChoices) {
         if (!q) return;
+        if (q.reasoning) {
+          texts.push(q.reasoning.spoken);
+          for (const card of q.reasoning.cards) images.push(card.art);
+        }
+        if (q.forest) {
+          const art = forestMaterial[q.forest.kind];
+          if(art) for(const name of art) images.push('assets/preschool/forest-studio/'+name+'.webp');
+        }
+        if(includeChoices && q.oasisReading && q.passage){
+          const spoken=root.PreschoolOasisActivities?.sourceVoice?.(course,q,0);
+          if(spoken) texts.push(spoken);
+        }
+        for(const leaf of q.oasisReading?.leaves || []){
+          const page=course.reading?.[leaf-1];
+          if(page?.art) images.push(page.art);
+          if(includeChoices && page && root.PreschoolOasisActivities?.sourceVoice?.(course,q,leaf)) texts.push(page.text);
+        }
         if (q.studioVoice) recordings.push(...q.studioVoice.promptClips, ...q.studioVoice.explainClips);
         else if (!q.silentPrompt) texts.push(q.prompt, q.listen);
         if (includeChoices) {
-          if (!q.silentOptions && !q.interaction) texts.push(...q.options);
+          if (q.bay?.supported || (!q.silentOptions && !q.interaction)) texts.push(...q.options);
           if (!q.studioVoice) texts.push(q.explain);
           texts.push(...root.Preschool.operationCues(q));
         }
-        images.push(q.interaction?.oasis?.art,q.bay?.art,...q.optionArt || []);
+        images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
+        if (q.bay?.scene) images.push(...q.bay.scene.props,q.bay.scene.backdrop);
         for (const face of q.bay?.faces || []) images.push(face.art);
-        for (const target of q.bay?.targets || []) images.push(target.art,...target.parts || []);
+        for (const target of q.bay?.targets || []) images.push(target.art,target.base,target.object,...target.parts || []);
         for (const prop of q.bay?.props || []) images.push(prop.art);
         for (const card of q.interaction?.cards || []) images.push(card.art);
         for (const step of q.interaction?.steps || []) {

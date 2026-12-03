@@ -310,3 +310,8 @@
 .ll .ll-medal-illustrated { width:clamp(112px,15vw,156px); height:clamp(112px,15vw,156px); margin:0; }
 .ll .ll-medal-illustrated span:first-child { background:transparent; border:0; }
 .ll .ll-collectible .ll-medal-illustrated img { width:100%; height:100%; border-radius:26%; }
+
+.ll-letter-groups {display:flex;flex-wrap:wrap;gap:.48rem;align-items:center;margin:1rem 0;padding:.65rem .85rem .85rem;border:1px solid #b2d4d4;border-radius:1rem;background:#eff8f5}
+.ll-letter-groups legend {padding:0 .4rem;font-weight:700;color:#18575b}
+.ll .ll-letter-groups button {min-height:44px;padding:.45rem .81rem;color:#17515b;letter-spacing:.035em}
+.ll .ll-letter-groups button[aria-pressed=true] {background:#176269;color:white;border-color:#176269}

@@ -1,0 +1,274 @@
+/* Countable parts are drawn independently of the illustrated containers. */
+.forest-workshop:not([data-forest-kind="graph"]):not([data-forest-kind="fruit-chart"]) {
+  --fm-green:#345845;
+  --fm-gold:#a97d3d;
+  --fm-paper:#fffbee;
+  --fm-rule:#c2aa7c;
+}
+.forest-workshop:not([data-forest-kind="graph"]):not([data-forest-kind="fruit-chart"]) .fw-board {
+  width:min(100%,900px);margin-inline:auto;align-content:start;gap:clamp(12px,2vw,22px);
+}
+.forest-workshop:not([data-forest-kind="graph"]):not([data-forest-kind="fruit-chart"]) .fw-stage {
+  position:relative; padding:clamp(12px,2vw,22px) 12px;
+  background:linear-gradient(145deg,#fffcf0 15%,#fcf3db 82%);
+  border:1px solid #c9b186;border-radius:16px 15px 12px 16px;
+  box-shadow:inset 0 0 0 3px #fff9e87d,0 3px 0 #ad90622e;
+}
+.forest-workshop .fw-caption {
+  width:fit-content;max-width:100%;line-height:1.35;margin:0 auto 12px;
+  padding:3px 12px;border-bottom:1px solid #c3ab7b;color:#614b29;
+  font-size:clamp(15px,1.55vw,18px);font-weight:800;
+}
+.fw-count-tray {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 11px;}
+.fw-count-strip {display:inline-flex;gap:3px;align-items:center;min-height:30px;}
+.fw-empty-tray {display:inline-grid;place-items:center;min-height:44px;min-width:48px;max-width:100%;color:#796741;font-size:16px;}
+.fw-wood-chip {
+  display:inline-block;width:clamp(19px,2.15vw,28px);aspect-ratio:1;
+  border-radius:50%;border:1.5px solid #99723d;
+  background:radial-gradient(ellipse at 49% 47%,#f0d394 0 29%,#a88047 32% 35%,#f2d9a2 38% 52%,#bb9157 56% 60%,#e9c991 64% 72%,#a8783b 80%);
+  box-shadow:0 2px #8f6d44,0 3px 3px #5e4d3633;
+}
+.forest-workshop .fw-acorn {width:clamp(23px,3vw,35px);}
+.fw-acorn.fw-sent {filter:grayscale(.8);opacity:.3;}
+.fw-counter {background:#fffbeb;box-shadow:0 2px 0 #99845445;padding:6px 9px;border-color:#bca57b;}
+.fw-counter>b {font-family:ui-rounded,system-ui,sans-serif;min-width:1.7ch;color:#314c38;}
+.fw-counter button {border-color:#9c9069;border-radius:50%;color:#34573f;background:#f1f4dc;}
+.forest-workshop .fw-result {padding:7px 17px;background:#fcf8e9;border:1px solid #bdab83;border-radius:12px;}
+
+/* Physical tens bundles and two-place sorting trays. */
+.fw-sticks {min-height:70px;align-items:flex-end;gap:5px 4px;}
+.fw-stick {
+  height:clamp(46px,6vw,67px);width:6px;transform:rotate(1.5deg);
+  border-left:1px solid #986735; border-right:1px solid #a17642;box-shadow:1px 1px 1px #795b392e;
+  background:linear-gradient(90deg,#b48d54,#f3d896 37%,#d9b577 65%,#be945a);
+}
+.fw-stick:nth-child(3n) {transform:rotate(-2deg);}
+.fw-bundle {padding:0 2px;gap:0;margin:0 5px;}
+.fw-bundle .fw-stick,.fw-tied .fw-stick {width:4px;transform:none;}
+.fw-bundle:after,.fw-pouch.fw-tied:after {
+  content:"";position:absolute;inset:53% -2px auto;height:7px;border-radius:40%;
+  background:repeating-linear-gradient(130deg,#773f30 0 2px,#b76546 2px 4px,#dfac7c 4px 5px);
+  box-shadow:0 2px 1px #6b402332;
+}
+.fw-parcels .fw-pouch.fw-tied {position:relative;background:none;border:0;gap:0;box-shadow:none;padding:4px;}
+
+/* A number line with a visible starting flag and a movable carved leaf marker. */
+.fw-numberline {gap:0;max-width:760px;padding:18px 7px 7px;isolation:isolate;}
+.fw-numberline span {
+  position:relative;display:grid;place-items:center;min-height:49px;
+  border:none;border-top:4px solid #9d7f45;border-radius:0;color:#493b25;
+  background:linear-gradient(180deg,#e6d0a3,transparent 45%);
+}
+.fw-numberline span:before {content:"";position:absolute;top:-7px;left:50%;height:10px;border-left:2px solid #81643c;}
+.fw-numberline span[data-origin]:after {content:"";position:absolute;left:50%;bottom:100%;width:16px;height:19px;background:#ba6948;clip-path:polygon(0 0,100% 10%,67% 40%,10% 35%,10% 100%,0 100%);}
+.fw-numberline .here {border:0;border-top:4px solid #8a7546;border-radius:0;background:transparent;}
+.fw-numberline .here b {color:#fffdf0;background:#476a48;border:1px solid #344d37;border-radius:42% 40% 35% 38%;min-width:1.8em;box-shadow:0 3px #38533b;}
+
+/* Every cell stays visible after a move, without leaving a duplicate nut to count. */
+.fw-frames {width:min(100%,365px);grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:7px;background:#a78350;border-radius:11px;box-shadow:inset 1px 3px 4px #73502b58,0 3px #765d3e;}
+.fw-frames .fw-seat,.fw-frames .fw-mark {border-radius:7px;min-height:46px;min-width:0;border:1px solid #ab8c5d;background:radial-gradient(ellipse at 54% 57%,#fff6dd,#f0deae);}
+[data-forest-kind="tenframe"] .fw-mark[aria-pressed="true"] .fw-acorn {visibility:hidden;}
+[data-forest-kind="tenframe"] .fw-mark[aria-pressed="true"] {position:relative;}
+[data-forest-kind="tenframe"] .fw-mark[aria-pressed="true"]:after {content:"";position:absolute;inset:23%;border-bottom:2px dashed #886e48;transform:rotate(-28deg);}
+
+/* The two pans follow the same beam. Its slope also communicates the inequality. */
+.fw-scale.fw-balance-beam {
+  position:relative;isolation:isolate;width:min(100%,700px);margin:auto;padding:12px 0 62px;
+  display:grid;grid-template-columns:1fr 1fr;gap:clamp(13px,4vw,58px);align-items:end;background:none;
+}
+.fw-balance-beam .fw-stage {align-self:end;transform:translateY(calc(-6px * var(--tilt)));min-height:90px;border-radius:14px 14px 35% 35% / 12px 12px 12% 12%;border-bottom:7px double #84613b;padding-bottom:15px;}
+.fw-balance-beam .fw-stage:nth-child(2) {transform:translateY(calc(6px * var(--tilt)));}
+.fw-balance-metal {position:absolute;inset:auto 10% 45px;height:8px;transform-origin:center;transform:rotate(calc(var(--tilt) * 2deg));background:linear-gradient(#dab682,#9e7747 65%,#775633);border:1px solid #735335;border-radius:5px;}
+.fw-balance-metal:before,.fw-balance-metal:after {content:"";width:7px;height:12px;position:absolute;bottom:3px;border-radius:4px;background:#9f7c49;}
+.fw-balance-metal:before {left:15%;}.fw-balance-metal:after {right:15%;}
+.fw-balance-beam:after {
+  content:"";position:absolute;bottom:6px;left:50%;width:94px;height:49px;transform:translateX(-50%);z-index:-1;
+  clip-path:polygon(48% 0,52% 0,65% 74%,94% 82%,100% 100%,0 100%,6% 82%,35% 74%);
+  background:linear-gradient(90deg,#805833,#d5ab6b 36%,#967143 65%,#725331);
+}
+.fw-balance-beam .fw-painted-prop {width:110px;height:88px;}
+.fw-balance-beam .fw-mark {background:transparent;padding:4px;border:1px solid transparent;box-shadow:none;border-radius:10px;}
+.fw-weight {
+  width:clamp(48px,5.7vw,70px);height:clamp(49px,5.9vw,74px);padding-top:15px;
+  background:none;border:0;position:relative;isolation:isolate;display:inline-grid;place-items:center;
+  font-size:clamp(14px,1.45vw,18px);line-height:1;color:white;text-shadow:0 1px 3px #18221a,0 0 3px #18221a;
+}
+.fw-weight:before {content:"";position:absolute;z-index:-1;inset:1px 0;
+  background:url('../assets/preschool/forest-studio/weight.webp') center/contain no-repeat;
+}
+
+/* Folded paper, side-lit wooden blocks and a ruler whose ticks line up with the branch ends. */
+.fw-paper {padding:15px 2px;filter:drop-shadow(1px 5px 2px #795f392b);}
+.fw-paper i,.fw-shapes i {background:linear-gradient(120deg,#edcb81,#f6dc9c 48%,#cf9c4b);border:2px solid #8f6330;}
+.fw-paper.joined i {width:clamp(50px,9vw,95px);height:auto;aspect-ratio:1;box-shadow:inset 0 0 0 4px #fff0c55c;}
+.fw-paper.joined i+i {background:linear-gradient(135deg,#bdd6ac,#d4e2bd 42%,#94b08c);border-color:#6f8664;border-left:0;}
+.fw-paper.cut i {position:relative;width:clamp(70px,13vw,120px);height:auto;aspect-ratio:1;background:linear-gradient(135deg,#e6ab76,#f6d79c 50%,#d99461 51%,#f6c787);}
+.fw-paper.cut i:after {content:"";position:absolute;width:141.42%;left:0;top:0;border-top:2px dashed #623f2a;transform:rotate(45deg);transform-origin:left;}
+.fw-shapes {min-height:48px;gap:2px;}
+.fw-shapes i {width:36px;height:36px;background:linear-gradient(135deg,#bcd5b2,#86a78e);border-color:#526f57;}
+.fw-shapes.rectangle i {width:54px;}
+[data-forest-kind="stacks"] .fw-row {align-items:flex-end;}
+[data-forest-kind="stacks"] .fw-mark {min-width:76px;padding:8px 12px 5px;background:linear-gradient(180deg,#fffdf5,#efe4c9);border-color:#b7a278;}
+[data-forest-kind="stacks"] .fw-mark small {display:block;}
+.fw-blocks {position:relative;isolation:isolate;min-height:60px;width:clamp(32px,5vw,54px);margin:7px 8px 10px;}
+.fw-blocks i {position:relative;z-index:calc(16 - var(--layer));width:100%;height:clamp(22px,3.4vw,35px);border:0;background:none;box-shadow:none;}
+.fw-blocks i:before {content:"";position:absolute;inset:auto 0 0;height:180%;background:url('../assets/preschool/forest-studio/cube.webp') center bottom/100% 100% no-repeat;}
+.fw-blocks.back i,.fw-blocks.shadow i {background:none;border:0;}
+.fw-blocks.back i:before {filter:hue-rotate(34deg) saturate(.7);}
+.fw-blocks.shadow i:before {filter:grayscale(.9);}
+.fw-ruler-scroll {margin-inline:1px;padding:8px 12px 12px;background:#fffbef;border:1px solid #c8ad7f;border-radius:12px;scrollbar-color:#88743d #eadbbf;}
+.fw-ruler {padding-top:64px;}
+.fw-branch {top:14px;height:32px;transform:none;background:none;border:0;border-radius:0;}
+.fw-branch:before {content:"";position:absolute;inset:0;background:url('../assets/preschool/forest-studio/twig.webp') center/100% 100% no-repeat;}
+.fw-branch:after {left:0;right:0;width:auto;top:55%;height:37px;border-radius:0;transform:none;background:none;border-left:1px dashed #8a6b3d;border-right:1px dashed #8a6b3d;}
+.fw-ticks {border-radius:4px 4px 0 0;background:repeating-linear-gradient(0deg,#e0c397 0 2px,#e8d1a7 3px 6px);}
+.fw-ticks b {font-size:17px;color:#493a26;height:31px;line-height:1.05;}
+.fw-ticks b:after {height:11px;border-left:2px solid #6b5334;}
+.fw-intervals {background:#e7cf9c;}
+.fw-intervals .fw-mark {height:46px;border-radius:0;box-shadow:none;}
+.fw-interval-mark {display:block;height:8px;border:solid #947743;border-width:0 1.5px 2px;}
+.fw-mark[aria-pressed="true"] .fw-interval-mark {border-color:#465e3f;border-width:0 2px 4px;}
+
+/* All sixty minute ticks and twelve printed numerals are data independent. */
+.fw-clock {
+  isolation:isolate;width:clamp(122px,19vw,205px);border:0;box-shadow:none;
+  background:url('../assets/preschool/forest-studio/clock.webp') center/100% 100% no-repeat;
+  filter:drop-shadow(1px 3px 3px #62472835);
+}
+.fw-clock:before {content:"";position:absolute;inset:14%;border-radius:50%;background:repeating-conic-gradient(from -.5deg,#7b6545 0deg 1deg,transparent 1deg 6deg),repeating-conic-gradient(from -1.2deg,#443c29 0deg 2.4deg,transparent 2.4deg 30deg);mask:radial-gradient(transparent 62%,#000 63%);}
+.fw-clock:after {content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:6%;height:6%;border-radius:50%;background:radial-gradient(at 38% 32%,#ffdc8c,#8a5e34 78%);box-shadow:0 1px 2px #60432366;}
+.forest-workshop .fw-clock b:nth-of-type(n) {bottom:auto;right:auto;transform:translate(-50%,-50%);font:bold clamp(11px,1.7vw,21px)/1 Georgia,serif;color:#3d372a;}
+.fw-clock i {height:27%;width:2.3%;border-radius:70% 70% 2px 2px;background:#995038;left:48.85%;}
+.fw-clock i.fw-hour {width:4.3%;height:19%;left:47.85%;background:#345445;}
+
+/* Grouping trays, serving places and clear rows for multiplication. */
+.fw-array {
+  width:fit-content;max-width:100%;min-width:min(260px,100%);margin-inline:auto;
+  align-items:flex-start;justify-items:start;gap:4px;padding:clamp(9px,1.6vw,18px);
+  border:5px ridge #a48154;border-radius:13px;
+  background:linear-gradient(150deg,#ebc791,#f7e6bd 25%,#f4e2b8 78%,#d5b082);
+  box-shadow:inset 0 1px 4px #94744166,0 4px 7px #644d2924;
+}
+.fw-array .fw-acorn-row,.fw-array .fw-mark {width:100%;justify-content:flex-start;gap:clamp(1px,.4vw,5px);border-radius:4px;}
+.fw-array .fw-acorn-row {min-height:27px;border-bottom:1px dashed #a28759;}
+.forest-workshop .fw-array .fw-acorn {width:clamp(19px,3.4vw,38px);}
+.fw-array .fw-mark {background:#fff8dd7a;box-shadow:none;padding:4px 7px;border:1px solid #c4a678;}
+.fw-array .fw-mark[aria-pressed="true"] {outline:2px solid #61774f;outline-offset:-2px;}
+.fw-array .fw-empty-tray {width:100%;text-align:center;}
+.fw-fact {
+  position:relative;isolation:isolate;gap:clamp(16px,2.5vw,32px);min-width:180px;margin:7px 6px;
+  padding:16px 25px;border:2px solid #ad8a54;border-radius:10px;
+  background:linear-gradient(115deg,#fff7dc,#f7e5bd 75%);box-shadow:3px 3px #e5cc94,5px 5px #a68b5d;
+  font:700 clamp(27px,4vw,46px)/1.3 Georgia,serif;color:#335140;
+}
+.fw-fact span {font-size:.72em;color:#7b613f;}
+.fw-parcels {gap:10px;}
+.fw-pouch {
+  position:relative;isolation:isolate;align-content:flex-end;gap:2px;
+  min-width:60px;max-width:124px;min-height:64px;margin:0;padding:9px 10px 14px;
+  border:0;border-radius:18% 16% 26% 24%;box-shadow:none;
+  background:url('../assets/preschool/forest-studio/pouch.webp') center/100% 100% no-repeat;
+}
+.forest-workshop .fw-pouch .fw-acorn {width:clamp(18px,2vw,26px);}
+.fw-pouch.fw-sent {opacity:.4;filter:grayscale(.8);}
+.fw-pouch.fw-wagon {margin-bottom:11px;min-height:45px;max-width:140px;align-items:flex-end;background:linear-gradient(0deg,#a07646 0 15%,#d8b57e 15% 30%,#f2dfb5 31% 100%);border:2px solid #967348;border-radius:6px 12px 9px 6px;padding:3px 4px 9px;}
+.fw-wagon:after,.fw-wagon:before {content:"";position:absolute;bottom:-12px;width:14px;height:14px;background:#7c694f;border:3px solid #5c5144;border-radius:50%;}
+.fw-wagon:before {left:10%;}.fw-wagon:after {right:10%;}
+.forest-workshop .fw-count-strip .fw-small-friend,.fw-wagon .fw-small-friend {width:clamp(21px,3.1vw,36px);height:clamp(24px,3.5vw,40px);}
+.fw-plates {gap:10px;align-items:stretch;}
+.fw-plates .fw-plate {
+  display:grid;grid-template-rows:auto minmax(56px,1fr);width:clamp(104px,17vw,156px);min-height:104px;
+  padding:5px 4px 9px;overflow:visible;background:none;border:0;border-radius:14px;box-shadow:none;transition:box-shadow .12s ease;
+}
+.fw-plates .fw-plate:before {content:none;}
+.fw-plates .fw-plate:hover:not(:disabled),.fw-plates .fw-plate:focus-visible {background:#fff7de;}
+.fw-plate small {display:flex;align-items:center;justify-content:center;gap:3px;color:#4e5739;font-size:15px;}
+.fw-plate small .fw-small-friend {width:29px;height:32px;}
+.fw-servings {align-self:stretch;display:flex;align-content:center;align-items:center;justify-content:center;flex-wrap:wrap;position:relative;isolation:isolate;padding:13px 10px;min-height:70px;aspect-ratio:1.6;}
+.fw-servings:before {content:"";position:absolute;inset:0;z-index:-1;background:url('../assets/preschool/props/plate.webp') center/100% 148% no-repeat;mix-blend-mode:multiply;border-radius:50%;}
+.forest-workshop .fw-servings .fw-acorn {width:clamp(15px,1.9vw,24px);}
+.fw-plates .fw-plate:disabled {opacity:1;}
+
+/* Cards and evidence that can actually be sorted, paired or reversed. */
+[data-forest-kind="reverse"] .fw-board>.fw-row:first-child {gap:17px;}
+[data-forest-kind="reverse"] .fw-slot,[data-forest-kind="reverse"] .fw-played {min-width:86px;min-height:65px;position:relative;}
+[data-forest-kind="reverse"] .fw-slot:before,[data-forest-kind="reverse"] .fw-played:before {content:"→";position:absolute;right:100%;width:17px;color:#6b704c;text-align:center;}
+.fw-necklace {display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px;}
+.fw-necklace .fw-mark,.fw-token-btn {position:relative;isolation:isolate;border:1px solid transparent;background:transparent;box-shadow:none;min-width:49px;padding:6px;}
+.fw-necklace .fw-mark:before {content:"";position:absolute;left:-4px;right:-4px;top:50%;height:4px;background:#ac7f46;z-index:-1;}
+.forest-workshop .fw-disc {width:36px;height:36px;border:1.5px solid #846948;box-shadow:inset 1px 2px 3px #fff8,1px 2px 2px #503c273d;}
+.fw-disc.red {background:radial-gradient(at 35% 28%,#f7bf98,#c36f57 56%,#a65643);}
+.fw-disc.blue {background:radial-gradient(at 35% 28%,#c1dae1,#7aa5b7 55%,#567d96);}
+.fw-disc.green,.fw-disc.circle,.fw-disc.square,.fw-disc.triangle {background:radial-gradient(at 35% 28%,#d1ddb6,#8ba879 60%,#687d61);}
+[data-forest-kind="sequence"] .fw-mark,[data-forest-kind="sequence"] .fw-slot {min-width:clamp(48px,7vw,76px);min-height:60px;font:700 clamp(20px,3vw,32px)/1 Georgia,serif;background:linear-gradient(145deg,#e2dfc7,#c1c5a9);border:2px solid #8e957c;border-radius:45% 30% 42% 28%;box-shadow:inset 2px 3px #fff8,0 3px #91937c;}
+.fw-parity {display:grid;gap:12px;}
+.fw-parity .fw-mark {padding:4px;min-width:48px;border:1px solid #bba77b;border-radius:11px;}
+.forest-workshop .fw-token-btn {background:transparent;border:1px solid #c5af88;box-shadow:none;}
+.fw-dial {min-width:88px;padding:8px 10px;background:linear-gradient(90deg,#7a6142,#9a7b4d 35%,#6a523a);border:2px solid #68533d;box-shadow:inset 2px 2px #b29972,1px 3px 4px #735d3933;}
+.fw-dial small {font-weight:700;}
+.fw-dial b {padding:3px 10px;color:#52472f;background:linear-gradient(#ddd1ad,#fffae2 45%,#e6dab5 78%,#c4b58d);border:2px solid #4d4637;border-radius:6px;}
+.fw-dial button {height:44px;min-width:58px;}
+[data-forest-kind="chest"] .fw-object-option {min-width:clamp(73px,15vw,143px);padding:5px 8px 8px;}
+.fw-chest {width:clamp(65px,11vw,122px);height:clamp(65px,10vw,102px);}
+.fw-chest img {filter:contrast(1.07);}
+.fw-chest i {width:15%;left:48%;opacity:.95;}
+.fw-clues {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;}
+.fw-clues button {position:relative;display:grid;grid-template-columns:1fr auto;align-items:center;gap:9px;text-align:left;padding:10px 12px;background:#fff9e7;border:1px solid #c9ad78;box-shadow:inset 4px 0 #c89a5c,1px 3px 0 #bfaa81;border-radius:5px 11px 8px 4px;}
+.fw-evidence-no {grid-column:1 / -1;justify-self:start;color:#766443;border-bottom:1px dashed #c3b28d;font-size:13px;}
+.fw-clues b {display:inline-block;border:1px solid #b9a57c;padding:3px 6px;border-radius:5px;color:#615634;font-size:15px;}
+.fw-clues b[data-verdict="1"] {border-color:#52714f;color:#2e5839;background:#e7eed9;}
+.fw-clues b[data-verdict="2"] {border-color:#94604d;color:#784d37;background:#f8e3ca;}
+.fw-pairbanks button {min-width:60px;}
+.fw-pairbanks button img {width:clamp(42px,6vw,69px);height:clamp(39px,6vw,65px);}
+.fw-route-sign {display:inline-block;min-width:46px;padding:4px 12px 5px 6px;background:linear-gradient(125deg,#f2d6a1,#d9b67a);clip-path:polygon(0 0,86% 0,100% 50%,86% 100%,0 100%);color:#57402a;border-left:4px solid hsl(calc(28 + var(--route)*60) 32% 45%);}
+.fw-ticket {border-style:dashed!important;background:#faf0cf!important;border-radius:3px!important;}
+.fw-queue {gap:5px;}
+.fw-queue small {color:#4f5739;font-weight:700;}
+.fw-queue .fw-mark {width:clamp(44px,6.5vw,74px);min-height:55px;background:#fff6db;border-color:#bfaa84;}
+.fw-queue .fw-mark .fw-small-friend {width:100%;height:clamp(40px,6.6vw,70px);}
+.fw-queue .fw-friend img {width:clamp(48px,8vw,85px);height:clamp(52px,8vw,85px);max-width:none;max-height:none;object-fit:contain;}
+@media(max-width:580px) {
+  .forest-workshop:not([data-forest-kind="graph"]):not([data-forest-kind="fruit-chart"]) .fw-stage {padding:10px 6px;}
+  .forest-workshop:not([data-forest-kind="graph"]):not([data-forest-kind="fruit-chart"]) .fw-caption {font-size:14px;padding-inline:5px;margin-bottom:8px;}
+  .fw-count-strip {gap:1px;min-height:24px;}
+  .fw-scale.fw-balance-beam {gap:9px;}
+  .fw-weight {width:43px;height:46px;}
+  .fw-sticks {min-height:51px;gap:2px;}
+  .fw-bundle {margin-inline:2px;}
+  .fw-bundle .fw-stick {width:3px;}
+  .fw-pouch {min-width:54px;padding:6px 5px 9px;}
+  .fw-clues {grid-template-columns:1fr;gap:6px;}
+  .fw-clues button {grid-template-columns:54px 1fr auto;}
+  .fw-evidence-no {grid-column:auto;}
+  .fw-queue .fw-mark {min-height:48px;}
+  .fw-parity .fw-mark {min-width:44px;padding:3px;}
+  .fw-plates {gap:2px;}
+  .fw-plates .fw-plate {min-width:75px;width:29%;min-height:88px;}
+  .fw-servings {min-height:55px;padding:8px 3px;}
+  .fw-plate small {font-size:13px;}
+  .fw-plate small .fw-small-friend {width:20px;height:24px;}
+  .fw-intervals .fw-mark {padding:7px;}
+}
+.pm-tool .pm-model {display:grid;justify-items:stretch;gap:12px;background:linear-gradient(135deg,#fff8e8,#efe0bd);border:1px solid #cbb68d;}
+.pm-model>.fw-row {width:100%;}
+.pm-model>.fw-clock,.pm-model>.fw-necklace {justify-self:center;}
+.pm-model>.fw-clock{width:clamp(136px,17vw,184px);}
+.pm-model .fw-clock b:nth-of-type(n),.pm-clockpair .fw-clock b:nth-of-type(n) {bottom:auto;right:auto;transform:translate(-50%,-50%);font:bold clamp(11px,1.7vw,21px)/1 Georgia,serif;color:#3d372a;}
+.pm-model>output {justify-self:center;}
+.pm-model .fw-pouch .fw-acorn {width:clamp(20px,2vw,27px);}
+.pm-model .fw-necklace {gap:8px;padding:7px 0;}
+.pm-model .fw-necklace .fw-disc {width:32px;height:32px;}
+
+.fw-pouch.fw-crate,.fw-array {
+  background:url('../assets/preschool/forest-studio/tray.webp') center/100% 100% no-repeat;
+}
+.fw-pouch.fw-crate {border-radius:4px;}
+.fw-array {border:0;padding:clamp(16px,2.2vw,28px);box-shadow:none;}
+.fw-pouch:not(.fw-crate,.fw-wagon,.fw-tied) {padding-top:18px;}
+.fw-parcels .fw-pouch.fw-arranged { width:100%; display:flex; justify-content:center; align-items:flex-end; min-height:48px; gap:3px; padding:4px 9px; border-radius:0; border:none; border-bottom:2px dashed #aa875b; background:none; box-shadow:none; }
+.fw-arranged::before,.fw-arranged::after { display:none; }
+.pm-marks {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+.pm-marks button {display:grid;justify-items:center;gap:4px;padding:8px;}
+.pm-marks .fw-chest {width:clamp(42px,8vw,88px);}
+.pm-pairs>div {display:flex;flex-wrap:wrap;align-items:center;gap:4px;padding:4px 0;border-bottom:1px dashed #c5ac80;}
+.pm-steps .fw-stage {flex:1 1 110px;}

@@ -4,6 +4,7 @@
   const topics = ['从图到句', '生活阅读', '连页故事', '文字线索', '多种读物', '独立阅读'];
   const courses = [];
   const oldArt = name => 'assets/languages/' + name + '.webp';
+  const oasisArt = name => 'assets/preschool/oasis-cards/' + name + '.webp';
   const pageArt = name => 'assets/preschool/reading/' + name + '.webp';
   // Neutral scenes and occasional closeups illustrate what this page has introduced.
   // In a first reading the ending artwork is reserved for the last page.
@@ -16,10 +17,10 @@
     6: { 5: pageArt('zh06-schoolbag'), 6: pageArt('zh06-schoolbag') },
     7: { 2: pageArt('zh07-signs'), 3: pageArt('zh07-signs') },
     8: { 3: pageArt('zh08-envelope'), 4: pageArt('zh08-envelope') },
-    9: { 1: oldArt('seed'), 2: oldArt('pour'), 6: oldArt('sprout'), 7: oldArt('sprout') },
+    9: { 1: oldArt('seed'), 2: oasisArt('seed-watering'), 6: oldArt('sprout'), 7: oldArt('sprout') },
     10: { 5: pageArt('zh10-sprouting'), 6: pageArt('zh10-sprouting') },
     11: { 5: pageArt('zh11-draw'), 6: pageArt('zh11-draw') },
-    12: { 4: pageArt('zh12-paper-boat'), 5: pageArt('zh12-paper-boat') },
+    12: { 3: oasisArt('reach-boat'), 4: pageArt('zh12-paper-boat'), 5: pageArt('zh12-paper-boat') },
     13: { 5: pageArt('zh13-sharing'), 6: pageArt('zh13-sharing') },
     14: { 2: pageArt('zh14-wait'), 5: pageArt('zh14-meet'), 6: pageArt('zh14-rest') },
     15: { 3: pageArt('zh15-wind'), 4: pageArt('zh15-wind') },
@@ -724,10 +725,10 @@
   locate(6,1,pageArt('zh06-schoolbag'),'沙沙正在收拾包，旁边还放着叠好的围巾。','点出故事开头找到留言的地方。',[['书包',54,64],['卷起的围巾',82,70],['后面的书架',85,28]],0);
   wordTiles(7,7,'花/房','屋/芳');
   pictureWords(8,5,pageArt('zh08-envelope'),'沙沙拿着信封，来到一扇蓝色的门前。','看图，为门的颜色找一个字。','蓝','篮/蓝/绿');
-  locate(9,2,oldArt('pour'),'一只手拿着水壶，水流落进花盆的泥土。','点出墨墨拿来的工具。',[['水壶',72,29],['花盆',46,72]],0);
+  locate(9,2,oasisArt('seed-watering'),'墨墨提着蓝色水壶浇土，沙沙站在他身后。','点出墨墨拿来的工具。',[['水壶',55,60],['花盆',78,83]],0);
   pictureWords(10,6,pageArt('zh10-sprouting'),'杯口上方，绿色的小叶从茎的顶端舒展开。','看图，顶端舒展开的东西用哪个字？','叶','针/什/叶');
   wordTiles(11,1,'一/张','两/章');
-  locate(12,3,pageArt('zh12-paper-boat'),'小船停在桥下，墨墨和沙沙在岸边。','点出沙沙伸手想拿的东西。',[['纸船',84,73],['墨墨',39,61],['石桥',74,43]],0);
+  locate(12,3,oasisArt('reach-boat'),'沙沙伸出空手，和桥下的小纸船还隔着一段水面，墨墨在岸上看。','点出沙沙伸手想拿的东西。',[['纸船',83,71],['墨墨',16,25],['石桥',78,33]],0);
   evidence(13,6,4,'走了几步，|墨墨看见|沙沙外侧的肩膀湿了。','沙沙外侧的肩膀湿了。');
   evidence(14,5,4,'还没过桥，|他就打开了|自己的小伞。','他就打开了');
   locate(15,5,pageArt('zh15-wind'),'画纸落在地上，小鸟伸爪，两个伙伴追了过来。','在画里点出被小鸟压住的东西。',[['画纸',65,80],['小鸟',75,64],['墨墨',26,45]],0);
@@ -908,6 +909,61 @@
   sortSlips(24,8,'区分送信困难与应对办法',['送信遇到的困难','用来认出收信人的办法'],[
     ['雨水把信上的名字晕开了。',0],['姐姐在背面画了缺齿木梳。',1],['看到墨墨手里拿着同一把缺齿小梳。',1]
   ]);
+
+  // The numbers below are leaves of the original story, in reading order.
+  // A transfer task uses its own slip or choices so the old story cannot give it away.
+  const sourceLeaves = [
+    {}, {}, {}, {6:[5,6],7:[5,6]}, {}, {8:[2]},
+    {1:[1,2]}, {1:[1,2]}, {1:[1,2],6:[2,3,5]}, {1:[1,2],7:[6,7]},
+    {4:[2,3],6:[3,4]}, {1:[1,2],6:[4,5],7:[3,4,5],8:[1,6],9:[2,4,5]},
+    {2:[2,3],3:[3,4],4:[3,4]}, {1:[1,3],6:[2,4]},
+    {1:[1,2],3:[1,2],6:[5,6],7:[6,7]}, {3:[2,3],4:[4,5]},
+    {2:[2,3],5:[4,5],8:[2,3]}, {1:[1,2],3:[2,4],4:[2,4],8:[3,6]},
+    {2:[1,2],3:[2,4],8:[5,6]}, {1:[1,2],2:[2,4]},
+    {2:[1,2],3:[1,2],4:[3,4],10:[1,2,8]}, {1:[1,2],2:[1,2],7:[2,6]},
+    {2:[1,2],4:[2,3],6:[4,5,6]}, {2:[1,2],4:[2,3],10:[2,5,8]}
+  ];
+  // Specific material a child would actually see in this new situation.
+  const transfer = {
+    '5.9':'loan','5.10':'loan','6.9':'note','6.10':'note','7.9':'sign','7.10':'doors',
+    '8.9':'letter','8.10':'note','11.10':'dialogue','17.10':'diary','18.10':'notice','19.10':'dialogue','20.9':'index',
+    '9.10':'observations','10.10':'quote','13.9':'utterances','16.8':'quote','16.10':'revisions','20.10':'headings'
+  };
+  const illustrations = {
+    fish:'oasis-cards/fish',window:'oasis-cards/window',deer:'oasis-cards/deer',umbrella:'oasis-cards/umbrella',
+    sketchbook:'oasis-cards/sketchbook',chopsticks:'oasis-cards/chopsticks',basket:'oasis-cards/basket',
+    shelf:'oasis-cards/shelf',cupboard:'oasis-cards/cupboard',bag:'props/bag',hat:'props/hat',book:'props/book',
+    scarf:'props/scarf',spoon:'props/spoon',coat:'bay-cards/yellow-coat',boat:'bay-cards/yellow-boat',
+    door:'reading/zh02-door',bird:'reading/little-grey-bird',leaf:'props/leaf',plate:'props/plate',
+    fox:'../languages/companions/shasha-wave',turtle:'../languages/companions/momo-wave'
+  };
+  // Each pictured choice has its own matching artwork. Abstract meanings stay in print.
+  const pictured = {
+    '1.9':['turtle','fish','bird'],'2.9':['window','door','bag'],'3.9':['turtle','bird','fox'],'3.10':['fox','bird','turtle'],
+    '4.6':['fox','bird','deer'],'4.7':['hat','umbrella','book'],'5.10':['shelf','basket','cupboard'],
+    '6.9':['sketchbook','coat','scarf'],'6.10':['chopsticks','spoon','spoon'],
+    '8.1':['fox','bird','turtle'],'9.1':['turtle','fox','bird'],'11.4':['turtle','fox','boat'],
+    '11.6':['turtle','fish','fox'],'11.9':['bird','turtle','fox'],'12.1':['turtle','fox','bird'],
+    '12.8':['turtle','fox','bird'],'21.3':['turtle','bird','fox']
+  };
+  const diagrams = {
+    '2.10':['route','in','out','still'],'4.9':['speaker','out','still','in'],
+    '7.9':['direction','left','back','right'],'7.10':['doors','blue','ivory','red'],
+    '17.2':['leaves',3,1,2],'18.3':['colours','ivory','grey','black'],'19.3':['colours','blue','red','yellow'],
+    '20.1':['titles'],'20.9':['pages',3,2,5],'20.10':['titles'],'21.2':['titles']
+  };
+  courses.forEach((course, bi) => {
+    course.questions.forEach((q, qi) => {
+      if (q.interaction) return;
+      const key=(bi+1)+'.'+(qi+1), leaves=sourceLeaves[bi][qi+1];
+      const form=transfer[key] || (q.passage ? 'slip' : 'book');
+      const illustration=pictured[key];
+      if (illustration) q.optionArt=illustration.map(id=>'assets/'+
+        (illustrations[id].startsWith('../') ? illustrations[id].slice(3) : 'preschool/'+illustrations[id])+'.webp');
+      q.oasisReading={form,...(leaves ? {leaves} : {}),...(diagrams[key] ? {diagram:diagrams[key]} : {})};
+      if(key==='6.10')q.oasisReading.scales=[1,1,.52];
+    });
+  });
 
   (root.PreschoolCourses ||= []).push(...courses);
 })(globalThis);

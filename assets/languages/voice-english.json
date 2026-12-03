@@ -44,7 +44,8 @@
           "formantRatio": 1.15,
           "pitchContour": "Time-normalised voiced pitch contour from the synthetic VoiceDesign reading of the same text."
         }
-      }
+      },
+      "z": "The letter zed."
     },
     "paopao": {
       "name": "Piper",
@@ -60,7 +61,8 @@
         "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
         "seed": 43,
         "temperature": 0.7
-      }
+      },
+      "z": "The letter zee."
     }
   },
   "clips": {
@@ -455,6 +457,314 @@
       "decodedWithReference": 69,
       "sha256": "26818e0051defb707e474a3b89ff5d3f99a7306685b6de2ee235694080c37aca",
       "seconds": 1.115
+    },
+    "fanfan-e": {
+      "text": "The letter E.",
+      "codecTokens": 10,
+      "decodedWithReference": 57,
+      "sha256": "4a08a6b05ae50c4264a1d7ab3157c87ab92b4bfea710ff7cbb6c542e7791fb73",
+      "seconds": 0.822
+    },
+    "fanfan-f": {
+      "text": "The letter F.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "ca1970e52317c642d2bd4c53513dc9ad7fa335b37e8d765bb74a6f56abed8952",
+      "seconds": 0.902
+    },
+    "fanfan-g": {
+      "text": "The letter G.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "3fa82f63cdfa1001a88656792d317327c3ac724014725a07fcc98958cb0c2f93",
+      "seconds": 0.837
+    },
+    "fanfan-h": {
+      "text": "The letter H.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "c2e6445663b8b7f5718c0cb281d2ad65682c8505d80b2ccc626cfab4ede53487",
+      "seconds": 0.982
+    },
+    "fanfan-i": {
+      "text": "The letter I.",
+      "codecTokens": 16,
+      "decodedWithReference": 63,
+      "sha256": "94e3e0c31b2bce97a2d05e889ba0d91fe4c091377cc04f4385ea5da9caee4058",
+      "seconds": 1.155
+    },
+    "fanfan-j": {
+      "text": "The letter J.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "273267a8a5554caa2b254394282bb555649543f54c326ca122eae8f5c57d0fff",
+      "seconds": 0.902
+    },
+    "fanfan-k": {
+      "text": "The letter K.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "5d815c2028dbbda60d297155b76010ebabf998f5a67ffc51f798d62f3922cc2e",
+      "seconds": 0.982
+    },
+    "fanfan-l": {
+      "text": "The letter L.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "077a5ff177faff9ed70b2d65ab8b63d1bcbec7b3ecdc08ef3cbe979b4f8c4b8d",
+      "seconds": 0.981
+    },
+    "fanfan-m": {
+      "text": "The letter M.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "b36964cce8d6703cab9ad543f2881919180d069767650f76bf019c95af9d1d01",
+      "seconds": 0.902
+    },
+    "fanfan-n": {
+      "text": "The letter N.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "97a466eccbd4938b7f10c6afd65abbf9a35b377d19401818b5b0e26d58c7a615",
+      "seconds": 0.902
+    },
+    "fanfan-o": {
+      "text": "The letter O.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "a967b5086e3e14175ccbea675e757110d553429041392f67f8612c0c8c73d0c2",
+      "seconds": 0.982
+    },
+    "fanfan-p": {
+      "text": "The letter P.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "05c977b8335240a8ba8bd11392cc1d44a0e897f1e9c76418a762473ae8f63248",
+      "seconds": 0.982
+    },
+    "fanfan-q": {
+      "text": "The letter Q.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "ea499273f910d56f4fa4f8e2480e122449180f0b01d854d0410b487a1d0b1b04",
+      "seconds": 0.982
+    },
+    "fanfan-r": {
+      "text": "The letter R.",
+      "codecTokens": 10,
+      "decodedWithReference": 57,
+      "sha256": "2f676b56dece1389c3171c5ef63b5769745c34c9e08511f479bd1fcf9a306828",
+      "seconds": 0.822
+    },
+    "fanfan-s": {
+      "text": "The letter S.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "00f9b0947eb475d0b228e7b60c3fbcc04f7e7393134621abc9d280a09df665df",
+      "seconds": 0.982
+    },
+    "fanfan-t": {
+      "text": "The letter T.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "044256bbf6ba47fbc7b3790108b411932688e2eecd890b60f757fdd8763c859e",
+      "seconds": 0.901
+    },
+    "fanfan-u": {
+      "text": "The letter U.",
+      "codecTokens": 11,
+      "decodedWithReference": 58,
+      "sha256": "cb462012adda9d0c9f81316c9f75270ae0e3a0f06aa628659f9d7778968b3cc8",
+      "seconds": 0.902
+    },
+    "fanfan-v": {
+      "text": "The letter V.",
+      "codecTokens": 10,
+      "decodedWithReference": 57,
+      "sha256": "3a3dfe9a5d5c3ec6136d1865481988b333b418142e38b84630811ed6a1eaabb7",
+      "seconds": 0.822
+    },
+    "fanfan-w": {
+      "text": "The letter W.",
+      "codecTokens": 14,
+      "decodedWithReference": 61,
+      "sha256": "74fe127ae8f1074ec90bf7927f788d6ba196e2c670f14ceefd5e35b4ceb843d2",
+      "seconds": 1.142
+    },
+    "fanfan-x": {
+      "text": "The letter X.",
+      "codecTokens": 14,
+      "decodedWithReference": 61,
+      "sha256": "8dc5f7883523063a0961745e37b6498fc28e0260362fdf455952fb04db42c91c",
+      "seconds": 1.1
+    },
+    "fanfan-y": {
+      "text": "The letter Y.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "2c0f16a3bd40f61eb1fec92fb3510b91336c993ff4d4845250b796bf5cec8ad2",
+      "seconds": 0.982
+    },
+    "fanfan-z": {
+      "text": "The letter zed.",
+      "codecTokens": 12,
+      "decodedWithReference": 59,
+      "sha256": "7f8bbd7108a6f532fe5551dae5d8ed3682d2b5ea86787bcd73a8796dc626293e",
+      "seconds": 0.982
+    },
+    "paopao-e": {
+      "text": "The letter E.",
+      "codecTokens": 17,
+      "decodedWithReference": 67,
+      "sha256": "7cdcfb7f6f1c90b9694f224c74440591c1f6764000e49852c6ff60f0d89262e1",
+      "seconds": 0.973
+    },
+    "paopao-f": {
+      "text": "The letter F.",
+      "codecTokens": 18,
+      "decodedWithReference": 68,
+      "sha256": "def54d154be2147187be751b9555f8e7fd3a8968caae4a3a446236a4962631e0",
+      "seconds": 1.024
+    },
+    "paopao-g": {
+      "text": "The letter G.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "21f8427ea5937f8f2c4370216d865a721e343a5a7e8c711ca6825f6bf9cde16b",
+      "seconds": 1.08
+    },
+    "paopao-h": {
+      "text": "The letter H.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "26ce2d73bf3f190997036b537d06a351f2964118bf909db283529bb603f4ef1b",
+      "seconds": 1.133
+    },
+    "paopao-i": {
+      "text": "The letter I.",
+      "codecTokens": 18,
+      "decodedWithReference": 68,
+      "sha256": "acfeff7bc90c0162eaa3f41a44f4998491ac40582d89a5cfe4d71290a71e3dac",
+      "seconds": 1.015
+    },
+    "paopao-j": {
+      "text": "The letter J.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "4fb6c63fdc73c6e57e25570f4d175279440a84cf4a777c63fef62242f515b351",
+      "seconds": 1.081
+    },
+    "paopao-k": {
+      "text": "The letter K.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "2081c7b67de06adfde86e2e02a2cd50bc033eedc9e7c1bd7ca4d6d06b71847a6",
+      "seconds": 1.083
+    },
+    "paopao-l": {
+      "text": "The letter L.",
+      "codecTokens": 20,
+      "decodedWithReference": 70,
+      "sha256": "4ca1085efb9f930e4364c933a172816f283e387bf4dcabfa80be7231c207a4bb",
+      "seconds": 1.204
+    },
+    "paopao-m": {
+      "text": "The letter M.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "e8bb1e6d47e2e30685b64e4909efec179ae7d0bc29b40e5de02301478c865731",
+      "seconds": 1.116
+    },
+    "paopao-n": {
+      "text": "The letter N.",
+      "codecTokens": 20,
+      "decodedWithReference": 70,
+      "sha256": "9634746026fe1a5d76355986c2179c7d7f60cb298de021f829132b90cdfd4a7c",
+      "seconds": 1.184
+    },
+    "paopao-o": {
+      "text": "The letter O.",
+      "codecTokens": 18,
+      "decodedWithReference": 68,
+      "sha256": "fe91fc5a8d6e6df9e2eb9826d0bba5e7dd8f281f740e1fd1bb840ffccb7a0716",
+      "seconds": 1.061
+    },
+    "paopao-p": {
+      "text": "The letter P.",
+      "codecTokens": 17,
+      "decodedWithReference": 67,
+      "sha256": "3b1e953d95d9d2e2ee42517c1eef2e4d627700cd47a31a5595400ccc769b91f5",
+      "seconds": 0.973
+    },
+    "paopao-q": {
+      "text": "The letter Q.",
+      "codecTokens": 18,
+      "decodedWithReference": 68,
+      "sha256": "c1177140e1ad4f523691c7cd1bff9d0d32377fbfa6776cde414e96cf3cb75763",
+      "seconds": 1.053
+    },
+    "paopao-r": {
+      "text": "The letter R.",
+      "codecTokens": 21,
+      "decodedWithReference": 71,
+      "sha256": "9ea3d83cd04b24238fc28e54ac5ba46169bf32d29af29f975cc64b1f066a5702",
+      "seconds": 1.265
+    },
+    "paopao-s": {
+      "text": "The letter S.",
+      "codecTokens": 17,
+      "decodedWithReference": 67,
+      "sha256": "70819236cc63c076dc6fdcfa65f022e7160446c27a9343df13c7d25770b55e77",
+      "seconds": 0.972
+    },
+    "paopao-t": {
+      "text": "The letter T.",
+      "codecTokens": 21,
+      "decodedWithReference": 71,
+      "sha256": "dbc6630687a0941f2d0cc08ad316301e20186faa91fb506da8c1b9ff688f6851",
+      "seconds": 1.229
+    },
+    "paopao-u": {
+      "text": "The letter U.",
+      "codecTokens": 19,
+      "decodedWithReference": 69,
+      "sha256": "733bba977116dabb44ba8d2abf3ba4ef74d247b4547d1e2bd9f30c8bb3865f0d",
+      "seconds": 1.106
+    },
+    "paopao-v": {
+      "text": "The letter V.",
+      "codecTokens": 16,
+      "decodedWithReference": 66,
+      "sha256": "41b79fd09ec86174ff01e1968cc9bd5beefdc6cfe6195e5f11f58f01b29e8a6b",
+      "seconds": 0.893
+    },
+    "paopao-w": {
+      "text": "The letter W.",
+      "codecTokens": 20,
+      "decodedWithReference": 70,
+      "sha256": "94a0dbd9f0bf82381c104ed6f9248d0e9ebefa81c5e94f39ed6aa2e9537ca667",
+      "seconds": 1.212
+    },
+    "paopao-x": {
+      "text": "The letter X.",
+      "codecTokens": 17,
+      "decodedWithReference": 67,
+      "sha256": "90a2318b0353c6b66ed57f36f5330811cabeef68c0a105ee28b52b81aa87a936",
+      "seconds": 0.973
+    },
+    "paopao-y": {
+      "text": "The letter Y.",
+      "codecTokens": 20,
+      "decodedWithReference": 70,
+      "sha256": "13552a2068eccaebc8c70e9e7e426a75fbbe22715f7d157f40f939193a50f654",
+      "seconds": 1.19
+    },
+    "paopao-z": {
+      "text": "The letter zee.",
+      "codecTokens": 17,
+      "decodedWithReference": 67,
+      "sha256": "18b2aa6acb72c003e9a29c46afd75ccf4a0a2e0eade5c04bb7fd73636d9f4766",
+      "seconds": 0.974
     }
   }
 }

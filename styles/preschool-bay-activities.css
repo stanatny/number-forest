@@ -74,3 +74,60 @@
 .bay-hear{min-height:44px;min-width:44px;border:0;border-top:1px dashed #b3bfab;background:#f1f0dd;color:#235b62;font:650 18px/1 sans-serif;cursor:pointer}
 .bay-caption .bay-hear{border:1px solid #a4b5a6;border-radius:10px;vertical-align:middle}
 .bay-hear:focus-visible{outline:3px solid #2b728f;outline-offset:-3px}
+
+.bay-listening-table {position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;height:clamp(136px,15vw,205px);border:1px solid #9ebeb7;border-radius:20px;margin:0 0 14px;background:#c9e1de}
+.bay-listening-table .bay-setting {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.65}
+.bay-table-props {position:absolute;inset:11% 7% 3%;display:flex;align-items:stretch;justify-content:center;gap:clamp(8px,3vw,30px)}
+.bay-table-props span{aspect-ratio:1;min-width:0;max-width:30%;display:grid;place-items:center;background:#fcf5df;border:4px solid #fff7dd;border-radius:14px;box-shadow:0 4px 0 #8d7055,0 9px 14px #28474a48;transform:rotate(-3deg)}
+.bay-table-props span:nth-child(2){transform:rotate(2deg)}
+.bay-table-props img,.bay-flag-dock img {display:block;max-width:100%;width:100%;height:100%;object-fit:contain;border-radius:8px}
+.bay-listening-cards .bay-bank {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.bay-listening-cards .bay-listen-choice {min-width:0;display:flex;align-items:stretch;flex-direction:column}
+.bay-listening-cards .bay-art-choice {width:100%;flex:1;display:grid;align-content:start;gap:.4rem;justify-items:center;padding:6px;background:#fff9e8;font-size:clamp(17px,2vw,25px)}
+.bay-art-choice img{display:block;width:100%;height:clamp(98px,12vw,178px);object-fit:contain;border-radius:8px}
+.bay-object img {max-height:clamp(180px,23vw,275px)}
+.bay-learning-help {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px auto}
+.bay-learning-help button {color:#205763;border:1px solid #93b5b9;background:#f1f9f3;min-height:44px;padding:5px 12px;font:inherit;font-weight:650;border-radius:15px}
+.bay-learning-help output {font-size:clamp(21px,3vw,32px);font-weight:750;color:#194d5b;border-bottom:2px solid #75a8a3}
+.bay-flag-dock {position:relative;display:grid;place-items:center;height:clamp(110px,14vw,175px);margin-bottom:.7rem}
+.bay-flag-dock strong {position:absolute;background:#fff8df;padding:.05em .25em;color:#194451;line-height:1;border:2px solid #a7916a;border-radius:8px;font-size:clamp(44px,6vw,84px)}
+@media(max-width:550px) {
+ .bay-object,.bay-picture .bay-object {height:clamp(156px,47vw,205px)}
+ .bay-art-choice img{height:clamp(76px,24vw,123px)}
+ .bay-listening-cards .bay-bank {gap:5px}
+ .bay-listening-cards .bay-art-choice {font-size:16px;padding:3px;overflow-wrap:break-word}
+ .bay-listening-table{height:clamp(115px,35vw,169px);margin-bottom:8px}
+}
+.bay-positions .bay-bank,.bay-servings .bay-bank {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.bay-positions .bay-art-choice,.bay-servings .bay-art-choice {display:grid;justify-items:center;align-content:start;font-size:clamp(15px,2vw,23px);width:100%;height:100%;gap:.4rem;padding:5px}
+.bay-position,.bay-serving {position:relative;display:block;width:100%;height:clamp(106px,13vw,176px);background:#fff9ea;overflow:hidden}
+.bay-position img,.bay-serving img {position:absolute;object-fit:contain;mix-blend-mode:multiply;border-radius:0}
+.bay-position .bay-base {width:62%;height:60%;left:19%;top:31%}
+.bay-position .bay-located{width:34%;height:38%;left:33%;top:9%;filter:drop-shadow(0 1px 1px #ad9f88)}
+.bay-position-under .bay-base{top:4%}.bay-position-under .bay-located {top:62%}
+.bay-position-beside .bay-base{left:5%;top:23%}.bay-position-beside .bay-located{left:64%;top:43%}
+.bay-position-in .bay-base{width:74%;height:76%;top:18%;left:13%}.bay-position-in .bay-located{width:28%;height:32%;top:40%;left:36%}
+.bay-serving>img{inset:15% 0 0;width:100%;height:85%}
+.bay-serving>span{position:absolute;inset:12% 0;display:flex;justify-content:center;align-items:center}
+.bay-serving>span img{position:static;width:33%;height:46%}
+.bay-turn-arrow{display:block;font:700 clamp(35px,6vw,62px)/1.2 system-ui;color:#236672}
+@media(max-width:550px){.bay-position,.bay-serving{height:clamp(86px,25vw,133px)}.bay-positions .bay-bank,.bay-servings .bay-bank {gap:5px}}
+
+/* A child needs to see the hands and feet in each action, including on a narrow screen. */
+.bay-listening-cards .bay-art-choice img {
+  width:100%;height:clamp(162px,18vw,225px);object-fit:contain;
+}
+@media (max-width:550px) {
+  .bay-listening-cards .bay-bank,
+  .bay-listen-pictures .bay-bank,
+  .bay-positions .bay-bank,
+  .bay-servings .bay-bank {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  }
+  :is(.bay-listening-cards,.bay-listen-pictures,.bay-positions,.bay-servings) .bay-bank>:last-child:nth-child(odd) {
+    grid-column:1 / -1;width:calc((100% - 8px)/2);justify-self:center;
+  }
+  .bay-listening-cards .bay-art-choice img {height:clamp(115px,35vw,165px);}
+  .bay-listen-pictures .bay-illustrated {height:clamp(128px,36vw,173px);width:100%;}
+  .bay-position,.bay-serving {height:clamp(108px,32vw,154px);}
+}

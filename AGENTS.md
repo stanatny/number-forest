@@ -35,6 +35,10 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 
 设计练习时先写出孩子需要展示的能力，再选择动作与材料。识字用有意义的图物、字形和词块；独立认读让孩子自己读目标词；听力把关键信息留在声音里；数学动手题同时验算数量和教具所表示的关系。目标含独立计算时，孩子摆完再亲自填数。单课内搭配不同作答方式，在后段换条件、引导孩子说明依据。插图应能用于观察或操作，手机上也能辨认、点选、撤回并提交。更换题型时，已经动过的题保留原题、草稿、首答和解释，后续新题使用新版。
 
+新增课程在 `src/learning-paths.js` 中给出所属学科的学习位置，先写清孩子需要会什么，再安排它出现在什么课之后。主题筛选仍按知识点划分。首次开始、目录、查询结果使用同一学习顺序；个人续课按原来的稳定课程 ID 与题目记录打开。主线课逐课编排认识、操作、迁移和解释题，并验证新一轮与历史续课各自的顺序。
+
+把图片当作孩子做题的材料。可数的水果要一枚枚能圈，认词的实物要能看清轮廓，方位题要保留物体之间的位置关系。手机上核对图物的实际大小和最小 44 CSS 像素的操作区。需要独立读字、听音找图或推理的题，配图负责交代情境，保留让孩子自己判断的关键线索。
+
 ## Current mathematics runtime rules
 
 - Read README.md before changing behavior. Keep source independent of build tools and external CDNs. index.html must run via file:// as well as a static HTTP server.

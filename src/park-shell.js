@@ -75,7 +75,8 @@
   }
   function courseList() {
     const mathCourses = root.NumberForestCore.chapters.map(c => ({...c, subject:'math', area:'数感森林'}));
-    return mathCourses.concat(languages.courses(), root.Preschool?.list() || []);
+    const all = mathCourses.concat(languages.courses(), root.Preschool?.list() || []);
+    return ['math','chinese','english'].flatMap(subject => root.ParkLearningPaths.sort(subject,all.filter(c => c.subject === subject)));
   }
   function latest() {
     const recent = math.recent();

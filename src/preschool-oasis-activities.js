@@ -78,6 +78,79 @@
       '<h3 class="pre-interact-prompt" tabindex="-1" aria-live="polite">'+escape(cue)+'</h3>'+
       workspace+face+tray+tiles+'</div></section>';
   }
-  root.PreschoolOasisActivities = Object.freeze({render});
+  const paperTitles = {
+    slip:'小字条', loan:'还书卡', note:'留言条', sign:'路口木牌', doors:'门上的牌子', letter:'信封',
+    dialogue:'两人的对话',diary:'观察簿',notice:'寻猫启事',index:'目录',quote:'换一句读',
+    observations:'观察记录',utterances:'故事里的三句话',revisions:'改写纸条',headings:'手册目录'
+  };
+  function sourceVoice(course,q,leaf) {
+    if (!q.oasisReading || ['pre-zh-23','pre-zh-24'].includes(course.id)) return '';
+    if (leaf===0) return q.passage || '';
+    if (q.oasisReading.leaves?.includes(leaf)) return course.reading[leaf-1]?.text || '';
+    return '';
+  }
+  function hearSource(course,q,leaf) {
+    const text=sourceVoice(course,q,leaf);
+    return text ? '<button type="button" class="oz-read-source" data-pre-action="hear-source" data-leaf="'+leaf+
+      '" aria-label="'+(leaf?'听原文第'+leaf+'页':'听这张纸上的话')+'"><span aria-hidden="true">♫</span> '+(leaf?'听这页':'听纸条')+'</button>' : '';
+  }
+  function readingDesk(course,q) {
+    const info=q.oasisReading;
+    if (!info) return '';
+    if(info.leaves) {
+      const independent=['pre-zh-23','pre-zh-24'].includes(course.id);
+      return '<section class="oz-reading-book" aria-label="回到原作"><header><strong>'+escape(course.title)+'</strong><span>翻原文</span></header>'+
+        info.leaves.map((leaf,i)=>{
+          const p=course.reading[leaf-1];
+          return '<details name="oasis-source-leaf" class="oz-page-turn"'+(!i&&!independent?' open':'')+'><summary>第 '+leaf+' 页</summary>'+
+            '<div class="oz-source-leaf'+(p.art?' oz-illustrated':'')+'">'+(p.art?'<img src="'+escape(p.art)+'" alt="" decoding="async">':'')+
+            '<div><p>'+escape(p.text)+'</p>'+hearSource(course,q,leaf)+'</div></div></details>';
+        }).join('')+'</section>';
+    }
+    const style=info.form;
+    if(!q.passage && style!=='quote' && style!=='revisions')return '';
+    const quoted=style==='revisions'?'已关灯':q.prompt.match(/「([^」]+)」/)?.[1];
+    const paper=q.passage || quoted;
+    if(!paper) return '';
+    let body='<p>'+escape(paper)+'</p>';
+    if(['loan','doors','sign','index','letter','dialogue'].includes(style)) {
+      const fragments = style==='dialogue' ? paper.match(/[^」]+」/g) : paper.match(/[^。；;]+[。；;]?/g);
+      if(fragments?.length>1) body='<div class="oz-paper-lines">'+fragments.map(line=>'<p>'+escape(line)+'</p>').join('')+'</div>';
+    }
+    return '<section class="oz-source-paper oz-paper-'+style+'" aria-label="'+paperTitles[style]+'"><div><h3>'+paperTitles[style]+
+      '</h3>'+body+hearSource(course,q,0)+'</div></section>';
+  }
+  function choicePicture(q,i) {
+    const info=q.oasisReading,art=q.optionArt?.[i], [type,...values]=info.diagram||[], val=values[i];
+    if(art) return '<div class="oz-choice-art"><img alt="" decoding="async" src="'+escape(art)+'" style="--scale:'+(info.scales?.[i]||1)+'"></div>';
+    if(type==='leaves')return '<div class="oz-choice-art oz-leaf-count" aria-hidden="true">'+
+      '<img alt="" src="assets/preschool/props/leaf.webp">'.repeat(val)+'</div>';
+    if(type==='direction'||type==='route'||type==='speaker'){
+      const arrow=({in:'←',out:'→',still:'•',left:'←',right:'→',back:'↶'})[val];
+      const anchor=type==='speaker'?'<figure><img src="assets/languages/companions/shasha-wave.webp" alt=""><figcaption>说话人</figcaption></figure>':
+        type==='route'?'<figure><i class="oz-drawn-door"></i><figcaption>屋里</figcaption></figure>':'';
+      return '<div class="oz-choice-art oz-directions" aria-hidden="true">'+anchor+'<span>'+arrow+'</span></div>';
+    }
+    if(type==='doors')return '<div class="oz-choice-art oz-door-sign" aria-hidden="true"><i class="oz-drawn-door oz-hue-'+val+'"><b>'+
+      escape(q.options[i].match(/「([^」]+)」/)?.[1])+'</b></i></div>';
+    if(type==='colours')return '<div class="oz-choice-art oz-sample" aria-hidden="true"><i class="oz-hue-'+val+'"></i></div>';
+    if(type==='pages')return '<div class="oz-choice-art oz-page-num" aria-hidden="true"><b>'+val+'</b></div>';
+    return '';
+  }
+  function readingChoices(q,ans,locked=false) {
+    const info=q.oasisReading;
+    const pictured=Boolean(q.optionArt || info.diagram && info.diagram[0]!=='titles');
+    const title=paperTitles[info.form];
+    return '<section aria-label="选出答案" class="oz-reading-choices'+(pictured?' oz-image-picks':'')+(info.diagram?.[0]==='titles'?' oz-titles':'')+'">'+
+      (!q.passage&&['observations','utterances','headings'].includes(info.form)?'<h3>'+title+'</h3>':'')+
+      ans.order.map(i=>{
+        const label=escape(q.options[i]);
+        return '<div class="oz-reading-option"><button type="button" class="oz-pick" data-pre-action="pick" data-i="'+i+'" aria-pressed="'+(ans.draft===i)+'"'+
+        (locked?' disabled':'')+'>'+choicePicture(q,i)+'<span class="oz-pick-word">'+label+'</span></button>'+
+        (q.silentOptions?'':'<button type="button" class="oz-read-choice" data-pre-action="hear-option" data-i="'+i+'" aria-label="听选项'+(ans.order.indexOf(i)+1)+'">♫</button>')+'</div>';
+      }).join('')+'</section>';
+  }
+
+  root.PreschoolOasisActivities = Object.freeze({render,readingDesk,sourceVoice,readingChoices});
   if (typeof module === 'object' && module.exports) module.exports = root.PreschoolOasisActivities;
 })(globalThis);

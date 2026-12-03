@@ -107,3 +107,19 @@ test('an upgrade keeps the question behind every previous first answer and pendi
   lib.upgradeRound(course,active,()=>{throw Error('should migrate once');});
   assert.equal(JSON.stringify(active),migrated);
 });
+
+test('a running workshop keeps touched manipulatives and new rounds persist a separate difficulty order', () => {
+  const {lib}=library();
+  const q=n=>({prompt:String(n),options:['a','b']});
+  const course={questions:[q(0),q(1),q(2)],workshopQuestions:{0:q(10),2:q(12)},previousQuestions:[q(20),q(21),q(22)]};
+  const active={activityEdition:2,legacyQuestionIndices:[1],answers:[
+    {first:null,forestWork:{touched:true},order:[1,0]}, {first:false,draft:0}, {first:null,order:[0,1]}]};
+  lib.upgradeRound(course,active,items=>items.reverse());
+  assert.deepEqual(active.answers[0].order,[1,0]);
+  assert.equal(lib.questionFor(course,active,0),course.workshopQuestions[0]);
+  assert.equal(lib.questionFor(course,active,1),course.previousQuestions[1]);
+  assert.equal(lib.questionFor(course,active,2),course.questions[2]);
+  assert.equal(active.questionOrder,undefined);
+  const fresh=JSON.parse(JSON.stringify({activityEdition:3,questionOrder:[2,0,1]}));
+  assert.deepEqual([0,1,2].map(i=>lib.questionFor(course,fresh,i)),[course.questions[2],course.questions[0],course.questions[1]]);
+});

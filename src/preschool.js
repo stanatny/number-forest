@@ -34,19 +34,31 @@
   }
   // An in-flight answer belongs to the exact task the child saw before the upgrade.
   function upgradeRound(course, active, shuffle) {
-    if (!active || active.activityEdition === 2) return;
-    active.legacyQuestionIndices = [];
+    if (!active || active.activityEdition === 3) return;
+    const fromWorkshop = active.activityEdition === 2;
+    const previous = new Set(active.legacyQuestionIndices || []);
+    const workshop = [];
     active.answers.forEach((answer, index) => {
+      if (previous.has(index)) return;
       const touched = answer.first != null || answer.checked != null || answer.draft != null ||
-        Boolean(answer.numberDraft || answer.selections?.length || answer.hinted);
-      if (touched && course.previousQuestions?.[index]) active.legacyQuestionIndices.push(index);
-      else answer.order = shuffle(course.questions[index].options.map((_, i) => i));
+        Boolean(answer.numberDraft || answer.selections?.length || answer.hinted || answer.forestWork?.touched);
+      if (fromWorkshop) {
+        if (!course.workshopQuestions?.[index]) return;
+        if (touched) { workshop.push(index); return; }
+      } else if (touched && course.previousQuestions?.[index]) {
+        previous.add(index);
+        return;
+      }
+      answer.order = shuffle(course.questions[index].options.map((_, i) => i));
     });
-    active.activityEdition = 2;
+    active.legacyQuestionIndices = [...previous];
+    active.workshopQuestionIndices = workshop;
+    active.activityEdition = 3;
   }
   function questionFor(course, active, index) {
     if (active?.legacyQuestionIndices?.includes(index) && course.previousQuestions?.[index]) return course.previousQuestions[index];
-    return course.questions[index];
+    if (active?.workshopQuestionIndices?.includes(index) && course.workshopQuestions?.[index]) return course.workshopQuestions[index];
+    return course.questions[active?.questionOrder?.[index] ?? index];
   }
   function operationCues(q) {
     if (q.forest) return [root.PreschoolForestActivities?.instruction?.(q)].filter(Boolean);
@@ -77,7 +89,7 @@
     const en=c.subject==='english',s=record(c);
     return root.ParkAtlas.course({classes:'pre-card',attributes:'data-course-subject="'+c.subject+'" data-course="'+c.id+'"',
       art:'<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
-      title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+c.order+(en?'':' 课')+' · '+c.topic,
+      title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+(root.ParkLearningPaths?.position(c.subject,c.id) ?? c.order)+(en?'':' 课')+' · '+c.topic,
       status:s.active?(en?'Continue':'继续学习'):s.history.length?(en?'✓ Finished':'✓ 学过') : ''});
   }
   function skill(c,q) {
@@ -106,7 +118,9 @@
   }
   function award(c) {
     const [zh,en,image,glyph]=badges[c.subject];
-    return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn:c.subject==='english'?c.title:(c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+c.order,zh:zh+' · '+c.order,en:en+' '+c.order,image,glyph};
+    const position = root.ParkLearningPaths?.position(c.subject,c.id) ?? c.order;
+    const lessonEn = c.subject==='english' ? c.title : (c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+position;
+    return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn,zh:zh+' · '+position,en:en+' '+position,image,glyph};
   }
   root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,operationCues,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
 })(globalThis);

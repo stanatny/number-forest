@@ -218,7 +218,7 @@
         pendingResult = false;
         return;
       }
-      const session = { version: 3, chapterId: state.chapter.id, round: state.round, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, elapsedMs };
+      const session = { version: 3, chapterId: state.chapter.id, round: state.round, practiceOrder: state.practiceOrder, seed: state.seed, taskSignature: JSON.stringify(state.task), selected: state.selected, hints: state.hints, attempts: state.attempts, solved: state.solved, completed: state.completed, independent: state.independent, outcomes: state.outcomes, timingMode: state.timingMode, manip: state.manip, bowls: state.bowls, changed: state.changed, feedbackSelected: state.feedbackSelected, codeDraft: state.task.codeLength ? state.codeDraft : undefined, operationStage: state.task.kind === 'negative-operation' ? state.custom.stage : undefined, remainderStep: state.custom.remainderStep, elapsedMs };
       writeLesson(state.chapter.id, session, item.pendingSession);
     } catch (error) {
       storageAvailable = false;
@@ -231,7 +231,7 @@
       if (!s || ![2, 3].includes(s.version) || !Core.getChapter(s.chapterId) || !Number.isInteger(s.round) || s.round < 0 || s.round >= ROUND_COUNT || !Number.isInteger(s.seed) || s.seed < 0 || s.seed > 4294967295 || !Number.isFinite(s.elapsedMs) || s.elapsedMs < 0) return null;
       const outcomes = Assessment.restore(s, ROUND_COUNT);
       if (!outcomes) return null;
-      const task = Core.createTask(s.chapterId, { round: s.round, random: seeded(s.seed) });
+      const task = Core.createTask(s.chapterId, { round: s.round, practiceOrder: s.practiceOrder, random: seeded(s.seed) });
       if (s.taskSignature && s.taskSignature !== JSON.stringify(task)) return null;
       if (s.selected !== null && Core.answerText(task, s.selected) === undefined) return null;
       if (task.codeLength && (typeof s.codeDraft !== 'string' || /[^0-9]/.test(s.codeDraft) || s.codeDraft.length > task.codeLength ||
@@ -245,7 +245,7 @@
       if (task.kind === 'sharing' && (s.bowls.length !== task.model.groups || s.bowls.reduce((a, b) => a + b, 0) > task.model.total)) return null;
       if (s.solved && !Core.checkAnswer(task, s.selected)) return null;
       if (s.feedbackSelected != null && Core.answerText(task, s.feedbackSelected) === undefined) return null;
-      return { ...s, task, outcomes, completed: Assessment.summarize(outcomes).answered, timingMode: s.version === 2 ? 'legacy-practice' : s.timingMode === 'first-answer' ? 'first-answer' : 'legacy-practice' };
+      return { ...s, practiceOrder:s.practiceOrder, task, outcomes, completed: Assessment.summarize(outcomes).answered, timingMode: s.version === 2 ? 'legacy-practice' : s.timingMode === 'first-answer' ? 'first-answer' : 'legacy-practice' };
     } catch (_) { return null; }
   }
   function mostRecent(courses) {
@@ -283,10 +283,11 @@
   }
   function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
   function chapterCardHtml(c) {
+    const position = globalThis.ParkLearningPaths.position('math',c.id);
     return globalThis.ParkAtlas.course({
       classes: 'chapter-card', attributes: 'data-chapter="' + esc(c.id) + '"',
       art: '<img class="chapter-picture" ' + chapterImageAttrs(c.id) + ' width="400" height="260" loading="lazy" decoding="async" alt="">',
-      title: c.title, description: c.subtitle, detail: c.level || '', status: records[c.id]?.sessions ? '✓ 来过这里' : ''
+      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: records[c.id]?.sessions ? '✓ 来过这里' : ''
     });
   }
   function renderHome() {
@@ -314,7 +315,7 @@
     if (saved) {
       document.getElementById('resume-button').onclick = () => saved.courseId ? globalThis.ParkShell.openCourse('math',saved.courseId) : resumeOrStart(saved.chapterId);
     } else {
-      document.getElementById('hero-start').onclick = () => globalThis.Preschool?.list('math').length ? globalThis.ParkShell.openCourse('math',globalThis.Preschool.list('math')[0].id) : start('bonds');
+      document.getElementById('hero-start').onclick = () => globalThis.ParkShell.openCourse('math',globalThis.ParkLearningPaths.first('math'));
     }
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
@@ -346,9 +347,9 @@
     };
     mountCompanion('home');
   }
-  function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
+  function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.practiceOrder = Core.practiceOrderFor(id); state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
   function nextTask() {
-    state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, random: seeded(state.seed) });
+    state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, practiceOrder: state.practiceOrder, random: seeded(state.seed) });
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
     state.bowls = Array(state.task.model.groups || 0).fill(0);
     renderGame(true);
