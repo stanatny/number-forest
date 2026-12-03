@@ -27,7 +27,8 @@
 .bay-counter{display:flex;align-items:center;justify-content:center;gap:3px;max-width:100%;padding:8px;box-sizing:border-box}
 .bay-counter img,.bay-object .bay-counter img{width:clamp(28px,4.3vw,55px);height:auto;transform:rotate(-6deg);mix-blend-mode:multiply}
 .bay-arrow{color:#1d6259;font:700 clamp(42px,7vw,72px)/1 system-ui}
-.bay-flags {display:flex;align-items:center;justify-content:space-evenly;gap:10px;padding:12px 5px;border-radius:18px;background:linear-gradient(#d8eeed,#fbf4d9)}
+.bay-flags {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(12px,2vw,26px);padding:12px;border-radius:18px;background:linear-gradient(#d8eeed,#fbf4d9)}
+.bay-flags>.bay-listening-table{height:clamp(156px,20vw,230px);margin:0;min-width:0}
 .bay-master-flag,.bay-flag{display:inline-grid;align-items:center;justify-content:center;justify-items:center;min-width:58px;font:750 clamp(1.5rem,3.7vw,2.65rem)/1.15 Georgia,serif;background:#fbdea1}
 .bay-master-flag{min-width:64px;min-height:72px;color:#fff7e3;background:#276e73;clip-path:polygon(0 0,100% 5%,90% 47%,100% 89%,0 100%)}
 .bay-flag{padding:9px 13px;border:2px solid #ae966d;border-radius:5px 12px 12px 5px}.bay-conjunction{font:500 .75rem/1.1 system-ui}
@@ -89,9 +90,13 @@
 .bay-learning-help {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:12px auto}
 .bay-learning-help button {color:#205763;border:1px solid #93b5b9;background:#f1f9f3;min-height:44px;padding:5px 12px;font:inherit;font-weight:650;border-radius:15px}
 .bay-learning-help output {font-size:clamp(21px,3vw,32px);font-weight:750;color:#194d5b;border-bottom:2px solid #75a8a3}
-.bay-flag-dock {position:relative;display:grid;place-items:center;height:clamp(110px,14vw,175px);margin-bottom:.7rem}
+.bay-flag-dock {position:relative;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);place-items:center;min-width:0;min-height:0;height:clamp(156px,20vw,230px);margin:0 0 .7rem;overflow:hidden}
+.bay-flag-dock img {min-width:0;min-height:0;max-height:100%}
+.bay-flags>.bay-flag-dock {margin:0}
 .bay-flag-dock strong {position:absolute;background:#fff8df;padding:.05em .25em;color:#194451;line-height:1;border:2px solid #a7916a;border-radius:8px;font-size:clamp(44px,6vw,84px)}
 @media(max-width:550px) {
+ .bay-flags{grid-template-columns:minmax(0,1fr);gap:12px}
+ .bay-flags>.bay-flag-dock,.bay-flags>.bay-listening-table{height:clamp(156px,42vw,205px)}
  .bay-object,.bay-picture .bay-object {height:clamp(156px,47vw,205px)}
  .bay-art-choice img{height:clamp(76px,24vw,123px)}
  .bay-listening-cards .bay-bank {gap:5px}
