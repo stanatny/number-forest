@@ -227,7 +227,11 @@
     "label:分开的手指": "assets/ai/voice/xiaobei-label-ad9a522b7d73a1c0.mp3",
     "label:手腕口": "assets/ai/voice/xiaobei-label-b3c74183de578758.mp3",
     "label:拇指": "assets/ai/voice/xiaobei-label-ed5960336904ac9d.mp3",
-    "label:小鱼": "assets/ai/voice/xiaobei-label-0a9b49228d50a98d.mp3"
+    "label:小鱼": "assets/ai/voice/xiaobei-label-0a9b49228d50a98d.mp3",
+    "ai-12:brief-requirements": "assets/ai/recordings/xiaobei-ai-12-brief-requirements-e0050311d43751eff3f7.mp3",
+    "label:一次给一点提示": "assets/ai/recordings/xiaobei-label-e6417e5acf7703b2434b.mp3",
+    "label:帮我找物品": "assets/ai/recordings/xiaobei-label-78a03bb11f1d993e742f.mp3",
+    "label:帮我整理图卡": "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3"
   },
   "xueya": {
     "welcome": "assets/ai/voice/xueya-welcome-5b080ec7c80a.mp3",
@@ -457,6 +461,10 @@
     "label:分开的手指": "assets/ai/voice/xueya-label-c62d402279e92bb7.mp3",
     "label:手腕口": "assets/ai/voice/xueya-label-233de48704fc1a65.mp3",
     "label:拇指": "assets/ai/voice/xueya-label-9d19d55464a02795.mp3",
-    "label:小鱼": "assets/ai/voice/xueya-label-5057dc5341a6c7a9.mp3"
+    "label:小鱼": "assets/ai/voice/xueya-label-5057dc5341a6c7a9.mp3",
+    "ai-12:brief-requirements": "assets/ai/recordings/xueya-ai-12-brief-requirements-c966b2408c9b77c3e9d8.mp3",
+    "label:一次给一点提示": "assets/ai/recordings/xueya-label-6b770b479e9ba0bcc272.mp3",
+    "label:帮我找物品": "assets/ai/recordings/xueya-label-2fbb47727fcb89f17d70.mp3",
+    "label:帮我整理图卡": "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3"
   }
 }

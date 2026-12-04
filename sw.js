@@ -9,7 +9,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.41';
+const VERSION = '0.14.0-preview.42';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -280,7 +280,8 @@ function warmFirstImages() {
 
 function immutableAudioRevision(path) {
   return /^assets\/preschool\/(?:teacher|fanfan|paopao)\/([a-f0-9]{20})\.mp3$/.exec(path)?.[1] ||
-    /^assets\/library\/voice\/([a-f0-9]{24})\.mp3$/.exec(path)?.[1];
+    /^assets\/library\/voice\/([a-f0-9]{24})\.mp3$/.exec(path)?.[1] ||
+    /^assets\/ai\/recordings\/(?:xiaobei|xueya)-[a-z0-9-]+-([a-f0-9]{20})\.mp3$/.exec(path)?.[1];
 }
 function lessonPackRevision(path) {
   return /^assets\/preschool\/voice-packs\/pre-(?:en|ma|zh)-\d{2}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
@@ -513,6 +514,10 @@ async function tidyAudio() {
   const retained = [];
   for (const request of await cache.keys()) {
     const path = relativePath(new URL(request.url));
+    // New AI cue files verify themselves by their filename digest. A newer
+    // page may have fetched one before this worker updates; an older inventory
+    // must not discard that verified offline copy.
+    if(path?.startsWith('assets/ai/recordings/')&&immutableAudioRevision(path))continue;
     if (immutableAudioRevision(path) || lessonPackRevision(path)) {
       // Offline upgrades can continue using their known content-addressed files.
       published ??= publishedLessonFiles(cache).catch(() => null);

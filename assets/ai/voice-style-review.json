@@ -20,26 +20,26 @@
     "sharedPlayer": "NumberForestSpeech"
   },
   "fullCurrentFileScreen": {
-    "mappedKeys": 456,
-    "uniqueFiles": 414,
+    "mappedKeys": 464,
+    "uniqueFiles": 422,
     "mappingMismatches": [],
     "allFullDecodes": true,
     "byCompanion": {
       "xiaobei": {
-        "files": 207,
-        "medianCharactersPerSecond": 3.273,
+        "files": 211,
+        "medianCharactersPerSecond": 3.269,
         "maxLeadingQuietSeconds": 0.26,
         "maxTrailingQuietSeconds": 0.182,
-        "maxInternalOrEdgeQuietSeconds": 1.34,
+        "maxQuietSecondsAtMinus54dB": 1.02,
         "clippedSamples": 0,
         "maxEndpointAbsoluteSample": 0.002658
       },
       "xueya": {
-        "files": 207,
-        "medianCharactersPerSecond": 3.465,
+        "files": 211,
+        "medianCharactersPerSecond": 3.481,
         "maxLeadingQuietSeconds": 0.24,
         "maxTrailingQuietSeconds": 0.328,
-        "maxInternalOrEdgeQuietSeconds": 1.26,
+        "maxQuietSecondsAtMinus54dB": 1.2,
         "clippedSamples": 0,
         "maxEndpointAbsoluteSample": 0.001422
       }
@@ -135,5 +135,31 @@
     "agentListeningPerformed": false,
     "voiceAgeNaturalnessAccentAcceptance": "Not claimed; model instructions, signal checks and local ASR do not establish these qualities."
   },
-  "localEvidence": "Ignored .local/ai-voice-style-audit/ retains before/after signal and local ASR results."
+  "localEvidence": "Ignored .local/ai-voice-style-audit/ retains before/after signal and local ASR results.",
+  "projectBriefVoiceUpdate": {
+    "source": "assets/ai/sources/brief-voice-update.json",
+    "newCue": "ai-12:brief-requirements",
+    "newClips": 8,
+    "allPreviousMappedKeysProtected": true,
+    "asrReview": {
+      "status": "Full-decode and endpoint screening passed for all eight new files; both new brief instructions are recovered in full by the local small ASR model. Existing recordings were not changed.",
+      "criticalInstruction": {
+        "xiaobei": "Small recovers 选一两张要求卡 / 也可以请家长写一句 / 选好后下一步再交给人工智能.",
+        "xueya": "Small recovers 选一两张要求卡 / 也可以请家长写一句 / 选好后下一步再交给人工智能."
+      },
+      "shortLabelAmbiguity": "Both ASR models render the girl label 一次给一点提示 as the colloquial equivalent 一次给点提示. No content meaning change is established; this is retained as a listening point, not used to chase a recognition score.",
+      "remainingBaseDifferences": "Base-only short-card errors such as 物片/突卡 are corrected by the small model. Traditional/simplified differences are not pronunciation defects.",
+      "humanListeningPerformed": false
+    },
+    "paths": {
+      "xiaobei/label:一次给一点提示": "assets/ai/recordings/xiaobei-label-e6417e5acf7703b2434b.mp3",
+      "xiaobei/label:帮我整理图卡": "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3",
+      "xiaobei/ai-12:brief-requirements": "assets/ai/recordings/xiaobei-ai-12-brief-requirements-e0050311d43751eff3f7.mp3",
+      "xiaobei/label:帮我找物品": "assets/ai/recordings/xiaobei-label-78a03bb11f1d993e742f.mp3",
+      "xueya/label:一次给一点提示": "assets/ai/recordings/xueya-label-6b770b479e9ba0bcc272.mp3",
+      "xueya/label:帮我整理图卡": "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3",
+      "xueya/ai-12:brief-requirements": "assets/ai/recordings/xueya-ai-12-brief-requirements-c966b2408c9b77c3e9d8.mp3",
+      "xueya/label:帮我找物品": "assets/ai/recordings/xueya-label-2fbb47727fcb89f17d70.mp3"
+    }
+  }
 }

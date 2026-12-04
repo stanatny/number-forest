@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
   "checkedOn": "2026-12-04",
-  "expectedKeysPerCompanion": 228,
+  "expectedKeysPerCompanion": 232,
   "actualKeysPerCompanion": {
-    "xiaobei": 228,
-    "xueya": 228
+    "xiaobei": 232,
+    "xueya": 232
   },
-  "uniqueFiles": 414,
+  "uniqueFiles": 422,
   "missingKeys": [],
   "mappingOrHashMismatches": [],
   "invalidFiles": [],
   "silenceFlags": [],
   "coverageComplete": true,
   "allAvailableFilesDecode": true,
-  "planSha256": "65145b659730cfcb9294eab4e148ed61d08f7a855a1c59d8cd342853e7b61cbc",
+  "planSha256": "35dbf1deab56cb876648203a1fa6dc8b0193ae3925050015465f558c002c9e9c",
   "files": {
     "assets/ai/voice/xiaobei-welcome-45cd703b0376.mp3": {
       "sha256": "7cb77bd17a531e94b7dd21966c0ab2a9742c80db1b44f80f45f809f489ec305e",
@@ -2346,6 +2346,27 @@
       "longestQuietSeconds": 0.4,
       "completeDecodePassed": true
     },
+    "assets/ai/recordings/xiaobei-ai-12-brief-requirements-e0050311d43751eff3f7.mp3": {
+      "sha256": "e0050311d43751eff3f7149f55e07b8b6c5cd35a4e5c76d8e57fb4967f5d76df",
+      "text": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+      "characterId": "xiaobei",
+      "keys": [
+        "ai-12:brief-requirements"
+      ],
+      "seconds": 9.328,
+      "spokenCharacterCount": 29,
+      "charactersPerSecond": 3.109,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.600768,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.128,
+      "startSample": 0.0,
+      "endSample": 6e-06,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.56,
+      "completeDecodePassed": true
+    },
     "assets/ai/voice/xiaobei-ai-12-ai-12-stage-3-6e13cd0f5165.mp3": {
       "sha256": "9bbdf06ec06b2b52ba5054f038c9a574192be6cfc7f8cd7fd310b2b77905d9cf",
       "text": "发送孩子确认的目标与必要课程线索。",
@@ -2449,6 +2470,27 @@
       "endSample": -4e-06,
       "nearFullScaleSamples": 0,
       "longestQuietSeconds": 0.44,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xiaobei-label-e6417e5acf7703b2434b.mp3": {
+      "sha256": "e6417e5acf7703b2434bfb4bd05a337c05f3163393f3e7c40d2362d258584c70",
+      "text": "一次给一点提示",
+      "characterId": "xiaobei",
+      "keys": [
+        "label:一次给一点提示"
+      ],
+      "seconds": 2.502,
+      "spokenCharacterCount": 7,
+      "charactersPerSecond": 2.798,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.477931,
+      "leadingQuietSecondsAtMinus42dB": 0.1,
+      "trailingQuietSecondsAtMinus42dB": 0.102,
+      "startSample": 0.0,
+      "endSample": 7e-06,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.08,
       "completeDecodePassed": true
     },
     "assets/ai/voice/xiaobei-label-48a71dc4eee889d8.mp3": {
@@ -3163,6 +3205,48 @@
       "endSample": -0.0,
       "nearFullScaleSamples": 0,
       "longestQuietSeconds": 0.1,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xiaobei-label-78a03bb11f1d993e742f.mp3": {
+      "sha256": "78a03bb11f1d993e742fcc5f76b75d14603044b63102ef90aa8cdd7543d84383",
+      "text": "帮我找物品",
+      "characterId": "xiaobei",
+      "keys": [
+        "label:帮我找物品"
+      ],
+      "seconds": 1.622,
+      "spokenCharacterCount": 5,
+      "charactersPerSecond": 3.082,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.506187,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.082,
+      "startSample": 0.0,
+      "endSample": -0.000105,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.08,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3": {
+      "sha256": "06c4d96e5ebcc52b173eaa49be7fc1bd6c1a335da7742f176b78dd9e31b6a6fd",
+      "text": "帮我整理图卡",
+      "characterId": "xiaobei",
+      "keys": [
+        "label:帮我整理图卡"
+      ],
+      "seconds": 1.702,
+      "spokenCharacterCount": 6,
+      "charactersPerSecond": 3.525,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.638673,
+      "leadingQuietSecondsAtMinus42dB": 0.04,
+      "trailingQuietSecondsAtMinus42dB": 0.142,
+      "startSample": -0.0,
+      "endSample": 0.0,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.12,
       "completeDecodePassed": true
     },
     "assets/ai/voice/xiaobei-label-124f7c0910565b53.mp3": {
@@ -6714,6 +6798,27 @@
       "longestQuietSeconds": 0.08,
       "completeDecodePassed": true
     },
+    "assets/ai/recordings/xueya-ai-12-brief-requirements-c966b2408c9b77c3e9d8.mp3": {
+      "sha256": "c966b2408c9b77c3e9d806d6a2f4b559552ce5b3dffa0769776cb1713d125940",
+      "text": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+      "characterId": "xueya",
+      "keys": [
+        "ai-12:brief-requirements"
+      ],
+      "seconds": 8.237,
+      "spokenCharacterCount": 29,
+      "charactersPerSecond": 3.521,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.675743,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.117,
+      "startSample": -6e-06,
+      "endSample": -2.4e-05,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.62,
+      "completeDecodePassed": true
+    },
     "assets/ai/voice/xueya-ai-12-ai-12-stage-3-22df7e18eec8.mp3": {
       "sha256": "25892e6e512385b094ebba5bb83bccb71c5d8b9ed6fa2e21d656761989dbd58d",
       "text": "发送孩子确认的目标与必要课程线索。",
@@ -6817,6 +6922,27 @@
       "endSample": -0.000386,
       "nearFullScaleSamples": 0,
       "longestQuietSeconds": 0.84,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xueya-label-6b770b479e9ba0bcc272.mp3": {
+      "sha256": "6b770b479e9ba0bcc2729dd1c555c1eecf7b978c56a2aaaefc80807a33626a1a",
+      "text": "一次给一点提示",
+      "characterId": "xueya",
+      "keys": [
+        "label:一次给一点提示"
+      ],
+      "seconds": 2.019,
+      "spokenCharacterCount": 7,
+      "charactersPerSecond": 3.467,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.719254,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.039,
+      "startSample": -6e-06,
+      "endSample": -5e-05,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.04,
       "completeDecodePassed": true
     },
     "assets/ai/voice/xueya-label-65eb42d577c20c0a.mp3": {
@@ -7531,6 +7657,48 @@
       "endSample": 2e-06,
       "nearFullScaleSamples": 0,
       "longestQuietSeconds": 0.14,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xueya-label-2fbb47727fcb89f17d70.mp3": {
+      "sha256": "2fbb47727fcb89f17d70a374025714f350a4cd413a73650052213fc2015cffe1",
+      "text": "帮我找物品",
+      "characterId": "xueya",
+      "keys": [
+        "label:帮我找物品"
+      ],
+      "seconds": 1.424,
+      "spokenCharacterCount": 5,
+      "charactersPerSecond": 3.511,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.536485,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.124,
+      "startSample": 3e-06,
+      "endSample": 0.0,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.12,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3": {
+      "sha256": "716c9242b2fcf73959ff34e9d86912c40b25b8d17b0ea76069cc4a40864fa5eb",
+      "text": "帮我整理图卡",
+      "characterId": "xueya",
+      "keys": [
+        "label:帮我整理图卡"
+      ],
+      "seconds": 1.69,
+      "spokenCharacterCount": 6,
+      "charactersPerSecond": 3.55,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.587586,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.13,
+      "startSample": -1e-06,
+      "endSample": -0.0,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.12,
       "completeDecodePassed": true
     },
     "assets/ai/voice/xueya-label-2908195e8b11c58d.mp3": {
@@ -13150,5 +13318,233 @@
     "agentListeningPerformed": false,
     "subjectiveVoiceAgeNaturalnessAndAccent": "Not independently listened; synthesis instructions and ASR do not prove these qualities."
   },
-  "productPlayback": "Runtime companion switching, replay, cancellation and offline checks belong to the consuming app verification."
+  "productPlayback": "Runtime companion switching, replay, cancellation and offline checks belong to the consuming app verification.",
+  "projectBriefVoiceReview": {
+    "schemaVersion": 1,
+    "changedOn": "2026-12-04",
+    "reason": "Specific project requirements instruction and three individually playable helper cards; original stage instruction cue is preserved for historical rounds.",
+    "sourceKey": "ai-12:brief-requirements",
+    "originalStageCuePreserved": "ai-12:ai-12-stage-2",
+    "allPreviousIndexMappingsAndGenerationRecordsUnchanged": true,
+    "clips": [
+      {
+        "characterId": "xiaobei",
+        "key": "label:一次给一点提示",
+        "sourceText": "一次给一点提示",
+        "spokenText": "一次给一点提示",
+        "path": "assets/ai/recordings/xiaobei-label-e6417e5acf7703b2434b.mp3",
+        "sha256": "e6417e5acf7703b2434bfb4bd05a337c05f3163393f3e7c40d2362d258584c70",
+        "bytes": 20589,
+        "seconds": 2.502,
+        "rawPath": ".local/ai-assets/voice/xiaobei-label-284e14af6fd11825.wav",
+        "previousGeneratedPath": "assets/ai/voice/xiaobei-label-284e14af6fd11825.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": 3.795875329615228e-07,
+          "endSample": 6.85081386109232e-06,
+          "peak": 0.4779306948184967,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "一次给一点提示",
+          "small": "一次给一点提示"
+        }
+      },
+      {
+        "characterId": "xiaobei",
+        "key": "label:帮我整理图卡",
+        "sourceText": "帮我整理图卡",
+        "spokenText": "帮我整理图卡",
+        "path": "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3",
+        "sha256": "06c4d96e5ebcc52b173eaa49be7fc1bd6c1a335da7742f176b78dd9e31b6a6fd",
+        "bytes": 14253,
+        "seconds": 1.702,
+        "rawPath": ".local/ai-assets/voice/xiaobei-label-829c9261f94c34be.wav",
+        "previousGeneratedPath": "assets/ai/voice/xiaobei-label-829c9261f94c34be.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": -1.652855132761033e-07,
+          "endSample": 1.6303981548084628e-13,
+          "peak": 0.6386727094650269,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "帮我整理图卡",
+          "small": "帮我整理图卡"
+        }
+      },
+      {
+        "characterId": "xiaobei",
+        "key": "ai-12:brief-requirements",
+        "sourceText": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+        "spokenText": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+        "path": "assets/ai/recordings/xiaobei-ai-12-brief-requirements-e0050311d43751eff3f7.mp3",
+        "sha256": "e0050311d43751eff3f7149f55e07b8b6c5cd35a4e5c76d8e57fb4967f5d76df",
+        "bytes": 75117,
+        "seconds": 9.328,
+        "rawPath": ".local/ai-assets/voice/xiaobei-ai-12-brief-requirements-91171bfc9201.wav",
+        "previousGeneratedPath": "assets/ai/voice/xiaobei-ai-12-brief-requirements-91171bfc9201.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": 4.605449888117619e-08,
+          "endSample": 5.9015669648943e-06,
+          "peak": 0.6007683873176575,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "選一兩裝要秋卡也可以請家長寫一句選好後下一步再交給人工智能",
+          "small": "選一兩張要求卡,也可以請家長寫一句選好後,下一步再交給人工智能"
+        }
+      },
+      {
+        "characterId": "xiaobei",
+        "key": "label:帮我找物品",
+        "sourceText": "帮我找物品",
+        "spokenText": "帮我找物品",
+        "path": "assets/ai/recordings/xiaobei-label-78a03bb11f1d993e742f.mp3",
+        "sha256": "78a03bb11f1d993e742fcc5f76b75d14603044b63102ef90aa8cdd7543d84383",
+        "bytes": 13485,
+        "seconds": 1.622,
+        "rawPath": ".local/ai-assets/voice/xiaobei-label-5681334be6f074f3.wav",
+        "previousGeneratedPath": "assets/ai/voice/xiaobei-label-5681334be6f074f3.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": 2.0458131189116102e-07,
+          "endSample": -0.00010499660129426047,
+          "peak": 0.5061871409416199,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "幫我找物片",
+          "small": "帮我找物品"
+        }
+      },
+      {
+        "characterId": "xueya",
+        "key": "label:一次给一点提示",
+        "sourceText": "一次给一点提示",
+        "spokenText": "一次给一点提示",
+        "path": "assets/ai/recordings/xueya-label-6b770b479e9ba0bcc272.mp3",
+        "sha256": "6b770b479e9ba0bcc2729dd1c555c1eecf7b978c56a2aaaefc80807a33626a1a",
+        "bytes": 16749,
+        "seconds": 2.019,
+        "rawPath": ".local/ai-assets/voice/xueya-label-8d893ba62ea13c40.wav",
+        "previousGeneratedPath": "assets/ai/voice/xueya-label-8d893ba62ea13c40.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": -6.332227712846361e-06,
+          "endSample": -4.995764174964279e-05,
+          "peak": 0.7192535996437073,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "一次给点提示",
+          "small": "一次给点提示"
+        }
+      },
+      {
+        "characterId": "xueya",
+        "key": "label:帮我整理图卡",
+        "sourceText": "帮我整理图卡",
+        "spokenText": "帮我整理图卡",
+        "path": "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3",
+        "sha256": "716c9242b2fcf73959ff34e9d86912c40b25b8d17b0ea76069cc4a40864fa5eb",
+        "bytes": 14061,
+        "seconds": 1.69,
+        "rawPath": ".local/ai-assets/voice/xueya-label-74747d7ab5d02211.wav",
+        "previousGeneratedPath": "assets/ai/voice/xueya-label-74747d7ab5d02211.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": -1.148992510024982e-06,
+          "endSample": -1.7670743091002805e-07,
+          "peak": 0.5875858068466187,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "帮我整理突卡",
+          "small": "帮我整理图卡。"
+        }
+      },
+      {
+        "characterId": "xueya",
+        "key": "ai-12:brief-requirements",
+        "sourceText": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+        "spokenText": "选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。",
+        "path": "assets/ai/recordings/xueya-ai-12-brief-requirements-c966b2408c9b77c3e9d8.mp3",
+        "sha256": "c966b2408c9b77c3e9d806d6a2f4b559552ce5b3dffa0769776cb1713d125940",
+        "bytes": 66477,
+        "seconds": 8.237,
+        "rawPath": ".local/ai-assets/voice/xueya-ai-12-brief-requirements-c275af643a43.wav",
+        "previousGeneratedPath": "assets/ai/voice/xueya-ai-12-brief-requirements-c275af643a43.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": -5.699697339878185e-06,
+          "endSample": -2.437815783196129e-05,
+          "peak": 0.6757434010505676,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "选一两张要求卡也可以请家长写一句学好后下一步再交给人工智能",
+          "small": "选一两张要求卡也可以请家长写一句选好后下一步再交给人工智能"
+        }
+      },
+      {
+        "characterId": "xueya",
+        "key": "label:帮我找物品",
+        "sourceText": "帮我找物品",
+        "spokenText": "帮我找物品",
+        "path": "assets/ai/recordings/xueya-label-2fbb47727fcb89f17d70.mp3",
+        "sha256": "2fbb47727fcb89f17d70a374025714f350a4cd413a73650052213fc2015cffe1",
+        "bytes": 11949,
+        "seconds": 1.424,
+        "rawPath": ".local/ai-assets/voice/xueya-label-ebb645fcb0c2f6a6.wav",
+        "previousGeneratedPath": "assets/ai/voice/xueya-label-ebb645fcb0c2f6a6.mp3",
+        "signal": {
+          "completeDecode": true,
+          "startSample": 3.238041927033919e-06,
+          "endSample": 3.877185008605011e-07,
+          "peak": 0.5364852547645569,
+          "nearFullScaleSamples": 0
+        },
+        "transcripts": {
+          "base": "把我找物片",
+          "small": "帮我找物品"
+        }
+      }
+    ],
+    "humanListeningPerformed": false,
+    "asr": {
+      "engine": "mlx-whisper",
+      "version": "0.4.3",
+      "models": [
+        "local whisper-base",
+        "local whisper-small"
+      ],
+      "language": "zh",
+      "temperature": 0,
+      "conditionOnPreviousText": false,
+      "initialPrompt": null,
+      "network": "offline"
+    },
+    "limits": [
+      "ASR and signal screening do not establish age impression, naturalness, accent or subjective sound quality.",
+      "No direct human listening performed."
+    ],
+    "assessment": {
+      "status": "Full-decode and endpoint screening passed for all eight new files; both new brief instructions are recovered in full by the local small ASR model. Existing recordings were not changed.",
+      "criticalInstruction": {
+        "xiaobei": "Small recovers 选一两张要求卡 / 也可以请家长写一句 / 选好后下一步再交给人工智能.",
+        "xueya": "Small recovers 选一两张要求卡 / 也可以请家长写一句 / 选好后下一步再交给人工智能."
+      },
+      "shortLabelAmbiguity": "Both ASR models render the girl label 一次给一点提示 as the colloquial equivalent 一次给点提示. No content meaning change is established; this is retained as a listening point, not used to chase a recognition score.",
+      "remainingBaseDifferences": "Base-only short-card errors such as 物片/突卡 are corrected by the small model. Traditional/simplified differences are not pronunciation defects.",
+      "humanListeningPerformed": false
+    },
+    "protectedPreviousScope": {
+      "mappedKeys": 456,
+      "allPreviousMappingsAndGenerationRecordsUnchanged": true,
+      "legacyCue": "ai-12:ai-12-stage-2",
+      "newCue": "ai-12:brief-requirements"
+    }
+  }
 }

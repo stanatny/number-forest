@@ -15,6 +15,7 @@ test('each companion has complete exact teaching, instruction and non-numbered m
     course.teaching.forEach((_,i)=>keys.add(course.id+':teach:'+i));
     for(const stage of course.stages){
       keys.add(course.id+':'+stage.id);
+      if(stage.brief?.voiceKey)keys.add(stage.brief.voiceKey);
       for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[]])keys.add('label:'+item.label);
     }
   }
@@ -23,7 +24,7 @@ test('each companion has complete exact teaching, instruction and non-numbered m
     assert.deepEqual(Object.keys(index[companion.id]).sort(),[...keys].sort(),companion.id);
     for(const key of keys){
       const file=index[companion.id][key],report=quality.files[file];
-      assert.ok(['voice','retakes'].some(bank=>file.startsWith('assets/ai/'+bank+'/'+companion.id+'-')),key+' cannot fall back to another child');
+      assert.ok(['voice','retakes','recordings'].some(bank=>file.startsWith('assets/ai/'+bank+'/'+companion.id+'-')),key+' cannot fall back to another child');
       assert.ok(report && report.characterId===companion.id && report.keys.includes(key),key);
       assert.ok(Number.isFinite(report.seconds) && report.seconds>0 && Number.isFinite(report.peak),file);
       if(!checked.has(file)){
@@ -43,11 +44,11 @@ test('each companion has complete exact teaching, instruction and non-numbered m
 
 test('new AI retakes use immutable audio paths and remain in the AI audio inventory',()=>{
   const index=read('assets/ai/voice-index.json'),cache=read('assets/ai/audio-cache.json');
-  const files=new Set(Object.values(index).flatMap(map=>Object.values(map)).filter(file=>file.startsWith('assets/ai/retakes/')));
+  const files=new Set(Object.values(index).flatMap(map=>Object.values(map)).filter(file=>/^assets\/ai\/(?:retakes|recordings)\//.test(file)));
   assert.ok(files.size>0,'the directed retake is served outside the previous worker voice namespace');
   for(const file of files){
     const hash=createHash('sha256').update(fs.readFileSync(path.join(root,file))).digest('hex');
-    assert.match(file,/\/retakes\/(?:xiaobei|xueya)-label-[a-f0-9]{20}\.mp3$/);
+    assert.match(file,/\/(?:retakes|recordings)\/(?:xiaobei|xueya)-(?:label|[a-z0-9-]+)-[a-f0-9]{20}\.mp3$/);
     assert.ok(file.endsWith('-'+hash.slice(0,20)+'.mp3'),'retake path contains its actual content hash');
     assert.equal(cache[file],hash,'new workers can validate and cache the same audio bytes');
   }

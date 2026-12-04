@@ -17,7 +17,7 @@
   function draftOf(input){
     const out={};if(!input || typeof input!=='object')return out;
     for(const key of ['selectedIds','order','sequence','evidenceIds'])if(Array.isArray(input[key]))out[key]=ids(input[key]);
-    for(const key of ['text','confirmedText','transcript','requestText','choiceId','reason','prediction','value','requestId','attemptInput','contextStamp']){
+    for(const key of ['text','confirmedText','confirmedPlanStamp','transcript','requestText','choiceId','reason','prediction','value','requestId','attemptInput','contextStamp']){
       if(typeof input[key]==='string')out[key]=text(input[key]);
     }
     if(input.assignments && typeof input.assignments==='object' && !Array.isArray(input.assignments)){
@@ -87,6 +87,18 @@
       }
       if(requireLive){
         record.active.requireLive=true;
+        // Only an unsent legacy project may adopt the new requirements cards.
+        // Existing requests keep the snapshot and input that produced them.
+        const a=record.active,brief=course.stages.find(s=>s.brief);
+        const attempted=Object.values(a.results).some(bucket=>(bucket.live||[]).length);
+        if(brief&&!a.stageSnapshots.some(s=>s.brief)&&!attempted){
+          const index=a.stageSnapshots.findIndex(s=>s.id===brief.id);
+          if(index>=0){
+            a.stageSnapshots[index]=copy(brief);a.contentVersion=course.contentVersion;
+            a.drafts[brief.id]={...a.drafts[brief.id],selectedIds:[],checked:false,completed:false};
+            if(a.stageIndex>index){a.stageIndex=index;a.stageId=brief.id;}
+          }
+        }
         // Upgrade an unfinished offline-era round without deleting its work.
         // An earlier skipped/case-only node is revisited before continuing.
         const gap=record.active.stageSnapshots.findIndex((s,i)=>i<record.active.stageIndex&&s.type==='live'&&
@@ -100,7 +112,12 @@
     function currentStage(id){const record=read(id);return record.active?copy(record.active.stageSnapshots[record.active.stageIndex]):null;}
     function saveDraft(id,draft){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束，请重新开始。');
-      a.drafts[a.stageId]={...a.drafts[a.stageId],...draftOf(draft)};
+      const clean=draftOf(draft),before=a.drafts[a.stageId]||{};
+      if(id==='ai-12'&&['ai-12-stage-1','ai-12-stage-2'].includes(a.stageId)&&Object.values(a.results).some(bucket=>(bucket.live||[]).length)){
+        if(['selectedIds','text'].some(key=>Object.hasOwn(clean,key)&&JSON.stringify(clean[key]??null)!==JSON.stringify(before[key]??null)))
+          throw Error('这一轮已经向 AI 发过请求。要修改作品目标或要求，请重新探索本课，旧记录会保留。');
+      }
+      a.drafts[a.stageId]={...before,...clean};
     });}
     function recordResult(id,input){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束。');
@@ -132,6 +149,12 @@
         throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
       if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
+    });}
+    function revisit(id,stageId){return update(id,record=>{
+      const a=record.active,index=a?.stageSnapshots.findIndex(s=>s.id===stageId);
+      if(!a||index<0||index>a.stageIndex)throw Error('只能回到本轮已经到过的活动。');
+      if(id==='ai-12'&&index<2&&Object.values(a.results).some(bucket=>(bucket.live||[]).length))throw Error('这一轮已经向 AI 发过请求。修改作品要求请重新探索本课，旧记录会保留。');
+      a.stageIndex=index;a.stageId=stageId;
     });}
     function finish(id,{observation=null,note=''}={}){return update(id,record=>{
       const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
@@ -165,7 +188,7 @@
       const result=persist();binding=null;return result;
     }
     function discard(){binding=null;}
-    return Object.freeze({start,load,saveDraft,recordResult,advance,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+    return Object.freeze({start,load,saveDraft,recordResult,advance,revisit,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
   }
   return Object.freeze({create});
 });

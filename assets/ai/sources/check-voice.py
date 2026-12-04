@@ -94,6 +94,9 @@ def main():
                'pronunciationReviewLimits':'Technical checks pass. Local ASR still has homophone/short-name ambiguity for 伙伴甲乙丙 and short words; no human listening or age/accent acceptance is claimed.',
                'listening':{'agentListeningPerformed':False,'subjectiveVoiceAgeNaturalnessAndAccent':'Not independently listened; synthesis instructions and ASR do not prove these qualities.'},
                'productPlayback':'Runtime companion switching, replay, cancellation and offline checks belong to the consuming app verification.'}
+    brief_review = ROOT/'assets/ai/sources/brief-voice-update.json'
+    if brief_review.exists():
+        quality['projectBriefVoiceReview'] = json.loads(brief_review.read_text())
     dest=ROOT/'assets/ai/voice-quality.json'
     dest.write_text(json.dumps(quality,ensure_ascii=False,indent=2)+'\n')
     print(json.dumps({k:quality[k] for k in ['expectedKeysPerCompanion','actualKeysPerCompanion','uniqueFiles','coverageComplete','allAvailableFilesDecode','missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags']},ensure_ascii=False))

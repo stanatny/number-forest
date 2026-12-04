@@ -10,6 +10,10 @@ function fixture(id='ai-01',liveIndex=0){
   const index=stages.findIndex(s=>s.id===stage.id);
   const active={courseId:id,sessionId:'session-a',stageIndex:index,stageSnapshots:stages,
     completedStageIds:stages.slice(0,index).map(s=>s.id),drafts:{},results:{}};
+  if(id==='ai-12'){
+    active.drafts['ai-12-stage-1']={selectedIds:['story']};
+    active.drafts['ai-12-stage-2']={selectedIds:['story-seal']};
+  }
   return {course,active,stage,draft:{text:stage.prompt},config:{provider:'openrouter',model:'fixed:free',revision:1}};
 }
 function addReply(f,stageId,extra={}){
@@ -37,6 +41,20 @@ test('only earlier stages confirmed with Next supply card labels, order and refl
   const reflected=fixture('ai-04');
   reflected.active.drafts[reflected.active.stageSnapshots[1].id]={text:'我想折一个底座。'};
   assert.match(prepare(reflected).input,/我想折一个底座/);
+});
+
+test('project requirements are real confirmed conditions, scoped to the selected work and limited to two cards',()=>{
+  for(const [goal,card,words] of [['story','story-house','故事发生在冰屋'],['invite','invite-puzzle','邀请朋友一起玩拼图'],['helper','helper-find','帮我寻找物品']]){
+    const f=fixture('ai-12');f.active.drafts['ai-12-stage-1']={selectedIds:[goal]};
+    f.active.drafts['ai-12-stage-2']={selectedIds:[card],text:'请说得简短一点。'};
+    const plan=prepare(f);assert.equal(plan.canSend,true);assert.ok(plan.input.includes(words));assert.match(plan.input,/请说得简短一点/);
+  }
+  const f=fixture('ai-12');
+  for(const bad of [{completed:true},{selectedIds:['invite-draw']},{selectedIds:['missing']},{selectedIds:['story-seal','story-seal']},{selectedIds:['story-seal','story-house','story-hat']}]){
+    f.active.drafts['ai-12-stage-2']=bad;assert.equal(prepare(f).canSend,false,JSON.stringify(bad));
+  }
+  f.active.drafts['ai-12-stage-2']={text:'希望主角帮助小伙伴。'};assert.equal(prepare(f).canSend,true,'a recorded custom requirement is also valid');
+  f.active.completedStageIds=f.active.completedStageIds.filter(id=>id!=='ai-12-stage-2');assert.equal(prepare(f).canSend,false,'unconfirmed requirements are never submitted');
 });
 
 test('visual requests do not receive already counted objects or objective sorting answers as facts',()=>{

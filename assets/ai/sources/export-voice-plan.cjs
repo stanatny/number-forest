@@ -11,7 +11,12 @@ const plan = [
 ];
 for (const c of courses) plan.push({key:c.id,text:c.voiceIntro,sourceText:c.voiceIntro,kind:'course-intro'});
 for (const c of courses) c.teaching.forEach((t,i)=>plan.push({key:`${c.id}:teach:${i}`,text:t.text.replaceAll('AI','人工智能'),sourceText:t.text,kind:'teaching'}));
-for (const c of courses) c.stages.forEach(s=>plan.push({key:`${c.id}:${s.id}`,text:s.instruction.replaceAll('AI','人工智能'),sourceText:s.instruction,kind:'stage-instruction'}));
+for (const c of courses) c.stages.forEach(s=>{
+  plan.push({key:`${c.id}:${s.id}`,text:s.instruction.replaceAll('AI','人工智能'),sourceText:s.instruction,kind:'stage-instruction'});
+  // A new brief cue has its own stable key. Historical stage snapshots keep
+  // their original instruction recording rather than acquiring new wording.
+  if(s.brief?.voiceKey && s.brief.instruction)plan.push({key:s.brief.voiceKey,text:s.brief.instruction.replaceAll('AI','人工智能'),sourceText:s.brief.instruction,kind:'brief-instruction'});
+});
 Object.assign(plan.find(row=>row.key==='ai-01:ai-01-stage-1'),{
   spokenByCharacter:{xiaobei:'请你用手指，点一下戴在手上的物品。'},
   spokenVariantReason:'Parent-agent authorised equivalent polite spoken instruction to disambiguate the initial word; on-screen instruction unchanged.'

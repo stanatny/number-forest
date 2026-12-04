@@ -44,7 +44,7 @@ if (audio) {
     } else if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(file)) {
       letterIndex[file] = hash;
       delete revisions[file];
-    } else if (/^assets\/ai\/(?:voice|retakes)\//.test(file)) {
+    } else if (/^assets\/ai\/(?:voice|retakes|recordings)\//.test(file)) {
       aiIndex[file] = hash;
       delete revisions[file];
     }

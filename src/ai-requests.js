@@ -41,7 +41,7 @@
       if(avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
       if(avoidObjectiveAnswers && prior.answer!==undefined)continue;
       const materials=[...(prior.items || []),...(prior.choices || [])];
-      const labels=new Map(materials.map(item=>[item.id,item.label]));
+      const labels=new Map(materials.map(item=>[item.id,prior.brief?item.requestText:item.label]));
       const selected=(draft.selectedIds || []).map(id=>labels.get(id)).filter(Boolean);
       if(selected.length)lines.push(prior.title+'：'+selected.join('、'));
       if(!avoidObjectiveAnswers){
@@ -68,6 +68,15 @@
     if(index<0 || stage.type!=='live' || (Number.isInteger(active.stageIndex)&&active.stageIndex!==index))return stop('当前不是待提交的实时活动。');
     if(!config?.provider || !config?.model)return stop('请家长明确选择服务和型号，并完成连接测试。');
     if(budget<1)return stop('本课没有可用的实时请求预算。');
+    const brief=stages.find(s=>s.brief);
+    if(brief&&stages.indexOf(brief)<index){
+      const goals=active.drafts?.['ai-12-stage-1']?.selectedIds||[],saved=active.drafts?.[brief.id]||{};
+      const chosen=saved.selectedIds||[],goal=goals[0],items=new Map((brief.items||[]).map(item=>[item.id,item]));
+      if(!Array.isArray(goals)||goals.length!==1||!brief.brief.goals[goal])return stop('请先回到作品选择，选一种自己想做的作品。');
+      if(!active.completedStageIds?.includes(brief.id)||(!chosen.length&&!string(saved.text).trim()))return stop('请先回到作品要求，选一两张卡或写下一条要求，再确认下一项。');
+      if(!Array.isArray(chosen)||chosen.length>brief.brief.maxSelections||new Set(chosen).size!==chosen.length||chosen.some(id=>items.get(id)?.goalId!==goal))
+        return stop('要求卡与这次作品不一致，请回到作品要求重新选择一两张。');
+    }
     const base=draft.text ?? stage.prompt;
     if(typeof base!=='string' || !base.trim())return stop('先准备并确认要提交的话。');
     // Lesson eight asks for counting methods without supplying the child's

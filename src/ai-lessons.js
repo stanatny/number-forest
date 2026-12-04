@@ -25,6 +25,22 @@
   const sort = (title,instruction,groups,answer) => ({type:'sort',title,instruction,scene:'gloves',items:clothes,groups,answer});
   const sequence = (title,instruction,scene,items,answer) => ({type:'sequence',title,instruction,scene,items,answer});
   const reflect = (title,instruction,scene,homeActivity) => ({type:'reflect',title,instruction,scene,...(homeActivity ? {homeActivity} : {})});
+  const projectBrief=()=>({...reflect('先定一两项要求','用图卡或说话留下自己的目标。','story'),
+    brief:{title:'为作品选一两条要求',heading:'你想让 AI 怎么做？先选一两张卡。',instruction:'选一两张要求卡，也可以请家长写一句。选好后，下一步再交给人工智能。',voiceKey:'ai-12:brief-requirements',maxSelections:2,
+      goals:{story:{title:'编一个短故事',heading:'谁当主角、故事在哪里？选一两张卡。',example:'我想编个短故事：主角是小海豹，故事发生在冰屋。'},
+        invite:{title:'写一句邀请',heading:'想邀请朋友做什么？选一两张卡。',example:'我想写一句邀请，请朋友一起玩拼图。'},
+        helper:{title:'设计一个小帮手',heading:'想让小帮手帮什么忙？选一两张卡。',example:'我想设计一个帮我找物品的小帮手，每次只给一点提示。'}}},
+    items:[
+      {id:'story-seal',label:'小海豹',displayLabel:'主角：小海豹',goalId:'story',requestText:'主角是小海豹',image:'assets/ai/seal.webp'},
+      {id:'story-house',label:'冰屋',displayLabel:'地点：冰屋',goalId:'story',requestText:'故事发生在冰屋',image:'assets/ai/ice-house.webp'},
+      {id:'story-hat',label:'红帽子',displayLabel:'物品：红帽子',goalId:'story',requestText:'故事里有一顶红帽子',image:pictures['red-hat']},
+      {id:'invite-puzzle',label:'一起玩拼图',goalId:'invite',requestText:'邀请朋友一起玩拼图',image:'assets/ai/covers/ai-05.webp'},
+      {id:'invite-draw',label:'一起画画',goalId:'invite',requestText:'邀请朋友一起画画',image:'assets/ai/materials-friend-a.webp'},
+      {id:'invite-blocks',label:'一起搭积木',goalId:'invite',requestText:'邀请朋友一起搭积木',image:'assets/ai/blocks.webp'},
+      {id:'helper-find',label:'帮我找物品',goalId:'helper',requestText:'小帮手的本领是帮我寻找物品',image:'assets/ai/materials-evidence.webp'},
+      {id:'helper-sort',label:'帮我整理图卡',goalId:'helper',requestText:'小帮手的本领是帮我整理图卡',image:'assets/ai/materials-example-learning.webp'},
+      {id:'helper-hint',label:'一次给一点提示',goalId:'helper',requestText:'小帮手每次只给一点提示，让我自己试',image:'assets/ai/covers/ai-08.webp'}
+    ]});
   function live(title,instruction,scene,prompt,requiresImage,rehearsal,reviewQuestion,observationPrompt) {
     return {type:'live',title,instruction,scene,prompt,requiresImage,maxCalls:1,
       rehearsal:'案例演练，非本次实时结果：'+rehearsal,reviewQuestion,observationPrompt,
@@ -147,7 +163,7 @@
       reflect('真实活动也轮流试试','和家人安排两种活动，说明自己的取舍。','shelter','不用工具先商量一个轮流玩耍的办法。')]],
     ['我的冰川小作品','自己定目标，借建议，作最后选择。','区分孩子的作品、模型草稿和事实核对。','story',[
       choose('选自己的作品','你想做哪一种？选择没有标准答案。','cards',[['story','短故事'],['invite','邀请短句'],['helper','小帮手设计']]),
-      reflect('先定一两项要求','用图卡或说话留下自己的目标。','story'),
+      projectBrief(),
       live('收一份候选草稿','发送孩子确认的目标与必要课程线索。','story','请根据孩子确认的作品类型和一两项要求，给两三句以内的草稿；不替孩子评分，不添加真实个人资料。',false,
         '小海豹邀请伙伴到冰屋一起做拼图。它想留一个位置给新来的朋友。','草稿符合你定的哪一项要求？','保留孩子最初目标，模型草稿不等于孩子独立作品。'),
       reflect('决定只改哪里','先指出满意部分，再说一处想改的地方。','story'),
@@ -167,7 +183,7 @@
         '说话、图卡和家长代输都可以。转写先确认，工具的回答不替你作决定，也不给你打知识分。',visual:scene}
     ];
     return {id,subject:'ai',worldId:'glacier',parkIds:['preschool'],order,title,subtitle,description:goal,goal,
-      categoryId:category.id,category:category.title,topic:category.title,duration:'15–20分钟',contentVersion:1,
+      categoryId:category.id,category:category.title,topic:category.title,duration:'15–20分钟',contentVersion:order===12?2:1,
       voiceIntro:'这一课，'+title.replace(/AI/g,'人工智能')+'。'+subtitle,
       keywords:['AI','人工智能','冰川',category.title,title],teaching,teachingSkippable:true,
       maxCalls:stages.filter(s=>s.type==='live').length,assessmentMode:'exploration',

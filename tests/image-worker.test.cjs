@@ -240,8 +240,8 @@ test('audio inventories match deployed recordings while math, letter and AI indi
   const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
   assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(ai)).length>=400);
-  assert.ok(Object.keys(JSON.parse(ai)).every(file=>/^assets\/ai\/(?:voice|retakes)\//.test(file)));
-  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>/^assets\/ai\/(?:voice|retakes)\//.test(file)));
+  assert.ok(Object.keys(JSON.parse(ai)).every(file=>/^assets\/ai\/(?:voice|retakes|recordings)\//.test(file)));
+  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>/^assets\/ai\/(?:voice|retakes|recordings)\//.test(file)));
 });
 
 test('letter recordings load their own small index and replay offline with the selected accent', async () => {
@@ -306,6 +306,18 @@ test('AI indices verify their digest and changed inventories prune only stale AI
   assert.deepEqual(device.requests,[aiIndex,nextVoice]);
   device.bytes=()=>{throw Error('offline');};
   assert.equal(await (await updated.fetch(nextVoice,{Range:'bytes=0-2'})).text(),'new','a retake also supports offline range playback');
+});
+
+test('new AI cue filenames verify their own bytes and survive an older inventory and offline range replay',async()=>{
+  const device=makeDevice(),text='a checked project brief instruction',hash=digest(text).slice(0,20);
+  const clip='assets/ai/recordings/xiaobei-brief-'+hash+'.mp3';
+  device.bytes=()=> 'wrong voice bytes';const worker=startWorker(device,{});
+  assert.equal((await worker.fetch(clip)).status,503,'wrong bytes cannot fill an immutable URL');
+  device.bytes=()=>text;assert.equal(await(await worker.fetch(clip)).text(),text);
+  await worker.warm({type:'tidy-audio'});
+  device.bytes=()=>{throw Error('offline');};
+  assert.equal(await(await worker.fetch(clip,{Range:'bytes=2-8'})).text(),text.slice(2,9));
+  assert.ok(!device.requests.includes(aiIndex),'a new cue does not depend on a stale AI index');
 });
 test('shelf narration uses its filename digest for warming, offline replay and byte ranges', async () => {
   const device = makeDevice();

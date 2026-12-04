@@ -27,6 +27,7 @@ function fixture(initial={available:true,config:null}){
   return {api:context.AiGlacier,main,context,values,speech,fetches,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     record:id=>context.ForestLearners.get('course.'+id),
     async click(name){const button={disabled:false,dataset:{aiAction:name}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
+    async pick(field,id){const button={disabled:false,dataset:{[field]:id}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     get stops(){return stops;}};
 }
 
@@ -35,6 +36,17 @@ test('an unconnected course entry opens parent setup and never creates a learner
   assert.match(h.main.innerHTML,/家长|连接/);assert.match(h.main.innerHTML,/ai-api-key/);
   assert.equal(h.record('ai-01'),null);assert.equal(h.api.active(),null);
   assert.doesNotMatch(h.main.innerHTML,/基础课程和案例演练仍可使用/);
+});
+
+test('the project requirements page has real goal-specific cards, refuses oral-only completion and caps selections',async()=>{
+  const h=fixture(ready);await h.api.open('ai-12');await h.click('begin');await h.pick('aiItem','story');await h.click('next');
+  assert.match(h.main.innerHTML,/data-ai-brief-item="story-seal"/);assert.doesNotMatch(h.main.innerHTML,/data-ai-brief-item="invite-puzzle"/);
+  await h.click('spoken-reflection');await h.click('next');assert.equal(h.record('ai-12').active.stageIndex,1,'an oral flag does not create a requirement for AI');
+  await h.pick('aiBriefItem','story-seal');await h.pick('aiBriefItem','story-house');await h.pick('aiBriefItem','story-hat');
+  assert.deepEqual(Array.from(h.record('ai-12').active.drafts['ai-12-stage-2'].selectedIds),['story-seal','story-house']);
+  assert.match(h.main.innerHTML,/最多选两张/);
+  await h.pick('aiBriefItem','story-seal');await h.pick('aiBriefItem','story-hat');
+  assert.deepEqual(Array.from(h.record('ai-12').active.drafts['ai-12-stage-2'].selectedIds),['story-house','story-hat']);
 });
 test('hearing a choice activity reads one instruction, leaving picture labels for individual taps',async()=>{
   const h=fixture(ready);await h.api.open('ai-01');

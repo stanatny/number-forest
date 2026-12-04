@@ -179,6 +179,33 @@ test('browser exposes the same pure factory',()=>{
   assert.equal(typeof context.AiProgress.create,'function');
 });
 
+test('unsent legacy project briefs gain actual cards while preserving text; sent requests retain their original snapshot',()=>{
+  for(const sent of [false,true]){
+    const {progress,learners}=setup();progress.start('ai-12');
+    const old=progress.load('ai-12');delete old.active.stageSnapshots[1].brief;delete old.active.stageSnapshots[1].items;
+    old.active.contentVersion=1;old.active.stageIndex=2;old.active.stageId='ai-12-stage-3';
+    old.active.drafts['ai-12-stage-2']={text:'我希望朋友一起参与。',completed:true};
+    if(sent)old.active.results['ai-12-stage-3']={live:[{status:'pending',requestId:'keep-this-request'}],rehearsal:[],replay:[]};
+    progress.leave();learners.set('course.ai-12',old);
+    const resumed=progress.start('ai-12',{requireLive:true});
+    assert.equal(resumed.active.sessionId,old.active.sessionId);
+    assert.equal(resumed.active.drafts['ai-12-stage-2'].text,'我希望朋友一起参与。');
+    if(sent){assert.deepEqual(resumed.active.stageSnapshots,old.active.stageSnapshots);assert.equal(resumed.active.results['ai-12-stage-3'].live[0].requestId,'keep-this-request');}
+    else{assert.ok(resumed.active.stageSnapshots[1].brief);assert.equal(resumed.active.stageIndex,1);assert.equal(resumed.active.drafts['ai-12-stage-2'].completed,false);}
+  }
+});
+
+test('a sent project cannot reuse an earlier response after changing its goal or brief',()=>{
+  const {progress}=setup();progress.start('ai-12');
+  progress.saveDraft('ai-12',{selectedIds:['story']});progress.advance('ai-12');
+  progress.saveDraft('ai-12',{selectedIds:['story-seal']});progress.advance('ai-12');
+  const sent=liveInput(progress,'ai-12',{status:'received',reviewed:true,text:'一段故事。'});progress.recordResult('ai-12',sent);
+  const saved=progress.load('ai-12');
+  assert.throws(()=>progress.revisit('ai-12','ai-12-stage-2'),/重新探索/);
+  assert.throws(()=>progress.revisit('ai-12','ai-12-stage-1'),/重新探索/);
+  assert.deepEqual(progress.load('ai-12'),saved,'the original input, response, and budget record remain intact');
+});
+
 test('connected classroom rounds require a reviewed real response, not a case or a skipped flag',()=>{
   const {progress}=setup();progress.start('ai-01',{requireLive:true});
   progress.advance('ai-01');progress.advance('ai-01');
