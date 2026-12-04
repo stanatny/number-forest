@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "id": "4e0c5734146e14d954faba8b3086255e",
+  "provider": "openrouter",
+  "model": "openrouter/free",
+  "kdf": {
+    "name": "PBKDF2",
+    "hash": "SHA-256",
+    "iterations": 600000,
+    "salt": "5VLl/ZDK6Ko7oGwuLZwuYA=="
+  },
+  "cipher": {
+    "name": "AES-GCM",
+    "iv": "pdqSBZEvn7wTYIqO"
+  },
+  "ciphertext": "FhLASi0n5Oiap+4CT/zofxOJkeJ3W+AdTWhRfbFAzE7vnUU4fraBM0e4glD1Nxtd6irpkAiFDSFmLadKXaq1rkLC+e7gHLlSue0O2YAfr+DmOJAuIOgemjveM05uyuiZIvYUfNAl"
+}

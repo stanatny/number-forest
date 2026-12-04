@@ -73,7 +73,7 @@
     if(startingVoice||recorder||voiceInputOwner)return;
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.50'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.51'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
@@ -110,7 +110,7 @@
   function connectionGate(){
     const status=connection.snapshot();if(connected(status))return '';
     if(!status.available)return '<section class="ai-connection-gate" aria-label="选择可用的 AI 入口"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北陪家长选择可用入口"></div><div class="ai-connection-copy">'+unavailableHelp()+'</div></section>';
-    return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
+    return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。'+(status.invitationAvailable?'家长可以输入邀请码，连接免费的体验模型；也可以使用自己的 API Key。':'请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。')+'</p>'+(status.invitationAvailable?'':'<ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>')+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
   }
   function updateConnectionLabel(){
     const node=main.querySelector('[data-ai-connection-label]'),status=connection.snapshot();
@@ -152,7 +152,7 @@
       // return to the task and explicitly remove the attachment instead.
       if(connected(status)&&(!mandatoryVision||status.config.capabilities.image))return true;
       const vision=connected(status)&&mandatoryVision;
-      openParent();if(status.available)announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
+      openParent();if(status.available)announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':status.invitationAvailable?'请家长输入邀请码，或连接自己的 API Key，再开始这节课。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
     }finally{if(check===connectionCheck){entryPending=false;if(pane==='home')updateConnectionLabel();}}
   }
   async function openLesson(id){
@@ -563,13 +563,18 @@
       main.innerHTML='<section class="ai-world ai-parent">'+top(officialPages()?'打开可连接的 AI 课堂':'检查家庭 AI 服务','家长准备 · 选择可用入口',{showParent:false})+
         '<section class="ai-setup-unavailable">'+unavailableHelp()+action('refresh-status','重新检查连接','ai-secondary')+'</section>'+messages()+'</section>';return;
     }
-    main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选',{showParent:false})+
+    const invitation=status.invitationAvailable,manual=status.manualAvailable!==false;
+    const invitationForm=invitation?'<section class="ai-invitation"><div class="ai-invitation-heading"><img src="'+artPath('assets/ai/xueya.webp')+'" alt="雪芽陪家长连接 AI"><div><p class="ai-eyebrow">朋友体验</p><h2>使用邀请码</h2><p>不用创建 Key，连接后就能和孩子一起开始。</p></div></div><form data-ai-form="invite"><label for="ai-invite-code">邀请码</label><input id="ai-invite-code" type="password" autocomplete="off" spellcheck="false" autocapitalize="none" placeholder="填写朋友给你的邀请码" '+(job?'disabled':'')+'><label class="ai-remember-invite"><input id="ai-remember-invite" type="checkbox" checked '+(job?'disabled':'')+'>在这个浏览器记住邀请码</label><button class="ai-primary" type="submit" '+(job?'disabled':'')+'>'+(job?'正在验证与测试…':'验证邀请码并连接 →')+'</button></form><p class="ai-small">固定使用 OpenRouter Free，不切换到付费模型。免费额度由大家共用，平台繁忙或额度用完时请稍后再试。</p><p class="ai-small">记住后下次进入会自动尝试连接；可在这里断开并忘记邀请码。设置只保存在当前网址的浏览器中，不写入孩子档案或备份。</p></section>':'';
+    main.innerHTML='<section class="ai-world ai-parent">'+top(invitation?'选择一种方式连接 AI':'由家长选择 AI 服务',invitation?'家长配置 · 邀请码或自己的 Key':'家长配置 · 两家均可选',{showParent:false})+
+      (config?'<p class="ai-current-config">当前生效：'+(config.mode==='invite'?'邀请码体验 · ':'')+esc(config.provider+' · '+config.model)+action('disconnect',config.mode==='invite'||status.remembered?'断开并忘记邀请码':'断开并清除 Key','ai-secondary',job?'disabled':'')+'</p>':status.remembered?'<p class="ai-current-config">这个浏览器记住了邀请码。'+action('retry-invitation','用记住的邀请码重试','ai-secondary',job?'disabled':'')+action('forget-invitation','忘记邀请码','ai-secondary',job?'disabled':'')+'</p>':'')+
+      (invitation&&status.message?'<p class="ai-notice" role="status">'+esc(status.message)+'</p>':'')+
+      invitationForm+(invitation?'<details class="ai-own-key" '+(parent.provider?'open':'')+'><summary>使用自己的 OpenRouter / DeepSeek Key</summary>':'')+
+      (manual?(
       '<ol class="ai-parent-steps" aria-label="连接步骤"><li data-current="'+!parent.draftId+'" data-completed="'+!!parent.draftId+'">1 · 连接 Key</li><li data-current="'+(!!parent.draftId&&!parent.tested)+'" data-completed="'+parent.tested+'">2 · 选模型并测试</li><li data-current="'+parent.tested+'">3 · 开始探索</li></ol>'+
       '<p><strong>AI 连接是本课程的必要准备。</strong>小北和雪芽会带孩子看真实回应。'+(pendingLessonId?'连接后将继续「'+esc(lessons.get(pendingLessonId).title)+'」。':'完成连接后再选择课程。')+'</p>'+
       '<p>服务商与型号都不会预选。先连接对应 Key、读取列表，再选择和测试。Key 只在家庭连接器的本次会话中保留，重启或断开后需要重新连接。</p>'+
       (visionRequired?'<p class="ai-notice">这节课包含看图实验，请选择支持图片并通过看图测试的模型。</p>':'')+
       (optionalDrawing?'<p class="ai-notice">刚才附了自己的草图，发送它需要看图能力。也可以回到课堂，选择这次不附草图，只用文字继续。</p>':'')+
-      (config?'<p class="ai-current-config">当前生效：'+esc(config.provider+' · '+config.model)+action('disconnect','断开并清除 Key','ai-secondary')+'</p>':'')+
       (
       '<form data-ai-form="connect"><fieldset class="ai-provider-options" '+(job?'disabled':'')+'><legend>1. 选择服务商</legend>'+['openrouter','deepseek'].map(id=>'<label><input type="radio" name="ai-provider" value="'+id+'" '+(parent.provider===id?'checked':'')+'><span>'+({openrouter:'OpenRouter',deepseek:'DeepSeek'}[id])+'</span></label>').join('')+'</fieldset>'+
       '<label for="ai-api-key">2. 填写该服务的 Key</label><input id="ai-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="在所选官方平台创建自己的 Key">'+
@@ -579,7 +584,9 @@
       '<p class="ai-small">测试会产生少量调用。接口声明能力与测试通过是两件事，按当前课程需要分项检查。</p>'+
       '<label class="ai-voice-toggle"><input id="ai-enable-voice" type="checkbox" '+(parent.voiceEnabled?'checked':'')+'>启用短句语音转写（独立用量，先确认文字再提交）</label>'+
       '<p class="ai-small">'+(parent.provider==='openrouter'?'转写使用 fish-audio/transcribe-2-pro:free；不可用时不改用付费型号。':'转写使用 DeepSeek 官方 ASR，按音频时长计费。')+'</p>'+action('apply-model','连接完成，开始探索 →','ai-primary',(!parent.tested||job||visionRequired&&!parent.capabilities?.image?'disabled':''))+'</section>':'') )+
-      messages()+'<details class="ai-platform-help"><summary>怎样创建 Key、查看用量？</summary><p>Key 是调用凭证；付费路线需要准备账户余额，不购买他人提供的 Key。由家长在所选官方平台管理。</p><p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">OpenRouter Key 管理</a> · <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek Key 管理</a> · <a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">DeepSeek 用量</a></p></details>'+
+      '<details class="ai-platform-help"><summary>怎样创建 Key、查看用量？</summary><p>Key 是调用凭证；付费路线需要准备账户余额，不购买他人提供的 Key。由家长在所选官方平台管理。</p><p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">OpenRouter Key 管理</a> · <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek Key 管理</a> · <a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">DeepSeek 用量</a></p></details>'):'<p>这个静态网址支持邀请码直连。若想填写自己的 OpenRouter 或 DeepSeek Key，请使用已连接家庭服务的 AI 体验站；两个网址的学习记录分别保存。</p>'+(officialPages()?experienceEntry():''))+
+      (invitation?'</details>':'')+messages()+
+      (config?.mode==='invite'&&!course&&!pendingLessonId?action('home','连接完成，选择课程 →','ai-primary',job?'disabled':''):'')+
       (course||pendingLessonId?action('return-activity','连接后继续刚才的课程 →','ai-primary',(!connected(status)||job||visionRequired&&!config?.capabilities?.image?'disabled':'')):'')+'</section>';
     if(parent.draftId){main.querySelector('#ai-model-filter').value=parent.filter;renderModelList();}
   }
@@ -590,6 +597,7 @@
     finally{if(token===generation){job=null;render();}}
   }
   async function parentAction(name){
+    if(name==='retry-invitation')return parentJob(async(signal,current)=>{const result=await connection.retryInvitation(signal);if(current())announce(result.storageWarning||'免费模型已重新连接，可以继续探索。');});
     if(name==='refresh-status'){
       const token=generation,owner=learners.current()?.id;
       await connection.status();
@@ -602,7 +610,8 @@
       await parentJob(async (signal,current)=>{await connection.apply(parent.draftId,parent.model,parent.voiceEnabled,signal);if(!current())return;parent.draftId=null;parent.models=[];parent.model='';parent.tested=false;applied=true;announce('连接已完成，可以开始探索。');});
       if(applied){if(pendingLessonId||course)await openLesson(pendingLessonId||course.id);else home();}return;
     }
-    if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('本次会话的密钥与配置已清除。请重新连接后继续，课程草稿已保留。');});
+    if(name==='forget-invitation')return parentJob(async(signal,current)=>{await connection.forgetInvitation();if(current())announce('已忘记邀请码。课程草稿和档案仍保留。');});
+    if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('连接已断开，保存的邀请码和本次密钥已清除。课程草稿已保留。');});
   }
   function render(){
     sketchController?.destroy();sketchController=null;
@@ -620,7 +629,7 @@
   async function onAction(name,button){
     clear();
     if(name?.startsWith('sketch-')&&name!=='sketch-help'&&(!sketchEnabled(stage())||job||pendingReview||recorder||startingVoice))return;
-    if(['refresh-status','refresh-models','test-model','apply-model','disconnect'].includes(name))return parentAction(name);
+    if(['refresh-status','refresh-models','test-model','apply-model','disconnect','forget-invitation','retry-invitation'].includes(name))return parentAction(name);
     if((['return-activity','teach','teach-next','begin','next','restart','send','edit-brief','choose-project','skip-optional'].includes(name)||name==='record'&&!recorder)&&!await requireConnection())return;
     switch(name){
       case 'home':home();break;
@@ -728,6 +737,12 @@
     if(event.target.id==='ai-enable-voice')parent.voiceEnabled=event.target.checked;
   });
   main.addEventListener('submit',event=>{
+    if(event.target.dataset.aiForm==='invite'){
+      event.preventDefault();if(job)return;
+      const input=event.target.querySelector('#ai-invite-code'),code=input.value,remember=!!event.target.querySelector('#ai-remember-invite')?.checked;input.value='';
+      if(!code.trim()){error='请填写朋友给你的邀请码。';render();return;}
+      parentJob(async(signal,current)=>{const result=await connection.unlockInvitation(code,remember,signal);if(current())announce(result.storageWarning||'邀请码已验证，免费模型连接完成。可以开始探索了。');}).catch(fail);return;
+    }
     if(event.target.dataset.aiForm!=='connect')return;event.preventDefault();
     const input=event.target.querySelector('#ai-api-key'),key=input.value;input.value='';
     if(!key.trim()){error='请填写所选服务的 Key。';render();return;}

@@ -453,3 +453,15 @@
  .ai-plan-choices:has(>.ai-tile:nth-child(3):last-child),.ai-review-choices:has(>.ai-tile:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
  .ai-plan-choices:has(>.ai-tile:nth-child(3):last-child)>.ai-tile,.ai-review-choices:has(>.ai-tile:nth-child(3):last-child)>.ai-tile{align-self:stretch}
 }
+.ai-invitation{margin:20px 0;padding:clamp(18px,3vw,30px);background:#fff9e9;border:2px solid #c3d7c9;border-radius:24px;box-shadow:0 5px 0 #dfe9dc}
+.ai-invitation-heading{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+.ai-invitation-heading>img{width:110px;height:110px;object-fit:contain;flex-shrink:0}
+.ai-invitation-heading h2{margin:4px 0 8px}.ai-invitation-heading p{margin:0}
+.ai-invitation form{display:grid;gap:12px;max-width:540px}
+.ai-invitation input[type=password]{box-sizing:border-box;width:100%;min-height:52px;font-size:20px;padding:12px;border:2px solid #98b5a9;border-radius:12px;background:#fffef8}
+.ai-remember-invite{display:flex;align-items:center;gap:10px;min-height:44px;font-size:17px}
+.ai-remember-invite input{width:22px;height:22px;flex-shrink:0}
+.ai-own-key{padding:16px 0;margin:24px 0;border-top:1px solid #bccfc4}
+.ai-own-key>summary{padding:10px 0;min-height:44px;box-sizing:border-box;font-weight:700;color:#315c52;cursor:pointer}
+.ai-current-config{overflow-wrap:anywhere}.ai-current-config .ai-secondary{margin:8px}
+@media(max-width:620px){.ai-invitation-heading{gap:12px}.ai-invitation-heading>img{width:78px;height:88px}.ai-invitation .ai-primary{width:100%}}
