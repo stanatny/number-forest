@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 240" role="img" aria-labelledby="title"><title id="title">开心举起双手的松鼠向导</title><defs>
+<linearGradient id="fur" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#F2B772"/><stop offset="1" stop-color="#DB8C4A"/></linearGradient>
+<linearGradient id="tail" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#E8A364"/><stop offset="1" stop-color="#CD7D47"/></linearGradient>
+<linearGradient id="cream" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#FFF9E9"/><stop offset="1" stop-color="#F7DDB1"/></linearGradient>
+<filter id="paper-edge" x="-.2" y="-.2" width="1.4" height="1.5" color-interpolation-filters="sRGB"><feDropShadow dx="0" dy="1.6" stdDeviation=".9" flood-color="#6c513b" flood-opacity=".16"/></filter></defs><g transform="translate(0 0) scale(1)">
+<ellipse cx="113" cy="222" rx="76" ry="10" fill="#285F5C" opacity=".1"/>
+<g class="buddy-tail" filter="url(#paper-edge)"><path d="M140 208c51 12 77-13 75-49-1-23-17-40-25-57-11-23-9-37-21-45-12-9-28-3-32 9-7 21 4 39 21 51 18 13 24 24 19 39-5 12-17 12-34 4Z" fill="url(#tail)" stroke="#BD7847" stroke-width="2.5"/>
+<path d="M154 199c40 6 56-18 45-44-10-23-40-30-48-56-5-16-2-26 6-29" fill="none" stroke="#F2CB91" stroke-width="14" stroke-linecap="round"/>
+<path d="M154 198c24 1 35-8 33-23" fill="none" stroke="#FBE3B9" stroke-width="5" stroke-linecap="round"/>
+</g><ellipse cx="103" cy="176" rx="44" ry="46" fill="url(#fur)" stroke="#BE8050" stroke-width="2"/>
+<ellipse cx="103" cy="180" rx="27" ry="32" fill="url(#cream)" stroke="#f5d7a9" stroke-width="1.2"/><path d="M69 174q-2 15 5 24" fill="none" stroke="#f7ce95" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="75" cy="215" rx="24" ry="10" fill="#DB9657" transform="rotate(-10 75 215)"/><ellipse cx="127" cy="215" rx="24" ry="10" fill="#DB9657" transform="rotate(10 127 215)"/>
+<path d="m64 216 6 1m6-1 5 1m40 0 6-1m6 1 5-1" stroke="#B77A49" stroke-width="2" stroke-linecap="round"/>
+<path d="M75 163q-28-7-32-37m87 37q26-6 30-36" fill="none" stroke="#E2A060" stroke-width="19" stroke-linecap="round"/><ellipse cx="40" cy="119" rx="13" ry="16" fill="url(#fur)" transform="rotate(-23 40 119)"/><ellipse cx="161" cy="119" rx="13" ry="16" fill="url(#fur)" transform="rotate(25 161 119)"/>
+<path d="M60 70c-13-35-4-54 8-47 10 5 16 20 20 34m32 0c7-31 20-43 28-34 8 11 5 30-5 48" fill="url(#fur)" stroke="#B77C4F" stroke-width="2.5" stroke-linejoin="round"/>
+<path d="M65 59c-6-19-5-27-1-26 6 3 10 13 12 23m53 0c6-17 11-25 14-21 3 4 1 15-3 26" fill="#E5AF98"/>
+<path d="M53 94c0-29 21-45 50-45 32 0 53 20 53 47 0 29-21 49-53 49-31 0-50-20-50-51Z" fill="url(#fur)" stroke="#BD8151" stroke-width="2.5"/>
+<path d="M61 85q2-20 23-27" fill="none" stroke="#F8D09A" stroke-width="3" stroke-linecap="round"/><path d="M72 87c9-2 21 6 30 20 10-15 23-22 32-19 12 4 17 17 12 30-7 18-26 24-43 24-20 0-38-8-43-24-4-13 1-27 12-31Z" fill="url(#cream)" filter="url(#paper-edge)"/>
+<path d="m92 57 10-9 5 9 10-4-2 9" fill="#EAB577"/>
+<path d="M78 100q7-10 14 0m21 0q7-10 14 0" fill="none" stroke="#2B4944" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="71" cy="117" rx="8" ry="5" fill="#E9AE91"/><ellipse cx="136" cy="117" rx="8" ry="5" fill="#E9AE91"/>
+<path d="M96 111q7-6 14 0l-7 8Z" fill="#72503C" stroke="#72503C" stroke-width="2" stroke-linejoin="round"/>
+<path d="M91 120q12 23 25 0Z" fill="#72503C"/><path d="M96 129q8-5 16 0-8 10-16 0Z" fill="#ED9682"/>
+<path d="M75 140q27 13 56-1l-2 15q-27 10-51-1Z" fill="#6A9D82" stroke="#59866f" stroke-width="1.1" filter="url(#paper-edge)"/>
+<path d="m120 151 20 19-18 3-7-19Z" fill="#497D67"/><path d="m121 151 3 16" stroke="#9CC2A7" stroke-width="3" stroke-linecap="round"/>
+<path d="M82 144q15 5 25 3" fill="none" stroke="#B3D1B4" stroke-width="3" stroke-linecap="round"/>
+</g><g fill="#E6C77C"><path d="m28 57 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m184 32 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></svg>

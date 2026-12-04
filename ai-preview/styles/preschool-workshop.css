@@ -1,0 +1,98 @@
+/* Each working page has a painted setting. Keep text, choices and manipulatives
+   on light paper so the illustration never becomes an answer cue. */
+.pre-workshop {
+  --page-ink: #35382a;
+  --edge: #b8bda2;
+  --paper: #fffdf4;
+  --paper-shadow: #848a69;
+  --landscape: url("../assets/storybook/forest-world.webp");
+  --sky: #eef4db;
+  --wash: #e2efcf;
+  max-width: 1120px;
+  padding: 0 clamp(8px,2vw,28px) 28px;
+}
+.pre-workshop.pre-chinese {
+  --landscape: url("../assets/languages/oasis-scene.webp");
+  --sky: #fff3d5; --wash: #fae7b6; --edge: #c3a47c; --paper-shadow: #b19b7a; --page-ink: #443326;
+}
+.pre-workshop.pre-english {
+  --landscape: url("../assets/languages/bay-scene.webp");
+  --sky: #e4f4f3; --wash: #d4ebe8; --edge: #97b9b6; --paper-shadow: #87a6a1; --page-ink: #1f454f;
+}
+.pre-workshop .pre-toolbar {padding-inline: 6px; font-size:.96rem;}
+.pre-workshop .pre-quiz {
+  padding:0; border:1px solid var(--edge); border-radius:24px; background:var(--paper); isolation:isolate;
+  box-shadow:0 4px var(--paper), 0 5px var(--paper-shadow), 0 9px 24px #59472918;
+}
+.pre-question-head {
+  display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; align-items:center;
+  padding:clamp(16px,2.2vw,28px) clamp(16px,3vw,36px);
+  background-color:var(--sky); border-radius:23px 23px 0 0; border-block-end:1px solid var(--edge);
+  background-image:linear-gradient(90deg,var(--sky) 2%,color-mix(in srgb,var(--sky) 94%,transparent) 42%,color-mix(in srgb,var(--sky) 35%,transparent) 77%,transparent),var(--landscape);
+  background-size:cover; background-position:50% 50%;
+}
+.pre-question-copy {min-width:0; max-width:48rem;}
+.pre-question-copy small {display:inline-block; padding:3px 9px; background:var(--paper); color:var(--pre-accent); border:1px solid var(--edge); border-radius:6px; letter-spacing:.02em;}
+.pre-question-copy h1 {
+  margin:.35em 0 .25em; font-size:clamp(1.5rem,2.7vw,2.28rem); line-height:1.25; color:var(--page-ink);
+  text-wrap:pretty; word-break:normal; overflow-wrap:anywhere; text-shadow:0 1px 3px var(--sky),0 0 8px var(--sky);
+}
+.pre-question-head .pre-guide {position:relative; align-items:center; justify-content:center; flex-direction:column; gap:2px;}
+.pre-question-head .pre-pal {padding:0 4px; min-width:76px;}
+.pre-question-head .pre-pal img {width:clamp(65px,9vw,105px);height:clamp(65px,9vw,105px);filter:drop-shadow(0 2px 3px #674e3344);}
+.pre-question-head .pre-pal span,.pre-question-head .pre-guide summary {background:var(--paper);border-radius:12px;padding:3px 9px;}
+.pre-question-head .pre-guide summary {min-height:44px; justify-content:center; font-weight:600; color:var(--page-ink);}
+.pre-question-head .pre-guide details[open] {position:absolute;inset-inline-end:0;top:80%;min-width:8rem;background:var(--paper);padding:4px;border:1px solid var(--edge);border-radius:12px;box-shadow:0 4px 12px #44312330;}
+.pre-listening {margin:.5rem 0 0; gap:6px;}
+.pre-listening button {min-height:44px;font-size:.94rem;border-radius:12px;background:var(--paper);border:1px solid var(--edge);padding-inline:12px;}
+.pre-listening .pre-audio {background:var(--pre-accent);border-color:var(--pre-accent);color:white;}
+.pre-question-body {padding:clamp(12px,2.2vw,25px) clamp(14px,3vw,35px); color:var(--page-ink);}
+.pre-question-body blockquote {margin:0 0 12px;padding:.65em 1em; border:0;border-inline-start:5px solid var(--pre-accent);border-radius:0 12px 12px 0;background:var(--sky);font-family:Georgia,"Songti SC",serif;}
+.pre-question-body .pre-options {margin:8px 0;gap:0;}
+.pre-question-body .pre-options:empty {display:none;}
+.pre-card-bank {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,11rem),1fr));gap:12px;}
+.pre-card-bank .pre-option {
+  min-width:0; display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:0;
+  background:#fffefa;border:1.5px solid var(--edge);border-radius:14px;box-shadow:0 3px 0 color-mix(in srgb,var(--edge) 64%, white);
+}
+.pre-card-bank .pre-option:has([aria-pressed=true]) {border-color:var(--pre-accent);box-shadow:0 0 0 2px var(--pre-accent);background:var(--sky);}
+.pre-card-bank .pre-choice {
+  width:100%;gap:9px;justify-content:center;align-items:center;flex-direction:column;text-align:center;
+  min-height:86px;font-family:inherit;font-weight:700;font-size:clamp(1.12rem,2vw,1.5rem);line-height:1.4;
+  padding:12px;border:0;border-radius:13px;background:transparent;color:var(--page-ink);overflow-wrap:anywhere;
+}
+.pre-card-bank .pre-choice[aria-pressed=true] {box-shadow:none;background:transparent;}
+.pre-card-bank .pre-choice img {width:min(100%,145px);height:108px;object-fit:contain;}
+.pre-card-bank .pre-ear {align-self:stretch;min-width:44px;min-height:44px;border:0;border-inline-start:1px dashed var(--edge);border-radius:0 13px 13px 0;color:var(--pre-accent);padding:5px;background:transparent;}
+.pre-question-body .pre-explain {border-inline-start:4px solid var(--pre-accent);margin-block-start:16px;background:var(--sky);}
+.pre-workshop [data-pre-action]:focus-visible,.pre-workshop summary:focus-visible {outline:3px solid #175c96;outline-offset:3px;z-index:1;}
+.pre-question-footer {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(14px,3vw,35px);background:#fff9eb;border-block-start:1px solid #dfd4bd;border-radius:0 0 23px 23px;}
+.pre-question-footer .pre-submit,.pre-question-footer .pre-track {margin:0;flex-wrap:wrap;}
+.pre-question-footer .pre-submit button {min-height:48px;font-size:1.04rem;}
+.pre-workshop .ll-primary:disabled {opacity:.56;cursor:default;}
+.pre-workshop .pre-interact-choice {min-height:78px;font-size:1.1rem;}
+.pre-workshop .pre-interact-bank {gap:10px;}
+.pre-workshop .pre-interact-slot {min-height:55px;}
+.pre-workshop .pre-interact-art {height:clamp(76px,10vw,124px);}
+.pre-workshop .pre-interact-slot .pre-interact-art {height:56px;}
+@media (hover:hover) {
+  .pre-card-bank .pre-option:has(.pre-choice:not(:disabled):hover) {border-color:var(--pre-accent);}
+}
+@media (max-width:630px) {
+  .pre-workshop{padding:0 4px 20px;}
+  .pre-workshop .pre-toolbar{font-size:.87rem;}
+  .pre-question-head {gap:6px; padding:13px 12px; background-position:70% center;
+    background-image:linear-gradient(90deg,var(--sky),color-mix(in srgb,var(--sky) 88%,transparent) 56%,color-mix(in srgb,var(--sky) 35%,transparent)),var(--landscape);}
+  .pre-question-copy h1{font-size:clamp(1.28rem,5vw,1.65rem); line-height:1.37;}
+  .pre-question-copy small{font-size:.75rem;}
+  .pre-question-head .pre-pal {min-width:54px;}
+  .pre-question-head .pre-pal img {width:59px;height:59px;}
+  .pre-question-head .pre-guide summary,.pre-question-head .pre-pal span {font-size:.77rem;}
+  .pre-listening button{font-size:.82rem;padding:4px 8px;}
+  .pre-question-body{padding:14px 12px;}
+  .pre-card-bank {grid-template-columns:1fr;gap:9px;}
+  .pre-card-bank .pre-choice{min-height:58px;flex-direction:row;text-align:start;justify-content:flex-start;}
+  .pre-card-bank .pre-choice img{height:62px;width:80px;}
+  .pre-question-footer{align-items:flex-end;flex-wrap:wrap;gap:8px;padding:11px 12px;}
+  .pre-question-footer .pre-submit{margin-inline-start:auto;}
+}

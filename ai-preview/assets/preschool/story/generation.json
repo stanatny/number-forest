@@ -1,0 +1,66 @@
+{
+  "tool": "OpenAI imagegen (built-in)",
+  "style": "Original children's book gouache and cut-paper painted illustration. Exactly preserve the two child characters shown in the reference: Finn navy and cream young puffin with orange beak and navy and cream striped scarf; Piper young brown otter with a green ribbon and green overalls. Same warm seaside world and painterly paper textures as the reference. Single landscape picture card for children to put in order. One strong uncluttered action, zoomed in such that it reads at 120 pixels wide, no writing, typography, numbers, borders or panels. Large character silhouettes. The roles and props below are literal.",
+  "scenes": [
+    {
+      "id": "hat-on",
+      "prompt": "Finn the puffin puts a bright red knitted beanie on his own head with his wing. Piper the otter stands beside him. They stand on a calm dock on their way to board their little boat. Hat is firmly on Finn's head. No wind, net, towel or puppy.",
+      "sourceSha256": "5172ba1611083b79a5ba7af140c82ecbeebe2f4749fe5e2f9a4bcb176052d17d",
+      "webpSha256": "373e2e1b4ade8f2b991d03074e803adf45596f6f08d22a68124ef1257f009669"
+    },
+    {
+      "id": "hat-blows",
+      "prompt": "A strong gust blows Finn's red knitted beanie far off his bare head and out over turquoise sea. Finn, the scarf-wearing puffin, reaches after the airborne red beanie from the dock. Sweeping paint strokes and bent grass clearly show wind. No net, towel or boaters wearing red hats.",
+      "sourceSha256": "5e39c5962777e7c5b1794d779dc294b88f90a45516210c9600f3ac1c4a8b4749",
+      "webpSha256": "d760e97e44e99a6c8d4c2cf68b12d53264508eecb0dd9cda9df3ddeaf864aa87"
+    },
+    {
+      "id": "hat-caught",
+      "prompt": "Piper the little otter leans safely over a low dock and lifts a wet red knitted beanie clearly inside her small long-handled fishing net, free of the water, drops splashing. Finn the bareheaded puffin watches. Caught beanie large and clearly recognizable, no towel or fish.",
+      "sourceSha256": "ec9fd860cc98159436d72b5c0cbff92a7244eef177e279603521feb9b1c40f3f",
+      "webpSha256": "fb12b525e4ca666ccd3aadf5110d4a5d91dffcba251d7949cf0547ee1bbfbb8a"
+    },
+    {
+      "id": "puppy-arrives",
+      "prompt": "A sandy golden floppy-eared puppy arrives at a waterside picnic carrying a single empty sky-blue bowl in its mouth. Finn and Piper look up from a picnic with sandwiches on a green blanket under a tree. Empty blue bowl and happy arriving puppy occupy most of the image.",
+      "sourceSha256": "7f37e8848b9af0ad1ebf39b4df604355a3e1099ff071568ea11b070ebbfc347e",
+      "webpSha256": "38de2bcc5dcfeb2b0f766e42d510254c7934b614bfb38b81b879f3236e3a5f66"
+    },
+    {
+      "id": "puppy-drinks",
+      "prompt": "A sandy golden floppy-eared puppy is standing STILL and visibly drinking water with tongue lowered into a sky-blue bowl on the ground at the same harbour picnic, ripples under its nose. Piper the otter kneels beside it with an upright water bottle. Close-up of puppy drinking under the tree.",
+      "sourceSha256": "67a215a9873c6bc5e296fd85c4303c21f8d65f2b6ae126650393052fed6705cf",
+      "webpSha256": "4ead28b5f91e5cd362e01627ea2dff5f1e886958df843e6ca7a180ac467fb0a3"
+    },
+    {
+      "id": "puppy-home",
+      "prompt": "Rear three-quarter view of the sandy golden floppy-eared puppy happily running AWAY down the little harbour footpath toward a cozy cottage doorway in the distance. Its tail wags, one paw lifted. Finn and Piper wave goodbye in the foreground from their picnic under the tree. Do not show dog carrying anything.",
+      "sourceSha256": "a7655cbcf0e116b47334149f5a9185d8779544c31a7fb56d689f72a8f9d14236",
+      "webpSha256": "5a14e4a43666712c5f948586295388d2670e1351fea828d85c1392a2e0373a15"
+    },
+    {
+      "id": "shell-rolls",
+      "prompt": "A SINGLE large peach-pink fan-shaped scallop shell is ROLLING off the edge of a low cream stone wall at a sunny harbour. It is mid-air right next to the high edge of the wall, curved motion marks clarify the fall. Piper watches in surprise from below, holding her EMPTY yellow bucket hat against her chest. Show no transfer or catch yet, only the start of the fall. Tight side-on view, sky and calm water in the background.",
+      "sourceSha256": "55ae60082d88e875c51dce6335ecdab5707c9528b2902fe55ba96b031c70dd16",
+      "webpSha256": "390fc0210cd4baf13118afbfd0d87912ea6317725b1b2d2ef9bdbda2097a9469"
+    },
+    {
+      "id": "shell-caught",
+      "prompt": "At the same sunny harbour on a low cream stone wall, Piper the little otter is CATCHING a single large peach-pink fan-shaped scallop shell IN her yellow bucket hat. The otter holds the upside-down bright yellow hat open with both paws just below her face and the pink scallop is halfway down INSIDE the opening, with a single downward trail. Finn the puffin looks on in delight. Tight side-on view, no other shells.",
+      "sourceSha256": "860cd3e948735ebd2249e55681da00b3e8e2514f5b3aa8130aa88ab5a419375a",
+      "webpSha256": "795d06db3ce71dda4845d07aa328a266111e38f18a272cadff2b9ccf663e92ac"
+    },
+    {
+      "id": "shell-given",
+      "prompt": "At the sunny harbour beside a low cream stone wall, Piper the otter in her green overalls has put the yellow bucket hat on her own head and is GIVING the large peach-pink fan-shaped scallop shell to her friend Finn the young puffin. Show the pink scallop from its broad side above Finn's open wings; Piper's paw is handing it across, Finn smiling and receiving it. Only one shell, no motion or falling, just the gift. Close on their faces and the exchange.",
+      "sourceSha256": "9c00252c397c50d9ce0cea6d2f164885ba1101b799fe8d0154fd3cd8a8da28e0",
+      "webpSha256": "8d984e8a7e770869922af8208ee44b9fb4bf820db3646019e87906fa2a9eeaec"
+    }
+  ],
+  "references": {
+    "assets/languages/bay-scene.webp": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a",
+    "assets/languages/companions/fanfan-wave.webp": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+    "assets/languages/companions/paopao-wave.webp": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8"
+  },
+  "encoding": "WebP quality 82, width 560 px"
+}

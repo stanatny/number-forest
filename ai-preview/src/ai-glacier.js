@@ -1,0 +1,442 @@
+/* The glacier is an exploration player, not a model-driven examination. */
+(function (root) {
+  'use strict';
+  const main=document.getElementById('main');
+  const lessons=root.AiLessons, learners=root.ForestLearners, connection=root.AiConnection;
+  const progress=root.AiProgress.create(learners);
+  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const uid=()=>crypto.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
+  const scenes={gloves:'clothes','gloves-covered':'clothes',cards:'evidence',shelter:'shelter',story:'red-hat-story',count:'fish-box','count-new':'fish-box',training:'example-learning',evidence:'evidence'};
+  const directScenes={'closed-box':'assets/preschool/props/box.webp','gloves-new':'assets/preschool/props/mittens.webp'};
+  const canvases=new Map();
+  let pane='',course=null,record=null,draft={},teachingIndex=0,generation=0,speechEpoch=0,job=null,recorder=null,startingVoice=false,voiceMap=null;
+  let info='',error='',pendingReview=null,transcription=null,selectedCard=null,finishSummary=null,renderedPane='',activeAttempt=null;
+  let directoryState={categoryId:'all',query:''},parentReturn='home';
+  let parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};
+  const action=(name,label,classes='',attrs='')=>'<button type="button" class="'+classes+'" data-ai-action="'+name+'" '+attrs+'>'+label+'</button>';
+  const scenePath=key=>{if(directScenes[key])return directScenes[key];if(!scenes[key])throw Error('这项活动的图片尚未登记。');return 'assets/ai/materials-'+scenes[key]+'.webp';};
+  const stage=()=>record?.active?.stageSnapshots[record.active.stageIndex];
+  const buddy=()=>lessons.companions.find(b=>b.id===learners.get('ai.companion','xiaobei')) || lessons.companions[0];
+  function announce(message){info=message;error='';}
+  function fail(problem){error=problem?.message || String(problem);info='';render();}
+  function save(){if(course && record?.active && pane!=='parent')record=progress.saveDraft(course.id,draft);}
+  function stopSpeech(){speechEpoch++;root.NumberForestSpeech.stop();}
+  function cancelWork(){
+    if(activeAttempt && course && record?.active?.sessionId===activeAttempt.sessionId){
+      try{record=progress.recordResult(course.id,{...activeAttempt,status:'cancelled',text:'',reviewed:false});}catch(_){/* A changed owner must not receive a late write. */}
+    }
+    activeAttempt=null;generation++;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;root.NumberForestSpeech.stop();
+  }
+  function clear(){info='';error='';}
+  function refresh(){if(course)record=progress.load(course.id);const s=stage();draft=s?{...(record.active.drafts[s.id]||{})}:{};}
+  function art(key,alt='',classes=''){
+    if(key==='count'||key==='count-new')return '<div class="ai-illustration '+classes+'"><canvas class="ai-count-canvas" data-ai-count-scene="'+key+'" width="900" height="430" role="img" aria-label="'+esc(key==='count'?'可以逐条点数的鱼':'换一组可以逐只点数的杯子')+'"></canvas></div>';
+    const covered=key==='gloves-covered';
+    return '<div class="ai-illustration '+classes+(covered?' ai-covered':'')+'"><img src="'+scenePath(key)+'" alt="'+esc(alt)+'"'+(covered?' data-ai-coverable="true"':'')+'>'+
+      (covered?'<span class="ai-paper-cover" aria-label="图的一部分被纸片遮住"></span>':'')+'</div>';
+  }
+  function messages(){return (error?'<p class="ai-error" role="alert">'+esc(error)+'</p>':'')+(info?'<p class="ai-notice" role="status">'+esc(info)+'</p>':'');}
+  function top(title,eyebrow='冰川 AI 探索'){
+    return '<div class="ai-top"><div><p class="ai-eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1></div><div class="ai-top-actions">'+
+      action('home','选一节课','ai-secondary')+action('parent','家长连接 AI','ai-secondary')+'</div></div>';
+  }
+  function companionMarkup(){
+    const b=buddy();
+    return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="assets/ai/'+b.id+'.webp" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></aside>';
+  }
+  async function listen(key,speakerId){
+    const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
+    const name=key || (pane==='finished'?'finish':pane==='teaching'?course.id+':teach:'+teachingIndex:s?.id || course?.id || 'welcome');
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json',{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(epoch!==speechEpoch||!pane)return;
+    const clips=voiceMap[b.id] || {};
+    const path=clips[name] || (s && clips[course.id+':'+s.id]);
+    if(!path){announce('这段说明暂时没有声音，请家长陪着读一读。');render();return;}
+    const labels=!key&&pane==='activity'?(s.choices||[]).map(item=>'label:'+item.label):[];
+    const paths=[path,...labels.map(label=>clips[label])];
+    if(paths.some(path=>!path)){announce('这段说明的声音尚未完整准备好，请家长陪着读一读。');render();return;}
+    let played;
+    try{played=await root.NumberForestSpeech.playClips(paths.map(url=>({url,playbackRate:0.9,channel:'ai:'+b.id,pauseAfterMs:550})));}
+    catch(_){played=false;}
+    if(epoch===speechEpoch&&pane&&!played){announce('这次声音没有播放，保留了重听入口。');render();}
+  }
+  function groups({categoryId='all',query=''}={}){
+    const words=query.normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
+    return lessons.categories.filter(c=>categoryId==='all'||c.id===categoryId).map((c,index)=>({category:{...c,mark:String(index+1)},
+      chapters:lessons.list().filter(l=>l.categoryId===c.id&&words.every(w=>[l.title,l.subtitle,...l.keywords].join(' ').toLowerCase().includes(w)))})).filter(g=>g.chapters.length);
+  }
+  function home(){
+    if(course)save();cancelWork();progress.leave();course=null;record=null;draft={};pane='home';clear();render();
+    connection.status().then(()=>{if(pane==='home')updateConnectionLabel();});
+  }
+  function updateConnectionLabel(){
+    const node=main.querySelector('[data-ai-connection-label]');if(!node)return;
+    const status=connection.snapshot();node.textContent=status.config?'已连接 '+(status.config.provider==='deepseek'?'DeepSeek':'OpenRouter')+' · '+status.config.model:
+      '可先学习与演练；真实实验由家长开启。';
+  }
+  function renderHome(){
+    const b=buddy();
+    const cards=lessons.companions.map(v=>({...v,portrait:'assets/ai/'+v.id+'.webp',fallback:'assets/ai/'+v.id+'.webp'}));
+    main.innerHTML='<section class="ai-world">'+root.ParkAtlas.hero({subject:'AI 通识 · 幼小衔接',title:'冰川 AI 探索',description:'先自己试一试，再请工具帮忙。看见结果后，一起找依据、改想法。',
+      actions:action('start-first','开始探索 →','ai-primary')+action('parent','家长开启真实 AI','ai-secondary')+'<p data-ai-connection-label></p>',
+      scene:'<img class="ai-world-scene" src="assets/ai/scene.webp" alt="冰川上的小北和雪芽在整理图卡，旁边是一个工具装置。">',
+      companion:'<img class="ai-hero-buddy" src="assets/ai/'+b.id+'.webp" alt="">'})+
+      root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>12 节探索，由浅入深。每节约 15–20 分钟，教学可以跳过。</p><div id="ai-directory"></div></section></section>';
+    root.ParkDirectory.mount(main.querySelector('#ai-directory'),{subject:'ai',groups,state:directoryState,placeholder:'试试「看图」「分类」或「故事」',
+      renderCard:l=>{const summary=progress.summary(l.id);return root.ParkAtlas.course({classes:'ai-course',attributes:'data-ai-course="'+l.id+'"',
+        art:'<img src="'+scenePath(l.stages[0].scene)+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
+        detail:l.duration+' · '+l.maxCalls+' 个实时节点',status:summary.completedRounds?'已完成探索'+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
+    updateConnectionLabel();
+  }
+  function openLesson(id){
+    if(course)save();cancelWork();clear();course=lessons.get(id);if(!course)throw Error('找不到这节冰川课。');
+    record=progress.start(id);refresh();
+    pane=record.active.stageIndex || Object.keys(record.active.drafts).length?'activity':'intro';
+    render();
+  }
+  function renderIntro(){
+    main.innerHTML='<section class="ai-world">'+top(course.title,'第 '+course.order+' 课 · '+course.duration)+
+      '<div class="ai-spread">'+art(course.stages[0].scene,course.subtitle)+'<div class="ai-story-panel"><h2>这次要发现什么？</h2><p>'+esc(course.goal)+'</p>'+
+      '<p>先看一小段教学，再用图卡和手边物品试一试。模型的回答需要一起核对。</p>'+action('teach','看看教学','ai-primary')+
+      action('begin','跳过教学，直接动手','ai-secondary')+'</div></div>'+messages()+'</section>';
+  }
+  function renderTeaching(){
+    const t=course.teaching[teachingIndex];
+    main.innerHTML='<section class="ai-world">'+top(course.title,'教学 '+(teachingIndex+1)+' / '+course.teaching.length)+
+      '<div class="ai-spread">'+art(t.visual || course.stages[0].scene,t.title)+'<div class="ai-story-panel"><h2>'+esc(t.title)+'</h2><p>'+esc(t.text)+'</p>'+action('listen','听说明','ai-secondary')+
+      action('teach-next',teachingIndex===course.teaching.length-1?'开始动手 →':'下一幅 →','ai-primary')+action('begin','跳过教学','ai-secondary')+'</div></div>'+messages()+'</section>';
+  }
+  function currentResult(){
+    const result=record?.active?.results?.[stage()?.id];if(!result)return null;
+    return [...(result.live||[]),...(result.rehearsal||[]),...(result.replay||[])].filter(r=>r.status==='received'&&r.reviewed).sort((a,b)=>b.recordedAt-a.recordedAt)[0] || null;
+  }
+  function pictureFor(item,s){
+    if(item.image)return item.image;
+    const key=item.id || '';
+    if(s.id==='ai-12-stage-1')return key==='story'?scenePath('story'):key==='invite'?'assets/preschool/reading/zh08-envelope.webp':scenePath('training');
+    if(course?.id==='ai-11'&&['a','b','c'].includes(key))return 'assets/ai/materials-friend-'+key+'.webp';
+    const precise={paper:'paper',blocks:'blocks','ice-house':'ice-house',where:'ice-house',seal:'seal',who:'seal',what:'red-hat'};
+    if(precise[key])return key==='what'?'assets/preschool/bay-actions/red-hat.webp':'assets/ai/'+precise[key]+'.webp';
+    if(key.includes('glove'))return 'assets/preschool/bay-cards/glove.webp';
+    if(/boot|shoe/.test(key))return 'assets/preschool/props/boots.webp';
+    if(/hat/.test(key))return 'assets/preschool/bay-actions/red-hat.webp';
+    if(/box/.test(key))return 'assets/preschool/props/box.webp';
+    if(/fish/.test(key))return 'assets/preschool/oasis-cards/fish.webp';
+    if(/look|find|check/.test(key))return scenePath('evidence');
+    if(/story|seal/.test(key))return scenePath('story');
+    return scenePath(s.scene);
+  }
+  function tile(item,s,selected=false,attribute='data-ai-item'){
+    const picture=item.focus?'<span class="ai-part-image" data-focus="'+esc(item.focus)+'" style="background-image:url(\''+esc(item.image)+'\')" role="img" aria-label="'+esc(item.label)+'的放大图"></span>':'<img src="'+esc(pictureFor(item,s))+'" alt="" loading="eager">';
+    return '<button type="button" class="ai-tile" '+attribute+'="'+esc(item.id)+'" aria-pressed="'+selected+'">'+picture+'<span>'+esc(item.label)+'</span>'+(selected?'<b class="ai-tile-check" aria-hidden="true">✓</b>':'')+'</button>';
+  }
+  const needsCount=s=>s.id==='ai-08-stage-6'||s.id==='ai-09-stage-1';
+  function controls(s){
+    const selected=draft.selectedIds || [];
+    if(s.type==='sort'){
+      const assigned=draft.assignments || {};
+      return '<div class="ai-manipulation"><p class="ai-step-help">先点一张图卡，再点它要去的组。还能点图卡重新放。</p><div class="ai-object-tray">'+s.items.map(i=>tile(i,s,selectedCard===i.id)).join('')+'</div><div class="ai-sort-groups">'+
+        s.groups.map(group=>'<button type="button" class="ai-sort-group" data-ai-group="'+esc(group.id)+'"><strong>'+esc(group.label)+'</strong><span class="ai-sort-items">'+s.items.filter(i=>assigned[i.id]===group.id).map(i=>'<span><img src="'+esc(pictureFor(i,s))+'" alt=""><b>'+esc(i.label)+'</b></span>').join('')+'</span></button>').join('')+'</div></div>';
+    }
+    if(s.type==='sequence'){
+      const order=draft.order || [];
+      return '<div class="ai-sequence-slots" aria-label="你排出的顺序">'+Array.from({length:s.items.length},(_,index)=>'<span><b>'+(index+1)+'</b>'+esc(s.items.find(i=>i.id===order[index])?.label || '点图卡放这里')+'</span>').join('')+'</div><div class="ai-object-tray">'+s.items.map(i=>tile(i,s,order.includes(i.id))).join('')+'</div>'+action('undo-order','撤回最后一张','ai-secondary');
+    }
+    if(s.type==='reflect')return '<div class="ai-reflect"><p>'+esc(s.homeActivity || '可以先说给家人听，再由自己或家人留下一句记录。')+'</p><label for="ai-reflection">我的想法（也可以用语音输入法）</label><textarea id="ai-reflection" maxlength="800" rows="3" placeholder="可以说、指图，也可以请家长代写">'+esc(draft.text || '')+'</textarea>'+action('spoken-reflection','我已经说给家人听了','ai-secondary','aria-pressed="'+!!draft.completed+'"')+'</div>';
+    if(s.type==='live')return liveControls(s);
+    const items=s.items || s.choices || [];
+    return '<div class="ai-object-tray">'+items.map(i=>tile(i,s,selected.includes(i.id))).join('')+'</div>'+(needsCount(s)?'<div class="ai-count-choice"><p>一件一件指过，再留下你数到的数量。</p>'+Array.from({length:6},(_,i)=>'<button type="button" data-ai-quantity="'+(i+1)+'" aria-pressed="'+(draft.value===String(i+1))+'">'+(i+1)+'</button>').join('')+'</div>':'');
+  }
+  function liveControls(s){
+    const status=connection.snapshot(),result=currentResult();
+    const enabled=!!status.config;
+    const plan=requestPlan(s,status.config);
+    return '<div class="ai-live-controls"><div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
+      '<label for="ai-request-text">准备给工具的话</label><textarea id="ai-request-text" maxlength="1200" rows="3">'+esc(draft.text ?? s.prompt)+'</textarea>'+
+      '<p class="ai-small">只发送本课图片和这里确认过的话，不附带学习档案。不要说真实姓名、学校或地址。</p>'+
+      '<div class="ai-live-actions">'+action('record',recorder?'停止录音，准备文字':startingVoice?'正在准备麦克风':'说一句，转成文字','ai-secondary',(enabled&&status.config.voiceEnabled&&!job&&!startingVoice&&!pendingReview?'':'disabled'))+
+      action('confirm-input','我已核对这些话','ai-secondary','aria-pressed="'+!!draft.checked+'"')+
+      action('send',plan?.reuse?'恢复上次请求的结果':'把这些交给 AI','ai-primary',(!enabled||!draft.checked||!!job||recorder||startingVoice||pendingReview||!plan?.canSend?'disabled':''))+'</div>'+
+      (plan?.reason?'<p class="ai-small">'+esc(plan.reason)+'</p>':'')+
+      (plan?.newAttemptRequired?action('new-attempt','明确开始一次新尝试（另计用量）','ai-secondary',plan.remaining<=0?'disabled':''):'')+
+      '<details class="ai-input-help"><summary>不能录音时怎么办？</summary><p>用系统听写、豆包输入法或微信输入法填入同一个框，再核对原意；也可以请家长代输。</p><a href="https://shurufa.doubao.com/" target="_blank" rel="noopener">豆包输入法</a> · <a href="https://wetype.weixin.qq.com/" target="_blank" rel="noopener">微信输入法</a></details>'+
+      '<div class="ai-case-actions">'+action('rehearsal','看看案例演练','ai-secondary')+action('skip-live','暂不做真实实验，继续动手','ai-secondary')+'</div>'+
+      (job?'<div class="ai-wait" role="status"><img src="assets/ai/'+buddy().id+'.webp" alt=""><p>正在等待这次回应。先想一想：你想从图里核对什么？</p>'+action('cancel','取消等待','ai-secondary')+'</div>':'')+
+      (transcription?'<section class="ai-transcription"><h3>只是转写，还没有提交 AI</h3><p>'+esc(transcription)+'</p>'+action('use-transcription','放回文字框，再核对','ai-primary')+action('drop-transcription','这句不对，重新说','ai-secondary')+'</section>':'')+
+      (pendingReview?'<section class="ai-parent-review" aria-label="家长核对模型回应"><h3>请家长先读一读</h3><p>这份回应来自真实接口，尚未给孩子展示。确认适合本次活动后再一起看。</p><blockquote>'+esc(pendingReview.text)+'</blockquote>'+action('approve-response','已核对，和孩子一起看','ai-primary')+action('reject-response','这份回应不适合，先不用','ai-secondary')+'</section>':'')+
+      (result?'<section class="ai-response" data-source="'+result.source+'"><h3>'+(result.source==='live'?'本次真实回应':'案例演练 · 不是本次实时结果')+'</h3><blockquote>'+esc(result.text)+'</blockquote>'+
+        '<p class="ai-small">'+(result.source==='live'?esc(result.provider+' · '+result.model):'预先准备的教学材料')+'</p><p>'+esc(s.reviewQuestion)+'</p></section>':'')+
+      previousReplies(s,result)+'<div>'+action('restart','重新探索本课（保留旧记录）','ai-secondary')+'</div></div>';
+  }
+  function requestPlan(s,config,generate=false){
+    if(!root.AiRequests)return null;
+    if(s.requiresImage&&config&&config.capabilities?.image!==true)return {canSend:false,reason:'这一步需要看图。请家长选择并测试支持图片的型号；当前没有发送请求，也不占用本课次数。'};
+    const attemptDraft={...draft};
+    const connectionId=config?.connectionId || String(config?.revision || '');
+    if(config&&attemptDraft.requestId&&!attemptDraft.requestId.startsWith('r'+connectionId+'-'))attemptDraft.requestId='';
+    return root.AiRequests.prepare({course,active:record.active,stage:s,draft:attemptDraft,config,
+      ...(generate?{makeId:()=> 'r'+connectionId+'-'+uid()}: {})});
+  }
+  function previousReplies(s,current){
+    const older=Object.entries(record.active.results).filter(([id])=>id!==s.id).flatMap(([,bucket])=>[...(bucket.live||[]),...(bucket.rehearsal||[])]).filter(r=>r.status==='received'&&r.reviewed).sort((a,b)=>a.recordedAt-b.recordedAt).slice(-2);
+    if(!older.length)return '';
+    return '<details class="ai-input-help"><summary>回看刚才一起看过的回应</summary>'+older.map(r=>'<p><strong>'+esc(r.source==='live'?'真实回应 · '+r.model:'案例演练（非实时）')+'</strong></p><blockquote>'+esc(r.text)+'</blockquote>').join('')+
+      (current?.source==='live'&&older.some(r=>r.source==='live'&&r.model!==current.model)?'<p>这次和上次的实际型号也不一样，不能只把变化归因于提问。</p>':'')+'</details>';
+  }
+  function completeEnough(s){
+    if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&(!!currentResult() || !!draft.completed);
+    if(s.type==='reflect')return !!draft.completed || !!draft.text?.trim();
+    if(s.type==='sort')return s.items.every(i=>draft.assignments?.[i.id]);
+    if(s.type==='sequence')return (draft.order||[]).length===s.items.length;
+    if(needsCount(s))return s.items.every(i=>(draft.selectedIds||[]).includes(i.id))&&!!draft.value;
+    return (draft.selectedIds || []).length>0;
+  }
+  function renderActivity(){
+    const s=stage();if(!s){pane='home';render();return;}
+    const total=record.active.stageSnapshots.length,index=record.active.stageIndex;
+    main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+
+      '<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
+      '<div class="ai-activity-heading"><div><h2>'+esc(s.title)+'</h2><p>'+esc(s.instruction)+'</p></div>'+action('listen','听说明','ai-secondary')+'</div>'+
+      '<div class="ai-activity-layout"><div class="ai-task">'+(s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
+      (draft.checked && s.type!=='live'?'<div class="ai-method-feedback" role="status">'+methodFeedback(s)+'</div>':'')+
+      messages()+'<div class="ai-continuation">'+(s.type==='live'||s.type==='reflect'?'':action('check','看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
+      action('next',index===total-1?'完成这次探索 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div>'+companionMarkup()+'</div></section>';
+  }
+  function check(){
+    const s=stage();if(!completeEnough(s))return;
+    let correct=true;
+    if(s.answer!==undefined){
+      if(s.type==='sort')correct=Object.entries(s.answer).every(([key,value])=>draft.assignments?.[key]===value);
+      else if(s.type==='sequence')correct=JSON.stringify(draft.order)===JSON.stringify(s.answer);
+      else if(Array.isArray(s.answer))correct=JSON.stringify([...(draft.selectedIds||[])].sort())===JSON.stringify([...s.answer].sort());
+      else correct=(draft.selectedIds||[]).length===1 && draft.selectedIds[0]===s.answer;
+    }
+    draft.checked=true;draft.outcome=correct;save();render();
+  }
+  function methodFeedback(s){
+    if(draft.outcome!==false)return '你已经留下了自己的观察。可以把依据说给伙伴听。';
+    let explanation='';
+    if(s.type==='sort')explanation=s.groups.map(g=>esc(g.label)+'：'+s.items.filter(i=>s.answer?.[i.id]===g.id).map(i=>esc(i.label)).join('、')).join('；');
+    else if(s.type==='sequence')explanation=(s.answer||[]).map(id=>esc(s.items.find(i=>i.id===id)?.label||id)).join(' → ');
+    else{const ids=Array.isArray(s.answer)?s.answer:[s.answer];explanation=ids.map(id=>esc([...(s.items||[]),...(s.choices||[])].find(i=>i.id===id)?.label||'')).filter(Boolean).join('、');}
+    return '这次和任务有一点不同。再看一看：'+explanation+'。可以调整，也可以把发现带到下一项。';
+  }
+  async function paintedScene(key){
+    if(!canvases.has(key))canvases.set(key,(async()=>{
+      const canvas=document.createElement('canvas');canvas.width=900;canvas.height=430;const ctx=canvas.getContext('2d');
+      ctx.fillStyle='#e7f2eb';ctx.fillRect(0,0,900,430);
+      ctx.strokeStyle='#bad5cb';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,365);ctx.bezierCurveTo(260,330,630,410,900,355);ctx.stroke();
+      const image=new Image();image.src=key==='count'?'assets/preschool/oasis-cards/fish.webp':'assets/preschool/props/cup.webp';await image.decode();
+      const n=key==='count'?3:4,size=key==='count'?260:205;
+      for(let i=0;i<n;i++)ctx.drawImage(image,(900-n*size)/(n+1)*(i+1)+i*size,(430-size)/2,size,size);
+      return canvas;
+    })());
+    return canvases.get(key);
+  }
+  function fillCanvases(){for(const target of main.querySelectorAll('[data-ai-count-scene]'))paintedScene(target.dataset.aiCountScene).then(canvas=>{if(target.isConnected)target.getContext('2d').drawImage(canvas,0,0);}).catch(()=>{if(target.isConnected){error='点数图物还没准备好，请重新进入这项活动。';target.setAttribute('aria-label','图片暂不可用');}});}
+  async function imageForStage(s){
+    if(s.scene==='count'||s.scene==='count-new')return {data:(await paintedScene(s.scene)).toDataURL('image/png').split(',')[1],mime:'image/png'};
+    const source=root.NumberForestCache?.resolveImageURL?.(scenePath(s.scene)) || scenePath(s.scene);
+    const response=await fetch(source,{cache:'force-cache'});if(!response.ok)throw Error('本课图片还没准备好，请稍后再试。');
+    const bytes=await response.arrayBuffer();if(bytes.byteLength>1024*1024)throw Error('本课图片超过实验大小限制。');
+    if(s.scene==='gloves-covered'){
+      const bitmap=await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
+      const canvas=document.createElement('canvas');canvas.width=bitmap.width;canvas.height=bitmap.height;
+      const ctx=canvas.getContext('2d');ctx.drawImage(bitmap,0,0);ctx.fillStyle='#e8cfaa';ctx.fillRect(canvas.width*.08,canvas.height*.22,canvas.width*.84,canvas.height*.66);bitmap.close();
+      return {data:canvas.toDataURL('image/png').split(',')[1],mime:'image/png'};
+    }
+    let binary='';const array=new Uint8Array(bytes);for(let i=0;i<array.length;i+=8192)binary+=String.fromCharCode(...array.subarray(i,i+8192));
+    return {data:btoa(binary),mime:'image/webp'};
+  }
+  async function send(){
+    if(job || recorder || startingVoice || pendingReview || !draft.checked)return;
+    const s=stage(),owner=learners.current().id,sessionId=record.active.sessionId,token=++generation;
+    const config=connection.snapshot().config;if(!config)throw Error('先请家长开启真实 AI。');
+    job=new AbortController();const signal=job.signal;clear();render();
+    try{
+      const plan=requestPlan(s,config,true);
+      if(!plan.canSend)throw Error(plan.reason);
+      const input=plan.input;
+      const image=s.requiresImage?await imageForStage(s):undefined;
+      if(token!==generation)return;
+      draft={...draft,requestId:plan.requestId,attemptInput:plan.input,contextStamp:plan.contextStamp};save();
+      activeAttempt={stageId:s.id,sessionId,source:'live',status:'pending',requestId:plan.requestId,provider:config.provider,requestedModel:config.model,confirmedText:input,reviewed:false};
+      record=progress.recordResult(course.id,activeAttempt);
+      const response=await connection.chat({lessonId:course.id,roundId:sessionId,requestId:plan.requestId,input,context:plan.context,...(image?{image}:{})},signal);
+      if(token!==generation || owner!==learners.current()?.id || record?.active?.sessionId!==sessionId)return;
+      activeAttempt=null;pendingReview={...response,stageId:s.id,sessionId,source:'live',reviewed:true,confirmedText:input,requestedModel:config.model};
+      announce('已收到真实回应，等待家长核对。');
+    }catch(problem){if(problem.name!=='AbortError'&&token===generation){error=problem.message;if(activeAttempt){record=progress.recordResult(course.id,{...activeAttempt,status:'failed',errorCode:problem.code,text:'',reviewed:false});activeAttempt=null;}}}
+    finally{if(token===generation){job=null;render();}}
+  }
+  async function recording(){
+    if(recorder){
+      const recording=recorder;recorder=null;job=new AbortController();const controller=job,token=++generation;render();
+      try{const audio=await recording.stop();if(token!==generation)return;const result=await connection.transcribe(audio.audio,controller.signal);if(token===generation){transcription=result.text;announce('先核对转写，再放回文字框。');}}
+      catch(problem){if(problem.name!=='AbortError'&&token===generation)error=problem.message;}
+      finally{if(token===generation){job=null;render();}}
+    }else{
+      if(job||startingVoice||pendingReview)return;
+      const token=++generation,owner=learners.current()?.id,sessionId=record?.active?.sessionId;
+      startingVoice=true;render();
+      let candidate;
+      try{candidate=await root.AiVoiceInput.start({onStop:()=>{if(recorder?.active()===false)recording().catch(fail);}});}
+      catch(problem){if(token===generation)throw problem;return;}
+      finally{if(token===generation)startingVoice=false;}
+      if(token!==generation||owner!==learners.current()?.id||sessionId!==record?.active?.sessionId||pane!=='activity'||document.hidden){candidate.cancel();return;}
+      recorder=candidate;
+      announce('正在录音，最多十五秒。说完点停止。');render();
+    }
+  }
+  function next(){
+    const s=stage();if(!completeEnough(s))return;save();cancelWork();
+    if(record.active.stageIndex===record.active.stageSnapshots.length-1){
+      record=progress.finish(course.id,{note:draft.text || ''});finishSummary=progress.summary(course.id);pane='finished';render();return;
+    }
+    record=progress.advance(course.id);refresh();selectedCard=null;clear();render();
+  }
+  function renderFinished(){
+    const sum=finishSummary;
+    const award=root.ParkBadges.badge('ai',course.id);
+    main.innerHTML='<section class="ai-world">'+top('把发现带回家','本次基础探索已完成')+'<div class="ai-finish">'+root.ParkBadges.awardStage(award,'本轮探索留念','完成了这轮动手与观察。奖章不表示所有真实实验已做完，也不表示知识全会了。')+
+      '<div><h2>'+esc(course.title)+'</h2><p>你动手、作了选择，也留下了自己的发现。</p><div class="ai-counts"><p>本次真实实验 <strong>'+sum.liveCompleted+' / '+sum.expectedLive+'</strong></p><p>案例演练 <strong>'+sum.rehearsalCompleted+'</strong></p></div>'+
+      '<p>'+(sum.liveCompleted<sum.expectedLive?'还有真实实验没有进行，可以以后连接后再来探索。':'真实回应已经一起核对过，仍可以换材料试一试。')+'</p><p>探索徽章记录的是参与和完成，不代表知识全会了。</p>'+companionMarkup()+action('home','回到课程','ai-primary')+'</div></div>'+messages()+'</section>';
+    root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
+  }
+  function openParent(){if(pane!=='parent')parentReturn=pane;if(course)save();cancelWork();clear();pane='parent';parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};render();connection.status().then(()=>{if(pane==='parent')render();});}
+  function modelRows(){
+    const terms=parent.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    return parent.models.filter(m=>terms.every(q=>(m.id+' '+m.name).toLowerCase().includes(q))).filter(m=>{
+      if(parent.filter==='image')return m.inputModalities?.includes('image');
+      if(parent.filter==='free')return m.id==='openrouter/free'||m.id.endsWith(':free');
+      if(parent.filter==='text')return !m.inputModalities?.includes('image');return true;
+    });
+  }
+  function renderModelList(){
+    const area=main.querySelector('#ai-model-list');if(!area)return;
+    const matches=modelRows();
+    area.innerHTML=matches.slice(0,35).map(m=>'<button type="button" class="ai-model" '+(job?'disabled':'')+' data-ai-model="'+esc(m.id)+'" aria-pressed="'+(m.id===parent.model)+'"><span><strong>'+esc(m.name||m.id)+'</strong><code>'+esc(m.id)+'</code></span><span>'+((m.inputModalities||[]).includes('image')?'文字＋看图':'仅文字 / 图片待核对')+'</span>'+
+      (parent.provider==='deepseek'&&m.id==='deepseek-flash'?'<b>课程推荐候选</b>':'')+'<small>'+(m.id==='openrouter/free'?'免费路由，会变化底层型号':m.id.endsWith(':free')?'免费型号，仍有额度限制':'按平台价格与用量计费')+'</small></button>').join('')+
+      (matches.length>35?'<p>还有 '+(matches.length-35)+' 项，请缩小关键词或筛选范围。</p>':'')+(!matches.length?'<p>没有匹配的型号，请换个关键词。</p>':'');
+  }
+  function renderParent(){
+    const status=connection.snapshot(),config=status.config;
+    main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选')+
+      '<p>服务商与型号都不会预选。先连接对应 Key、读取列表，再选择和测试。Key 只在家庭连接器的本次会话中保留，重启或断开后需要重新连接。</p>'+
+      (config?'<p class="ai-current-config">当前生效：'+esc(config.provider+' · '+config.model)+action('disconnect','断开并清除 Key','ai-secondary')+'</p>':'')+
+      (!status.available?'<section class="ai-setup-unavailable"><h2>此地址尚未连接家庭 AI 服务</h2><p>基础课程和案例演练仍可使用。请在开发者提供的家庭版地址中完成连接；此静态网页不会代存长期 Key。</p>'+action('refresh-status','重新检查连接','ai-secondary')+'</section>':
+      '<form data-ai-form="connect"><fieldset class="ai-provider-options" '+(job?'disabled':'')+'><legend>1. 选择服务商</legend>'+['openrouter','deepseek'].map(id=>'<label><input type="radio" name="ai-provider" value="'+id+'" '+(parent.provider===id?'checked':'')+'><span>'+({openrouter:'OpenRouter',deepseek:'DeepSeek'}[id])+'</span></label>').join('')+'</fieldset>'+
+      '<label for="ai-api-key">2. 填写该服务的 Key</label><input id="ai-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="在所选官方平台创建自己的 Key">'+
+      '<p class="ai-small">两家的 Key 不通用。只发往本机连接器，不写入学习档案、浏览器存储或备份。</p><button class="ai-primary" type="submit" '+(!parent.provider||job?'disabled':'')+'>连接并读取模型列表</button></form>'+
+      (parent.draftId?'<section class="ai-model-picker"><h2>3. 搜索并选择模型</h2><p>已连接 '+esc(parent.provider)+'，仍需明确选择型号。推荐不等于选中。</p><div class="ai-model-tools"><input id="ai-model-search" type="search" placeholder="搜索名称或模型 ID" value="'+esc(parent.query)+'"><select id="ai-model-filter"><option value="all">全部型号</option><option value="image">支持看图</option><option value="text">仅文字 / 待核对</option><option value="free">免费选项</option></select>'+action('refresh-models','刷新列表','ai-secondary')+'</div><div id="ai-model-list"></div>'+
+      '<p>当前选择：<strong>'+esc(parent.model||'尚未选择')+'</strong></p>'+action('test-model','4. 测试文字与看图能力','ai-secondary',(!parent.model||job?'disabled':''))+
+      '<p class="ai-small">测试会产生少量调用。接口声明能力与测试通过是两件事，按当前课程需要分项检查。</p>'+
+      '<label class="ai-voice-toggle"><input id="ai-enable-voice" type="checkbox" '+(parent.voiceEnabled?'checked':'')+'>启用短句语音转写（独立用量，先确认文字再提交）</label>'+
+      '<p class="ai-small">'+(parent.provider==='openrouter'?'转写使用 fish-audio/transcribe-2-pro:free；不可用时不改用付费型号。':'转写使用 DeepSeek 官方 ASR，按音频时长计费。')+'</p>'+action('apply-model','5. 应用配置，开启真实实验','ai-primary',(!parent.tested||job?'disabled':''))+'</section>':'') )+
+      messages()+'<details class="ai-platform-help"><summary>怎样创建 Key、查看用量？</summary><p>Key 是调用凭证；付费路线需要准备账户余额，不购买他人提供的 Key。由家长在所选官方平台管理。</p><p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">OpenRouter Key 管理</a> · <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek Key 管理</a> · <a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">DeepSeek 用量</a></p></details>'+
+      (course?action('return-activity','回到刚才的活动','ai-secondary'):'')+'</section>';
+    if(parent.draftId){main.querySelector('#ai-model-filter').value=parent.filter;renderModelList();}
+  }
+  async function parentJob(fn){
+    if(job)return;const token=++generation;job=new AbortController();clear();render();
+    try{await fn(job.signal,()=>token===generation&&pane==='parent');}
+    catch(problem){if(problem.name!=='AbortError'&&token===generation)error=problem.message;}
+    finally{if(token===generation){job=null;render();}}
+  }
+  async function parentAction(name){
+    if(name==='refresh-status'){await connection.status();render();return;}
+    if(name==='refresh-models')return parentJob(async (signal,current)=>{const data=await connection.models(parent.draftId,signal);if(!current())return;parent.models=data.models;parent.tested=false;if(!parent.models.some(m=>m.id===parent.model))parent.model='';announce('列表已刷新，应用前需要重新测试所选型号。');});
+    if(name==='test-model')return parentJob(async (signal,current)=>{const data=await connection.test(parent.draftId,parent.model,signal);if(!current())return;parent.tested=data.tested;announce(data.capabilities.image?'文字与本次看图测试通过。':'文字测试通过；看图活动仍需要支持图片的型号。');});
+    if(name==='apply-model')return parentJob(async (signal,current)=>{await connection.apply(parent.draftId,parent.model,parent.voiceEnabled,signal);if(!current())return;parent.draftId=null;parent.models=[];parent.model='';parent.tested=false;announce('配置已生效。后续请求使用这个服务和型号；有前文对比的活动请重新探索本课，旧记录仍保留。');});
+    if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('本次会话的密钥与配置已清除，基础学习仍可继续。');});
+  }
+  function render(){
+    const focused=document.activeElement,attributes=['data-ai-item','data-ai-group','data-ai-model','data-ai-action'];
+    const focus=focused && attributes.map(k=>focused.hasAttribute(k)?'['+k+'="'+CSS.escape(focused.getAttribute(k))+'"]':null).find(Boolean);
+    const oldPane=renderedPane,scrollY=window.scrollY;
+    main.classList.toggle('ai-root',!!pane);main.dataset.screen='ai';
+    if(pane==='home')renderHome();else if(pane==='intro')renderIntro();else if(pane==='teaching')renderTeaching();
+    else if(pane==='activity')renderActivity();else if(pane==='parent')renderParent();else if(pane==='finished')renderFinished();
+    fillCanvases();renderedPane=pane;
+    if(oldPane===pane){if(focus)main.querySelector(focus)?.focus({preventScroll:true});window.scrollTo(0,scrollY);}
+    else{main.focus({preventScroll:true});window.scrollTo(0,0);}
+  }
+  async function onAction(name,button){
+    clear();
+    if(['refresh-status','refresh-models','test-model','apply-model','disconnect'].includes(name))return parentAction(name);
+    switch(name){
+      case 'home':home();break;
+      case 'start-first':openLesson(lessons.list().find(l=>!root.ParkDirectory.courseFinished('ai',l.id))?.id || 'ai-01');break;
+      case 'parent':openParent();break;
+      case 'return-activity':stopSpeech();pane=parentReturn||'activity';if(pane==='activity')refresh();render();break;
+      case 'teach':stopSpeech();teachingIndex=0;pane='teaching';render();break;
+      case 'teach-next':stopSpeech();if(teachingIndex<course.teaching.length-1)teachingIndex++;else pane='activity';render();break;
+      case 'begin':stopSpeech();pane='activity';render();break;
+      case 'listen':await listen();break;
+      case 'buddy':stopSpeech();learners.set('ai.companion',button.dataset.aiBuddy);render();break;
+      case 'check':check();break;
+      case 'next':next();break;
+      case 'undo-order':draft.order=(draft.order||[]).slice(0,-1);draft.checked=false;save();render();break;
+      case 'spoken-reflection':draft.completed=!draft.completed;save();render();break;
+      case 'confirm-input':draft.text=main.querySelector('#ai-request-text').value;draft.checked=true;save();render();break;
+      case 'send':await send();break;
+      case 'new-attempt':draft.requestId='';draft.attemptInput='';draft.contextStamp='';draft.checked=false;save();announce('已准备新尝试，确认文字后再点击提交。');render();break;
+      case 'restart':save();cancelWork();record=progress.start(course.id,{restart:true});refresh();pane='intro';clear();render();break;
+      case 'cancel':cancelWork();announce('这次等待已取消，没有自动重发。');render();break;
+      case 'record':await recording();break;
+      case 'use-transcription':draft.text=transcription;draft.checked=false;transcription=null;save();render();break;
+      case 'drop-transcription':transcription=null;render();break;
+      case 'approve-response':if(pendingReview){record=progress.recordResult(course.id,pendingReview);pendingReview=null;refresh();render();}break;
+      case 'reject-response':if(pendingReview)record=progress.recordResult(course.id,{...pendingReview,status:'unusable',text:'',reviewed:false});pendingReview=null;announce('已保留任务，没有展示这份回应。可以先动手或看看案例。');render();break;
+      case 'rehearsal':record=progress.recordResult(course.id,{stageId:stage().id,sessionId:record.active.sessionId,source:'rehearsal',text:stage().rehearsal,reviewed:true});refresh();render();break;
+      case 'skip-live':draft.completed=true;save();announce('本节点的真实实验仍未进行。可以以后再回来探索。');render();break;
+    }
+  }
+  main.addEventListener('click',event=>{
+    if(!pane)return;
+    const button=event.target.closest('[data-ai-action],[data-ai-course],[data-ai-item],[data-ai-group],[data-ai-model],[data-buddy-action],[data-ai-quantity]');
+    if(!button || button.disabled)return;
+    try{
+      if(button.dataset.aiCourse)return openLesson(button.dataset.aiCourse);
+      if(button.dataset.buddyAction){const card=button.closest('[data-buddy]');if(!card)return;if(button.dataset.buddyAction==='pick'){stopSpeech();learners.set('ai.companion',card.dataset.buddy);render();}else listen('welcome',card.dataset.buddy).catch(fail);return;}
+      if(button.dataset.aiModel){if(job)return;parent.model=button.dataset.aiModel;parent.tested=false;render();return;}
+      if(button.dataset.aiQuantity){draft.value=button.dataset.aiQuantity;draft.checked=false;save();render();return;}
+      if(button.dataset.aiItem){
+        const s=stage(),id=button.dataset.aiItem;draft.checked=false;
+        const item=[...(s.items||[]),...(s.choices||[])].find(item=>item.id===id);
+        if(item)listen('label:'+item.label).catch(fail);
+        if(s.type==='sort')selectedCard=id;
+        else if(s.type==='sequence'){const order=draft.order||[];draft.order=order.includes(id)?order.filter(v=>v!==id):order.concat(id);}
+        else if(s.type==='choose')draft.selectedIds=[id];
+        else{const ids=draft.selectedIds||[];draft.selectedIds=ids.includes(id)?ids.filter(v=>v!==id):ids.concat(id);}
+        save();render();return;
+      }
+      if(button.dataset.aiGroup){const group=stage().groups?.find(group=>group.id===button.dataset.aiGroup);if(group)listen('label:'+group.label).catch(fail);if(selectedCard){draft.assignments={...draft.assignments,[selectedCard]:button.dataset.aiGroup};draft.checked=false;selectedCard=null;save();render();}return;}
+      onAction(button.dataset.aiAction,button).catch(fail);
+    }catch(problem){fail(problem);}
+  });
+  main.addEventListener('input',event=>{
+    if(event.target.id==='ai-model-search'){parent.query=event.target.value;renderModelList();return;}
+    if(event.target.id==='ai-reflection'||event.target.id==='ai-request-text'){
+      draft.text=event.target.value;draft.checked=false;
+      try{save();const next=main.querySelector('[data-ai-action="next"]');if(next)next.disabled=!completeEnough(stage());const send=main.querySelector('[data-ai-action="send"]');if(send)send.disabled=true;
+        main.querySelector('[data-ai-action="confirm-input"]')?.setAttribute('aria-pressed','false');}catch(problem){fail(problem);}
+    }
+  });
+  main.addEventListener('change',event=>{
+    if(event.target.name==='ai-provider'){parent={provider:event.target.value,models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};clear();render();}
+    if(event.target.id==='ai-model-filter'){parent.filter=event.target.value;renderModelList();}
+    if(event.target.id==='ai-enable-voice')parent.voiceEnabled=event.target.checked;
+  });
+  main.addEventListener('submit',event=>{
+    if(event.target.dataset.aiForm!=='connect')return;event.preventDefault();
+    const input=event.target.querySelector('#ai-api-key'),key=input.value;input.value='';
+    if(!key.trim()){error='请填写所选服务的 Key。';render();return;}
+    parentJob(async (signal,current)=>{const data=await connection.connect(parent.provider,key.trim(),signal);if(!current())return;parent.draftId=data.draftId;parent.models=data.models;parent.model='';parent.tested=false;announce('已读取列表。型号仍未选择，请搜索并点选。');}).catch(fail);
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&(recorder||startingVoice)){cancelWork();announce('录音已暂停，可以回来后重新说一句。');if(pane==='activity')render();}});
+  root.AiGlacier=Object.freeze({open(id){if(id)openLesson(id);else home();},leave(){if(course)save();cancelWork();progress.leave();pane='';course=null;main.classList.remove('ai-root');},
+    discard(){cancelWork();progress.discard();pane='';course=null;record=null;},pause(){stopSpeech();if(job||recorder||startingVoice){cancelWork();announce('活动已暂停，没有自动重发请求。');render();}},unpause(){},
+    active:()=>course?{...course,subject:'ai'}:null,summary:id=>progress.summary(id),recent:()=>progress.recent(),openParent,
+    isOpen:()=>!!pane});
+})(globalThis);

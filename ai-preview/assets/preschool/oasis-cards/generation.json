@@ -1,0 +1,33 @@
+{
+  "generator": "OpenAI ImageGen",
+  "composition": "Transparent 3 × 3 object atlas, warm hand-painted gouache and watercolor with colored-pencil edges, no labels. Each cell shows one recognizable object.",
+  "rowMajor": [
+    "fish",
+    "window",
+    "deer",
+    "umbrella",
+    "sketchbook",
+    "chopsticks",
+    "basket",
+    "shelf",
+    "cupboard"
+  ],
+  "reference": "assets/preschool/reading/zh12-paper-boat.webp",
+  "storyScenes": {
+    "seed-watering": "Momo in yellow holds the blue watering can above the bare soil. Shasha watches with empty hands.",
+    "reach-boat": "Shasha tries to reach the paper boat with her empty paw. Momo watches from behind. The twig catching the boat and the gap between her paw and the boat are visible."
+  },
+  "sha256": {
+    "basket": "04c3ce749c322eb51675a6e445d587790cfdda2b844867f6f7475410f0659416",
+    "chopsticks": "e4c1ad29929e7f4209cfebb88493079ec80a90b1bf5ba1e0e32610a717c2f70d",
+    "cupboard": "207ede7ee40b21c1b95894de3283e9276c9e0dab90ad50c60934f2ea6d5e5abf",
+    "deer": "a727cb1ff05206d2b3258f4961be8a03c91703a32817ca222b5b6bddef466a53",
+    "fish": "9ba6bc66fbd9f0c70dbfc5ce603ae58394f5dfd9665c4d6511c6b73dec3e51e5",
+    "reach-boat": "cff2704615c4edb6c0b346bee7b80014d4378f9ca93a64194507aeb7ccdbdaa6",
+    "seed-watering": "8a8bb1f2c5d503a9d2455249b68fe8b3b92ef9a5ce71e37692a67b3b79a6bb41",
+    "shelf": "afb6abfbefeac2923cad9b14fd9807ee85d0f7aca547e767fc4b77fc886b776e",
+    "sketchbook": "207f8e9152d0fc78c66838eba8ca788bd4726d5c6d5808c27dd3cc0311b453fe",
+    "umbrella": "29b524ac2223e087bd758d3fe4e943cc0caecbc319b78e61ed16b93fde17928a",
+    "window": "9ed7712d0e495db2cea7173082d103f2c750fdc084ad4db5ba625cf2eb494465"
+  }
+}

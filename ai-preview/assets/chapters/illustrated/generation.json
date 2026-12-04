@@ -1,0 +1,220 @@
+{
+  "schema": 2,
+  "purpose": "Ten decorative preschool mathematics covers. The program renders exact exercise quantities separately.",
+  "manifestSha256": "2db0cb50235ed263cf48bbb9250a9416549132860d7005bc65e08ff91432aa42",
+  "mode": "Built-in image_gen, one independently generated scene per course.",
+  "sharedPrompt": "Create a beautiful single original 3:2 landscape picture-book illustration, edge to edge. Tactile hand-painted cut paper and gouache, visible warm paper fibres, dimensional overlapping rounded shapes, fine brush details, luminous warm colors. Reference 1 sets material and painted aesthetic; reference 2 is the exact squirrel character model where the scene calls for one, preserve outfit, silhouette, sex and markings. Give the activity a strong readable silhouette even at small card size. No text, numbers, words, borders, repeated panels, stickers, emblems or watermarks. Landscape only.",
+  "sourceRetention": "Generated PNGs and exact input reference images are in .local/forest-redraw.",
+  "artwork": {
+    "bonds": {
+      "file": "assets/chapters/illustrated/bonds-587e2c2f1148.webp",
+      "sha256": "587e2c2f114864b4a8ff4efad8640354b7bcde8aadbf17b065b45e254551a854",
+      "bytes": 109614,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/bonds.webp",
+      "thumbnailSha256": "dc5e59a25ac095d17650f49b3f1d3d7081c0fc12863e020da6654253cef14fe9",
+      "sourcePngSha256": "4760b8db372efbeddc86864cff185da8abd69b57e0a56c791ef6addf2515b435",
+      "references": [
+        {
+          "name": "oasis-scene",
+          "sha256": "6a49efc05144f702b48908a5edcfd0239c0b01fd50654720f37298fcf298f45f"
+        },
+        {
+          "name": "lili-idle",
+          "sha256": "f128b2ab1767e0e8d8df8858479da928f65a8c953b0fae6e6defb8e4918c96be"
+        }
+      ],
+      "scenePrompt": "At a huge hollow oak with a round kitchen window, Lili on one side and a friendly robin on the other gently bring two little collections of acorns together on a woven tray. Intimate rich coral and green palette."
+    },
+    "arithmetic": {
+      "file": "assets/chapters/illustrated/arithmetic-5fb2f70c6edb.webp",
+      "sha256": "5fb2f70c6edbe3bd65b952230f6e0f1ab1e3defd3d8985bb3a9681afa6b09af5",
+      "bytes": 106388,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/arithmetic.webp",
+      "thumbnailSha256": "9ef63685859d852104018f6e0be9c1adc7ad3d5ea5eda828900c7410e338ffcc",
+      "sourcePngSha256": "facbbc1c0572a4d771a2eabcfbf2a98b4b1fcff35db26e665c48417b9aee1d50",
+      "references": [
+        {
+          "name": "bay-scene",
+          "sha256": "c189597f2ee8865319b34a683f272c9206c987bf89dffcc93fe9f5733b81733d"
+        },
+        {
+          "name": "songsong-idle",
+          "sha256": "6fee21c4f1dcfcb95b6103d0830b428a4c306c450f90be8c7f90bcd4cb60c51b"
+        }
+      ],
+      "scenePrompt": "At an autumn apple orchard produce stand, Songsong is rolling an apple toward the basket on a wooden ramp, shiny red apples and a friendly hedgehog below. Low dynamic angle, harvest red and russet gold."
+    },
+    "groups": {
+      "file": "assets/chapters/illustrated/groups-e0eba1d94d0f.webp",
+      "sha256": "e0eba1d94d0f7c8539ec0fa0446892754bf7cd2300223e6d6cc55488f04046f2",
+      "bytes": 108730,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/groups.webp",
+      "thumbnailSha256": "bbc8331e68fbe5fbac6dc9165ab30b3c57e77713e6455858e774c5450939b650",
+      "sourcePngSha256": "5882364ef138f6de759ed6636d057161aed63862f527ea4dbdda0b9e9adea7ce",
+      "references": [
+        {
+          "name": "oasis-scene",
+          "sha256": "6a49efc05144f702b48908a5edcfd0239c0b01fd50654720f37298fcf298f45f"
+        },
+        {
+          "name": "lili-idle",
+          "sha256": "f128b2ab1767e0e8d8df8858479da928f65a8c953b0fae6e6defb8e4918c96be"
+        }
+      ],
+      "scenePrompt": "A sunny raised garden viewed from above at an angle: Lili plants equal rows of baby sunflowers in neat wooden planting beds. A striped bumblebee hovers at the side. Green and daffodil yellow."
+    },
+    "sharing": {
+      "file": "assets/chapters/illustrated/sharing-4076a5e65f4b.webp",
+      "sha256": "4076a5e65f4bf060dae5a0a5bf3321c395c58a0953eb1e3845f6dc3d9498335a",
+      "bytes": 115556,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/sharing.webp",
+      "thumbnailSha256": "5717f8d75fb83659676ca5a92265cc07f2f54a7b7a8ffd30291e6ffe2dff630f",
+      "sourcePngSha256": "ab720fb52b996c1548761a4e61ecfd7ab0a16abef9ad86f111f5209137981b62",
+      "references": [
+        {
+          "name": "bay-scene",
+          "sha256": "c189597f2ee8865319b34a683f272c9206c987bf89dffcc93fe9f5733b81733d"
+        },
+        {
+          "name": "songsong-idle",
+          "sha256": "6fee21c4f1dcfcb95b6103d0830b428a4c306c450f90be8c7f90bcd4cb60c51b"
+        }
+      ],
+      "scenePrompt": "At a lakeside picnic, Songsong gives berries to forest rabbit friends in matching leaf-shaped bowls on a blue checkered cloth. Frame as sociable beach picnic, teal and watermelon."
+    },
+    "clock": {
+      "file": "assets/chapters/illustrated/clock-1f694e40d435.webp",
+      "sha256": "1f694e40d435ae68c2c4f9770bd167445d332a41818a6ba2587438554a5dcce5",
+      "bytes": 97018,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/clock.webp",
+      "thumbnailSha256": "6e915af7d25a9ffedce58e2c335d4953d1a2e52212815f6b9983bef92555eb19",
+      "sourcePngSha256": "196863ace00e8a4d453aaeddb8bdc581796f431d7ffc6c38c88c1b0783633e1f",
+      "references": [
+        {
+          "name": "oasis-scene",
+          "sha256": "6a49efc05144f702b48908a5edcfd0239c0b01fd50654720f37298fcf298f45f"
+        },
+        {
+          "name": "lili-idle",
+          "sha256": "f128b2ab1767e0e8d8df8858479da928f65a8c953b0fae6e6defb8e4918c96be"
+        }
+      ],
+      "scenePrompt": "Up in a treehouse watchmaker's shop, Lili reaches toward a very large round cuckoo clock with soft golden bells, a tiny bird pops out, amber morning light. No numerals are needed."
+    },
+    "decimal": {
+      "file": "assets/chapters/illustrated/decimal-dc2c0041759e.webp",
+      "sha256": "dc2c0041759e580af46d432ae5adadf4614a1b1272ff3347e00494bbe7d34ad2",
+      "bytes": 111158,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/decimal.webp",
+      "thumbnailSha256": "954346cf48672e9dee127fc90df720ce4ce5a236e28398dfa7828363a3b3e9b6",
+      "sourcePngSha256": "cb3becf4eb5b0b6f76e1135e04829e5ed64b2e74f8a1dc1976c13c709503d6f5",
+      "references": [
+        {
+          "name": "bay-scene",
+          "sha256": "c189597f2ee8865319b34a683f272c9206c987bf89dffcc93fe9f5733b81733d"
+        },
+        {
+          "name": "songsong-idle",
+          "sha256": "6fee21c4f1dcfcb95b6103d0830b428a4c306c450f90be8c7f90bcd4cb60c51b"
+        }
+      ],
+      "scenePrompt": "In a glass fern conservatory, Songsong compares a whole long strip of warm yellow seed compartments to a single green sprout growing in one tiny cell. Large foreground objects, cyan glass and terracotta."
+    },
+    "negative": {
+      "file": "assets/chapters/illustrated/negative-3a1d7c23da4f.webp",
+      "sha256": "3a1d7c23da4f5554bbfc02cf4c41269e8b6c08631ff79f2c6cb4b00de89a7e73",
+      "bytes": 110440,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/negative.webp",
+      "thumbnailSha256": "8df1f6cffc463c952681a25356e8975d054b339f1b94352e5f694d26b93bdaca",
+      "sourcePngSha256": "288dc51e6bc160c80429542a1ae756d5c5f0a4902aea13f144b6772b6bcfba2c",
+      "references": [
+        {
+          "name": "oasis-scene",
+          "sha256": "6a49efc05144f702b48908a5edcfd0239c0b01fd50654720f37298fcf298f45f"
+        },
+        {
+          "name": "lili-idle",
+          "sha256": "f128b2ab1767e0e8d8df8858479da928f65a8c953b0fae6e6defb8e4918c96be"
+        }
+      ],
+      "scenePrompt": "On the edge of a snow-covered pine camp, Lili in her coral coat inspects a tall red-liquid thermometer outside a cozy ochre cabin, faint footprints and blue snowy peaks. No numerals."
+    },
+    "negative-operations": {
+      "file": "assets/chapters/illustrated/negative-operations-0ff2c048ccaf.webp",
+      "sha256": "0ff2c048ccafd92c8732074995b0625b94cc7a4e94fba10092386de0f8de8a09",
+      "bytes": 119288,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/negative-operations.webp",
+      "thumbnailSha256": "2ebfec82a2d4d5190379325ebd0f4ad259e3d71af8eafdf65ce5f48ce70b45dc",
+      "sourcePngSha256": "512a192d387b0b30791bcdddb21a2bb7db81358e2445d641663a4835b70136d9",
+      "references": [
+        {
+          "name": "bay-scene",
+          "sha256": "c189597f2ee8865319b34a683f272c9206c987bf89dffcc93fe9f5733b81733d"
+        },
+        {
+          "name": "songsong-idle",
+          "sha256": "6fee21c4f1dcfcb95b6103d0830b428a4c306c450f90be8c7f90bcd4cb60c51b"
+        }
+      ],
+      "scenePrompt": "Snow change adventure: at sunset Songsong on a snowy zigzag trail pushes a small sled uphill towards a warm camp flag; below him the trail curves down into ice-blue shade. Strong upward/downward movement, dramatic violet and tangerine."
+    },
+    "parity": {
+      "file": "assets/chapters/illustrated/parity-c3afad524473.webp",
+      "sha256": "c3afad5244737fe4da749f7e370af4f5b1ae0e114facc74bfc66f0956a0f24e9",
+      "bytes": 120968,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/parity.webp",
+      "thumbnailSha256": "70d2e843967b3e6768b43e90f2c167101fca37762be6d9bd8abf512f5921be31",
+      "sourcePngSha256": "d510d862a811ad7c60d666064f21c4e340ff3002ad66a6c043be53f45b312847",
+      "references": [
+        {
+          "name": "oasis-scene",
+          "sha256": "6a49efc05144f702b48908a5edcfd0239c0b01fd50654720f37298fcf298f45f"
+        },
+        {
+          "name": "lili-idle",
+          "sha256": "f128b2ab1767e0e8d8df8858479da928f65a8c953b0fae6e6defb8e4918c96be"
+        }
+      ],
+      "scenePrompt": "Moonlit firefly glade painted in indigo and teal with glowing amber fireflies, Lili uses two fingers to match neighboring fireflies in pairs beside an old wooden puzzle gate; one firefly waits alone. Mysterious and friendly."
+    },
+    "remainder": {
+      "file": "assets/chapters/illustrated/remainder-f00b8f26dc78.webp",
+      "sha256": "f00b8f26dc78fe2207dedafb0f31c6dcbf610567766ab3a1263d25a0bb97a61a",
+      "bytes": 118700,
+      "width": 840,
+      "height": 560,
+      "thumbnail": "assets/chapters/thumbnails/remainder.webp",
+      "thumbnailSha256": "6bd0ac9fd0688557ed56cca6b92de3d09ae189bcd8fa8775b67dde01629920b1",
+      "sourcePngSha256": "e07719376d789df10ad9f530ed7dbf9b2ac58fa7a35818113f080dac377447c5",
+      "references": [
+        {
+          "name": "bay-scene",
+          "sha256": "c189597f2ee8865319b34a683f272c9206c987bf89dffcc93fe9f5733b81733d"
+        },
+        {
+          "name": "songsong-idle",
+          "sha256": "6fee21c4f1dcfcb95b6103d0830b428a4c306c450f90be8c7f90bcd4cb60c51b"
+        }
+      ],
+      "scenePrompt": "At the forest station baggage table, Songsong fills identical little canvas parcels with acorns; a couple of acorns waiting beside the last tied bag. A tiny fern-green parcel train winds away, scarlet and cream details."
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "generator": "image_gen.imagegen",
+  "purpose": "Original Chinese picture-book pages and interactive event/character cards",
+  "references": {
+    "assets/languages/oasis-scene.webp": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+    "assets/languages/companions/shasha-wave.webp": "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842",
+    "assets/languages/companions/momo-wave.webp": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b"
+  },
+  "images": [
+    {
+      "id": "little-grey-bird",
+      "prompt": "One square children's watercolor character portrait for a Chinese literacy matching card. A friendly tiny grey songbird with soft charcoal head feathers and pale cream-grey breast, little ochre beak and natural wings, perched on a small branch. It faces slightly towards the viewer with a bright warm eye. Warm textured painted paper, soft gouache, matching the provided fennec fox and turtle original cast and oasis palette. It should be recognisable on a preschool flashcard at 80 pixels. Single bird on light ivory, no text, no lettering, no accessories, no other characters, clear silhouette. Square layout.",
+      "sourceSha256": "4c3ddea5498a740b6dfdeffc96143a6f86c2829799280c6b7cd79f3cdbdbd2ce",
+      "webpSha256": "22f81100190c91bd31c3a5aa01ce68641f662c625845dc17b5d3b1d023b6f019"
+    },
+    {
+      "id": "zh02-door",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Little Shasha the sand-colored fennec in her indigo dress arrives at an open wooden door, one foot on the doorstep. Momo the young turtle in yellow waves her in from inside. A breeze lifts some leaves. Ocher adobe house in the oasis. Warm welcome, natural gestures.",
+      "sourceSha256": "1df693ade8d64bba2ddeaf8254a1d40cfc29ff725b94d1e3857308afda1f8c32",
+      "webpSha256": "2ecc0ea9103fbd2fedfcb7af6fbbbb1662f6d3f2224e379ee52a460fbfa78605"
+    },
+    {
+      "id": "zh03-umbrellas",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A blue umbrella and a red umbrella, closed, leaning together by the entrance to a little adobe house. Shasha and Momo have just arrived and look at both umbrellas curiously. Do not show either child claiming either umbrella.",
+      "sourceSha256": "a5b37dcf86431e0bf9dd468cb5050db30f26aab70c336e66db2ba27f2ded9c5b",
+      "webpSha256": "8881d27f53aa43255f7ebb6e2710329d8a8dbae2c439d26bbc8837fad87c87ea"
+    },
+    {
+      "id": "zh04-doorway",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A quiet inside view of the tiled entrance of an oasis home, closeup on one closed red umbrella leaning by an open door on a warm dry morning. No characters. A soft yellow folded wrap hangs on a peg.",
+      "sourceSha256": "134634f1ad9eec73ce88b10e1ff09cde5db19aaed1e14dc59954ac5201c1cb66",
+      "webpSha256": "84615706f0cb69ec4b04be959673f1604193e12635362b232cbcbfcfdcda3a9b"
+    },
+    {
+      "id": "zh04-loan",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Light rain, just outside the doorway of a tiled oasis house. Shasha, the sand-coloured little fennec fox schoolgirl, huge ears, indigo dress, offers one child-size closed red umbrella to a friendly little grey bird hopping under its own weight at her feet. Intimate truthful gesture of giving. No other characters.",
+      "sourceSha256": "11bded010fb60201596521d1ae44b70db04d2953ec128157f59cd459b9de79e7",
+      "webpSha256": "522303f8a107bed0fa641bee245fedc60586312d4928524d68480a114b057e9f"
+    },
+    {
+      "id": "zh04-return",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. After rain at the tiled oasis house, Momo the green turtle child in a yellow shirt places a closed red umbrella upright by the door; a little grey bird rests on the doorstep, a glistening puddle outside. Intimate, joyful finish; no fox, no sunlight blocking the image.",
+      "sourceSha256": "a98a66d86c5e9b758d770e916eb9f6a4eddecb89f1a99f80ef54adb89cb8e71b",
+      "webpSha256": "5fa559f8950313edaf9dc9958a08e0e5b18628813ffb3342c8f1b5879c1b15d3"
+    },
+    {
+      "id": "zh05-library",
+      "prompt": "Correct the image’s main character to match the second exact reference. Preserve the excellent landscape library interior in the first image, card, stacks of books, blue shelf, and framing. Remove the turtle completely. In the same spot put Shasha, a sandy FENNEC FOX GIRL with enormous cream ears, floofy tail and INDIGO BLUE DRESS exactly as the second reference. She is the only character at the desk, holding a cream blank library card. The card and book spines may have shapes but must contain no letters. Keep landscape aspect ratio, warm painted-paper gouache; no turtles, shells or yellow shirts are present.",
+      "sourceSha256": "84b2065e7f95d2c5ecca0c3cac49f08d6c51bf4ef375440cee5131adb7c23f97",
+      "webpSha256": "db9f9b07c355f425b3a16e5ef63b5f8deed265dc70ece314372a5e206acfd356",
+      "draft": {
+        "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A calm oasis lending room with low shelves, watercolor picture books, and a robin near the window. Shasha holds a cream paper library card next to an inviting stack of books at the counter. One blue and one ochre shelving unit, all book spines blank with simple non-letter shapes.",
+        "sourceSha256": "470e785157a8f630e6ac547c7a80b8254837ec046f29e756a5c1b3ae21bf204b",
+        "webpSha256": "ab7827f3f0d0fec2faaec4ba7cf1f8d16599a98c0152b58e4b1fdf05c260d61b"
+      },
+      "editReferenceSha256": [
+        "ab7827f3f0d0fec2faaec4ba7cf1f8d16599a98c0152b58e4b1fdf05c260d61b",
+        "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842"
+      ]
+    },
+    {
+      "id": "zh06-schoolbag",
+      "prompt": "Correct just the main character identification to match the second reference. Keep the sunlit cosy oasis house, schoolbag, blue cap, little water cup, pencil and scarf, the painted-paper texture and landscape composition of the first scene. The student packing must be SHASHA the SAND COLOURED FENNEC FOX GIRL with HUGE upright pointy ears, a fluffy fox tail and an INDIGO BLUE DRESS, exactly the second reference. She crouches to put a blue cap and water cup in the open schoolbag. Remove the turtle, shell, yellow shirt. Exactly one character, the fennec fox. No writing.",
+      "sourceSha256": "20b5ee54f5af760a15b052d1cdfc8339e0bcb6d95bf7b42cb7fd0041b325986e",
+      "webpSha256": "54a23a28ff44388f3c534263346a34975bab301fed5b9cd91a4ab473b995801b",
+      "draft": {
+        "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A close intimate still life of a schoolbag beside Shasha, she tucks a blue cap and a small water cup into the main pocket. A curled-up brand-new scarf rests nearby on the shelf. Her little sketch pencil peeps out of a side pouch. Early morning sun.",
+        "sourceSha256": "f8b60950571b2597c2b1fe48582b9746cf242c09d0c72e54eeb77f4e881317cd",
+        "webpSha256": "99ec369a8396d419027fa5de61dedf747084ca7702d92fcf393a9e4f34069659"
+      },
+      "editReferenceSha256": [
+        "99ec369a8396d419027fa5de61dedf747084ca7702d92fcf393a9e4f34069659",
+        "003bdb777c0aabaa569d5d8bb5c83e98be279f78ac605c4b8737359536c85842"
+      ]
+    },
+    {
+      "id": "zh07-signs",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Momo the cheerful school-age turtle arrives at a fork in a quiet oasis footpath, looking at two unlettered wooden direction planks. Palm trees, two possible paths, a little bridge and oasis buildings in the distance. Avoid arrows, legible text or a visible solution to a route problem.",
+      "sourceSha256": "5d75213599b46905fefd0a7f7f64019e1bf3791dd5d73a8e9ef49f7bbd7b5cc5",
+      "webpSha256": "0def50cd636dcc8cf2e8376b91daea062168584f5b8afa86e83e6fe084eb8e50"
+    },
+    {
+      "id": "zh08-envelope",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Shasha the fennec girl holding a sealed blank envelope pauses in front of a blue wooden door. There is a separate small blank cream note pinned to the door, across the street an inviting reading room. Bright desert morning. No lettering.",
+      "sourceSha256": "5fcf1e862b9158b97296c3aa405502e859593943d9e3324c79db3268709eedfa",
+      "webpSha256": "f7bf061e13b93e17a17c9c3472e291b166de5235bf50fc516eedba02978044ba"
+    },
+    {
+      "id": "zh10-sprouting",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Botanical picture book closeup inside a child-friendly oasis reading room: clear drinking glass holds a moist folded white paper towel with one bean seed against the glass side. Early bean seedling with slender white root pointing downward into the glass, curved green shoot above with two freshly opened leaves. No soil. Warm tactile illustration.",
+      "sourceSha256": "09067552a58602b90232857643ff0a830ab29061d900e23d18b7e5ed36082c64",
+      "webpSha256": "18da5ee77668de760f82c99b20cc3df58cba56744dca5ca572c10846d64400a1"
+    },
+    {
+      "id": "zh11-draw",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Shasha and Momo sit together by a quiet river, both drawing on one single piece of cream paper. Shasha draws a little boat in the upper part, Momo draws fish and water ripples below it. Front three-quarter view, paper in foreground enough to see homemade drawing.",
+      "sourceSha256": "9746154362ed9fe74ca7fec8a03021f1d5bf1da65811b0ddc8cf6c20556a475e",
+      "webpSha256": "aededf7d610b43b423fa5677aca1a94b939970da94de79401c7e3dd3c8e2cebb"
+    },
+    {
+      "id": "zh12-paper-boat",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Momo the turtle boy and Shasha watch their handmade paper boat stuck beside a twig at the edge of a little stone bridge over a shallow stream. Momo is reaching from the bank with a long reed, trying to nudge the paper boat free.",
+      "sourceSha256": "b81f709c19899b325f9aa64478d945ce3eb44e7e14c7b7143655402b866c0338",
+      "webpSha256": "a8292e136ff7c47618f9ed008c8107ef7cd10d48fe67a0538bb8bb616225d36e"
+    },
+    {
+      "id": "zh13-sharing",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Light rain in the oasis. Shasha the young fennec girl holds ONE small green umbrella covering both her and Momo the turtle. They huddle closer shoulder to shoulder under this one umbrella. The cloth barely covers them. No second parasol.",
+      "sourceSha256": "31632691454de60f638d59031ded67e09c03e89d1db809120ef795feaba37af1",
+      "webpSha256": "f6cc903b5f02c754f5246c77511123d2adb77d51020422597f496a06d6e0dff9"
+    },
+    {
+      "id": "zh14-meet",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Two friends on the bank by the oasis bridge during a shower: Shasha the fennec girl in indigo dress and Momo the turtle boy in yellow shirt smile as the two edges of their open umbrellas touch gently, one blue and one red. Warm rain colors, no emphasis on which came first, horizontal frame.",
+      "sourceSha256": "cc7520b6053b1548e7ebc415863b38c57c789ca365df68bbcf0bd9e56948c38a",
+      "webpSha256": "d4a2c3dad796a5db67911cbe3a6f5f5f82c0c7e8e6d3fc577221a33d3b110e06"
+    },
+    {
+      "id": "zh14-rest",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Warm interior of an oasis dwelling after a shower. Boots and two closed umbrellas, one blue and one red, are parked beside the doorway; two little ceramic cups stand on a low table inside. No people or animals are visible. Gentle yellow light.",
+      "sourceSha256": "95db6300dc97fc110848ec45da9f439654735642b7fca42004584fb8e99789dc",
+      "webpSha256": "2795a89c23e391ac3fe5fe51405db03e9c9440b34b3db21575c1b86e618594d5"
+    },
+    {
+      "id": "zh14-wait",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. After traversing a small arched oasis footbridge, Shasha, a young sand-colored fennec fox girl in an indigo dress, waits on the far path with her own plain open blue umbrella at her side; the warm dry stone on the path, overcast sky. She is clearly on the bank and the entire short bridge is visible behind her. Only this character.",
+      "sourceSha256": "205a0e05270f55b697b60fb9081c2a101ada107557549e333557e216877c2aad",
+      "webpSha256": "6f78fbc29e24fda4d866c7a7f7b54cfffa610597dd9c6229cb91b7bcd3935a5b"
+    },
+    {
+      "id": "zh15-wind",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A gust blows a loose drawing of a small blue boat off the wooden desk in an open oasis reading room. A friendly little grey bird swoops down to pin the fallen paper on the floor with its toes. Shasha and Momo look surprised. Warm gouache.",
+      "sourceSha256": "23c5d9c11156bf79a903e08a615bca813218849e39600c393635796342997b50",
+      "webpSha256": "eaf013494c6f32a46f5de02df05ddc6a4178775b7703911da5abfeeb8ab0918d"
+    },
+    {
+      "id": "zh16-cookie",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A closed unlabeled biscuit tin with snug lid sits on a nearly bare wooden table in an oasis cottage; Momo the turtle and a grey bird look at its lid curiously, unopened. Do NOT show any cookies or what is inside. Teaching illustration about inferring from text.",
+      "sourceSha256": "e25d1ac09d2506a69e9b1b527abfc191045c68f88ad3eb5d14f9007e906b624e",
+      "webpSha256": "83c47e255f72a0bd4ea9f1e7f58d95ee1ac84b765affdde6da6e0a42c8218f03"
+    },
+    {
+      "id": "zh17-observer",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Shasha, little sand fennec in indigo, crouches at the sunny windowsill beside a small potted bean plant; she measures the height with a narrow paper strip held next to its stem, a sketch notebook on the sill. Two pale leaves and a tiny bud; warm sunlight.",
+      "sourceSha256": "25cabee55a3af08f132dea7c27202fb0fbe2f574bf0092963cca4b25b4a7afd4",
+      "webpSha256": "b8a7f2f0cf04ec5c68315497a43e4932df1cfbeb8e46edd7da3c76ed40e5b74e"
+    },
+    {
+      "id": "zh18-cat",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A small friendly white cat with one black-tipped tail and a tiny grey patch beside its left ear peeks out of a tuft of grass beside an oasis path. The young turtle Momo quietly crouches at a distance, respectful and gentle. Child-level framing, no written notice.",
+      "sourceSha256": "01cf3e2a9002e03537e3ecef66b5135b23d343afce0d8bb42a12a62943c2785e",
+      "webpSha256": "fb6b0fa39d316f3e91048ce05f0363bca63cdc9ce1aa3ac31a4cafc6d61e84b9"
+    },
+    {
+      "id": "zh19-blue-cart",
+      "prompt": "Use the existing palette and warm children's illustrated picture book street scene. Crop in to a single little brown deer pushing the BLUE handcart and its enormous tall woven basket in front of an oasis bookshop. A metal ladle and a small brass bell hang NEXT TO EACH OTHER FROM THE MOVING CART. Deer and cart are the ONLY creatures or characters in the picture; remove BOTH fox and turtle entirely so the scene reads as seen FROM the off-screen turtle's viewpoint. Frame street at a low angle from the back quarter of the cart. Closed or unseen shop door; no characters inside. Absolutely no lettering or speech bubbles. Wide landscape.",
+      "sourceSha256": "162604af4bda79eead39f6c057218c53eabf6a58bbf31c7de495c35897eeb2a3",
+      "webpSha256": "b66e2ccacdde56fc617979b6246d100a3f468c555d43f321d7541c0bade03c5c",
+      "draft": {
+        "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Outside an oasis bookshop, a friendly small deer pushes a blue handcart carrying a tall wicker basket; a metal ladle and small brass bell hang close together. Momo walks behind the cart, Shasha peeks round the open shop door on the far side of the basket. Warm painterly scene.",
+        "sourceSha256": "417aa288f7ebf03f142949981884d0b16bea7b6d7a2ca578a07f0cdb6f5a314c",
+        "webpSha256": "ac922f5bed00089393cc6174cc7e9a5547b20086e0b523972c2af1745b5ea4b8"
+      },
+      "editReferenceSha256": [
+        "ac922f5bed00089393cc6174cc7e9a5547b20086e0b523972c2af1745b5ea4b8",
+        "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      ]
+    },
+    {
+      "id": "zh20-handbook",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. At an oasis river dock Momo the turtle boy opens and checks a little illustrated handbook; opposite sits Shasha. A blue shelf of small flotation vests and a white shelf of big ones are visible at the edge, a chair and rope. No text and no digits.",
+      "sourceSha256": "3b2ed45e48a3134a14ed78bc0053249942543c4eb19bbb67ae76c97992ec8837",
+      "webpSha256": "3ac4276916d67095fd6e3fdb18f3a78e6dd303eae934b7b9730a9c1eb735425b"
+    },
+    {
+      "id": "zh21-shoe",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A large empty shoe is tied by a thin cord to a wooden toy wagon which is rolling gently down a sandy garden path. Several tiny ants ride on the toe of the shoe. Close to the ground, flowering pots in the background. Storybook magic with clear physical relationship. No human foot in shoe.",
+      "sourceSha256": "5865f4a647e092070638d613bd542cc393711935b3352e8291e792e274783471",
+      "webpSha256": "8a09354b1cf6b3fc4f65e40ed3b85ea2b6633ffdfe06e4ba770f86003d9d6131"
+    },
+    {
+      "id": "zh22-curled",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. A small ginger kitten at an oasis doorway on a cool evening, curled into a compact round ball with paws drawn close and head tucked against chest. Shasha the fennec in indigo leans down gently nearby, watching. Cozy twilight.",
+      "sourceSha256": "536cb6e0cca5fe1547875328a9b19c7137483233839a5f14bb7ea2d33feda4b9",
+      "webpSha256": "434e377bedb0bfba96ece933e4fef326c8711fb6213385ac3c2d19dab5828503"
+    },
+    {
+      "id": "zh23-lantern",
+      "prompt": "Create a new full-bleed horizontal 3:2 illustrated storybook page using the same gouache watercolor materials and exact existing fox and turtle character designs as the reference. This is an earlier page of the mystery. Show ONLY the brass lantern on TOP of one unbroken rounded riverside boulder, the fennec fox girl in indigo on the grass behind it, and the turtle boy in yellow walking up. Both are child proportions. Intimate low composition naturally crops out ALL architectural structures, no staircase, no steps, no pointing gestures, no broken corners, no white rock, no painted signs. Behind them only the dusky blue oasis, a blurred palm bank and dark water. The gold glowing lantern is the main focus. No lettering.",
+      "sourceSha256": "3ecb79f7da5cce9811de04fe2197bbc8a4ffbf460300802ccb57c89f33e1130f",
+      "webpSha256": "79cdef4500e4423ee7ca7a961cbdb4eef76e1da2cd55137e0856a415e5998ceb",
+      "editReferenceSha256": [
+        "63efd19eec4e9de6310a85a48e919fe1e4919b92474fa35606cbaa086b225877"
+      ]
+    },
+    {
+      "id": "zh23-marker",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Momo the young turtle carefully carries one generously sized white marker pebble to the side of the chipped stone stair at the oasis riverbank by lamplight. The lamp rests on a separate boulder beside Shasha the fennec. Cool evening, kind purposeful faces.",
+      "sourceSha256": "37cae5abd3ee6a3ce392b590f2acb948bd9748f01236f7f60e2e22b70a58917c",
+      "webpSha256": "d4a9c010ad5623cd21c6eb7d6b77556f0d09552986e28a1eeff2747a84050cfc"
+    },
+    {
+      "id": "zh23-morning",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Dawn beside the oasis river on a short flight of sandstone steps. Momo the child turtle and Shasha the fennec girl patiently smooth a repaired step, with wooden trowels and a white marker pebble at its side. Pink sunrise, warm storybook closing moment, dry, no lantern glowing, no writing.",
+      "sourceSha256": "5c5d4436fe32247247dd0a90fa89b9842a9a23546658d173841b25ddac77b809",
+      "webpSha256": "b370378ba567d437a5e83f7e716999d4b113ee4a473a2e048f646014b73fd592"
+    },
+    {
+      "id": "zh23-river",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Opening illustration of an unfamiliar story at dusk, a shy green turtle boy, Momo in yellow shirt, brown book satchel, spots a tiny distant patch of honey-coloured light beside the oasis river while putting his paintbrushes inside his satchel. Indigo sky, faint real crescent moon high amongst date palm leaves. Keep far source of glow hidden behind reeds. No lamp drawn here.",
+      "sourceSha256": "d75321ac63e30e0f06bbe32cdd745d7643d59ed6628579bec0ba680928346a80",
+      "webpSha256": "ba92f58a950eaa02b84b9e0ac05d00cbae9d975458440864acae4e666b11199c"
+    },
+    {
+      "id": "zh23-steps",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. An intimate evening detail of old sandstone steps leading down to a shallow desert oasis river, one corner of the lowest step chipped. A small golden lantern on a neighboring boulder lights the corner, with a green turtle boy in mustard shirt and fennec fox girl in indigo observing from the bank. Soft velvety blue dusk, gently dappled light. A quiet discovery, no captions.",
+      "sourceSha256": "763d2c577d3b1e69324c3baa6fbbc543b77972f106b8307131a41310c7cc5358",
+      "webpSha256": "63efd19eec4e9de6310a85a48e919fe1e4919b92474fa35606cbaa086b225877"
+    },
+    {
+      "id": "zh24-bridge",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Wide closing tableau: after rain the fennec child in indigo and turtle child in a mustard yellow shirt walk together on a winding oasis path towards a new small wooden bridge across the distant river. Momo carries a dry letter and a sunny yellow leaf. Gentle pale sun breaks through clouds, happy sense of completion.",
+      "sourceSha256": "06109859e1fae5e7deab9379b2f4801a1b3462e733adbb6aa4e3105ae69334e0",
+      "webpSha256": "377b7de4b1e5be3ff37602f1537f691375a9280c182ab5a8fc23cf15f691fd51"
+    },
+    {
+      "id": "zh24-comb",
+      "prompt": "Retain the characters, ripple-painted blue door, envelope, poses and entire composition. Make ONE pedagogically important change on BOTH the big wooden comb and the tiny drawn outline of this comb on the envelope: A CLEAR CENTRAL TOOTH IS BROKEN OFF, making a broad conspicuous irregular gap in the MIDDLE of the comb like two rows of teeth separated by one clean missing tooth. Show that matching missing tooth in the tiny comb drawing too. Replace the current uninterrupted regular row of teeth. Preserve painted-paper warm style and landscape layout. No extra annotations, text, characters or arrows.",
+      "sourceSha256": "d062cc2025d79194c2b531f2d643f70af3766fd4b3e712a7f5308f9ca1af8ac2",
+      "webpSha256": "9317006b1f27cda9159486fc59150a186219e761ba1cea8bdf015b7f448bc701",
+      "draft": {
+        "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Shasha the young fennec fox stands at a gently opened blue door with a painted water-ripple motif, holding a CREAM ENVELOPE STILL CLOSED, not reading any letter. Momo the turtle boy looks out from the doorway and holds up a small WOODEN COMB with one visibly missing tooth. The two friends compare the real comb to the back of the closed envelope, which has only a tiny comb drawing, no writing. A quiet clue just discovered in a child's mystery, central objects large and legible.",
+        "sourceSha256": "7d8e228d69f4e6efea3f008b2f92c4b814a92a99eaee16bd40f0fe264d5ef4cf",
+        "webpSha256": "6802f57b7bceb1563fe3bd1c70343a1630e03b7a351b54647b4100315dfad1bd"
+      },
+      "editReferenceSha256": [
+        "6802f57b7bceb1563fe3bd1c70343a1630e03b7a351b54647b4100315dfad1bd"
+      ]
+    },
+    {
+      "id": "zh24-doors",
+      "prompt": "Make a precise edit to the original horizontal gouache painted picture book image. Keep all composition and colors and the fennec holding a letter, keep the curved WATER RIPPLE patterns on the blue door on the RIGHT. Change ONLY decorative symbols painted on the blue door on the LEFT. Replace every pointy droplet on that left door with a plain small flat ROUND pale-blue DOT: perfect circles with no pointed tails, no teardrops, no ovals. Imagine a polka-dot door. Show 7–10 circles in a staggered layout; they should contrast with the clearly curved flowing water lines on the other door. No letters and no numbers. Same two doors, same angle, same scale. Wide landscape.",
+      "sourceSha256": "fde2818759575e426a8fe7e80d3dc5a67522aa4b4399713d6e1ab6347723bdcf",
+      "webpSha256": "411607b3ea0e35d836952a073b7dd34f63733e5077b6c21b9044183210b1443b",
+      "draft": {
+        "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Two different painted blue wooden front doors on a small oasis lane. One painted with friendly simple round raindrop dots, the other painted with unmistakable curved water-ripple motifs. The fennec schoolgirl Shasha in indigo holding a letter stops thoughtfully in front. Do not reveal who owns either home. No written signs.",
+        "sourceSha256": "9a8bd89d5ed1ba5bc316afba3bb2d179bf197a3bf3a846df7e4213e604801c3b",
+        "webpSha256": "fc18c67de2850625934c3b46df0f20a8f52eec557895be8bdf6e3b46d50c7e46"
+      },
+      "editReferenceSha256": [
+        "fc18c67de2850625934c3b46df0f20a8f52eec557895be8bdf6e3b46d50c7e46"
+      ]
+    },
+    {
+      "id": "zh24-porch",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Early morning after a shower: outside an earthen oasis house, a small damp unmarked cream envelope lies on wet stone with half a yellow leaf resting on one corner. The sand-coloured fennec girl in indigo dress has just opened the door and notices the mail. Curious and gentle. Absolutely no writing on the envelope.",
+      "sourceSha256": "6bdb1f3bbae14bc857a0639363ae83f65b66ab172085b530b0b0f07ee41624ae",
+      "webpSha256": "c4e78d7366dc40c97ea0c0b52a7c7c6d8cad79daf475487f1734b6f7437908f5"
+    },
+    {
+      "id": "zh24-read",
+      "prompt": "Horizontal 3:2 single full-bleed page of an award-winning Chinese children's picture book, warm textured painted-paper gouache, softly pencilled contours. The supplied scene is the palette/setting reference and cast sheets establish the exact Momo and Shasha character designs; only include characters when the requested scene asks for them. Clear engaging composition, no text, no numbers, no UI, no frame. Under the shelter of the second blue door decorated with subtle ripples, Momo the little turtle opens a cream envelope and reads a blank-on-camera letter. Shasha the fennec waits nearby. A yellow leaf rests in his other hand; a small wooden comb lies on the table. Do not reveal any legible writing.",
+      "sourceSha256": "8482717b3a1a71907b9d1e43c1e2e0337bd0def5d68aa95c8fe535f3888c709c",
+      "webpSha256": "75aff8f05adb4c844226fdecd38e6ef07308941d3e989f24fd6f505fcb4298a5"
+    }
+  ]
+}

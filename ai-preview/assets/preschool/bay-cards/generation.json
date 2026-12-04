@@ -1,0 +1,357 @@
+{
+  "generator": "OpenAI ImageGen",
+  "prompt": "Create a single landscape 4:3 educational sprite atlas using precisely 4 columns and 3 rows, each rectangular tile exactly equal, separable using a regular grid. One illustrated object per tile. The whole sheet has uniform warm ivory paper, absolutely no visible grid, title, lettering, glyphs or typography, no borders. Consistent exquisite traditional children's harbour picture-book gouache, coloured pencil hatch detail, sea-glass blue, warm ochre palette, small soft contact shadow below each item, handmade playful realistic props designed for preschool age. Each object centered inside its exact equal cell, with at least 15% padding on every edge; NO overlapping borders. Normal objects in three quarters view, normal proportions. Read the following list in fixed row-major order; 4 subjects per row. ",
+  "sheets": {
+    "harbour": {
+      "rowMajorPrompt": [
+        "brass key",
+        "blue closed storybook",
+        "yellow school bag with flap",
+        "green apple",
+        "wooden chair",
+        "wooden bench with a long seat",
+        "white glass of milk",
+        "green pear",
+        "round bread loaf",
+        "one egg",
+        "red handled cup",
+        "metal fork"
+      ],
+      "sha256": "b627d071de18fc92edb4365eec94501498c1cb765846cbef9854d0366f3cbb53"
+    },
+    "home": {
+      "rowMajorPrompt": [
+        "a teddy bear toy",
+        "a wooden bed with a blanket",
+        "a pair of brown lace-up hiking boots",
+        "one blue rain coat",
+        "a silver soup spoon",
+        "a yellow straw hat",
+        "a green tree",
+        "a stone arch bridge",
+        "a curved wall hook",
+        "wind blowing several green leaves sideways",
+        "a log raft tied together with rope",
+        "one single oak leaf"
+      ],
+      "sha256": "92d934d4bccdb2ff11066922af38a3b26357fa20f009d0862268808f597d90e9"
+    },
+    "shore": {
+      "rowMajorPrompt": [
+        "a brass handbell",
+        "a red crab with two claws",
+        "a dark hole in sandy ground",
+        "a folded treasure map",
+        "a small seaside shop with awning",
+        "a perforated admission ticket completely blank",
+        "a park with tree, lawn and slide",
+        "one ink pen",
+        "a square cardboard box",
+        "a net on a long stick for catching things",
+        "a single five-finger glove",
+        "a little empty ceramic bowl"
+      ],
+      "sha256": "23c4e5d205c8a828fe1494f522a237a53e0be4d0cb34ffaaaf17c135ddaf51ad"
+    },
+    "weather": {
+      "rowMajorPrompt": [
+        "a folded red wool scarf",
+        "a blue knit sock",
+        "a broad brown sun hat",
+        "a pair of wool mittens",
+        "a pair of green striped socks",
+        "a yellow knit cap",
+        "a single brown boot",
+        "one blue shoe",
+        "a red lunchbox with clasp",
+        "a blue lunchbox with clasp",
+        "a blue reusable water bottle",
+        "a red backpack"
+      ],
+      "sha256": "857dceeb0d5af0216a3dcfc21a227190c427ae3b0ed20afae29df050ff7c1ffc"
+    },
+    "picnic": {
+      "rowMajorPrompt": [
+        "a red handled cup",
+        "a blue handled cup",
+        "a blue backpack",
+        "a tall glass water bottle",
+        "a tin lunch pail",
+        "a plate",
+        "a fork and plate side by side",
+        "a cup and fork side by side",
+        "a cup and plate side by side",
+        "a spoon and plate side by side",
+        "a striped rolled beach towel",
+        "a neatly folded gingham picnic blanket"
+      ],
+      "sha256": "8540213e7f7836173954a2fc279c1b92a17ca1ff7979418dbc8a2aa916e5d88b"
+    },
+    "friends": {
+      "rowMajorPrompt": [
+        "one hand raised, waving hello with two small motion lines",
+        "a small friendly father brown bear standing beside his small bear child",
+        "a little elderly grey-haired grandmother bear in a shawl with round spectacles",
+        "the front end of a human nose, just nose",
+        "two bare human feet side by side",
+        "a sturdy open garden gate",
+        "a small pond with reeds and a lily pad",
+        "a floppy-eared golden retriever puppy with large puppy eyes",
+        "two hands clapping with short motion lines",
+        "one hand pointing straight down with index finger",
+        "two hands with open palms",
+        "one ear viewed sideways"
+      ],
+      "sha256": "b5338e1365041a699f624fd61dad108b76d65c7e150d55cd95a5b17f6ce5a681"
+    },
+    "market": {
+      "rowMajorPrompt": [
+        "a red flag on short pole",
+        "a blue flag on short pole",
+        "a yellow raincoat",
+        "a dark blue raincoat",
+        "a bright yellow little sailboat",
+        "one bright red school cap",
+        "a single bright red wool sock",
+        "a simple red toy sailboat",
+        "a green school bag with handle",
+        "a green cardboard box with lid",
+        "a basic flat scooter helmet",
+        "a brimmed hat flying in wind"
+      ],
+      "sha256": "28e783fb0350ff9c8e2ba6f5cb099ac4ce26514b85e8cb0ae5fb4ffee10904df"
+    }
+  },
+  "images": {
+    "bread": {
+      "sheet": "harbour",
+      "cell": 8,
+      "sha256": "dd3f7f70101f0783c6d787e27fe219211ae62277a84a94bfb03e5dd1dca67518"
+    },
+    "egg": {
+      "sheet": "harbour",
+      "cell": 9,
+      "sha256": "c40d8df7dd299647b557b9cbcc735dd5ee5f24590c1961912c60cbf8a3a97192"
+    },
+    "tree": {
+      "sheet": "home",
+      "cell": 6,
+      "sha256": "47fcc15a01db2a23d4874c998728f15b9fa3f88ff20f8f226276ce9f4f54c467"
+    },
+    "bridge": {
+      "sheet": "home",
+      "cell": 7,
+      "sha256": "65074289ea95cb6600e59c59afe301a064514595fd2a63c2f955275acdc57d33"
+    },
+    "hook": {
+      "sheet": "home",
+      "cell": 8,
+      "sha256": "053f5040f01735e367bad9ca9f509c712e0886a219031aec816e0df8c8a5a4d7"
+    },
+    "wind": {
+      "sheet": "home",
+      "cell": 9,
+      "sha256": "7c6a1a2861c1a80c350a8def89c54da08e8915dceccc76e5e8c59dac5cb2f03c"
+    },
+    "raft": {
+      "sheet": "home",
+      "cell": 10,
+      "sha256": "9377e502f7084454a2673db70cbcbeb7d60902557f24972fe65a9a397f67c00a"
+    },
+    "hole": {
+      "sheet": "shore",
+      "cell": 2,
+      "sha256": "95eb1930538114e550e56c0d2cc1bd3be28fc0b47faaa14a3d716fc1d1d84fcd"
+    },
+    "shop": {
+      "sheet": "shore",
+      "cell": 4,
+      "sha256": "9149a1c46de837568fde72fff46c71454b0ee872d5da35bc98d9c58874023d29"
+    },
+    "ticket": {
+      "sheet": "shore",
+      "cell": 5,
+      "sha256": "b41da49e400c565405b822e64ed3d21634c6064ad1babf61429da6da547fa37a"
+    },
+    "park": {
+      "sheet": "shore",
+      "cell": 6,
+      "sha256": "851fc61c8c04ff7ccc4749e28f105e770b27f6f353a69046ec50793cce3aebe2"
+    },
+    "pen": {
+      "sheet": "shore",
+      "cell": 7,
+      "sha256": "64b06319893ad9fdc0f5c43da7752045ee24f8d1d8777f8ff690e8ae9abca731"
+    },
+    "glove": {
+      "sheet": "shore",
+      "cell": 10,
+      "sha256": "42fca83288472906720444c406eab15480629b1f04b3061bc8e6a427d4c0e7c5"
+    },
+    "bowl": {
+      "sheet": "shore",
+      "cell": 11,
+      "sha256": "56fc981442ab8bf7ffae868ad4cd5c01a7f47c01c2c3a1f695e5034119c39480"
+    },
+    "sock": {
+      "sheet": "weather",
+      "cell": 1,
+      "sha256": "a407a8e5aa7101efdd421780ee91d8abd83f20310151bfe32b87206acce1435e"
+    },
+    "sun-hat": {
+      "sheet": "weather",
+      "cell": 2,
+      "sha256": "3a2d42c2ae781d884b5ce8967cf2c81a6854459d036dc1d4e85aa624621329f0"
+    },
+    "cap": {
+      "sheet": "weather",
+      "cell": 5,
+      "sha256": "c2b7f08655d15ec48ce89fa82e457aac4443e3d5055909bcafd96db0748e05ae"
+    },
+    "boot": {
+      "sheet": "weather",
+      "cell": 6,
+      "sha256": "8dbe5dea8f8fafcf54bef93332962a9ef932bdc9b757069ed810ee990e75814a"
+    },
+    "shoe": {
+      "sheet": "weather",
+      "cell": 7,
+      "sha256": "5efe5a483ae39d8dcb7cee2750745b0c2bd622f6048c36685403869569363298"
+    },
+    "red-lunchbox": {
+      "sheet": "weather",
+      "cell": 8,
+      "sha256": "9b2d0695ffb04ff32cccbe5ed2a52308f1a5306ed4f426f24c80d52e9ac85833"
+    },
+    "blue-lunchbox": {
+      "sheet": "weather",
+      "cell": 9,
+      "sha256": "90c25a37bb7606ce7d242514e8300e8f95958fba13792578fe2e0c6f85be0a7b"
+    },
+    "blue-bottle": {
+      "sheet": "weather",
+      "cell": 10,
+      "sha256": "2997adf1af0453354800175511ad68e6373fc48ad831c97e279c332342bb5d0c"
+    },
+    "red-bag": {
+      "sheet": "weather",
+      "cell": 11,
+      "sha256": "483f0523bff4bca530c9d58ab6c6055259a41fa8404a64893296b1023ebd0cc1"
+    },
+    "red-cup": {
+      "sheet": "picnic",
+      "cell": 0,
+      "sha256": "78129edeb5f40e48beb35119c9bee2083a27e93f34fc552e3fb042ee7f6b34c6"
+    },
+    "blue-cup": {
+      "sheet": "picnic",
+      "cell": 1,
+      "sha256": "78bf61d17e43aa2da47b3007c23167b8284d37a2191254dd3842ef8a198e9c04"
+    },
+    "blue-bag": {
+      "sheet": "picnic",
+      "cell": 2,
+      "sha256": "3742158f699cb37db15d078054067a0374e752356e014c24a636c241764464fd"
+    },
+    "cup-fork": {
+      "sheet": "picnic",
+      "cell": 7,
+      "sha256": "9c517554175a9a5edf992a02a6cd6e83fe8639ec56bd85415a3522197413f45e"
+    },
+    "cup-plate": {
+      "sheet": "picnic",
+      "cell": 8,
+      "sha256": "d99bc7116f697d2362449e3d018d53f6f2304cdddb4082f763ad705c36fdd9ab"
+    },
+    "spoon-plate": {
+      "sheet": "picnic",
+      "cell": 9,
+      "sha256": "d2fca13ea97400a2de27ae27a8bf2e6aecd6b36587acad7c01922197d4a2309f"
+    },
+    "towel": {
+      "sheet": "picnic",
+      "cell": 10,
+      "sha256": "910a46b36216f7fa0d10dc11b2bbf328389a9dc897a62ae51ad7759cf873b043"
+    },
+    "blanket": {
+      "sheet": "picnic",
+      "cell": 11,
+      "sha256": "9141b95fcf52ab222f37dfbaf2bd8b032d5045a6d1858b32da9e76d2f04c9922"
+    },
+    "wave": {
+      "sheet": "friends",
+      "cell": 0,
+      "sha256": "d30a26c07fb70dbc04bc39f60df038f16f43d295d87aa97e04974230ad37dec6"
+    },
+    "dad": {
+      "sheet": "friends",
+      "cell": 1,
+      "sha256": "506393cdec97d89a36bd76127f621683baea253c80f1ad7c68e635d95528b5b4"
+    },
+    "grandma": {
+      "sheet": "friends",
+      "cell": 2,
+      "sha256": "af5787227bec69ce51dd826d173657fe63fb4c979babff698d5dde374cd3a86e"
+    },
+    "nose": {
+      "sheet": "friends",
+      "cell": 3,
+      "sha256": "c78a8af315d3b2af6ded8030421f7ac2f60e24f7c2a7fff2d56c6ec6694018c5"
+    },
+    "feet": {
+      "sheet": "friends",
+      "cell": 4,
+      "sha256": "5735007ab13f951fd0a7b6a9abde401231ec3e0dcb3ccd4ddf4f5e8bdb5bb38a"
+    },
+    "gate": {
+      "sheet": "friends",
+      "cell": 5,
+      "sha256": "19747763401c9415cbdadc6bd61888737493472544a8c63bc1a8f9eb0010e2e3"
+    },
+    "pond": {
+      "sheet": "friends",
+      "cell": 6,
+      "sha256": "01de1287e77507e0258536c13f1b99228761e2fdf0430b496cac69775a17156e"
+    },
+    "puppy": {
+      "sheet": "friends",
+      "cell": 7,
+      "sha256": "5216cf9c93b9fdc8552e2039381e9c75e428b48f7fbf0ba52a397d03d0c063d7"
+    },
+    "flag-red": {
+      "sheet": "market",
+      "cell": 0,
+      "sha256": "88ba616d531f12ebe33924966d4b7fe21460a0d36144c7804d2f3f4b2deb3fcd"
+    },
+    "flag-blue": {
+      "sheet": "market",
+      "cell": 1,
+      "sha256": "e5d9f35e88a3920913e272a0f44af7ef418ae69e32fbccbcecf8036f870db153"
+    },
+    "yellow-coat": {
+      "sheet": "market",
+      "cell": 2,
+      "sha256": "dda97d21b1b7a8a1151cc0db2aaf835cc870ae0331ae10a059bf854563731f0b"
+    },
+    "blue-coat": {
+      "sheet": "market",
+      "cell": 3,
+      "sha256": "ecc4c0d3a43f66ea05c03395c999f7ebe456c744bcd2cdca995bb7bc0f165dfd"
+    },
+    "yellow-boat": {
+      "sheet": "market",
+      "cell": 4,
+      "sha256": "5dd6b7e45731634cc19a21e7b523dd47c3815744dcf516251db685ec9650edde"
+    },
+    "green-bag": {
+      "sheet": "market",
+      "cell": 8,
+      "sha256": "5e428be9836c3aa7252d3ada4e1d03ab9e5617a78da568e3bc7a03bebf905c73"
+    },
+    "green-box": {
+      "sheet": "market",
+      "cell": 9,
+      "sha256": "899dbf633fbfe20820d9e94918c28f501cdc818246f6596fe1f4781d8a52313d"
+    }
+  }
+}

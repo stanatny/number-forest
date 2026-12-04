@@ -1,0 +1,37 @@
+{
+  "generator": "OpenAI ImageGen",
+  "date": "2026-12-03",
+  "purpose": "Make containment visible in English position tasks without adding answer text.",
+  "images": [
+    {
+      "id": "cup-in-box",
+      "file": "assets/preschool/bay-positions/cup-in-box-813169978c3879c5.webp",
+      "sha256": "813169978c3879c538650882dfa649def6fcb8413835fbff99ab5171bf33ff8d",
+      "source": ".local/full-sweep/art/cup-in-box.png",
+      "sourceSha256": "3b6544597452fdc6f28a745808229339e4319eaddf88aff6a20676e121ae4b73",
+      "references": [
+        "assets/preschool/props/cup.webp",
+        "assets/preschool/props/box.webp"
+      ],
+      "brief": "one cream ceramic cup with blue leaves inside one open ochre cardboard box",
+      "composition": "Warm refined gouache/watercolour painted-paper picture-book illustration. Oblique view into an open lidless box, dark inner space and rim clearly visible. Object upper half and identifying details visible, lower half naturally occluded by the front box wall. Single object, small warm ivory paper margin, square composition. No text, letters, icons, borders, hands or extra props.",
+      "encoding": "cwebp -q 92 -m 6 -resize 512 512",
+      "prompt": "Create one finished educational picture for a preschool English picture-reading task that means 'the cup is in the box'. Use the attached local illustrations ONLY as visual references for their warm, refined gouache/watercolor painted-paper picture-book rendering. Show a single cream ceramic drinking cup with blue leafy decoration and a clearly recognizable round rim and handle placed INSIDE a single OPEN ochre cardboard box. The box's lid is removed and placed out of the picture. Camera looks obliquely down into the open box. Make the dark inner space and the cardboard rim very clear. The cup's rim, handle and upper half visibly rise above the front wall, while the cup's lower half is naturally occluded by that front wall, unequivocally showing containment. The cup is large enough to recognize when the whole illustration is displayed at 120 CSS pixels wide. Entire object arrangement centered with a small plain warm ivory paper margin. Square 1024x1024 composition. The sole objects are this one cup and this one open box, clean silhouette, soft shadows, delicate texture, warm colours, no text, no letters, no labels, no border, no emoji, no unrelated decoration. Match the two reference props' detailed painted style."
+    },
+    {
+      "id": "hat-in-box",
+      "file": "assets/preschool/bay-positions/hat-in-box-db1a9df8a0d801bf.webp",
+      "sha256": "db1a9df8a0d801bfeb00268af408476e09c08174dad77d06539c9658dff4bd31",
+      "source": ".local/full-sweep/art/hat-in-box.png",
+      "sourceSha256": "68bb5ec2b70bfaf382f7d20bd712749ec9853aaaefcc2dc1447380a4bc9bfc54",
+      "references": [
+        "assets/preschool/bay-actions/yellow-hat.webp",
+        "cup-in-box"
+      ],
+      "brief": "one bright yellow stitched sun hat inside the same open ochre cardboard box",
+      "composition": "Warm refined gouache/watercolour painted-paper picture-book illustration. Oblique view into an open lidless box, dark inner space and rim clearly visible. Object upper half and identifying details visible, lower half naturally occluded by the front box wall. Single object, small warm ivory paper margin, square composition. No text, letters, icons, borders, hands or extra props.",
+      "encoding": "cwebp -q 92 -m 6 -resize 512 512",
+      "prompt": "Generate one matching educational illustration, using the open-box composition reference and yellow sun-hat reference. Keep the exact warm delicate painted-paper gouache/watercolor picture-book visual quality, ivory background, and ochre cardboard box. Replace the cup with exactly ONE bright yellow stitched soft sun hat from reference. The yellow hat is INSIDE the OPEN cardboard box. Its dome rises above the near box wall and part of its soft brim is tucked behind and naturally occluded by the near wall, so children unmistakably see the hat contained inside the box. Camera looks obliquely down into the visible dark box interior. The lid is removed and absent from the image. Make the hat large and clearly recognizable. Entire scene centered with a small warm ivory margin, square 1024x1024 composition, soft shadows and finely painted texture. No cup, text, letters, icons, borders, symbols, hands or additional props."
+    }
+  ]
+}
