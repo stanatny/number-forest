@@ -1,6 +1,8 @@
 # 学习乐园
 
-在这个分支打开 `index.html` 即可试玩多学科版，支持电脑和 iPad。已发布的数学稳定版仍保留原入口。[在线玩数感森林](https://stanatny.github.io/number-forest/)
+支持电脑和 iPad，可打开 `index.html` 或访问[学习乐园静态版](https://stanatny.github.io/number-forest/)。AI 实时课程当前使用独立的 [AI 体验站](https://ai-preview.stanatbj.cn/)，由家长在那里选择服务商、填写自己的 Key、测试后开始。GitHub Pages 不托管 AI 接口，家长准备页提供体验站入口。体验站目前依赖开发机与 Cloudflare 隧道，阿里云后端尚未部署。
+
+静态版与 AI 体验站的网址不同，学习档案分别保存在浏览器对应站点。打开体验站后需在该站选择学习者，不自动转移 Key、档案或草稿。
 
 **第一次来**，在两座园门旁创建用户，选昵称和头像（共 24 款），然后进入幼小衔接园。地图上有数学、语文、英语和冰川 AI 探索四个区域。
 

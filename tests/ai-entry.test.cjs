@@ -134,6 +134,56 @@ test('the static site cannot open an AI lesson without a connector',async()=>{
   assert.match(h.main.innerHTML,/家庭 AI 服务/);assert.equal(h.record('ai-07'),null);
   assert.doesNotMatch(h.main.innerHTML,/基础课程和案例演练仍可使用/);
 });
+test('official GitHub Pages gives a plain AI experience link instead of an unusable parent setup',async t=>{
+  for(const pathname of ['/number-forest/','/number-forest/ai-preview/'])await t.test(pathname,async()=>{
+    const h=fixture({available:false,config:null});
+    h.context.location={protocol:'https:',hostname:'stanatny.github.io',pathname};
+    await h.api.open('ai-07');
+    assert.match(h.main.innerHTML,/<a\b[^>]*href="https:\/\/ai-preview\.stanatbj\.cn\/"[^>]*>打开可连接的 AI 体验站<\/a>/);
+    assert.match(h.main.innerHTML,/独立站点/);assert.match(h.main.innerHTML,/选择或创建学习者/);
+    assert.match(h.main.innerHTML,/在体验站填写自己的 API Key/);
+    assert.match(h.main.innerHTML,/两个网址的学习记录分别保存/);assert.match(h.main.innerHTML,/不会自动转移/);
+    assert.match(h.main.innerHTML,/不会携带 Key 或课程草稿/);
+    assert.doesNotMatch(h.main.innerHTML,/ai-parent-steps|ai-api-key|name="ai-provider"|data-ai-action="parent"|连接 Key|选模型并测试|完成 Key、模型选择/);
+    assert.equal(h.record('ai-07'),null);assert.equal(h.api.active(),null);assert.equal(h.fetches.length,0);
+  });
+});
+test('the unavailable official Pages home exposes the same direct experience entry',async()=>{
+  const h=fixture({available:false,config:null});
+  h.context.location={protocol:'https:',hostname:'stanatny.github.io',pathname:'/number-forest/ai-preview/'};
+  h.context.ParkAtlas.hero=({actions})=>actions;
+  await h.api.open();
+  assert.match(h.main.innerHTML,/href="https:\/\/ai-preview\.stanatbj\.cn\/"/);
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="parent"|data-ai-action="start-first"|ai-connection-steps/);
+  assert.equal(h.api.active(),null);assert.equal(h.fetches.length,0);
+});
+test('unavailable local and unknown sites show recovery guidance without sending families to another site',async t=>{
+  for(const [hostname,pathname]of [['127.0.0.1','/'],['localhost','/number-forest/'],['example.com','/number-forest/'],['stanatny.github.io.evil.example','/number-forest/'],['stanatny.github.io','/number-forest-other/']])await t.test(hostname+pathname,async()=>{
+    const h=fixture({available:false,config:null});h.context.location={protocol:'https:',hostname,pathname};
+    await h.api.open('ai-07');
+    assert.match(h.main.innerHTML,/管理员/);assert.match(h.main.innerHTML,/data-ai-action="refresh-status"/);
+    assert.doesNotMatch(h.main.innerHTML,/ai-preview\.stanatbj\.cn|ai-parent-steps|ai-api-key|name="ai-provider"|data-ai-action="parent"|连接 Key|选模型并测试/);
+    h.setStatus({available:true,config:null});await h.click('refresh-status');
+    assert.match(h.main.innerHTML,/ai-api-key/,'a recovered service restores the actual setup');
+  });
+});
+test('an available family service keeps the full setup on official Pages without an external detour',async()=>{
+  const h=fixture({available:true,config:null});
+  h.context.location={protocol:'https:',hostname:'stanatny.github.io',pathname:'/number-forest/'};
+  await h.api.open('ai-07');
+  assert.match(h.main.innerHTML,/data-ai-form="connect"/);assert.match(h.main.innerHTML,/id="ai-api-key" type="password"/);
+  assert.match(h.main.innerHTML,/value="openrouter"/);assert.match(h.main.innerHTML,/value="deepseek"/);
+  assert.match(h.main.innerHTML,/连接并读取模型列表/);assert.match(h.main.innerHTML,/选模型并测试/);
+  assert.doesNotMatch(h.main.innerHTML,/ai-preview\.stanatbj\.cn/);
+});
+test('a lost service removes old Key instructions when parent setup is checked again',async()=>{
+  const h=fixture({available:true,config:null});
+  h.context.location={protocol:'https:',hostname:'stanatny.github.io',pathname:'/number-forest/'};
+  await h.api.open('ai-07');assert.match(h.main.innerHTML,/完成 Key、模型选择/);
+  h.setStatus({available:false,config:null});await h.click('refresh-status');
+  assert.match(h.main.innerHTML,/打开可连接的 AI 体验站/);
+  assert.doesNotMatch(h.main.innerHTML,/ai-api-key|ai-parent-steps|完成 Key、模型选择/);
+});
 test('a text-only configuration is directed to model setup before a picture lesson starts',async()=>{
   const h=fixture({...ready,config:{...ready.config,capabilities:{text:true,image:false}}});
   await h.api.open('ai-01');assert.equal(h.record('ai-01'),null);
