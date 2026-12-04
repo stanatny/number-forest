@@ -60,16 +60,18 @@
       catch(error){current.record=before;throw error;}
     }
     function counts(session,course){
-      const expected=(session?.stageSnapshots || course.stages).filter(s=>s.type==='live');
-      let liveCompleted=0,rehearsalCompleted=0,liveAttempts=0;
-      for(const stage of expected){
+      const liveStages=(session?.stageSnapshots || course.stages).filter(s=>s.type==='live');
+      const expected=liveStages.filter(s=>!s.optional);
+      let liveCompleted=0,rehearsalCompleted=0,liveAttempts=0,optionalLiveCompleted=0;
+      for(const stage of liveStages){
         const result=session?.results?.[stage.id] || {};
         const real=result.live || [];
         liveAttempts+=real.length;
-        if(real.some(v=>v.status==='received' && v.reviewed===true))liveCompleted++;
-        if((result.rehearsal || []).some(v=>v.status==='received' && v.reviewed===true))rehearsalCompleted++;
+        if(real.some(v=>v.status==='received' && v.reviewed===true)){if(stage.optional)optionalLiveCompleted++;else liveCompleted++;}
+        if(!stage.optional&&(result.rehearsal || []).some(v=>v.status==='received' && v.reviewed===true))rehearsalCompleted++;
       }
-      return {expectedLive:expected.length,liveCompleted,rehearsalCompleted,liveAttempts};
+      return {expectedLive:expected.length,liveCompleted,rehearsalCompleted,liveAttempts,optionalLiveCompleted,
+        optionalLiveTotal:liveStages.length-expected.length,optionalLiveSkipped:(session?.skippedStageIds||[]).filter(id=>liveStages.some(s=>s.id===id&&s.optional)&&!session?.results?.[id]?.live?.some(r=>r.status==='received'&&r.reviewed===true)).length};
     }
     function start(id,{restart=false,requireLive=false}={}){
       const course=getCourse(id),owner=learners.current()?.id;
@@ -82,7 +84,7 @@
       if(!record.active || restart){
         if(record.active)record.archived.push({...copy(record.active),archivedAt:now()});
         record.active={sessionId:makeId(),courseId:id,contentVersion:course.contentVersion,stageIndex:0,stageId:course.stages[0].id,
-          stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],startedAt:now(),updatedAt:now()};
+          stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],skippedStageIds:[],startedAt:now(),updatedAt:now()};
         persist();
       }
       if(requireLive){
@@ -107,7 +109,7 @@
         }
         // Upgrade an unfinished offline-era round without deleting its work.
         // An earlier skipped/case-only node is revisited before continuing.
-        const gap=record.active.stageSnapshots.findIndex((s,i)=>i<record.active.stageIndex&&s.type==='live'&&
+        const gap=record.active.stageSnapshots.findIndex((s,i)=>i<record.active.stageIndex&&s.type==='live'&&!s.optional&&
           !record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed));
         if(gap>=0){record.active.stageIndex=gap;record.active.stageId=record.active.stageSnapshots[gap].id;}
         persist();
@@ -151,9 +153,19 @@
     });}
     function advance(id){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束。');
-      if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
+      if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!(a.stageSnapshots[a.stageIndex].optional&&a.skippedStageIds?.includes(a.stageId))&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
         throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
+    });}
+    function skipOptional(id){return update(id,record=>{
+      const a=record.active,s=a?.stageSnapshots[a.stageIndex];
+      if(!s||s.type!=='live'||s.optional!==true)throw Error('只有明确标出的额外帮助可以跳过。');
+      if(a.results[s.id]?.live?.some(r=>r.status==='pending'))throw Error('请先取消正在等待的请求，再决定是否跳过。');
+      if(a.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed===true))throw Error('这次额外回应已经收到并核对，请直接继续；是否采用仍由你决定。');
+      a.skippedStageIds=a.skippedStageIds||[];
+      if(!a.skippedStageIds.includes(s.id))a.skippedStageIds.push(s.id);
+      if(!a.completedStageIds.includes(s.id))a.completedStageIds.push(s.id);
       if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
     });}
     function revisit(id,stageId){return update(id,record=>{
@@ -194,7 +206,7 @@
       const result=persist();binding=null;return result;
     }
     function discard(){binding=null;}
-    return Object.freeze({start,load,saveDraft,recordResult,advance,revisit,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
   }
   return Object.freeze({create});
 });

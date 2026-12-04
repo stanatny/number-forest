@@ -31,19 +31,20 @@
     }
     return unique;
   }
-  function confirmedConditions(stages,index,active,avoidObjectiveAnswers){
+  function confirmedConditions(stages,index,active,avoidObjectiveAnswers,allowedIds){
     const completed=new Set(active.completedStageIds || []),lines=[];
     for(const prior of stages.slice(0,index)){
       if(!completed.has(prior.id) || prior.type==='live')continue;
+      if(allowedIds&&!allowedIds.includes(prior.id))continue;
       const draft=active.drafts?.[prior.id];if(!draft)continue;
       // Do not feed counted objects or objectively checked classifications back
       // as the answer to an independent visual task.
       if(prior.localOnly)continue;
-      if(avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
+      if(!allowedIds&&avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
       if(avoidObjectiveAnswers && prior.answer!==undefined)continue;
-      const materials=[...(prior.items || []),...(prior.choices || [])];
-      const labels=new Map(materials.map(item=>[item.id,prior.brief?item.requestText:item.label]));
-      const selected=(draft.selectedIds || []).map(id=>labels.get(id)).filter(Boolean);
+      const materials=[...(prior.items || []),...(prior.choices || []),...(prior.responseOptions||[])];
+      const labels=new Map(materials.map(item=>[item.id,prior.brief||['plan','reflect'].includes(prior.type)?item.requestText||item.label:item.label]));
+      const selected=[...(draft.selectedIds || []),...(prior.type==='reflect'&&draft.choiceId?[draft.choiceId]:[])].map(id=>labels.get(id)).filter(Boolean);
       if(selected.length)lines.push(prior.title+'：'+selected.join('、'));
       if(!avoidObjectiveAnswers){
         const order=(draft.order || draft.sequence || []).map(id=>labels.get(id)).filter(Boolean);
@@ -54,7 +55,7 @@
           if(assignments.length)lines.push(prior.title+'的摆法：'+assignments.join('、'));
         }
       }
-      if(prior.type==='reflect' && string(draft.text).trim())lines.push(prior.title+'：'+draft.text);
+      if(['reflect','plan'].includes(prior.type) && string(draft.text).trim())lines.push(prior.title+'：'+draft.text);
     }
     return lines;
   }
@@ -69,6 +70,20 @@
     if(index<0 || stage.type!=='live' || (Number.isInteger(active.stageIndex)&&active.stageIndex!==index))return stop('当前不是待提交的实时活动。');
     if(!config?.provider || !config?.model)return stop('请家长明确选择服务和型号，并完成连接测试。');
     if(budget<1)return stop('本课没有可用的实时请求预算。');
+    const explicit=Array.isArray(stage.conditionStageIds)?stage.conditionStageIds:null;
+    if(explicit){
+      if(new Set(explicit).size!==explicit.length)return stop('本次材料清单有重复，请重新进入课程。');
+      for(const id of explicit){
+        const source=stages.slice(0,index).find(s=>s.id===id),saved=active.drafts?.[id]||{};
+        if(!source||source.type==='live'||source.localOnly||!active.completedStageIds?.includes(id))return stop('请先准备并确认这次要交给 AI 的任务材料。');
+        if(source.type==='plan'){
+          const chosen=saved.selectedIds||[],known=source.choices||[];
+          if(!Array.isArray(chosen)||new Set(chosen).size!==chosen.length||chosen.length>(source.maxSelections||1)||chosen.some(key=>!known.some(c=>c.id===key))||
+             (!chosen.length&&!(source.allowCustom&&string(saved.text).trim())))return stop('请先选好自己的任务，或写下一条自己的想法。');
+        }
+        if(source.type==='reflect'&&!string(saved.text).trim()&&!(source.responseOptions||[]).some(option=>option.id===saved.choiceId))return stop('先留下一条可发送的实际发现，再请 AI 帮忙。口头完成标记不会替你编出试验结果。');
+      }
+    }
     const brief=stages.find(s=>s.brief);
     if(brief&&stages.indexOf(brief)<index){
       const goals=active.drafts?.['ai-12-stage-1']?.selectedIds||[],saved=active.drafts?.[brief.id]||{};
@@ -82,7 +97,7 @@
     if(typeof base!=='string' || !base.trim())return stop('先准备并确认要提交的话。');
     // Lesson eight asks for counting methods without supplying the child's
     // already counted cards, even though those method requests have no image.
-    const conditions=confirmedConditions(stages,index,active,!!stage.requiresImage || course.id==='ai-08');
+    const conditions=confirmedConditions(stages,index,active,!!stage.requiresImage || course.id==='ai-08',explicit);
     result.input=base+(conditions.length?'\n\n孩子此前按下一项确认的条件'+(stage.requiresImage?'（这些是孩子的选择，图中事实仍须依据图片核对）':'')+'：\n'+conditions.join('\n'):'');
     if(chars(result.input)>1200)return stop('完整请求超过1200字，请由孩子和家长精简后再次确认；没有自动截断。');
 
@@ -94,15 +109,20 @@
       string(result.confirmedText).trim() && string(result.text).trim();
     // Only authored continuation tasks receive a conversation. Independent
     // picture/counting trials must not inherit an earlier answer as a clue.
-    for(const [priorIndex,prior] of (continuationCourses.has(course.id)?stages.slice(0,index):[]).entries()){
+    const contextIds=Array.isArray(stage.contextStageIds)?stage.contextStageIds:null;
+    const continuation=contextIds!==null||continuationCourses.has(course.id);
+    if(contextIds&&(new Set(contextIds).size!==contextIds.length||contextIds.some(id=>!stages.slice(0,index).some(s=>s.id===id&&s.type==='live'))))return stop('本次接话来源无效，请重新进入课程。');
+    for(const [priorIndex,prior] of (continuation?stages.slice(0,index):[]).entries()){
       if(prior.type!=='live')continue;
+      if(contextIds&&!contextIds.includes(prior.id))continue;
       for(const [attemptIndex,reply] of (active.results?.[prior.id]?.live || []).entries()){
         if(eligible(reply))candidates.push({stageId:prior.id,priorIndex,attemptIndex,reply});
       }
     }
     candidates.sort((a,b)=>(Number(a.reply.recordedAt)||0)-(Number(b.reply.recordedAt)||0)||a.priorIndex-b.priorIndex||a.attemptIndex-b.attemptIndex);
     const previousLive=stages.slice(0,index).filter(s=>s.type==='live').at(-1);
-    if(continuationCourses.has(course.id) && previousLive && !candidates.some(c=>c.stageId===previousLive.id)){
+    const requiredContext=contextIds||((continuationCourses.has(course.id)&&previousLive)?[previousLive.id]:[]);
+    if(requiredContext.some(id=>!candidates.some(c=>c.stageId===id))){
       return stop('这一步需要同一轮、同一服务和所选型号的前一个真实回应。请先完成并核对前一个真实节点；换过模型时，可以重新探索本课。示例不代替真实互动。');
     }
     result.context=candidates.slice(-2).map(({reply})=>({input:reply.confirmedText,output:reply.text}));

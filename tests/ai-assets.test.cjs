@@ -10,14 +10,14 @@ const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 test('each companion has complete exact teaching, instruction and non-numbered material narration',()=>{
   const index=read('assets/ai/voice-index.json'),quality=read('assets/ai/voice-quality.json');
   const keys=new Set(['welcome','operate','retry','finish']);
-  for(const course of lessons.list()){
+  for(const course of typeof lessons.all==='function'?lessons.all():lessons.list()){
     keys.add(course.id);
     course.teaching.forEach((t,i)=>{keys.add(course.id+':teach:'+i);if(t.voiceKey)keys.add(t.voiceKey);});
     for(const stage of course.stages){
       keys.add(course.id+':'+stage.id);
       if(stage.evidence?.voiceKey || stage.voiceKey)keys.add(stage.evidence?.voiceKey || stage.voiceKey);
       if(stage.brief?.voiceKey)keys.add(stage.brief.voiceKey);
-      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[]])keys.add('label:'+item.label);
+      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[]])keys.add('label:'+item.label);
     }
   }
   for(const row of read('assets/ai/sources/retained-voice-plan.json'))keys.add(row.key);
@@ -44,6 +44,32 @@ test('each companion has complete exact teaching, instruction and non-numbered m
   for(const field of ['missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags'])assert.deepEqual(quality[field],[]);
   assert.equal(quality.boundaryReview.passed,true,'do not release a known speech-level cutoff');
   assert.deepEqual(quality.boundaryReview.flags,[]);
+});
+
+test('new-curriculum spoken repairs remain bound to the visible authored source and selected character',()=>{
+  const overrides=read('assets/ai/sources/curriculum-voice-overrides.json');
+  const generation=read('assets/ai/voice-generation.json'),quality=read('assets/ai/voice-quality.json');
+  const authored=new Map();
+  for(const course of lessons.list()){
+    authored.set(course.id,course.voiceIntro);
+    course.teaching.forEach((t,i)=>authored.set(t.voiceKey||course.id+':teach:'+i,t.text));
+    for(const stage of course.stages){
+      authored.set(stage.evidence?.voiceKey||stage.voiceKey||course.id+':'+stage.id,stage.evidence?.spokenInstruction||stage.evidence?.instruction||stage.spokenInstruction||stage.instruction);
+      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[]])authored.set('label:'+item.label,item.label);
+    }
+  }
+  assert.equal(overrides.schemaVersion,1);
+  for(const row of overrides.overrides){
+    assert.equal(authored.get(row.key),row.expectedSourceText,'stale equivalent spoken repair: '+row.key);
+    assert.ok(row.reason && Object.keys(row.spokenByCharacter).length,'repair must document its evidence');
+    for(const companion of lessons.companions){
+      const entry=generation.clips[companion.id+'/'+row.key];
+      const expected=row.spokenByCharacter[companion.id]||row.expectedSourceText.replaceAll('AI','人工智能');
+      assert.equal(entry.sourceText,row.expectedSourceText,'visible wording is retained');
+      assert.equal(entry.text,expected,'the actual clip follows the selected character variant');
+      assert.equal(quality.files[entry.path].text,expected,'quality report covers these exact spoken words');
+    }
+  }
 });
 
 test('new AI retakes use immutable audio paths and remain in the AI audio inventory',()=>{

@@ -11,8 +11,8 @@ test('every AI lesson keeps a unique inspected character-led cover within the sh
   const sources=read('assets/ai/sources/cover-prompts.json').images;
   const manifest=read('assets/ai/manifest.json').images;
   const paths=new Set(), hashes=new Set();
-  assert.deepEqual(Object.keys(sources).sort(),lessons.list().map(c=>c.id).sort());
-  for(const course of lessons.list()){
+  assert.deepEqual(Object.keys(sources).sort(),lessons.legacy().map(c=>c.id).sort());
+  for(const course of lessons.legacy()){
     const expected='assets/ai/covers/'+course.id+'.webp';
     const source=sources[course.id],item=manifest['covers/'+course.id];
     assert.equal(item.path,expected);
@@ -31,4 +31,23 @@ test('every AI lesson keeps a unique inspected character-led cover within the sh
   }
   assert.equal(paths.size,12);
   assert.equal(hashes.size,12,'individual lesson covers must not silently become a repeated generic scene');
+});
+
+test('new curriculum covers are distinct and traceable to accepted paintings of their activities',()=>{
+  const manifest=read('assets/ai/manifest.json').images;
+  const entries=read('assets/ai/sources/foundations-covers.json').courses;
+  assert.deepEqual(entries.map(row=>row.courseId).sort(),lessons.list().map(c=>c.id).sort());
+  const hashes=new Set();
+  for(const course of lessons.list()){
+    const row=entries.find(row=>row.courseId===course.id);
+    assert.equal(course.coverArt,row.path);
+    assert.ok(row.source&&row.reuseReason);
+    const image=Object.values(manifest).find(image=>image.path===row.path);
+    assert.ok(image?.visualReview.productionWebPInspected,course.id);
+    assert.ok(image.width>=840&&image.height>=560&&image.bytes<300000,course.id);
+    const actual=createHash('sha256').update(fs.readFileSync(path.join(root,row.path))).digest('hex');
+    assert.equal(image.sha256,actual);
+    hashes.add(actual);
+  }
+  assert.equal(hashes.size,12,'each current course keeps its own visible learning activity');
 });

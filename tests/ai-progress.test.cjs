@@ -171,20 +171,20 @@ test('storage errors preserve the previous record and permit an explicit retry',
 });
 
 test('recent suppresses only learned marks and keeps explicit unlearned objects',()=>{
-  const {learners,progress}=setup();progress.start('ai-01');
+  const {learners,progress}=setup();progress.start('ai-13');
   for(const mark of [null,false,'unlearned',{roundsAtMark:0},{roundsAtMark:8}]){
-    learners.saveParentMarks('ai',()=>({'ai-01':mark}));
-    assert.equal(progress.recent().courseId,'ai-01',JSON.stringify(mark));
+    learners.saveParentMarks('ai',()=>({'ai-13':mark}));
+    assert.equal(progress.recent().courseId,'ai-13',JSON.stringify(mark));
   }
   for(const mark of [true,'learned']){
-    learners.saveParentMarks('ai',()=>({'ai-01':mark}));assert.equal(progress.recent(),null,JSON.stringify(mark));
+    learners.saveParentMarks('ai',()=>({'ai-13':mark}));assert.equal(progress.recent(),null,JSON.stringify(mark));
   }
-  learners.saveParentMarks('ai',()=>({'ai-01':null}));progress.start('ai-02');
-  assert.equal(progress.recent().courseId,'ai-02');
-  learners.saveParentMarks('ai',()=>({'ai-02':'learned'}));
-  assert.equal(progress.recent().courseId,'ai-01','a learned newest lesson falls back to an earlier active lesson');
-  learners.saveParentMarks('ai',()=>({'ai-02':{roundsAtMark:0}}));
-  assert.equal(progress.recent().courseId,'ai-02','reopening restores the newest active lesson');
+  learners.saveParentMarks('ai',()=>({'ai-13':null}));progress.start('ai-14');
+  assert.equal(progress.recent().courseId,'ai-14');
+  learners.saveParentMarks('ai',()=>({'ai-14':'learned'}));
+  assert.equal(progress.recent().courseId,'ai-13','a learned newest lesson falls back to an earlier active lesson');
+  learners.saveParentMarks('ai',()=>({'ai-14':{roundsAtMark:0}}));
+  assert.equal(progress.recent().courseId,'ai-14','reopening restores the newest active lesson');
 });
 
 test('browser exposes the same pure factory',()=>{

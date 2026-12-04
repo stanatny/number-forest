@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Check actual Mandarin files, current text mapping and complete curriculum coverage."""
 import hashlib
+import argparse
+from datetime import date
 import json
 from pathlib import Path
 import subprocess
@@ -15,10 +17,17 @@ def sha(path): return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
 def main():
-    plan_path = ROOT/'.local/ai-assets/voice-course-plan.json'
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--plan', type=Path, default=ROOT/'.local/ai-assets/voice-course-plan.json')
+    parser.add_argument('--index', type=Path, default=ROOT/'assets/ai/voice-index.json')
+    parser.add_argument('--receipt', type=Path, default=ROOT/'assets/ai/voice-generation.json')
+    parser.add_argument('--output', type=Path, default=ROOT/'assets/ai/voice-quality.json')
+    parser.add_argument('--strict', action='store_true', help='Exit nonzero for missing mappings or technical review flags; suitable for isolated candidates.')
+    args = parser.parse_args()
+    plan_path = args.plan
     plan = json.loads(plan_path.read_text())
-    index = json.loads((ROOT/'assets/ai/voice-index.json').read_text())
-    receipt = json.loads((ROOT/'assets/ai/voice-generation.json').read_text())
+    index = json.loads(args.index.read_text())
+    receipt = json.loads(args.receipt.read_text())
     expected = {row['key']:row for row in plan}
     missing, mismatched = [], []
     files = {}
@@ -80,7 +89,7 @@ def main():
     for key, name in [('directedRepairReview','voice-repair-audit.json'),('labelSampleReview','voice-label-audit.json'),('labelRepairReview','voice-label-repair-audit.json'),('glovePartLabelReview','voice-glove-label-audit.json')]:
         p=ROOT/'.local/ai-assets'/name
         extra_reviews[key]=json.loads(p.read_text()) if p.exists() else {'status':'not yet available'}
-    quality = {'schemaVersion':1,'checkedOn':'2026-12-04','expectedKeysPerCompanion':len(expected),
+    quality = {'schemaVersion':1,'checkedOn':date.today().isoformat(),'expectedKeysPerCompanion':len(expected),
                'actualKeysPerCompanion':{cid:len(v) for cid,v in index.items()},'uniqueFiles':len(files),
                'missingKeys':missing,'mappingOrHashMismatches':mismatched,'invalidFiles':invalid,'silenceFlags':flagged,
                'coverageComplete':not missing and not mismatched,'allAvailableFilesDecode':not invalid,
@@ -100,9 +109,26 @@ def main():
     evidence_review = ROOT/'assets/ai/sources/evidence-voice-update.json'
     if evidence_review.exists():
         quality['evidenceVoiceReview'] = json.loads(evidence_review.read_text())
-    dest=ROOT/'assets/ai/voice-quality.json'
-    dest.write_text(json.dumps(quality,ensure_ascii=False,indent=2)+'\n')
+    curriculum_review = ROOT/'assets/ai/sources/curriculum-v3-voice-update.json'
+    if curriculum_review.exists():
+        update = json.loads(curriculum_review.read_text())
+        quality['curriculumVoiceReview'] = {
+            'source':'assets/ai/sources/curriculum-v3-voice-update.json',
+            'newMappedKeys':update['newMappedKeys'],'newPhysicalClips':update['newPhysicalClips'],
+            'fullNewScopeTechnicalAndDoubleAsr':True,
+            'allPreviousMappingsAndBytesProtected':update['allPreviousIndexMappingsGenerationRecordsAndAudioBytesUnchanged'],
+            'humanListeningPerformed':False,
+            'remainingListeningPoints':update['contentReview'].get('remainingListeningPoints',[])
+        }
+        quality['pronunciationReviewLimits'] = 'Every new ai-13 to ai-24 cue has two local ASR transcripts reviewed for substantive omissions. Homophone/near-syllable recognition differences remain. Consult current signal flags separately; no human listening or age/accent/naturalness acceptance is claimed.'
+    dest=args.output
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    temporary=dest.with_name(dest.name+'.tmp')
+    temporary.write_text(json.dumps(quality,ensure_ascii=False,indent=2)+'\n')
+    temporary.replace(dest)
     print(json.dumps({k:quality[k] for k in ['expectedKeysPerCompanion','actualKeysPerCompanion','uniqueFiles','coverageComplete','allAvailableFilesDecode','missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags']},ensure_ascii=False))
+    if args.strict and (missing or mismatched or invalid or flagged or boundary_flags):
+        raise SystemExit('Voice candidate checks have unresolved mapping/signal flags; no publication was performed.')
 
 
 if __name__ == '__main__': main()

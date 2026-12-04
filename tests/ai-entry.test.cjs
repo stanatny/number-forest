@@ -6,7 +6,7 @@ const path=require('node:path');
 
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 const ready={available:true,config:{provider:'openrouter',model:'fixture-model',capabilities:{text:true,image:true}}};
-function fixture(initial={available:true,config:null}){
+function fixture(initial={available:true,config:null},modern=false){
   const values=new Map(),events=new Map(),speech=[],fetches=[];let status=initial,read=null,stops=0,ids=0;
   const main={innerHTML:'',dataset:{},classList:{toggle(){},remove(){}},
     querySelector(){return null;},querySelectorAll(){return [];},focus(){},
@@ -22,7 +22,7 @@ function fixture(initial={available:true,config:null}){
     ParkDirectory:{mount(){},courseFinished:()=>false}};
   sandbox.window=sandbox;
   const context=vm.createContext(sandbox);
-  for(const file of ['learners','ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
+  for(const file of ['learners',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
   return {api:context.AiGlacier,main,context,values,speech,fetches,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     record:id=>context.ForestLearners.get('course.'+id),
@@ -30,6 +30,14 @@ function fixture(initial={available:true,config:null}){
     async pick(field,id){const button={disabled:false,dataset:{[field]:id}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     get stops(){return stops;}};
 }
+
+test('the start button revisits the current curriculum after every course is learned',async()=>{
+  const h=fixture(ready,true);
+  h.context.ParkDirectory.courseFinished=()=>true;
+  await h.api.open();await h.click('start-first');
+  assert.ok(h.record('ai-13')?.active);
+  assert.equal(h.record('ai-01'),null,'completing the current catalog must not start a legacy round');
+});
 
 test('an unconnected course entry opens parent setup and never creates a learner round',async()=>{
   const h=fixture();await h.api.open('ai-01');

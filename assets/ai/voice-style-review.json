@@ -20,28 +20,28 @@
     "sharedPlayer": "NumberForestSpeech"
   },
   "fullCurrentFileScreen": {
-    "mappedKeys": 480,
-    "uniqueFiles": 438,
+    "mappedKeys": 846,
+    "uniqueFiles": 804,
     "mappingMismatches": [],
     "allFullDecodes": true,
     "byCompanion": {
       "xiaobei": {
-        "files": 219,
-        "medianCharactersPerSecond": 3.273,
+        "files": 402,
+        "medianCharactersPerSecond": 3.3274999999999997,
         "maxLeadingQuietSeconds": 0.26,
-        "maxTrailingQuietSeconds": 0.182,
-        "maxQuietSecondsAtMinus54dB": 1.02,
+        "maxTrailingQuietSeconds": 0.436,
+        "maxQuietSecondsAtMinus54dB": 1.2,
         "clippedSamples": 0,
-        "maxEndpointAbsoluteSample": 0.002658
+        "maxEndpointAbsoluteSample": 0.004602
       },
       "xueya": {
-        "files": 219,
-        "medianCharactersPerSecond": 3.481,
+        "files": 402,
+        "medianCharactersPerSecond": 3.583,
         "maxLeadingQuietSeconds": 0.24,
         "maxTrailingQuietSeconds": 0.328,
         "maxQuietSecondsAtMinus54dB": 1.3,
         "clippedSamples": 0,
-        "maxEndpointAbsoluteSample": 0.002758
+        "maxEndpointAbsoluteSample": 0.00655
       }
     },
     "noClippedSamples": true,
@@ -205,5 +205,81 @@
       "xueya/ai-09:evidence-observe": "assets/ai/recordings/xueya-ai-09-evidence-observe-f74004aa3b4f1ff74f83.mp3",
       "xueya/ai-09:evidence-teach:1": "assets/ai/recordings/xueya-ai-09-evidence-teach-1-28ae1042f41f38e3a987.mp3"
     }
+  },
+  "curriculumVoiceUpdate": {
+    "source": "assets/ai/sources/curriculum-v3-voice-update.json",
+    "newMappedKeys": 366,
+    "newPhysicalClips": 366,
+    "fullNewScopeTechnicalAndDoubleAsr": true,
+    "allPreviousMappingsAndBytesProtected": true,
+    "humanListeningPerformed": false,
+    "remainingListeningPoints": [
+      {
+        "key": "xueya/label:一盒木积木",
+        "spokenText": "这是一盒木头积木。",
+        "candidatePath": ".local/ai-curriculum-v2/voice/runs/production-v3-content/candidates/xueya-label-de92d06c44159374.mp3",
+        "sha256": "c7a18b500a023bb9fe35d929a0b63ca641733e0c6d32df9a0df28ed80e95cc34",
+        "transcripts": {
+          "base": "這是一盒木頭雞木",
+          "small": "这是一盒木头寂寞"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Accepted as a technical candidate by the parent agent with this explicit limit. No further wording/seed retries; ASR does not establish actual phonemes or tone.",
+        "path": "assets/ai/recordings/xueya-label-c7a18b500a023bb9fe35.mp3"
+      },
+      {
+        "key": "xiaobei/label:积木小活动",
+        "spokenText": "我们来玩一个积木小游戏。",
+        "candidatePath": ".local/ai-curriculum-v2/voice/runs/production-v3-content/candidates/xiaobei-label-4abb8f0626c8ab0d.mp3",
+        "sha256": "50654efc03d49a846db55ccf51663ec4e90e41fb25e6d5759a7c7a55756253aa",
+        "transcripts": {
+          "base": "我们来玩一个机幕小游戏",
+          "small": "我們來玩一個寂寞小遊戲"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Accepted as a technical candidate by the parent agent with this explicit limit. No further wording/seed retries; ASR does not establish actual phonemes or tone.",
+        "path": "assets/ai/recordings/xiaobei-label-50654efc03d49a846db5.mp3"
+      },
+      {
+        "key": "xueya/label:积木小活动",
+        "spokenText": "我们来玩一个积木小游戏。",
+        "candidatePath": ".local/ai-curriculum-v2/voice/runs/production-v3-content/candidates/xueya-label-50ec19b8624db56d.mp3",
+        "sha256": "57bc5a485e56b9ccbde0a375758f1d7efa809773113f81074bf3414c94e860a5",
+        "transcripts": {
+          "base": "我们来玩一个节目下游戏",
+          "small": "我们来玩一个寂寞小游戏"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Accepted as a technical candidate by the parent agent with this explicit limit. No further wording/seed retries; ASR does not establish actual phonemes or tone.",
+        "path": "assets/ai/recordings/xueya-label-57bc5a485e56b9ccbde0.mp3"
+      },
+      {
+        "key": "xiaobei/label:纸卡和积木",
+        "spokenText": "这里有纸卡，还有积木。",
+        "candidatePath": ".local/ai-curriculum-v2/voice/runs/production-v3-content/candidates/xiaobei-label-2ea0af3910371c17.mp3",
+        "sha256": "fb15759b6d27cea6b7f487d7fc58fbd141dbb3a3c227f225bd25fea849107d29",
+        "transcripts": {
+          "base": "这里有直卡还有寂寞",
+          "small": "这里有纸卡还有寄木"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Accepted as a technical candidate by the parent agent with this explicit limit. No further wording/seed retries; ASR does not establish actual phonemes or tone.",
+        "path": "assets/ai/recordings/xiaobei-label-fb15759b6d27cea6b7f4.mp3"
+      },
+      {
+        "key": "xueya/label:纸卡和积木",
+        "spokenText": "这里有纸卡，还有积木。",
+        "candidatePath": ".local/ai-curriculum-v2/voice/runs/production-v3-content/candidates/xueya-label-d43f8341b50b5f72.mp3",
+        "sha256": "01e967a430458e6c3bc838f6317035ee414c4294161afd00abe69a268f82d064",
+        "transcripts": {
+          "base": "这里有直卡还有机幕",
+          "small": "这里有纸卡,还有寂寞"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Accepted as a technical candidate by the parent agent with this explicit limit. No further wording/seed retries; ASR does not establish actual phonemes or tone.",
+        "path": "assets/ai/recordings/xueya-label-01e967a430458e6c3bc8.mp3"
+      }
+    ],
+    "assessment": "All 366 final new clips have full decode/hash/signal checks and two complete local ASR transcripts. No complete missing instruction clause or repeated sentence was established in the reviewed final corpus. Short-word, homophone, near-syllable and simplified/traditional transcript differences remain."
   }
 }

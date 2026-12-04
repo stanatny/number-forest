@@ -493,6 +493,78 @@
         "method": "view_image",
         "date": "2026-12-04"
       }
+    },
+    "foundations-tool": {
+      "path": "assets/ai/foundations/tool.webp",
+      "sha256": "791dbd327dc46a1c16fc7b1afec7afa927ef03e8314a7314941b59240660066a",
+      "bytes": 150258,
+      "width": 960,
+      "height": 640,
+      "alt": "学习伙伴认识平板中的 AI 工具",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-tool",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-roles": {
+      "path": "assets/ai/foundations/roles.webp",
+      "sha256": "ca2d3833d4579388312d20946e56838d4491971c735ca29a447d6382ebbcbefe",
+      "bytes": 159036,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子决定目标并亲自动手，平板提供候选",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-roles",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-cooperate": {
+      "path": "assets/ai/foundations/cooperate.webp",
+      "sha256": "858796dc92eb4a651b8474234d052e3d7a18a310ccb4bf4aa9529f260b5d73d8",
+      "bytes": 173910,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子用图卡补充邀请条件，与工具交流",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-cooperate",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-workshop": {
+      "path": "assets/ai/foundations/workshop.webp",
+      "sha256": "53e8e0060d8f08659d47bc2eb0d887cfecd51136000cd0d8d5f8408170f5e436",
+      "bytes": 171730,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子创作故事与游戏，工具在一旁辅助",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-workshop",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
     }
   },
   "license": {

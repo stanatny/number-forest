@@ -25,7 +25,7 @@ function aiArtCache(root,{check=false}={}){
   const mapping={},aliases=new Map();
   for(const item of Object.values(manifest.images).sort((a,b)=>String(a.path).localeCompare(String(b.path)))){
     const source=item.path;
-    if(typeof source!=='string'||!/^assets\/ai\/(?:covers\/)?[a-z0-9-]+\.webp$/.test(source))throw Error('AI artwork source is outside the canonical illustration paths.');
+    if(typeof source!=='string'||!/^assets\/ai\/(?:(?:covers|foundations)\/)?[a-z0-9-]+\.webp$/.test(source))throw Error('AI artwork source is outside the canonical illustration paths.');
     if(Object.hasOwn(mapping,source))throw Error('Duplicate AI artwork source: '+source);
     const bytes=readFileSync(path.join(root,source));
     const digest=hash(bytes);

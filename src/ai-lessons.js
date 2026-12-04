@@ -1,10 +1,10 @@
 /* Authored glacier lessons. Live replies are materials to examine, never a grading key. */
 (function (root, factory) {
   'use strict';
-  const lessons = factory();
+  const lessons = factory(typeof module==='object'&&module.exports?require('./ai-curriculum-v2.js'):root.AiCurriculumV2);
   if (typeof module === 'object' && module.exports) module.exports = lessons;
   else root.AiLessons = lessons;
-})(globalThis, function () {
+})(globalThis, function (replacement) {
   'use strict';
   const pictures={glove:'assets/preschool/bay-cards/glove.webp',boots:'assets/preschool/props/boots.webp',
     'blue-coat':'assets/preschool/bay-cards/blue-coat.webp','yellow-coat':'assets/preschool/bay-cards/yellow-coat.webp',
@@ -206,7 +206,12 @@
     {id:'xueya',name:'雪芽',gender:'girl',species:'arctic-fox',role:'同龄学习伙伴',about:'喜欢寻找小线索',prop:'青绿外套',locale:'zh-CN',voiceInstruction:'五六岁女孩感，标准普通话，好奇清楚。'}
   ];
   function freeze(value){if(value && typeof value==='object'){Object.values(value).forEach(freeze);Object.freeze(value);}return value;}
-  freeze(courses);freeze(companions);freeze(categories);
-  const byId=new Map(courses.map(course=>[course.id,course]));
-  return Object.freeze({list:()=>courses.slice(),get:id=>byId.get(id),companions,categories});
+  const legacy=courses.map(course=>({...course,legacy:true,curriculumId:'ai-explorations-legacy'}));
+  const current=replacement?.courses?.length?replacement.courses:legacy;
+  const currentCategories=replacement?.courses?.length?replacement.categories:categories;
+  const all=replacement?.courses?.length?[...legacy,...current]:legacy;
+  freeze(all);freeze(companions);freeze(currentCategories);
+  const byId=new Map(all.map(course=>[course.id,course]));
+  return Object.freeze({list:()=>current.slice(),all:()=>all.slice(),legacy:()=>legacy.slice(),get:id=>byId.get(id),companions,categories:currentCategories,
+    curriculumId:replacement?.courses?.length?replacement.curriculumId:'ai-explorations-legacy'});
 });

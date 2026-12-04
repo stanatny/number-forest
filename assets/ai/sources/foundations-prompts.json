@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "createdOn": "2026-12-04",
+  "generator": "built-in image_gen",
+  "images": [
+    {
+      "key": "tool",
+      "prompt": "Use case: illustration-story / identity-preserve edit. Edit INPUT IMAGE 1 into a distinctly new lesson scene, preserving the same two young companions, exact clothing identities, expressive faces and established children's-book painting. INPUT IMAGE 2 is a supporting PAINTING STYLE reference only; do NOT retain its cartoon robot, robot face, robots or anthropomorphized AI. Characters: Xiaobei, a white polar bear boy with round ears, large warm brown eyes with white sclera, cheerful child face, a bright yellow scarf, blue coat with cream cuffs and blue boots. Xueya, a white Arctic fox girl with pointed pink-inside ears, large warm brown eyes, big white tail, teal green coat with cream leaf motif, cream scarf/cuffs and brown boots. Warm hand-painted gouache/watercolor on textured paper, lively irregular brushwork, painted color planes, bright icy turquoise landscape with cozy honey wood, restrained warm lantern light. NOT a 3D render, not plush/fleece toy fibers, not glossy plastic, not photorealistic. AI is represented ONLY by a normal inanimate tablet, no eyes, no mouth, no hands/limbs, no personified face or expression, no robot character or giant omniscient teacher. Only the two child companions act, decide and create. All visible screen content must be wordless picture cards or abstract sound waves, no lettering, numbers, equations, UI text, speech text, logos, watermark, emoji, checkmarks or answer labels. ONE single continuous 3:2 landscape illustration, not a collage, no decorative frame. Opaque full painted background, clear medium-wide scene readable as a 960x640 course illustration, important characters/actions comfortably inside the frame. Specific new scene: Recognizing an AI device as a tool. At a low wooden table in an open-sided glacier hut, both companions examine an ordinary charcoal-framed tablet on a simple small wooden stand. The tablet is a modest physical object on the table, not a floating magical entity. Xiaobei touches the tablet's lower edge with one paw and holds a real illustrated glove picture card in the other. Xueya points thoughtfully between the physical card and the screen. The readable screen shows small pictures of a glove, fish and red hat, alongside a simple painted waveform suggesting that the device can receive pictures and spoken instructions. Children's faces and natural gestures are the focus, curious and confident. Remove the former clothes-display props and replace with the tablet and a small set of picture cards. Do not show an AI face or imply that every device is intelligent. No need for precise counts.",
+      "sha256": "791dbd327dc46a1c16fc7b1afec7afa927ef03e8314a7314941b59240660066a",
+      "bytes": 150258,
+      "width": 960,
+      "height": 640,
+      "compression": {
+        "tool": "cwebp",
+        "quality": 84,
+        "method": 6,
+        "resize": [
+          960,
+          640
+        ]
+      },
+      "sourceSha256": "08ab970b8ceacb4584b7e6e4cdefe1f3b1c9afd2c17bca52de6d89788bd8a494",
+      "path": "assets/ai/foundations/tool.webp",
+      "tool": "built-in image_gen",
+      "referencePaths": [
+        "assets/ai/covers/ai-01.webp",
+        "assets/ai/materials-example-learning.webp"
+      ],
+      "referenceHashes": {
+        "assets/ai/covers/ai-01.webp": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+        "assets/ai/materials-example-learning.webp": "e59c5a8e13e4b6fc156e743cdc280be9c42488a67fac61b2f2b7cb23af44b1ee"
+      },
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      }
+    },
+    {
+      "key": "roles",
+      "prompt": "Use case: illustration-story / identity-preserve edit. Edit INPUT IMAGE 1 into a distinctly new lesson scene, preserving the same two young companions, exact clothing identities, expressive faces and established children's-book painting. INPUT IMAGE 2 is a supporting PAINTING STYLE reference only; do NOT retain its cartoon robot, robot face, robots or anthropomorphized AI. Characters: Xiaobei, a white polar bear boy with round ears, large warm brown eyes with white sclera, cheerful child face, a bright yellow scarf, blue coat with cream cuffs and blue boots. Xueya, a white Arctic fox girl with pointed pink-inside ears, large warm brown eyes, big white tail, teal green coat with cream leaf motif, cream scarf/cuffs and brown boots. Warm hand-painted gouache/watercolor on textured paper, lively irregular brushwork, painted color planes, bright icy turquoise landscape with cozy honey wood, restrained warm lantern light. NOT a 3D render, not plush/fleece toy fibers, not glossy plastic, not photorealistic. AI is represented ONLY by a normal inanimate tablet, no eyes, no mouth, no hands/limbs, no personified face or expression, no robot character or giant omniscient teacher. Only the two child companions act, decide and create. All visible screen content must be wordless picture cards or abstract sound waves, no lettering, numbers, equations, UI text, speech text, logos, watermark, emoji, checkmarks or answer labels. ONE single continuous 3:2 landscape illustration, not a collage, no decorative frame. Opaque full painted background, clear medium-wide scene readable as a 960x640 course illustration, important characters/actions comfortably inside the frame. Specific new scene: People decide, a tool offers candidate ideas. In a cozy glacier craft nook, Xiaobei and Xueya independently make their own small folded-paper playhouse at the wooden work table. Xiaobei chooses a colored paper piece for the roof and Xueya folds another piece by hand; their own actions and decisions are central and visibly active. Beside the unfinished paper project lies a child-drawn rough plan with only shapes, no writing. An ordinary tablet sits to one side, angled toward them, with a screen showing a few small alternative paper-craft idea pictures (a paper boat, paper house and paper crown), no winning option. The children are looking at their real project and one another, not obediently staring at a teacher. Tablet occupies less than a fifth of the image and does not take over the scene. Chunky crayons and rounded paper pieces are appropriate, no sharp scissors required. No robot, no result grade, no exact-count requirement.",
+      "sha256": "ca2d3833d4579388312d20946e56838d4491971c735ca29a447d6382ebbcbefe",
+      "bytes": 159036,
+      "width": 960,
+      "height": 640,
+      "compression": {
+        "tool": "cwebp",
+        "quality": 84,
+        "method": 6,
+        "resize": [
+          960,
+          640
+        ]
+      },
+      "sourceSha256": "5ad2982152034e8844f1211c4449f98a5b71e46b2197456d96f6161a0e399d6f",
+      "path": "assets/ai/foundations/roles.webp",
+      "tool": "built-in image_gen",
+      "referencePaths": [
+        "assets/ai/covers/ai-01.webp",
+        "assets/ai/materials-example-learning.webp"
+      ],
+      "referenceHashes": {
+        "assets/ai/covers/ai-01.webp": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+        "assets/ai/materials-example-learning.webp": "e59c5a8e13e4b6fc156e743cdc280be9c42488a67fac61b2f2b7cb23af44b1ee"
+      },
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      }
+    },
+    {
+      "key": "cooperate",
+      "prompt": "Use case: illustration-story / identity-preserve edit. Edit INPUT IMAGE 1 into a distinctly new lesson scene, preserving the same two young companions, exact clothing identities, expressive faces and established children's-book painting. INPUT IMAGE 2 is a supporting PAINTING STYLE reference only; do NOT retain its cartoon robot, robot face, robots or anthropomorphized AI. Characters: Xiaobei, a white polar bear boy with round ears, large warm brown eyes with white sclera, cheerful child face, a bright yellow scarf, blue coat with cream cuffs and blue boots. Xueya, a white Arctic fox girl with pointed pink-inside ears, large warm brown eyes, big white tail, teal green coat with cream leaf motif, cream scarf/cuffs and brown boots. Warm hand-painted gouache/watercolor on textured paper, lively irregular brushwork, painted color planes, bright icy turquoise landscape with cozy honey wood, restrained warm lantern light. NOT a 3D render, not plush/fleece toy fibers, not glossy plastic, not photorealistic. AI is represented ONLY by a normal inanimate tablet, no eyes, no mouth, no hands/limbs, no personified face or expression, no robot character or giant omniscient teacher. Only the two child companions act, decide and create. All visible screen content must be wordless picture cards or abstract sound waves, no lettering, numbers, equations, UI text, speech text, logos, watermark, emoji, checkmarks or answer labels. ONE single continuous 3:2 landscape illustration, not a collage, no decorative frame. Opaque full painted background, clear medium-wide scene readable as a 960x640 course illustration, important characters/actions comfortably inside the frame. Specific new scene: Cooperating with the tool by adding clear conditions. At a glacier picnic-work table, Xiaobei is composing a wordless illustrated invitation with help from an ordinary tablet on a low stand. Xueya, actively leading with him, lays out large picture cards showing the two friends together, a colorful wooden puzzle activity, and daytime sunshine. Xiaobei points to the puzzle activity card, then touches the tablet as if adding this important condition. The tablet screen shows a tentative illustrated invitation incorporating friends and puzzle, without any letters or facial features on the device. A real partly assembled wooden puzzle and a small invitation card are on the table so that the children's own purpose stays concrete. Both companions are active partners; the tablet is a supporting tool. No magical brain, no AI mascot, no perfect-answer checkmark, no writing, no exact counts.",
+      "sha256": "858796dc92eb4a651b8474234d052e3d7a18a310ccb4bf4aa9529f260b5d73d8",
+      "bytes": 173910,
+      "width": 960,
+      "height": 640,
+      "compression": {
+        "tool": "cwebp",
+        "quality": 84,
+        "method": 6,
+        "resize": [
+          960,
+          640
+        ]
+      },
+      "sourceSha256": "a46661305e44440d21ec42b83c7c51479701e3ccfbfc14cd22794fc0b3a95bfe",
+      "path": "assets/ai/foundations/cooperate.webp",
+      "tool": "built-in image_gen",
+      "referencePaths": [
+        "assets/ai/covers/ai-01.webp",
+        "assets/ai/materials-example-learning.webp"
+      ],
+      "referenceHashes": {
+        "assets/ai/covers/ai-01.webp": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+        "assets/ai/materials-example-learning.webp": "e59c5a8e13e4b6fc156e743cdc280be9c42488a67fac61b2f2b7cb23af44b1ee"
+      },
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      }
+    },
+    {
+      "key": "workshop",
+      "prompt": "Use case: illustration-story / identity-preserve edit. Edit INPUT IMAGE 1 into a distinctly new lesson scene, preserving the same two young companions, exact clothing identities, expressive faces and established children's-book painting. INPUT IMAGE 2 is a supporting PAINTING STYLE reference only; do NOT retain its cartoon robot, robot face, robots or anthropomorphized AI. Characters: Xiaobei, a white polar bear boy with round ears, large warm brown eyes with white sclera, cheerful child face, a bright yellow scarf, blue coat with cream cuffs and blue boots. Xueya, a white Arctic fox girl with pointed pink-inside ears, large warm brown eyes, big white tail, teal green coat with cream leaf motif, cream scarf/cuffs and brown boots. Warm hand-painted gouache/watercolor on textured paper, lively irregular brushwork, painted color planes, bright icy turquoise landscape with cozy honey wood, restrained warm lantern light. NOT a 3D render, not plush/fleece toy fibers, not glossy plastic, not photorealistic. AI is represented ONLY by a normal inanimate tablet, no eyes, no mouth, no hands/limbs, no personified face or expression, no robot character or giant omniscient teacher. Only the two child companions act, decide and create. All visible screen content must be wordless picture cards or abstract sound waves, no lettering, numbers, equations, UI text, speech text, logos, watermark, emoji, checkmarks or answer labels. ONE single continuous 3:2 landscape illustration, not a collage, no decorative frame. Opaque full painted background, clear medium-wide scene readable as a 960x640 course illustration, important characters/actions comfortably inside the frame. Specific new scene: The child's own creation workshop. Xiaobei and Xueya are the large active protagonists at a roomy wooden work table inside a bright glacier studio. Xiaobei draws an original picture story in a large open sketchbook, a small friendly seal finding a red hat beside an ice house; Xueya designs a homemade picture board game on another sheet, drawing a winding path and moving a plain wooden pawn. Keep these creative projects clearly visible in the foreground. A normal small tablet sits farther to one side/back, with a few wordless rough idea pictures on its screen, useful for brainstorming but visually secondary, less than one sixth of the image. The children look at their own paper work and each other, confident and thoughtful, not at an AI authority. Crayons, paper and simple wooden game pieces give a warm hands-on feeling. No scores, numbers, dice numerals, text or check marks. Their completed drawings need not be perfect; make agency, testing ideas and joy of creating clear.",
+      "sha256": "53e8e0060d8f08659d47bc2eb0d887cfecd51136000cd0d8d5f8408170f5e436",
+      "bytes": 171730,
+      "width": 960,
+      "height": 640,
+      "compression": {
+        "tool": "cwebp",
+        "quality": 84,
+        "method": 6,
+        "resize": [
+          960,
+          640
+        ]
+      },
+      "sourceSha256": "2d46d6f0962d9c8446c77cbe0f3a4d1aa49f07a491be68324c9f83079e8f2f09",
+      "path": "assets/ai/foundations/workshop.webp",
+      "tool": "built-in image_gen",
+      "referencePaths": [
+        "assets/ai/covers/ai-01.webp",
+        "assets/ai/materials-example-learning.webp"
+      ],
+      "referenceHashes": {
+        "assets/ai/covers/ai-01.webp": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+        "assets/ai/materials-example-learning.webp": "e59c5a8e13e4b6fc156e743cdc280be9c42488a67fac61b2f2b7cb23af44b1ee"
+      },
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      }
+    }
+  ]
+}

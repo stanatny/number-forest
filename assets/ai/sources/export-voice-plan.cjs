@@ -2,7 +2,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.resolve(__dirname, '../../..');
-const courses = require(path.join(root, 'src/ai-lessons.js')).list();
+const lessons = require(path.join(root, 'src/ai-lessons.js'));
+const courses = typeof lessons.all==='function' ? lessons.all() : lessons.list();
 const retainedPath=path.join(root,'assets/ai/sources/retained-voice-plan.json');
 const retained=new Map((fs.existsSync(retainedPath)?JSON.parse(fs.readFileSync(retainedPath,'utf8')):[]).map(row=>[row.key,row]));
 const plan = [
@@ -27,16 +28,18 @@ for (const c of courses) c.stages.forEach(s=>{
   // their original instruction recording rather than acquiring new wording.
   if(s.brief?.voiceKey && s.brief.instruction)plan.push({key:s.brief.voiceKey,text:s.brief.instruction.replaceAll('AI','人工智能'),sourceText:s.brief.instruction,kind:'brief-instruction'});
 });
-Object.assign(plan.find(row=>row.key==='ai-01:ai-01-stage-1'),{
+const originalPointCue=plan.find(row=>row.key==='ai-01:ai-01-stage-1');
+if(originalPointCue)Object.assign(originalPointCue,{
   spokenByCharacter:{xiaobei:'请你用手指，点一下戴在手上的物品。'},
   spokenVariantReason:'Parent-agent authorised equivalent polite spoken instruction to disambiguate the initial word; on-screen instruction unchanged.'
 });
-Object.assign(plan.find(row=>row.key==='ai-01'),{
+const originalIntroCue=plan.find(row=>row.key==='ai-01');
+if(originalIntroCue)Object.assign(originalIntroCue,{
   spokenByCharacter:{xueya:'这一课，我们来认识人工智能小帮手。把看见的物品告诉工具，再一起核对。'},
   spokenVariantReason:'Parent-agent authorised natural whole-sentence introduction to disambiguate 小帮手; meaning unchanged, no split syllables or seed retries.'
 });
 const labels=new Set();
-for(const c of courses) for(const s of c.stages) for(const field of ['items','choices','groups'])
+for(const c of courses) for(const s of c.stages) for(const field of ['items','choices','groups','responseOptions'])
   for(const value of s[field]||[]) if(typeof value.label==='string' && value.label) labels.add(value.label);
 for(const label of [...labels].sort()) plan.push({key:'label:'+label,text:label,sourceText:label,kind:'material-label'});
 const naturalLabelReadings={
@@ -56,10 +59,38 @@ for(const row of retained.values())if(!currentKeys.has(row.key)){plan.push({...r
 // The short girl-voice fragment ended while the PCM was still at speech level.
 // Keep its label and meaning, but use a complete spoken sentence with a natural
 // ending rather than fading an already truncated final syllable.
-Object.assign(plan.find(row=>row.key==='label:我自己的办法'),{
+const originalMethodLabel=plan.find(row=>row.key==='label:我自己的办法');
+if(originalMethodLabel)Object.assign(originalMethodLabel,{
   spokenByCharacter:{xueya:'这是我自己的办法。'},
   spokenVariantReason:'2026-12-04 onset/ending audit: original VoiceDesign PCM ended at speech level. Re-record the whole sentence with a natural ending; source label and meaning preserved.'
 });
+// Only new-curriculum cues may receive a documented, source-bound equivalent
+// spoken variant. Existing lesson snapshots keep their accepted recordings.
+const overrideFile=path.join(root,'assets/ai/sources/curriculum-voice-overrides.json');
+if(fs.existsSync(overrideFile)){
+  const document=JSON.parse(fs.readFileSync(overrideFile,'utf8'));
+  if(document.schemaVersion!==1 || !Array.isArray(document.overrides))throw new Error('Invalid curriculum voice overrides');
+  const historicalKeys=new Set(['welcome','operate','retry','finish',...retained.keys()]);
+  for(const c of typeof lessons.legacy==='function'?lessons.legacy():courses.filter(c=>/^ai-0[1-9]$|^ai-1[0-2]$/.test(c.id))){
+    historicalKeys.add(c.id);
+    c.teaching.forEach((t,i)=>{historicalKeys.add(`${c.id}:teach:${i}`);if(t.voiceKey)historicalKeys.add(t.voiceKey);});
+    for(const s of c.stages){
+      historicalKeys.add(`${c.id}:${s.id}`);
+      if(s.evidence?.voiceKey || s.voiceKey)historicalKeys.add(s.evidence?.voiceKey || s.voiceKey);
+      if(s.brief?.voiceKey)historicalKeys.add(s.brief.voiceKey);
+      for(const field of ['items','choices','groups','responseOptions'])for(const item of s[field]||[])historicalKeys.add('label:'+item.label);
+    }
+  }
+  const seen=new Set();
+  for(const override of document.overrides){
+    const row=plan.find(row=>row.key===override.key);
+    if(!row || historicalKeys.has(override.key) || seen.has(override.key) || row.sourceText!==override.expectedSourceText || !override.reason)throw new Error('Unsafe or stale curriculum voice override: '+override.key);
+    if(!override.spokenByCharacter || Object.entries(override.spokenByCharacter).some(([cid,text])=>!['xiaobei','xueya'].includes(cid) || typeof text!=='string' || !text.trim()))throw new Error('Invalid curriculum voice cast/text override: '+override.key);
+    seen.add(override.key);
+    row.spokenByCharacter={...row.spokenByCharacter,...override.spokenByCharacter};
+    row.spokenVariantReason=override.reason;
+  }
+}
 if (!plan.every(row=>row.key&&(row.text||row.textByCharacter)) || new Set(plan.map(row=>row.key)).size!==plan.length) throw new Error('Invalid public narration plan');
 const out=path.join(root,'.local/ai-assets/voice-course-plan.json');
 fs.mkdirSync(path.dirname(out),{recursive:true});

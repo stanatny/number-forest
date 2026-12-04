@@ -5,6 +5,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { mkdir, mkdtemp, writeFile, symlink, rm } = require('node:fs/promises');
 const { spawnSync } = require('node:child_process');
+const lessons = require('../src/ai-lessons.js');
+const { prepare } = require('../src/ai-requests.js');
 
 const PROJECT = path.resolve(__dirname, '..');
 const KEY = 'fake-only-test-key-123456789';
@@ -252,6 +254,83 @@ test('only authored lessons are accepted and each course round enforces its own 
   assert.equal(h.calls.length, used, 'Failed calls consume the course budget and overflow never sends upstream.');
   assert.equal((await h.chat('two-failed', { lessonId: 'ai-06' })).status, 502);
   assert.equal(h.calls.length, used, 'A retry returns the same failure even after the course budget was reached.');
+});
+
+test('the local connector recognizes all twelve current registry IDs without invoking a real upstream', async t => {
+  const current = lessons.list(), expected = Array.from({ length: 12 }, (_, i) => 'ai-' + String(i + 13).padStart(2, '0'));
+  assert.deepEqual(current.map(course => course.id), expected);
+  assert.ok(current.every(course => !course.legacy));
+  const h = await harness(t); await h.configure();
+  const before = h.calls.length;
+  for (const course of current) {
+    const response = await h.chat('current-' + course.id, { lessonId: course.id, roundId: 'registry-' + course.id,
+      input: course.stages.find(stage => stage.type === 'live').prompt });
+    assert.equal(response.status, 200, course.id + ': ' + response.text);
+    assert.equal(response.body.source, 'live');
+  }
+  assert.equal(h.calls.length - before, 12, 'each accepted current ID reaches only the injected fetch implementation');
+  assert.equal((await h.status()).body.usage.requests, 14, 'two connection tests plus twelve classroom calls');
+});
+
+test('a one-required-interaction current lesson leaves one explicit new attempt and rejects a third charge', async t => {
+  const course = lessons.get('ai-13');
+  assert.equal(course.maxCalls, 2); assert.equal(course.stages.filter(stage => stage.type === 'live' && !stage.optional).length, 1);
+  const h = await harness(t), { applied } = await h.configure();
+  const stages = structuredClone(course.stages), stageIndex = stages.findIndex(stage => stage.type === 'live'), stage = stages[stageIndex];
+  const active = { courseId: course.id, sessionId: 'explicit-new-round', stageIndex, stageSnapshots: stages,
+    completedStageIds: stages.slice(0, stageIndex).map(stage => stage.id), drafts: {}, results: {} };
+  for (const prior of stages.slice(0, stageIndex)) if (prior.type === 'plan') active.drafts[prior.id] = { selectedIds: [prior.choices[0].id] };
+  const config = applied.body.config, draft = { text: stage.prompt };
+  const first = prepare({ course, active, stage, draft, config, makeId: () => 'current-first' });
+  assert.equal(first.canSend, true); assert.equal(first.remaining, 2);
+  const send = plan => h.chat(plan.requestId, { lessonId: course.id, roundId: active.sessionId, input: plan.input, context: plan.context });
+  const remember = (plan, response) => {
+    const bucket = active.results[stage.id] || (active.results[stage.id] = { live: [], rehearsal: [], replay: [] });
+    bucket.live.push({ sessionId: active.sessionId, source: 'live', status: 'received', reviewed: true,
+      requestId: plan.requestId, provider: config.provider, requestedModel: config.model, model: response.body.model,
+      confirmedText: plan.input, text: response.body.text });
+    Object.assign(draft, { requestId: plan.requestId, attemptInput: plan.input, contextStamp: plan.contextStamp });
+  };
+  const response = await send(first); assert.equal(response.status, 200); remember(first, response);
+  let allocated = 0;
+  const makeId = () => { allocated++; return 'current-explicit-new'; };
+  const implicit = prepare({ course, active, stage, draft, config, makeId });
+  assert.equal(implicit.canSend, false); assert.equal(implicit.newAttemptRequired, true); assert.equal(allocated, 0);
+  const second = prepare({ course, active, stage, draft, config, makeId, newAttempt: true });
+  assert.equal(second.canSend, true); assert.equal(second.remaining, 1); assert.equal(allocated, 1);
+  const secondResponse = await send(second); assert.equal(secondResponse.status, 200); remember(second, secondResponse);
+  const before = h.calls.length;
+  assert.deepEqual((await send(second)).body, secondResponse.body, 'a repeated HTTP delivery is still the same attempt');
+  const third = prepare({ course, active, stage, draft, config, makeId, newAttempt: true });
+  assert.equal(third.canSend, false); assert.equal(third.remaining, 0); assert.equal(allocated, 1);
+  const overflow = await h.chat('current-third-forced', { lessonId: course.id, roundId: active.sessionId });
+  assert.equal(overflow.status, 429); assert.equal(overflow.body.error.code, 'ROUND_LIMIT');
+  assert.equal(h.calls.length, before, 'neither a duplicate nor a forced over-budget call contacts upstream');
+  assert.equal((await h.status()).body.usage.requests, 4);
+});
+
+test('current two-required and optional-help courses share the hard three-call round ceiling, including a failed attempt', async t => {
+  let failNext = false;
+  const h = await harness(t, call => {
+    if (failNext && call.url.endsWith('/chat/completions')) { failNext = false; return jsonResponse({ error: { message: 'injected failure' } }, 503); }
+  });
+  await h.configure();
+  for (const [id, required, optional] of [['ai-17', 2, 0], ['ai-19', 1, 1]]) {
+    const course = lessons.get(id), live = course.stages.filter(stage => stage.type === 'live');
+    assert.equal(course.maxCalls, 3); assert.equal(live.filter(stage => !stage.optional).length, required);
+    assert.equal(live.filter(stage => stage.optional).length, optional);
+    const roundId = 'three-ceiling-' + id;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      const expectedStatus = id === 'ai-19' && attempt === 3 ? 502 : 200;
+      failNext = expectedStatus === 502;
+      const response = await h.chat(id + '-attempt-' + attempt, { lessonId: id, roundId });
+      assert.equal(response.status, expectedStatus);
+    }
+    const before = h.calls.length, overflow = await h.chat(id + '-fourth', { lessonId: id, roundId });
+    assert.equal(overflow.status, 429); assert.equal(overflow.body.error.code, 'ROUND_LIMIT');
+    assert.equal(h.calls.length, before);
+  }
+  assert.equal((await h.status()).body.usage.requests, 8, 'two tests and six distinct classroom attempts, with no fourth calls');
 });
 
 test('bounded context is forwarded as real user/assistant turns and remains part of idempotent payloads', async t => {

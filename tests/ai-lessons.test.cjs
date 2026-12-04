@@ -3,7 +3,8 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
-const lessons=require('../src/ai-lessons.js');
+const registry=require('../src/ai-lessons.js');
+const lessons={...registry,list:()=>registry.legacy()};
 
 test('twelve stable glacier lessons have a three-part teaching order and bounded live budgets',()=>{
   const all=lessons.list();

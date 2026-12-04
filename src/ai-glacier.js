@@ -7,7 +7,8 @@
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const uid=()=>crypto.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   const scenes={gloves:'clothes','gloves-covered':'clothes',cards:'evidence',shelter:'shelter',story:'red-hat-story',count:'fish-box','count-new':'fish-box',training:'example-learning',evidence:'evidence'};
-  const directScenes={'closed-box':'assets/preschool/props/box.webp','gloves-new':'assets/preschool/props/mittens.webp'};
+  const directScenes={'closed-box':'assets/preschool/props/box.webp','gloves-new':'assets/preschool/props/mittens.webp',
+    'ai-tool':'assets/ai/foundations/tool.webp',roles:'assets/ai/foundations/roles.webp',cooperate:'assets/ai/foundations/cooperate.webp',workshop:'assets/ai/foundations/workshop.webp'};
   const canvases=new Map();
   let pane='',course=null,record=null,draft={},teachingIndex=0,generation=0,speechEpoch=0,job=null,recorder=null,startingVoice=false,voiceMap=null;
   let info='',error='',pendingReview=null,transcription=null,selectedCard=null,finishSummary=null,renderedPane='',activeAttempt=null;
@@ -15,7 +16,7 @@
   let parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};
   const action=(name,label,classes='',attrs='')=>'<button type="button" class="'+classes+'" data-ai-action="'+name+'" '+attrs+'>'+label+'</button>';
   const artPath=src=>root.AiArtwork?.[src] || src;
-  const scenePath=key=>{if(directScenes[key])return directScenes[key];if(!scenes[key])throw Error('这项活动的图片尚未登记。');return artPath('assets/ai/materials-'+scenes[key]+'.webp');};
+  const scenePath=key=>{if(directScenes[key])return artPath(directScenes[key]);if(!scenes[key])throw Error('这项活动的图片尚未登记。');return artPath('assets/ai/materials-'+scenes[key]+'.webp');};
   const stage=()=>record?.active?.stageSnapshots[record.active.stageIndex];
   const buddy=()=>lessons.companions.find(b=>b.id===learners.get('ai.companion','xiaobei')) || lessons.companions[0];
   function announce(message){info=message;error='';}
@@ -48,7 +49,7 @@
   async function listen(key,speakerId){
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.43'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.45'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
@@ -89,12 +90,18 @@
       actions:action('start-first',connected(connection.snapshot())?'开始探索 →':'连接 AI 后开始 →','ai-primary')+action('parent','家长设置','ai-secondary')+'<p data-ai-connection-label></p>',
       scene:'<img class="ai-world-scene" src="'+artPath('assets/ai/scene.webp')+'" alt="冰川上的学习营地和图卡工作站。">',
       companion:'<img class="ai-hero-buddy" src="'+artPath('assets/ai/'+b.id+'.webp')+'" alt="">'})+
-      '<div data-ai-connection-region>'+connectionGate()+'</div>'+root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>12 节探索，由浅入深。每节约 15–20 分钟，教学可以跳过。开课前请家长连接 AI。</p><div id="ai-directory"></div></section></section>';
+      '<div data-ai-connection-region>'+connectionGate()+'</div>'+root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>认识 AI、人来做主、学会协作，再创造自己的作品。每节约 15–20 分钟，教学可以跳过。开课前请家长连接 AI。</p><div id="ai-directory"></div></section>'+legacyRecords()+'</section>';
     root.ParkDirectory.mount(main.querySelector('#ai-directory'),{subject:'ai',groups,state:directoryState,placeholder:'试试「看图」「分类」或「故事」',
       renderCard:l=>{const summary=progress.summary(l.id);return root.ParkAtlas.course({classes:'ai-course',attributes:'data-ai-course="'+l.id+'"',
-        art:'<img src="'+artPath('assets/ai/covers/'+l.id+'.webp')+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
-        detail:l.duration+' · '+l.maxCalls+' 个实时节点',status:summary.completedRounds?'已完成探索'+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
+        art:'<img src="'+artPath(l.coverArt||'assets/ai/covers/'+l.id+'.webp')+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
+        detail:l.duration+' · '+l.stages.filter(s=>s.type==='live'&&!s.optional).length+' 次必要互动',status:summary.completedRounds?'已完成探索'+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
     updateConnectionLabel();
+  }
+  function legacyRecords(){
+    if(lessons.list().every(c=>c.legacy))return '';
+    const rows=(lessons.legacy?.()||[]).map(c=>({course:c,summary:progress.summary(c.id)})).filter(r=>r.summary.completedRounds||r.summary.activeStageIndex!==null);
+    if(!rows.length)return '';
+    return '<details class="ai-legacy-records"><summary>旧版探索记录与续课（'+rows.length+' 门）</summary><p>原来的进度与徽章仍保留。新版有新的学习目标，已学状态分别记录。</p><div>'+rows.map(({course:c,summary:s})=>action('legacy-open','旧版 · '+esc(c.title)+' · '+(s.activeStageIndex!==null?'继续原来的探索':'已完成 '+s.completedRounds+' 轮'),'ai-secondary','data-ai-legacy-course="'+c.id+'"')).join('')+'</div></details>';
   }
   async function requireConnection(){
     if(entryPending)return false;
@@ -122,15 +129,25 @@
   }
   function renderIntro(){
     main.innerHTML='<section class="ai-world">'+top(course.title,'第 '+course.order+' 课 · '+course.duration)+
-      '<div class="ai-spread">'+art(course.stages[0].scene,course.subtitle)+'<div class="ai-story-panel"><h2>这次要发现什么？</h2><p>'+esc(course.goal)+'</p>'+
-      '<p>先看一小段教学，再用图卡和手边物品试一试。模型的回答需要一起核对。</p>'+action('teach','看看教学','ai-primary')+
-      action('begin','跳过教学，直接动手','ai-secondary')+'</div></div>'+messages()+'</section>';
+      '<div class="ai-spread">'+art(course.stages[0].scene,course.subtitle)+'<div class="ai-story-panel">'+(course.mission?'<h2>这次的小任务</h2><div class="ai-mission-intro"><p>'+esc(typeof course.mission==='string'?course.mission:course.mission.title)+'</p>'+(course.artifact?'<small>完成后：'+esc(course.artifact)+'</small>':'')+'</div><details class="ai-parent-goal"><summary>给家长的学习目标</summary><p>'+esc(course.goal)+'</p></details>':'<h2>这次要发现什么？</h2><p>'+esc(course.goal)+'</p><p>先看一小段教学，再用图卡和手边物品试一试。模型的回答需要一起核对。</p>')+action('teach','看看教学','ai-primary')+
+      action('begin','跳过教学，直接动手','ai-secondary')+'</div></div>'+historyTrail()+messages()+'</section>';
   }
   function renderTeaching(){
     const t=course.teaching[teachingIndex];
     main.innerHTML='<section class="ai-world">'+top(course.title,'教学 '+(teachingIndex+1)+' / '+course.teaching.length)+
-      '<div class="ai-spread">'+art(t.visual || course.stages[0].scene,t.title)+'<div class="ai-story-panel"><h2>'+esc(t.title)+'</h2><p>'+esc(t.text)+'</p>'+action('listen','听说明','ai-secondary')+
+      '<div class="ai-spread">'+art(t.visual || course.stages[0].scene,t.title)+'<div class="ai-story-panel"><h2>'+esc(t.title)+'</h2><p>'+esc(t.text)+'</p>'+conceptDiagram(t)+action('listen','听说明','ai-secondary')+
       action('teach-next',teachingIndex===course.teaching.length-1?'开始动手 →':'下一幅 →','ai-primary')+action('begin','跳过教学','ai-secondary')+'</div></div>'+messages()+'</section>';
+  }
+  function conceptDiagram(t){
+    if(!Array.isArray(t.conceptDiagram)||!t.conceptDiagram.length)return '';
+    if(t.conceptDiagramType==='training-use')return '<div class="ai-training-use"><section><h3>制作工具时</h3><p>'+esc(t.conceptDiagram[0])+' → '+esc(t.conceptDiagram[1])+'</p></section><section><h3>今天使用时</h3><p>发出任务 → 本次回应 → 人来核对</p><small>'+esc(t.conceptDiagram[2])+'，不是重新训练工具。</small></section></div>';
+    const kind=['flow','family'].includes(t.conceptDiagramType)?t.conceptDiagramType:'parallel';
+    if(kind==='family')return '<div class="ai-tool-family" aria-label="人工智能与大模型的关系"><div><strong>'+esc(t.conceptDiagram[0])+'</strong><p>'+esc(t.conceptDiagram[1])+'</p></div><p class="ai-input-response">'+esc(t.conceptDiagram[2])+'</p></div>';
+    return '<ol class="ai-concept-diagram ai-concept-'+kind+'" aria-label="'+esc(t.title)+'的图解">'+t.conceptDiagram.map((point,index)=>'<li><span aria-hidden="true">'+(kind==='flow'?index+1:'•')+'</span><strong>'+esc(typeof point==='string'?point:point.label||point.text)+'</strong></li>').join('')+'</ol>';
+  }
+  function historyTrail(){
+    if(!course.historyTrail)return '';
+    return '<section class="ai-history-trail" aria-label="人工智能本领的小小发展故事"><h2>本领是怎样慢慢丰富的？</h2><div>'+course.historyTrail.map(point=>'<figure><img src="'+artPath(point.image)+'" alt=""><figcaption>'+esc(point.label)+'</figcaption></figure>').join('')+'</div><p>这是几种办法的小故事。它们今天仍可以一起使用，并不是新办法把旧办法全换掉。</p></section>';
   }
   function currentResult(){
     const result=record?.active?.results?.[stage()?.id];if(!result)return null;
@@ -177,6 +194,34 @@
       '<p class="ai-step-help">'+(kind==='compare'?'可以点鱼留下核对标记，再选你的发现。':'回答里有图上看不到的数量吗？请指着图说一说。')+'</p><div class="ai-evidence-comparisons">'+(kind==='compare'?s.evidence.comparisons:s.choices).map(item=>'<button type="button" '+(kind==='compare'?'data-ai-comparison':'data-ai-item')+'="'+item.id+'" aria-pressed="'+(kind==='compare'?draft.choiceId===item.id:selected.includes(item.id))+'">'+esc(item.label)+'</button>').join('')+'</div><p class="ai-small">'+(kind==='compare'?'一样也要找依据；不一样，可以重新数或请家人一起查。这里不由 AI 给你判对错。':'没有线索时可以说“还不能确定”，先想办法看见里面，再判断。')+'</p>';
     return '<section class="ai-evidence-task" aria-label="用图片核对 AI 的小实验"><p class="ai-experiment-purpose">小小核对员：回到图里检查 AI。</p><ol class="ai-evidence-route">'+route.map((label,i)=>'<li '+(i===(kind==='observe'?0:2)?'aria-current="step"':'')+'><span>'+(i+1)+'</span>'+label+'</li>').join('')+'</ol><div class="ai-evidence-workspace"><div class="ai-evidence-scene"><p class="ai-evidence-caption">'+(kind==='hidden'?'换个实验：关着的盒子':'同一张图：先观察，再请 AI 看')+'</p>'+scene+'</div><aside class="ai-evidence-record">'+observations+'</aside></div></section>';
   }
+  function materialSummary(id){
+    const source=record.active.stageSnapshots.find(s=>s.id===id),saved=record.active.drafts[id]||{};
+    if(!source)return '';
+    const items=[...(source.choices||[]),...(source.items||[]),...(source.responseOptions||[])];
+    const labels=(saved.selectedIds||[]).map(key=>items.find(v=>v.id===key)).filter(Boolean).map(v=>v.requestText||v.label);
+    return [...labels,saved.text?.trim()].filter(Boolean).join('；');
+  }
+  function planControls(s){
+    const chosen=draft.selectedIds||[],items=s.choices||[];
+    const previous=(s.contextPlanIds||[]).map(id=>materialSummary(id)).filter(Boolean);
+    return '<section class="ai-plan">'+(previous.length?'<div class="ai-own-material"><h3>我原来想做的事</h3>'+previous.map(value=>'<p>'+esc(value)+'</p>').join('')+'</div>':'')+'<p class="ai-step-help">'+esc(s.selectionHelp||(s.maxSelections>1?'点一两张卡，也可以提出自己的想法。':'选一张作为起点，也可以说自己的想法。'))+'</p><div class="ai-plan-choices">'+items.map(item=>tile(item,s,chosen.includes(item.id))).join('')+'</div>'+
+      (s.allowCustom?'<details class="ai-plan-note" '+(draft.text?.trim()?'open':'')+'><summary>'+esc(s.customPrompt||'我有自己的想法')+'</summary><label for="ai-reflection">'+esc(s.reflectionPrompt||'请家人帮忙记下你的原意，也可以用语音输入法')+'</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea></details>':'')+
+      '<p class="ai-plan-summary" data-ai-plan-summary aria-live="polite">'+esc(planSummary(s))+'</p></section>';
+  }
+  function planSummary(s){return [...(s.choices||[]).filter(item=>(draft.selectedIds||[]).includes(item.id)).map(item=>item.requestText||item.label),draft.text?.trim()].filter(Boolean).join('；')||'想好后，留下你的选择。';}
+  function reviewControls(s){
+    const replies=(s.sourceStageIds||[]).map(id=>({id,result:reviewedReply(id)}));
+    const materials=(s.compareDraftStageIds||[]).map(id=>materialSummary(id)).filter(Boolean);
+    return '<section class="ai-review-task">'+(materials.length?'<section class="ai-own-material"><h3>我先前的想法</h3><p>'+esc(materials.join('；'))+'</p></section>':'')+
+      replies.map(({result})=>'<section class="ai-reviewed-material"><h3>这次 AI 提供的材料</h3><blockquote tabindex="0" aria-label="本轮已审核的 AI 回应，可滚动阅读">'+esc(result?.text||'请先完成前一步，由家长核对本轮真实回应。')+'</blockquote><small>请家长读给孩子听，再由孩子作选择。</small>'+(result?.confirmedText?'<details><summary>回看这次送出的完整文字</summary><p>'+esc(result.confirmedText)+'</p></details>':'')+'</section>').join('')+
+      '<p class="ai-step-help">'+esc(s.reviewPrompt||'回到任务和材料里，说说你的发现。')+'</p><div class="ai-review-choices">'+(s.choices||[]).map(item=>tile(item,s,(draft.selectedIds||[]).includes(item.id))).join('')+'</div>'+
+      (s.reflectionPrompt?'<details class="ai-plan-note" '+(draft.text?.trim()?'open':'')+'><summary>'+esc(s.reflectionPrompt)+'</summary><label for="ai-reflection">我的理由（选填）</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea></details>':'')+'</section>';
+  }
+  function modernReflection(s){
+    return '<section class="ai-do-task"><h3>'+esc(s.activityTitle||'现在由你来试一试')+'</h3><p>'+esc(s.homeActivity||s.instruction)+'</p>'+
+      (s.responseOptions?'<div class="ai-reflect-choices">'+s.responseOptions.map(item=>'<button type="button" data-ai-reflect-choice="'+item.id+'" aria-pressed="'+(draft.choiceId===item.id)+'"><img src="'+esc(pictureFor(item,s))+'" alt=""><span>'+esc(item.label)+'</span></button>').join('')+'</div>':action('spoken-reflection',esc(s.completionLabel||'我已经做过，也讲给家人听了'),'ai-secondary','aria-pressed="'+!!draft.completed+'"'))+
+      '<details class="ai-plan-note" '+(draft.text?.trim()?'open':'')+'><summary>'+esc(s.reflectionPrompt||'留下我的发现（选填）')+'</summary><label for="ai-reflection">可以用语音输入法，或请家长代写</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea></details><p class="ai-small">记录这次的体验，不由 AI 给你的想法打分。</p></section>';
+  }
   const projectSent=()=>course?.id==='ai-12'&&Object.values(record.active.results).some(bucket=>(bucket.live||[]).length);
   function briefState(s){
     const goalId=record.active.drafts['ai-12-stage-1']?.selectedIds?.[0],goal=s.brief.goals[goalId];
@@ -198,6 +243,9 @@
   }
   function controls(s){
     const selected=draft.selectedIds || [];
+    if(s.type==='plan')return planControls(s);
+    if(s.type==='review')return reviewControls(s);
+    if(s.type==='reflect'&&!course.legacy)return modernReflection(s);
     if(s.evidence)return evidenceControls(s);
     if(s.brief)return briefControls(s);
     if(s.type==='sort'){
@@ -216,10 +264,11 @@
   }
   function liveControls(s){
     const status=connection.snapshot(),result=currentResult();
+    const receivedReal=!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed===true);
     const enabled=!!status.config;
     const plan=requestPlan(s,status.config);
     const confirmed=!!draft.checked&&draft.confirmedPlanStamp===confirmationStamp(s,plan);
-    return '<div class="ai-live-controls">'+(course.id==='ai-09'?'<p class="ai-experiment-purpose">'+(s.id==='ai-09-stage-2'?'现在请 AI 看同一张鱼图。你的数量记录不会告诉它，收到回答后再一起回图检查。':'这次图片看不到盒子里面。请听听 AI 怎么回答，再检查它有没有足够线索。')+'</p>':'')+'<div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
+    return '<div class="ai-live-controls">'+(s.optional&&!receivedReal?'<section class="ai-optional-help"><strong>这是额外帮助，可以不选</strong><p>已经有自己的办法，就直接继续；不会因此少完成一项必要互动。</p>'+action('skip-optional','这次不需要更多帮助，继续 →','ai-secondary',job||pendingReview||recorder?'disabled':'')+'</section>':s.optional?'<p class="ai-small">这次额外回应已收到，可以直接继续。是否采用，仍由你决定。</p>':'')+(course.id==='ai-09'?'<p class="ai-experiment-purpose">'+(s.id==='ai-09-stage-2'?'现在请 AI 数同一张图。你的数量记录不会告诉它，收到回答后再一起回图检查。':'这次图片看不到盒子里面。请听听 AI 怎么回答，再检查它有没有足够线索。')+'</p>':'')+'<div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
       '<label for="ai-request-text">准备给工具的话</label><textarea id="ai-request-text" maxlength="1200" rows="3">'+esc(draft.text ?? s.prompt)+'</textarea>'+
       (s.requiresImage?'<figure class="ai-payload-preview">'+art(s.scene,'即将自动附上的课程图片','ai-payload-image')+'<figcaption><strong>这张课程图会自动附上</strong><p>不用另找上传按钮。点击“发送课程图和文字”，就会一起发送这张图和下面核对的文字。</p></figcaption></figure>':'<p class="ai-payload-text-note">本次只发文字。左侧插画帮助理解，不会作为图片发送，也不需要上传照片。</p>')+
       '<details class="ai-send-preview" open><summary>核对本次要发送的完整文字</summary><p class="ai-complete-request" data-ai-complete-request>'+esc(plan?.input||'先准备好要求，再回来核对。')+'</p>'+
@@ -257,13 +306,18 @@
       (current?.source==='live'&&older.some(r=>r.source==='live'&&r.model!==current.model)?'<p>这次和上次的实际型号也不一样，不能只把变化归因于提问。</p>':'')+'</details>';
   }
   function completeEnough(s){
+    if(s.type==='plan'){
+      const ids=draft.selectedIds||[];
+      return new Set(ids).size===ids.length&&ids.length<=(s.maxSelections||1)&&ids.every(id=>(s.choices||[]).some(item=>item.id===id))&&(ids.length>0||!!(s.allowCustom&&draft.text?.trim()));
+    }
+    if(s.type==='review')return (s.sourceStageIds||[]).every(id=>!!reviewedReply(id))&&(s.choices||[]).some(item=>(draft.selectedIds||[]).includes(item.id));
     if(s.evidence){
       if(s.evidence.kind==='observe')return /^[1-6]$/.test(draft.value);
       if(!reviewedReply(s.evidence.sourceStage))return false;
       if(s.evidence.kind==='compare')return s.evidence.comparisons.some(c=>c.id===draft.choiceId);
     }
     if(s.brief){const b=briefState(s);return !!b.goal&&b.valid&&(b.selected.length>0||!!draft.text?.trim());}
-    if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed);
+    if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&(s.optional&&record.active.skippedStageIds?.includes(s.id)||!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed));
     if(s.type==='reflect')return !!draft.completed || !!draft.text?.trim();
     if(s.type==='sort')return s.items.every(i=>draft.assignments?.[i.id]);
     if(s.type==='sequence')return (draft.order||[]).length===s.items.length;
@@ -275,10 +329,10 @@
     const total=record.active.stageSnapshots.length,index=record.active.stageIndex;
     main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+'<div class="ai-activity-paper">'+
       '<div class="ai-activity-heading"><div><h2>'+esc(s.evidence?.title||s.brief?.title||s.title)+'</h2><p>'+esc(s.evidence?.instruction||(s.brief?(briefState(s).goal?.heading||s.brief.heading):s.instruction))+'</p><div class="ai-heading-actions">'+action('listen','听题目','ai-secondary')+'</div></div>'+companionMarkup()+'</div>'+
-      '<div class="ai-activity-layout"><div class="ai-task">'+(s.evidence||s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
+      '<div class="ai-activity-layout"><div class="ai-task '+(!course.legacy?'ai-task-modern':'')+'">'+(s.evidence||s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
       (draft.checked && s.type!=='live'?'<div class="ai-method-feedback" role="status">'+methodFeedback(s)+'</div>':'')+
       messages()+'<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
-      '<div class="ai-continuation">'+(s.evidence&&s.evidence.kind!=='hidden'||s.type==='live'||s.type==='reflect'?'':action('check',s.evidence?'看看有没有依据':'看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
+      '<div class="ai-continuation">'+(s.evidence&&s.evidence.kind!=='hidden'||['live','reflect','plan','review'].includes(s.type)?'':action('check',s.evidence?'看看有没有依据':'看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
       action('next',index===total-1?'完成这次探索 →':s.evidence?.kind==='observe'?'把同一张图交给 AI →':s.brief?'下一步：请 AI 试一试 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div></div></div></section>';
   }
   function check(){
@@ -377,8 +431,9 @@
   function renderFinished(){
     const sum=finishSummary;
     const award=root.ParkBadges.badge('ai',course.id);
+    const modern=!course.legacy;
     main.innerHTML='<section class="ai-world">'+top('把发现带回家','本次基础探索已完成')+'<div class="ai-finish">'+root.ParkBadges.awardStage(award,'本轮探索留念','完成了这轮动手与观察。奖章不表示所有真实实验已做完，也不表示知识全会了。')+
-      '<div><h2>'+esc(course.title)+'</h2><p>你动手、作了选择，也留下了自己的发现。</p><div class="ai-counts"><p>本次真实实验 <strong>'+sum.liveCompleted+' / '+sum.expectedLive+'</strong></p><p>案例演练 <strong>'+sum.rehearsalCompleted+'</strong></p></div>'+
+      '<div><h2>'+esc(course.title)+'</h2><p>你动手、作了选择，也留下了自己的发现。</p>'+(modern&&course.artifact?'<p class="ai-mission-intro">这次完成的小作品：'+esc(course.artifact)+'</p>':'')+'<div class="ai-counts"><p>'+(modern?'必要真实互动':'本次真实实验')+' <strong>'+sum.liveCompleted+' / '+sum.expectedLive+'</strong></p>'+(modern?(sum.optionalLiveTotal?'<p>额外求助 <strong>'+sum.optionalLiveCompleted+' 次</strong> · 选择跳过 <strong>'+sum.optionalLiveSkipped+' 次</strong></p>':''):'<p>案例演练 <strong>'+sum.rehearsalCompleted+'</strong></p>')+'</div>'+
       '<p>'+(sum.liveCompleted<sum.expectedLive?'还有真实实验没有进行，可以以后连接后再来探索。':'真实回应已经一起核对过，仍可以换材料试一试。')+'</p><p>探索徽章记录的是参与和完成，不代表知识全会了。</p>'+companionMarkup()+action('home','回到课程','ai-primary')+'</div></div>'+messages()+'</section>';
     root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
   }
@@ -455,10 +510,10 @@
   async function onAction(name,button){
     clear();
     if(['refresh-status','refresh-models','test-model','apply-model','disconnect'].includes(name))return parentAction(name);
-    if((['return-activity','teach','teach-next','begin','next','restart','send','edit-brief','choose-project'].includes(name)||name==='record'&&!recorder)&&!await requireConnection())return;
+    if((['return-activity','teach','teach-next','begin','next','restart','send','edit-brief','choose-project','skip-optional'].includes(name)||name==='record'&&!recorder)&&!await requireConnection())return;
     switch(name){
       case 'home':home();break;
-      case 'start-first':openLesson(lessons.list().find(l=>!root.ParkDirectory.courseFinished('ai',l.id))?.id || 'ai-01');break;
+      case 'start-first':openLesson(lessons.list().find(l=>!root.ParkDirectory.courseFinished('ai',l.id))?.id || lessons.list()[0]?.id);break;
       case 'parent':openParent();break;
       case 'return-activity':if(pendingLessonId)return openLesson(pendingLessonId);stopSpeech();pane=parentReturn||'activity';if(pane==='activity')refresh();render();break;
       case 'teach':stopSpeech();teachingIndex=0;pane='teaching';render();break;
@@ -468,6 +523,7 @@
       case 'buddy':stopSpeech();learners.set('ai.companion',button.dataset.aiBuddy);render();break;
       case 'check':check();break;
       case 'next':next();break;
+      case 'skip-optional':save();cancelWork();record=progress.skipOptional(course.id);refresh();pane='activity';announce('这次没有请求额外帮助，自己的选择已保留。');render();break;
       case 'undo-order':draft.order=(draft.order||[]).slice(0,-1);draft.checked=false;save();render();break;
       case 'spoken-reflection':draft.completed=!draft.completed;save();render();break;
       case 'confirm-input':draft.text=main.querySelector('#ai-request-text').value;draft.confirmedPlanStamp=confirmationStamp(stage(),requestPlan(stage(),connection.snapshot().config));draft.checked=!!draft.confirmedPlanStamp;save();render();break;
@@ -489,14 +545,16 @@
   }
   main.addEventListener('click',event=>{
     if(!pane)return;
-    const button=event.target.closest('[data-ai-action],[data-ai-course],[data-ai-brief-item],[data-ai-item],[data-ai-comparison],[data-ai-group],[data-ai-model],[data-buddy-action],[data-ai-quantity]');
+    const button=event.target.closest('[data-ai-action],[data-ai-course],[data-ai-legacy-course],[data-ai-brief-item],[data-ai-reflect-choice],[data-ai-item],[data-ai-comparison],[data-ai-group],[data-ai-model],[data-buddy-action],[data-ai-quantity]');
     if(!button || button.disabled)return;
     try{
       if(button.dataset.aiCourse)return openLesson(button.dataset.aiCourse);
+      if(button.dataset.aiLegacyCourse)return openLesson(button.dataset.aiLegacyCourse);
       if(button.dataset.buddyAction){const card=button.closest('[data-buddy]');if(!card)return;if(button.dataset.buddyAction==='pick'){stopSpeech();learners.set('ai.companion',card.dataset.buddy);render();}else listen('welcome',card.dataset.buddy).catch(fail);return;}
       if(button.dataset.aiModel){if(job)return;parent.model=button.dataset.aiModel;parent.tested=false;render();return;}
       if(button.dataset.aiQuantity){if(!/^[1-6]$/.test(button.dataset.aiQuantity))return;draft.value=button.dataset.aiQuantity;draft.checked=false;save();render();return;}
       if(button.dataset.aiComparison){if(!stage().evidence?.comparisons?.some(c=>c.id===button.dataset.aiComparison))return;draft.choiceId=button.dataset.aiComparison;save();render();return;}
+      if(button.dataset.aiReflectChoice){const item=stage().responseOptions?.find(item=>item.id===button.dataset.aiReflectChoice);if(!item)return;draft.choiceId=item.id;draft.completed=true;save();render();listen('label:'+item.label).catch(fail);return;}
       if(button.dataset.aiBriefItem){
         const s=stage();if(!s?.brief)return;
         const b=briefState(s),item=b.items.find(item=>item.id===button.dataset.aiBriefItem);if(!item)return;
@@ -508,10 +566,18 @@
       if(button.dataset.aiItem){
         const s=stage(),id=button.dataset.aiItem;draft.checked=false;
         const item=[...(s.items||[]),...(s.choices||[])].find(item=>item.id===id);
+        if(!item)return;
         if(item)listen('label:'+item.label).catch(fail);
-        if(s.type==='sort')selectedCard=id;
+        if(s.type==='plan'){
+          const ids=draft.selectedIds||[];
+          if(ids.includes(id))draft.selectedIds=ids.filter(v=>v!==id);
+          else if((s.maxSelections||1)===1)draft.selectedIds=[id];
+          else if(ids.length<(s.maxSelections||1))draft.selectedIds=ids.concat(id);
+          else{announce('先取消一张已选的卡，再换自己的选择。');render();return;}
+        }
+        else if(s.type==='sort')selectedCard=id;
         else if(s.type==='sequence'){const order=draft.order||[];draft.order=order.includes(id)?order.filter(v=>v!==id):order.concat(id);}
-        else if(s.type==='choose')draft.selectedIds=[id];
+        else if(s.type==='choose'||s.type==='review')draft.selectedIds=[id];
         else{const ids=draft.selectedIds||[];draft.selectedIds=ids.includes(id)?ids.filter(v=>v!==id):ids.concat(id);}
         save();render();return;
       }
@@ -527,6 +593,7 @@
         main.querySelector('[data-ai-action="confirm-input"]')?.setAttribute('aria-pressed','false');
         const preview=main.querySelector('[data-ai-complete-request]');if(preview)preview.textContent=requestPlan(stage(),connection.snapshot().config)?.input||'先准备好要求，再回来核对。';
         const summary=main.querySelector('[data-ai-brief-summary]');if(summary)summary.textContent=briefSummary(stage());
+        const planSummaryNode=main.querySelector('[data-ai-plan-summary]');if(planSummaryNode)planSummaryNode.textContent=planSummary(stage());
       }catch(problem){fail(problem);}
     }
   });
