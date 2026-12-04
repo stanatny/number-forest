@@ -30,8 +30,55 @@ function fixture(initial={available:true,config:null},modern=false){
     record:id=>context.ForestLearners.get('course.'+id),
     async click(name){const button={disabled:false,dataset:{aiAction:name}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     async pick(field,id){const button={disabled:false,dataset:{[field]:id}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
+    async submitInvite(code,remember=true){const input={value:code},check={checked:remember};
+      events.get('submit')({preventDefault(){},target:{dataset:{aiForm:'invite'},querySelector:selector=>selector==='#ai-invite-code'?input:selector==='#ai-remember-invite'?check:null}});
+      for(let i=0;i<12;i++)await Promise.resolve();return input;},
     get stops(){return stops;}};
 }
+
+const invitationSetup={available:true,manualAvailable:false,invitationAvailable:true,config:null};
+test('static invitation setup provides a usable password entry without pretending manual key configuration is available',async()=>{
+  const h=fixture(invitationSetup,true);h.context.location={protocol:'https:',hostname:'stanatny.github.io',pathname:'/number-forest/'};
+  await h.api.open('ai-13');
+  assert.match(h.main.innerHTML,/data-ai-form="invite"/);assert.match(h.main.innerHTML,/id="ai-invite-code" type="password"/);
+  assert.match(h.main.innerHTML,/id="ai-remember-invite" type="checkbox" checked/);assert.match(h.main.innerHTML,/固定使用 OpenRouter Free/);
+  assert.match(h.main.innerHTML,/免费额度由大家共用/);assert.doesNotMatch(h.main.innerHTML,/id="ai-api-key"|data-ai-form="connect"/);
+  assert.match(h.main.innerHTML,/使用自己的 OpenRouter \/ DeepSeek Key/);assert.equal(h.record('ai-13'),null);
+});
+test('invitation is cleared from its form immediately, respects remember choice and only enables the requested course after explicit continuation',async()=>{
+  const h=fixture(invitationSetup,true),late=deferred(),calls=[];await h.api.open('ai-13');
+  const active={...invitationSetup,config:{provider:'openrouter',model:'openrouter/free',mode:'invite',capabilities:{text:true,image:true}}};
+  h.context.AiConnection.unlockInvitation=async(code,remember,signal)=>{calls.push({code,remember,signal});await late.promise;h.setStatus(active);return active;};
+  const input=await h.submitInvite('fixture-private-invitation',false);
+  assert.equal(input.value,'');assert.equal(calls.length,1);assert.equal(calls[0].code,'fixture-private-invitation');assert.equal(calls[0].remember,false);
+  assert.match(h.main.innerHTML,/正在验证与测试/);assert.doesNotMatch(h.main.innerHTML,/fixture-private-invitation/);assert.equal(h.record('ai-13'),null);
+  late.resolve();for(let i=0;i<20;i++)await Promise.resolve();
+  assert.match(h.main.innerHTML,/邀请码体验/);assert.match(h.main.innerHTML,/断开并忘记邀请码/);assert.match(h.main.innerHTML,/连接后继续刚才的课程/);
+  assert.equal(h.record('ai-13'),null,'connection alone must not silently start or complete a child round');
+  await h.click('return-activity');assert.ok(h.record('ai-13')?.active);
+  assert.equal(JSON.stringify(h.context.ForestLearners.exportBackup()).includes('fixture-private-invitation'),false);
+});
+test('invalid invitation stays on parent setup, exposes no credential and does not create any learner progress',async()=>{
+  const h=fixture(invitationSetup,true);await h.api.open('ai-13');
+  let calls=0;h.context.AiConnection.unlockInvitation=async()=>{calls++;throw Error('邀请码不正确，请确认。');};
+  const input=await h.submitInvite('fixture-wrong-invitation');assert.equal(input.value,'');assert.equal(calls,1);
+  assert.match(h.main.innerHTML,/邀请码不正确/);assert.doesNotMatch(h.main.innerHTML,/fixture-wrong-invitation/);assert.equal(h.record('ai-13'),null);
+  assert.equal([...h.values.values()].some(value=>value.includes('fixture-wrong-invitation')),false);
+  await h.submitInvite('   ');assert.equal(calls,1);assert.match(h.main.innerHTML,/请填写朋友给你的邀请码/);
+});
+test('leaving while invitation validation is pending aborts its UI job and cannot open or repaint a stale child course',async()=>{
+  const h=fixture(invitationSetup,true),late=deferred();await h.api.open('ai-13');let captured;
+  h.context.AiConnection.unlockInvitation=async(code,remember,signal)=>{captured=signal;await late.promise;return invitationSetup;};
+  await h.submitInvite('fixture-pending-invitation');h.api.leave();h.main.innerHTML='<section>另一门课</section>';h.main.dataset.screen='chinese';
+  assert.equal(captured.aborted,true);late.resolve();for(let i=0;i<20;i++)await Promise.resolve();
+  assert.equal(h.main.innerHTML,'<section>另一门课</section>');assert.equal(h.main.dataset.screen,'chinese');assert.equal(h.record('ai-13'),null);
+});
+test('a remembered but disconnected invitation has an explicit forget action and keeps learner records intact',async()=>{
+  const h=fixture({...invitationSetup,remembered:true},true);await h.api.open('ai-13');let forgotten=0;
+  h.context.AiConnection.forgetInvitation=async()=>{forgotten++;h.setStatus(invitationSetup);};
+  assert.match(h.main.innerHTML,/data-ai-action="forget-invitation"/);await h.click('forget-invitation');assert.equal(forgotten,1);
+  assert.doesNotMatch(h.main.innerHTML,/这个浏览器记住了邀请码/);assert.match(h.main.innerHTML,/已忘记邀请码/);assert.equal(h.record('ai-13'),null);
+});
 
 test('the start button revisits the current curriculum after every course is learned',async()=>{
   const h=fixture(ready,true);
