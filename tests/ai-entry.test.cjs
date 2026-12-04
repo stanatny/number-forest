@@ -7,7 +7,7 @@ const path=require('node:path');
 const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
 const ready={available:true,config:{provider:'openrouter',model:'fixture-model',capabilities:{text:true,image:true}}};
 function fixture(initial={available:true,config:null}){
-  const values=new Map(),events=new Map(),speech=[];let status=initial,read=null,stops=0,ids=0;
+  const values=new Map(),events=new Map(),speech=[],fetches=[];let status=initial,read=null,stops=0,ids=0;
   const main={innerHTML:'',dataset:{},classList:{toggle(){},remove(){}},
     querySelector(){return null;},querySelectorAll(){return [];},focus(){},
     addEventListener:(name,fn)=>events.set(name,fn)};
@@ -16,7 +16,7 @@ function fixture(initial={available:true,config:null}){
     document:{getElementById:()=>main,activeElement:null,addEventListener(){}},
     scrollY:0,scrollTo(){},addEventListener(){},dispatchEvent(){},CustomEvent:class{},
     NumberForestSpeech:{stop(){stops++;},async playClips(clips){speech.push(clips);return true;}},
-    fetch:async()=>({json:async()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'))}),
+    fetch:async url=>{fetches.push(url);return {json:async()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'))};},
     AiConnection:{snapshot:()=>status,status:async()=>read?read():status},
     ParkAtlas:{hero:()=>'',buddyShelf:()=>'',buddyCards:()=>'',course:()=>''},
     ParkDirectory:{mount(){},courseFinished:()=>false}};
@@ -24,7 +24,7 @@ function fixture(initial={available:true,config:null}){
   const context=vm.createContext(sandbox);
   for(const file of ['learners','ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
-  return {api:context.AiGlacier,main,context,values,speech,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
+  return {api:context.AiGlacier,main,context,values,speech,fetches,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     record:id=>context.ForestLearners.get('course.'+id),
     async click(name){const button={disabled:false,dataset:{aiAction:name}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     get stops(){return stops;}};
@@ -47,6 +47,17 @@ test('hearing a choice activity reads one instruction, leaving picture labels fo
   assert.equal(h.speech.length,1);assert.equal(h.speech[0].length,1,'do not queue every answer choice');
   const voices=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'));
   assert.equal(h.speech[0][0].url,voices.xiaobei['ai-01:ai-01-stage-5']);
+  assert.match(h.fetches[0],/voice-index\.json\?v=/,'an old worker must not return its edition of the narration map');
+});
+
+test('AI task pictures and companion UI use immutable artwork paths before a new worker takes control',async()=>{
+  const h=fixture(ready),art=require('../assets/ai/art-map.js');h.context.AiArtwork=art;
+  await h.api.open('ai-04');
+  assert.ok(h.main.innerHTML.includes(art['assets/ai/materials-shelter.webp']));
+  assert.doesNotMatch(h.main.innerHTML,/src="assets\/ai\/materials-shelter\.webp"/);
+  await h.click('begin');
+  assert.ok(h.main.innerHTML.includes(art['assets/ai/xiaobei.webp']));
+  assert.doesNotMatch(h.main.innerHTML,/src="assets\/ai\/xiaobei\.webp"/);
 });
 test('the static site cannot open an AI lesson without a connector',async()=>{
   const h=fixture({available:false,config:null});await h.api.open('ai-07');

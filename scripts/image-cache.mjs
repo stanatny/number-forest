@@ -3,12 +3,17 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, w
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { preschoolCache } from './preschool-cache.mjs';
+import aiArtModule from './ai-art-cache.cjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const audio = process.argv.includes('--audio');
 const type = audio ? 'audio' : 'images';
 const target = path.join(root, audio ? 'assets/audio-cache.js' : 'assets/image-cache.js');
 const extensions = audio ? /\.(?:mp3|m4a|aac|ogg|wav|webm)$/i : /\.(?:apng|avif|bmp|gif|ico|jpe?g|png|svg|webp)$/i;
+
+// New immutable paths must exist before scanning images. In --check mode this
+// validates every alias and its manifest without changing the working tree.
+if (!audio) aiArtModule.aiArtCache(root, {check:process.argv.includes('--check')});
 
 function collectFiles(dir) {
   const paths = [];
@@ -39,7 +44,7 @@ if (audio) {
     } else if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(file)) {
       letterIndex[file] = hash;
       delete revisions[file];
-    } else if (file.startsWith('assets/ai/voice/')) {
+    } else if (/^assets\/ai\/(?:voice|retakes)\//.test(file)) {
       aiIndex[file] = hash;
       delete revisions[file];
     }

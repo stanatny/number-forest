@@ -9,7 +9,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.40';
+const VERSION = '0.14.0-preview.41';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -18,7 +18,7 @@ const CACHES = Object.freeze({
   audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
-  'src/ai-lessons.js','src/ai-progress.js','src/ai-requests.js','src/ai-client.js','src/ai-voice-input.js','src/ai-glacier.js','styles/ai-glacier.css','assets/ai/voice-index.json',
+  'src/ai-lessons.js','src/ai-progress.js','src/ai-requests.js','src/ai-client.js','src/ai-voice-input.js','src/ai-glacier.js','styles/ai-glacier.css','assets/ai/voice-index.json','assets/ai/art-map.js',
   'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
   'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
@@ -288,7 +288,7 @@ function lessonPackRevision(path) {
 function audioIndexFor(path) {
   if (/^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path)) return MATH_INDEX;
   if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(path)) return LETTER_INDEX;
-  if (/^assets\/ai\/voice\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
+  if (/^assets\/ai\/(?:voice|retakes)\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
   return null;
 }
 function audioIndexRevision(path) {

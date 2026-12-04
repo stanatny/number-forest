@@ -88,7 +88,7 @@
     "reason": "Original whole-utterance PCM ended at speech level. Re-rendered a complete natural sentence with the same character, engine and fixed seed; no signal fade used as a substitute.",
     "previousPath": "assets/ai/voice/xueya-label-2c8a5deba5476ddc.mp3",
     "previousSha256": "0e8be99ab80185a8e79b73e477bddf14c0a1e8d6a239f6c719776041c34d071f",
-    "currentPath": "assets/ai/voice/xueya-label-7d0f7a8a49999f14.mp3",
+    "currentPath": "assets/ai/retakes/xueya-label-c1bfe0f4db351a536c87.mp3",
     "currentSha256": "c1bfe0f4db351a536c8776183e492c6c17c296b38c1c4cf08c74e7979e120997",
     "before": {
       "seconds": 1.0620833333333333,

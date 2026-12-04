@@ -240,8 +240,8 @@ test('audio inventories match deployed recordings while math, letter and AI indi
   const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
   assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(ai)).length>=400);
-  assert.ok(Object.keys(JSON.parse(ai)).every(file=>file.startsWith('assets/ai/voice/')));
-  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>file.startsWith('assets/ai/voice/')));
+  assert.ok(Object.keys(JSON.parse(ai)).every(file=>/^assets\/ai\/(?:voice|retakes)\//.test(file)));
+  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>/^assets\/ai\/(?:voice|retakes)\//.test(file)));
 });
 
 test('letter recordings load their own small index and replay offline with the selected accent', async () => {
@@ -290,7 +290,7 @@ test('AI indices verify their digest and changed inventories prune only stale AI
   assert.equal((await worker.fetch(polarVoice)).status,503);
   assert.deepEqual(device.requests,[aiIndex],'unverified indices never permit a clip fetch');
   audio[aiIndex]=first;await worker.warm({type:'prime-audio',paths:[polarVoice,foxVoice]});
-  const nextVoice='assets/ai/voice/xueya-next-fixture.mp3';
+  const nextVoice='assets/ai/retakes/xueya-next-fixture.mp3';
   const next=JSON.stringify({[polarVoice]:digest('polar voice'),[nextVoice]:digest('new fox voice')});
   audio[aiIndex]=next;audio[nextVoice]='new fox voice';device.requests.length=0;
   const updated=startWorker(device,{}, {},undefined,undefined,undefined,digest(next));
@@ -304,6 +304,8 @@ test('AI indices verify their digest and changed inventories prune only stale AI
   assert.ok(!keys.includes(new URL(aiIndex+'?rev='+digest(first),scope).href));
   assert.ok(!keys.some(url=>new URL(url).pathname.endsWith(foxVoice)));
   assert.deepEqual(device.requests,[aiIndex,nextVoice]);
+  device.bytes=()=>{throw Error('offline');};
+  assert.equal(await (await updated.fetch(nextVoice,{Range:'bytes=0-2'})).text(),'new','a retake also supports offline range playback');
 });
 test('shelf narration uses its filename digest for warming, offline replay and byte ranges', async () => {
   const device = makeDevice();

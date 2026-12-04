@@ -14,7 +14,8 @@
   let directoryState={categoryId:'all',query:''},parentReturn='home',pendingLessonId=null,entryPending=false,connectionCheck=0;
   let parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};
   const action=(name,label,classes='',attrs='')=>'<button type="button" class="'+classes+'" data-ai-action="'+name+'" '+attrs+'>'+label+'</button>';
-  const scenePath=key=>{if(directScenes[key])return directScenes[key];if(!scenes[key])throw Error('这项活动的图片尚未登记。');return 'assets/ai/materials-'+scenes[key]+'.webp';};
+  const artPath=src=>root.AiArtwork?.[src] || src;
+  const scenePath=key=>{if(directScenes[key])return directScenes[key];if(!scenes[key])throw Error('这项活动的图片尚未登记。');return artPath('assets/ai/materials-'+scenes[key]+'.webp');};
   const stage=()=>record?.active?.stageSnapshots[record.active.stageIndex];
   const buddy=()=>lessons.companions.find(b=>b.id===learners.get('ai.companion','xiaobei')) || lessons.companions[0];
   function announce(message){info=message;error='';}
@@ -42,12 +43,12 @@
   }
   function companionMarkup(){
     const b=buddy();
-    return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="assets/ai/'+b.id+'.webp" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><details class="ai-companion-switch"><summary>换伙伴</summary><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></details></aside>';
+    return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="'+artPath('assets/ai/'+b.id+'.webp')+'" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><details class="ai-companion-switch"><summary>换伙伴</summary><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></details></aside>';
   }
   async function listen(key,speakerId){
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.id+':teach:'+teachingIndex:s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json',{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.41'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (s && clips[course.id+':'+s.id]);
@@ -72,7 +73,7 @@
   const needsVision=()=>!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage);
   function connectionGate(){
     if(connected(connection.snapshot()))return '';
-    return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="assets/ai/xiaobei.webp" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
+    return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
   }
   function updateConnectionLabel(){
     const node=main.querySelector('[data-ai-connection-label]');if(!node)return;
@@ -83,15 +84,15 @@
   }
   function renderHome(){
     const b=buddy();
-    const cards=lessons.companions.map(v=>({...v,portrait:'assets/ai/'+v.id+'.webp',fallback:'assets/ai/'+v.id+'.webp'}));
+    const cards=lessons.companions.map(v=>({...v,portrait:artPath('assets/ai/'+v.id+'.webp'),fallback:artPath('assets/ai/'+v.id+'.webp')}));
     main.innerHTML='<section class="ai-world">'+root.ParkAtlas.hero({subject:'AI 通识 · 幼小衔接',title:'冰川 AI 探索',description:'先自己试一试，再请工具帮忙。看见结果后，一起找依据、改想法。',
       actions:action('start-first',connected(connection.snapshot())?'开始探索 →':'连接 AI 后开始 →','ai-primary')+action('parent','家长设置','ai-secondary')+'<p data-ai-connection-label></p>',
-      scene:'<img class="ai-world-scene" src="assets/ai/scene.webp" alt="冰川上的小北和雪芽在整理图卡，旁边是一个工具装置。">',
-      companion:'<img class="ai-hero-buddy" src="assets/ai/'+b.id+'.webp" alt="">'})+
+      scene:'<img class="ai-world-scene" src="'+artPath('assets/ai/scene.webp')+'" alt="冰川上的学习营地和图卡工作站。">',
+      companion:'<img class="ai-hero-buddy" src="'+artPath('assets/ai/'+b.id+'.webp')+'" alt="">'})+
       '<div data-ai-connection-region>'+connectionGate()+'</div>'+root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>12 节探索，由浅入深。每节约 15–20 分钟，教学可以跳过。开课前请家长连接 AI。</p><div id="ai-directory"></div></section></section>';
     root.ParkDirectory.mount(main.querySelector('#ai-directory'),{subject:'ai',groups,state:directoryState,placeholder:'试试「看图」「分类」或「故事」',
       renderCard:l=>{const summary=progress.summary(l.id);return root.ParkAtlas.course({classes:'ai-course',attributes:'data-ai-course="'+l.id+'"',
-        art:'<img src="assets/ai/covers/'+l.id+'.webp" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
+        art:'<img src="'+artPath('assets/ai/covers/'+l.id+'.webp')+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
         detail:l.duration+' · '+l.maxCalls+' 个实时节点',status:summary.completedRounds?'已完成探索'+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
     updateConnectionLabel();
   }
@@ -136,12 +137,12 @@
     return [...(result.live||[]),...(result.rehearsal||[]),...(result.replay||[])].filter(r=>r.status==='received'&&r.reviewed).sort((a,b)=>b.recordedAt-a.recordedAt)[0] || null;
   }
   function pictureFor(item,s){
-    if(item.image)return item.image;
+    if(item.image)return artPath(item.image);
     const key=item.id || '';
     if(s.id==='ai-12-stage-1')return key==='story'?scenePath('story'):key==='invite'?'assets/preschool/reading/zh08-envelope.webp':scenePath('training');
-    if(course?.id==='ai-11'&&['a','b','c'].includes(key))return 'assets/ai/materials-friend-'+key+'.webp';
+    if(course?.id==='ai-11'&&['a','b','c'].includes(key))return artPath('assets/ai/materials-friend-'+key+'.webp');
     const precise={paper:'paper',blocks:'blocks','ice-house':'ice-house',where:'ice-house',seal:'seal',who:'seal',what:'red-hat'};
-    if(precise[key])return key==='what'?'assets/preschool/bay-actions/red-hat.webp':'assets/ai/'+precise[key]+'.webp';
+    if(precise[key])return key==='what'?'assets/preschool/bay-actions/red-hat.webp':artPath('assets/ai/'+precise[key]+'.webp');
     if(key.includes('glove'))return 'assets/preschool/bay-cards/glove.webp';
     if(/boot|shoe/.test(key))return 'assets/preschool/props/boots.webp';
     if(/hat/.test(key))return 'assets/preschool/bay-actions/red-hat.webp';
@@ -152,7 +153,7 @@
     return scenePath(s.scene);
   }
   function tile(item,s,selected=false,attribute='data-ai-item'){
-    const picture=item.focus?'<span class="ai-part-image" data-focus="'+esc(item.focus)+'" style="background-image:url(\''+esc(item.image)+'\')" role="img" aria-label="'+esc(item.label)+'的放大图"></span>':'<img src="'+esc(pictureFor(item,s))+'" alt="" loading="eager">';
+    const picture=item.focus?'<span class="ai-part-image" data-focus="'+esc(item.focus)+'" style="background-image:url(\''+esc(artPath(item.image))+'\')" role="img" aria-label="'+esc(item.label)+'的标注图"></span>':'<img src="'+esc(pictureFor(item,s))+'" alt="" loading="eager">';
     return '<button type="button" class="ai-tile" '+attribute+'="'+esc(item.id)+'" aria-pressed="'+selected+'">'+picture+'<span>'+esc(item.label)+'</span>'+(selected?'<b class="ai-tile-check" aria-hidden="true">✓</b>':'')+'</button>';
   }
   const needsCount=s=>s.id==='ai-08-stage-6'||s.id==='ai-09-stage-1';
@@ -186,7 +187,7 @@
       (plan?.newAttemptRequired?action('new-attempt','明确开始一次新尝试（另计用量）','ai-secondary',plan.remaining<=0?'disabled':''):'')+
       '<details class="ai-input-help"><summary>不能录音时怎么办？</summary><p>用系统听写、豆包输入法或微信输入法填入同一个框，再核对原意；也可以请家长代输。</p><a href="https://shurufa.doubao.com/" target="_blank" rel="noopener">豆包输入法</a> · <a href="https://wetype.weixin.qq.com/" target="_blank" rel="noopener">微信输入法</a></details>'+
       '<div class="ai-case-actions">'+action('rehearsal','看个示例，帮我理解','ai-secondary')+'<p class="ai-small">示例帮助理解操作。需要完成这次真实互动、由家长核对后，才能继续下一项。</p></div>'+
-      (job?'<div class="ai-wait" role="status"><img src="assets/ai/'+buddy().id+'.webp" alt=""><p>正在等待这次回应。先想一想：你想从图里核对什么？</p>'+action('cancel','取消等待','ai-secondary')+'</div>':'')+
+      (job?'<div class="ai-wait" role="status"><img src="'+artPath('assets/ai/'+buddy().id+'.webp')+'" alt=""><p>正在等待这次回应。先想一想：你想从图里核对什么？</p>'+action('cancel','取消等待','ai-secondary')+'</div>':'')+
       (transcription?'<section class="ai-transcription"><h3>只是转写，还没有提交 AI</h3><p>'+esc(transcription)+'</p>'+action('use-transcription','放回文字框，再核对','ai-primary')+action('drop-transcription','这句不对，重新说','ai-secondary')+'</section>':'')+
       (pendingReview?'<section class="ai-parent-review" aria-label="家长核对模型回应"><h3>请家长先读一读</h3><p>这份回应来自真实接口，尚未给孩子展示。确认适合本次活动后再一起看。</p><blockquote>'+esc(pendingReview.text)+'</blockquote>'+action('approve-response','已核对，和孩子一起看','ai-primary')+action('reject-response','这份回应不适合，先不用','ai-secondary')+'</section>':'')+
       (result?'<section class="ai-response" data-source="'+result.source+'"><h3>'+(result.source==='live'?'本次真实回应':'案例演练 · 不是本次实时结果')+'</h3><blockquote>'+esc(result.text)+'</blockquote>'+
@@ -393,6 +394,7 @@
     main.classList.toggle('ai-root',!!pane);main.dataset.screen='ai';
     if(pane==='home')renderHome();else if(pane==='intro')renderIntro();else if(pane==='teaching')renderTeaching();
     else if(pane==='activity')renderActivity();else if(pane==='parent')renderParent();else if(pane==='finished')renderFinished();
+    main.querySelector('.ai-world')?.style.setProperty('--ai-scene-image','url("'+artPath('assets/ai/scene.webp')+'")');
     fillCanvases();renderedPane=pane;
     if(oldPane===pane){if(focus)main.querySelector(focus)?.focus({preventScroll:true});window.scrollTo(0,scrollY);}
     else{main.focus({preventScroll:true});window.scrollTo(0,0);}
