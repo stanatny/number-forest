@@ -14051,10 +14051,10 @@
     "xueya/label:我自己的办法": {
       "key": "label:我自己的办法",
       "sourceText": "我自己的办法",
-      "spokenText": "我自己的办法",
-      "spokenVariantReason": null,
+      "spokenText": "这是我自己的办法。",
+      "spokenVariantReason": "2026-12-04 onset/ending audit: original VoiceDesign PCM ended at speech level. Re-record the whole sentence with a natural ending; source label and meaning preserved.",
       "characterId": "xueya",
-      "text": "我自己的办法",
+      "text": "这是我自己的办法。",
       "instruction": "原创五六岁女孩的卡通角色声线。标准普通话，禁止方言。雪芽是一只穿青绿色衣服的小北极狐，声音清亮柔和，好奇耐心，像同龄伙伴轻声交流。自然慢读，词组连贯，短句之间有清楚的语义停顿，咬字准确，不唱歌，不夸张拖长音。",
       "locale": "zh-CN",
       "engine": {
@@ -14081,12 +14081,12 @@
         "binarySha256": "7283bdb248f1665e216d483667405b916a0eb67e798198d3b8b9c3920f364f24",
         "filter": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7"
       },
-      "fingerprint": "2c8a5deba5476ddc60c5959f76cb5f3661d0a2f7c36bc427c591caaf053aface",
-      "codecTokens": 14,
-      "sha256": "0e8be99ab80185a8e79b73e477bddf14c0a1e8d6a239f6c719776041c34d071f",
-      "seconds": 1.062,
-      "path": "assets/ai/voice/xueya-label-2c8a5deba5476ddc.mp3",
-      "rawPath": ".local/ai-assets/voice/xueya-label-2c8a5deba5476ddc.wav",
+      "fingerprint": "7d0f7a8a49999f144fc1abb20c6a52cb1db39fee2c24d0af5315fe500536a333",
+      "codecTokens": 20,
+      "sha256": "c1bfe0f4db351a536c8776183e492c6c17c296b38c1c4cf08c74e7979e120997",
+      "seconds": 1.542,
+      "path": "assets/ai/voice/xueya-label-7d0f7a8a49999f14.mp3",
+      "rawPath": ".local/ai-assets/voice/xueya-label-7d0f7a8a49999f14.wav",
       "helperSha256": "7d20ddee92ffd148bc7d2ca089ca477e083249eb3ba1a931f5648db0e42612a2",
       "generatorSha256": "836168f3cb1fb111b31493dc07ab2a5b16a5d6241ee8cf8087274da26dbb8efa"
     },

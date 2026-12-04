@@ -33,6 +33,13 @@ for(const row of plan) if(row.kind==='material-label' && naturalLabelReadings[ro
   spokenByCharacter:{xiaobei:naturalLabelReadings[row.text],xueya:naturalLabelReadings[row.text]},
   spokenVariantReason:'Authorised one-pass natural spoken reading for ambiguous short names/numbered cards. Original label/key preserved; fixed seed, no repeated score chasing.'
 });
+// The short girl-voice fragment ended while the PCM was still at speech level.
+// Keep its label and meaning, but use a complete spoken sentence with a natural
+// ending rather than fading an already truncated final syllable.
+Object.assign(plan.find(row=>row.key==='label:我自己的办法'),{
+  spokenByCharacter:{xueya:'这是我自己的办法。'},
+  spokenVariantReason:'2026-12-04 onset/ending audit: original VoiceDesign PCM ended at speech level. Re-record the whole sentence with a natural ending; source label and meaning preserved.'
+});
 if (!plan.every(row=>row.key&&(row.text||row.textByCharacter)) || new Set(plan.map(row=>row.key)).size!==plan.length) throw new Error('Invalid public narration plan');
 const out=path.join(root,'.local/ai-assets/voice-course-plan.json');
 fs.mkdirSync(path.dirname(out),{recursive:true});

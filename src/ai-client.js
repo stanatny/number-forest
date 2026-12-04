@@ -34,7 +34,7 @@
       if (error.name==='AbortError') throw error;
       if(current()){
         csrfToken='';
-        snapshot={available:false,config:null,message:'这里可以先完成基础学习与案例演练。真实 AI 互动请在家庭版中开启。'};
+        snapshot={available:false,config:null,message:'AI 课程需要家庭 AI 服务。请使用可连接接口的地址，由家长完成 Key 配置后再开始。'};
       }
     }
     return {...snapshot};

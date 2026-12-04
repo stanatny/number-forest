@@ -11,7 +11,7 @@
   const canvases=new Map();
   let pane='',course=null,record=null,draft={},teachingIndex=0,generation=0,speechEpoch=0,job=null,recorder=null,startingVoice=false,voiceMap=null;
   let info='',error='',pendingReview=null,transcription=null,selectedCard=null,finishSummary=null,renderedPane='',activeAttempt=null;
-  let directoryState={categoryId:'all',query:''},parentReturn='home';
+  let directoryState={categoryId:'all',query:''},parentReturn='home',pendingLessonId=null,entryPending=false,connectionCheck=0;
   let parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};
   const action=(name,label,classes='',attrs='')=>'<button type="button" class="'+classes+'" data-ai-action="'+name+'" '+attrs+'>'+label+'</button>';
   const scenePath=key=>{if(directScenes[key])return directScenes[key];if(!scenes[key])throw Error('这项活动的图片尚未登记。');return 'assets/ai/materials-'+scenes[key]+'.webp';};
@@ -25,7 +25,7 @@
     if(activeAttempt && course && record?.active?.sessionId===activeAttempt.sessionId){
       try{record=progress.recordResult(course.id,{...activeAttempt,status:'cancelled',text:'',reviewed:false});}catch(_){/* A changed owner must not receive a late write. */}
     }
-    activeAttempt=null;generation++;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;root.NumberForestSpeech.stop();
+    activeAttempt=null;generation++;connectionCheck++;entryPending=false;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;root.NumberForestSpeech.stop();
   }
   function clear(){info='';error='';}
   function refresh(){if(course)record=progress.load(course.id);const s=stage();draft=s?{...(record.active.drafts[s.id]||{})}:{};}
@@ -42,7 +42,7 @@
   }
   function companionMarkup(){
     const b=buddy();
-    return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="assets/ai/'+b.id+'.webp" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></aside>';
+    return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="assets/ai/'+b.id+'.webp" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><details class="ai-companion-switch"><summary>换伙伴</summary><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></details></aside>';
   }
   async function listen(key,speakerId){
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
@@ -52,11 +52,10 @@
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (s && clips[course.id+':'+s.id]);
     if(!path){announce('这段说明暂时没有声音，请家长陪着读一读。');render();return;}
-    const labels=!key&&pane==='activity'?(s.choices||[]).map(item=>'label:'+item.label):[];
-    const paths=[path,...labels.map(label=>clips[label])];
-    if(paths.some(path=>!path)){announce('这段说明的声音尚未完整准备好，请家长陪着读一读。');render();return;}
     let played;
-    try{played=await root.NumberForestSpeech.playClips(paths.map(url=>({url,playbackRate:0.9,channel:'ai:'+b.id,pauseAfterMs:550})));}
+    // Like the other worlds, instructions and tapped picture labels are separate.
+    // Reading every choice makes a short instruction into an unsolicited list.
+    try{played=await root.NumberForestSpeech.playClips([{url:path,playbackRate:0.9,channel:'ai:'+b.id}]);}
     catch(_){played=false;}
     if(epoch===speechEpoch&&pane&&!played){announce('这次声音没有播放，保留了重听入口。');render();}
   }
@@ -66,33 +65,59 @@
       chapters:lessons.list().filter(l=>l.categoryId===c.id&&words.every(w=>[l.title,l.subtitle,...l.keywords].join(' ').toLowerCase().includes(w)))})).filter(g=>g.chapters.length);
   }
   function home(){
-    if(course)save();cancelWork();progress.leave();course=null;record=null;draft={};pane='home';clear();render();
+    if(course)save();cancelWork();progress.leave();course=null;record=null;draft={};pendingLessonId=null;entryPending=false;pane='home';clear();render();
     connection.status().then(()=>{if(pane==='home')updateConnectionLabel();});
+  }
+  const connected=status=>!!(status.available&&status.config?.provider&&status.config?.model&&status.config?.capabilities?.text);
+  const needsVision=()=>!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage);
+  function connectionGate(){
+    if(connected(connection.snapshot()))return '';
+    return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="assets/ai/xiaobei.webp" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
   }
   function updateConnectionLabel(){
     const node=main.querySelector('[data-ai-connection-label]');if(!node)return;
-    const status=connection.snapshot();node.textContent=status.config?'已连接 '+(status.config.provider==='deepseek'?'DeepSeek':'OpenRouter')+' · '+status.config.model:
-      '可先学习与演练；真实实验由家长开启。';
+    const status=connection.snapshot();node.textContent=entryPending?'正在检查 AI 连接…':connected(status)?'已连接 '+(status.config.provider==='deepseek'?'DeepSeek':'OpenRouter')+' · '+status.config.model:
+      '开始课程前，需要家长完成 AI 连接。';
+    const start=main.querySelector('[data-ai-action="start-first"]');if(start){start.textContent=entryPending?'正在检查连接…':connected(status)?'开始探索 →':'连接 AI 后开始 →';start.disabled=entryPending;}
+    const gate=main.querySelector('[data-ai-connection-region]');if(gate)gate.innerHTML=connectionGate();
   }
   function renderHome(){
     const b=buddy();
     const cards=lessons.companions.map(v=>({...v,portrait:'assets/ai/'+v.id+'.webp',fallback:'assets/ai/'+v.id+'.webp'}));
     main.innerHTML='<section class="ai-world">'+root.ParkAtlas.hero({subject:'AI 通识 · 幼小衔接',title:'冰川 AI 探索',description:'先自己试一试，再请工具帮忙。看见结果后，一起找依据、改想法。',
-      actions:action('start-first','开始探索 →','ai-primary')+action('parent','家长开启真实 AI','ai-secondary')+'<p data-ai-connection-label></p>',
+      actions:action('start-first',connected(connection.snapshot())?'开始探索 →':'连接 AI 后开始 →','ai-primary')+action('parent','家长设置','ai-secondary')+'<p data-ai-connection-label></p>',
       scene:'<img class="ai-world-scene" src="assets/ai/scene.webp" alt="冰川上的小北和雪芽在整理图卡，旁边是一个工具装置。">',
       companion:'<img class="ai-hero-buddy" src="assets/ai/'+b.id+'.webp" alt="">'})+
-      root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>12 节探索，由浅入深。每节约 15–20 分钟，教学可以跳过。</p><div id="ai-directory"></div></section></section>';
+      '<div data-ai-connection-region>'+connectionGate()+'</div>'+root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>12 节探索，由浅入深。每节约 15–20 分钟，教学可以跳过。开课前请家长连接 AI。</p><div id="ai-directory"></div></section></section>';
     root.ParkDirectory.mount(main.querySelector('#ai-directory'),{subject:'ai',groups,state:directoryState,placeholder:'试试「看图」「分类」或「故事」',
       renderCard:l=>{const summary=progress.summary(l.id);return root.ParkAtlas.course({classes:'ai-course',attributes:'data-ai-course="'+l.id+'"',
-        art:'<img src="'+scenePath(l.stages[0].scene)+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
+        art:'<img src="assets/ai/covers/'+l.id+'.webp" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
         detail:l.duration+' · '+l.maxCalls+' 个实时节点',status:summary.completedRounds?'已完成探索'+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
     updateConnectionLabel();
   }
-  function openLesson(id){
-    if(course)save();cancelWork();clear();course=lessons.get(id);if(!course)throw Error('找不到这节冰川课。');
-    record=progress.start(id);refresh();
-    pane=record.active.stageIndex || Object.keys(record.active.drafts).length?'activity':'intro';
-    render();
+  async function requireConnection(){
+    if(entryPending)return false;
+    const token=generation,check=++connectionCheck,owner=learners.current()?.id;entryPending=true;
+    if(pane==='home')updateConnectionLabel();
+    try{
+      const status=await connection.status();
+      if(token!==generation||owner!==learners.current()?.id)return false;
+      if(connected(status)&&(!needsVision()||status.config.capabilities.image))return true;
+      const vision=connected(status)&&needsVision();
+      openParent();announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
+    }finally{if(check===connectionCheck){entryPending=false;if(pane==='home')updateConnectionLabel();}}
+  }
+  async function openLesson(id){
+    try{
+      if(!lessons.get(id))throw Error('找不到这节冰川课。');
+      if(course)save();cancelWork();entryPending=false;clear();pendingLessonId=id;
+      if(!pane){pane='home';render();}
+      if(!await requireConnection())return;
+      const resumePane=course?.id===id&&pane==='parent'?parentReturn:null;
+      course=lessons.get(id);record=progress.start(id,{requireLive:true});refresh();pendingLessonId=null;
+      pane=['intro','teaching','activity'].includes(resumePane)?resumePane:record.active.stageIndex || Object.keys(record.active.drafts).length?'activity':'intro';
+      render();
+    }catch(problem){fail(problem);}
   }
   function renderIntro(){
     main.innerHTML='<section class="ai-world">'+top(course.title,'第 '+course.order+' 课 · '+course.duration)+
@@ -160,7 +185,7 @@
       (plan?.reason?'<p class="ai-small">'+esc(plan.reason)+'</p>':'')+
       (plan?.newAttemptRequired?action('new-attempt','明确开始一次新尝试（另计用量）','ai-secondary',plan.remaining<=0?'disabled':''):'')+
       '<details class="ai-input-help"><summary>不能录音时怎么办？</summary><p>用系统听写、豆包输入法或微信输入法填入同一个框，再核对原意；也可以请家长代输。</p><a href="https://shurufa.doubao.com/" target="_blank" rel="noopener">豆包输入法</a> · <a href="https://wetype.weixin.qq.com/" target="_blank" rel="noopener">微信输入法</a></details>'+
-      '<div class="ai-case-actions">'+action('rehearsal','看看案例演练','ai-secondary')+action('skip-live','暂不做真实实验，继续动手','ai-secondary')+'</div>'+
+      '<div class="ai-case-actions">'+action('rehearsal','看个示例，帮我理解','ai-secondary')+'<p class="ai-small">示例帮助理解操作。需要完成这次真实互动、由家长核对后，才能继续下一项。</p></div>'+
       (job?'<div class="ai-wait" role="status"><img src="assets/ai/'+buddy().id+'.webp" alt=""><p>正在等待这次回应。先想一想：你想从图里核对什么？</p>'+action('cancel','取消等待','ai-secondary')+'</div>':'')+
       (transcription?'<section class="ai-transcription"><h3>只是转写，还没有提交 AI</h3><p>'+esc(transcription)+'</p>'+action('use-transcription','放回文字框，再核对','ai-primary')+action('drop-transcription','这句不对，重新说','ai-secondary')+'</section>':'')+
       (pendingReview?'<section class="ai-parent-review" aria-label="家长核对模型回应"><h3>请家长先读一读</h3><p>这份回应来自真实接口，尚未给孩子展示。确认适合本次活动后再一起看。</p><blockquote>'+esc(pendingReview.text)+'</blockquote>'+action('approve-response','已核对，和孩子一起看','ai-primary')+action('reject-response','这份回应不适合，先不用','ai-secondary')+'</section>':'')+
@@ -184,7 +209,7 @@
       (current?.source==='live'&&older.some(r=>r.source==='live'&&r.model!==current.model)?'<p>这次和上次的实际型号也不一样，不能只把变化归因于提问。</p>':'')+'</details>';
   }
   function completeEnough(s){
-    if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&(!!currentResult() || !!draft.completed);
+    if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed);
     if(s.type==='reflect')return !!draft.completed || !!draft.text?.trim();
     if(s.type==='sort')return s.items.every(i=>draft.assignments?.[i.id]);
     if(s.type==='sequence')return (draft.order||[]).length===s.items.length;
@@ -194,13 +219,13 @@
   function renderActivity(){
     const s=stage();if(!s){pane='home';render();return;}
     const total=record.active.stageSnapshots.length,index=record.active.stageIndex;
-    main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+
-      '<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
-      '<div class="ai-activity-heading"><div><h2>'+esc(s.title)+'</h2><p>'+esc(s.instruction)+'</p></div>'+action('listen','听说明','ai-secondary')+'</div>'+
+    main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+'<div class="ai-activity-paper">'+
+      '<div class="ai-activity-heading"><div><h2>'+esc(s.title)+'</h2><p>'+esc(s.instruction)+'</p><div class="ai-heading-actions">'+action('listen','听题目','ai-secondary')+'</div></div>'+companionMarkup()+'</div>'+
       '<div class="ai-activity-layout"><div class="ai-task">'+(s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
       (draft.checked && s.type!=='live'?'<div class="ai-method-feedback" role="status">'+methodFeedback(s)+'</div>':'')+
-      messages()+'<div class="ai-continuation">'+(s.type==='live'||s.type==='reflect'?'':action('check','看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
-      action('next',index===total-1?'完成这次探索 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div>'+companionMarkup()+'</div></section>';
+      messages()+'<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
+      '<div class="ai-continuation">'+(s.type==='live'||s.type==='reflect'?'':action('check','看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
+      action('next',index===total-1?'完成这次探索 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div></div></div></section>';
   }
   function check(){
     const s=stage();if(!completeEnough(s))return;
@@ -303,7 +328,7 @@
       '<p>'+(sum.liveCompleted<sum.expectedLive?'还有真实实验没有进行，可以以后连接后再来探索。':'真实回应已经一起核对过，仍可以换材料试一试。')+'</p><p>探索徽章记录的是参与和完成，不代表知识全会了。</p>'+companionMarkup()+action('home','回到课程','ai-primary')+'</div></div>'+messages()+'</section>';
     root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
   }
-  function openParent(){if(pane!=='parent')parentReturn=pane;if(course)save();cancelWork();clear();pane='parent';parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};render();connection.status().then(()=>{if(pane==='parent')render();});}
+  function openParent(){if(pane!=='parent')parentReturn=pane;if(course)save();cancelWork();entryPending=false;clear();pane='parent';parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};render();connection.status().then(()=>{if(pane==='parent')render();});}
   function modelRows(){
     const terms=parent.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     return parent.models.filter(m=>terms.every(q=>(m.id+' '+m.name).toLowerCase().includes(q))).filter(m=>{
@@ -320,21 +345,24 @@
       (matches.length>35?'<p>还有 '+(matches.length-35)+' 项，请缩小关键词或筛选范围。</p>':'')+(!matches.length?'<p>没有匹配的型号，请换个关键词。</p>':'');
   }
   function renderParent(){
-    const status=connection.snapshot(),config=status.config;
+    const status=connection.snapshot(),config=status.config,visionRequired=needsVision();
     main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选')+
+      '<ol class="ai-parent-steps" aria-label="连接步骤"><li data-current="'+!parent.draftId+'" data-completed="'+!!parent.draftId+'">1 · 连接 Key</li><li data-current="'+(!!parent.draftId&&!parent.tested)+'" data-completed="'+parent.tested+'">2 · 选模型并测试</li><li data-current="'+parent.tested+'">3 · 开始探索</li></ol>'+
+      '<p><strong>AI 连接是本课程的必要准备。</strong>小北和雪芽会带孩子看真实回应。'+(pendingLessonId?'连接后将继续「'+esc(lessons.get(pendingLessonId).title)+'」。':'完成连接后再选择课程。')+'</p>'+
       '<p>服务商与型号都不会预选。先连接对应 Key、读取列表，再选择和测试。Key 只在家庭连接器的本次会话中保留，重启或断开后需要重新连接。</p>'+
+      (visionRequired?'<p class="ai-notice">这节课包含看图实验，请选择支持图片并通过看图测试的模型。</p>':'')+
       (config?'<p class="ai-current-config">当前生效：'+esc(config.provider+' · '+config.model)+action('disconnect','断开并清除 Key','ai-secondary')+'</p>':'')+
-      (!status.available?'<section class="ai-setup-unavailable"><h2>此地址尚未连接家庭 AI 服务</h2><p>基础课程和案例演练仍可使用。请在开发者提供的家庭版地址中完成连接；此静态网页不会代存长期 Key。</p>'+action('refresh-status','重新检查连接','ai-secondary')+'</section>':
+      (!status.available?'<section class="ai-setup-unavailable"><h2>此地址尚未连接家庭 AI 服务</h2><p>AI 课程需要可用的接口和家长自己的 Key，暂时不能开课。请使用已提供的家庭版预览地址，再完成连接；学习进度会保留。</p>'+action('refresh-status','重新检查连接','ai-secondary')+'</section>':
       '<form data-ai-form="connect"><fieldset class="ai-provider-options" '+(job?'disabled':'')+'><legend>1. 选择服务商</legend>'+['openrouter','deepseek'].map(id=>'<label><input type="radio" name="ai-provider" value="'+id+'" '+(parent.provider===id?'checked':'')+'><span>'+({openrouter:'OpenRouter',deepseek:'DeepSeek'}[id])+'</span></label>').join('')+'</fieldset>'+
       '<label for="ai-api-key">2. 填写该服务的 Key</label><input id="ai-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="在所选官方平台创建自己的 Key">'+
-      '<p class="ai-small">两家的 Key 不通用。只发往本机连接器，不写入学习档案、浏览器存储或备份。</p><button class="ai-primary" type="submit" '+(!parent.provider||job?'disabled':'')+'>连接并读取模型列表</button></form>'+
+      '<p class="ai-small">两家的 Key 不通用。Key 由家庭连接器在本次会话中保管，不写入学习档案、浏览器存储或备份。</p><button class="ai-primary" type="submit" '+(!parent.provider||job?'disabled':'')+'>连接并读取模型列表</button></form>'+
       (parent.draftId?'<section class="ai-model-picker"><h2>3. 搜索并选择模型</h2><p>已连接 '+esc(parent.provider)+'，仍需明确选择型号。推荐不等于选中。</p><div class="ai-model-tools"><input id="ai-model-search" type="search" placeholder="搜索名称或模型 ID" value="'+esc(parent.query)+'"><select id="ai-model-filter"><option value="all">全部型号</option><option value="image">支持看图</option><option value="text">仅文字 / 待核对</option><option value="free">免费选项</option></select>'+action('refresh-models','刷新列表','ai-secondary')+'</div><div id="ai-model-list"></div>'+
       '<p>当前选择：<strong>'+esc(parent.model||'尚未选择')+'</strong></p>'+action('test-model','4. 测试文字与看图能力','ai-secondary',(!parent.model||job?'disabled':''))+
       '<p class="ai-small">测试会产生少量调用。接口声明能力与测试通过是两件事，按当前课程需要分项检查。</p>'+
       '<label class="ai-voice-toggle"><input id="ai-enable-voice" type="checkbox" '+(parent.voiceEnabled?'checked':'')+'>启用短句语音转写（独立用量，先确认文字再提交）</label>'+
-      '<p class="ai-small">'+(parent.provider==='openrouter'?'转写使用 fish-audio/transcribe-2-pro:free；不可用时不改用付费型号。':'转写使用 DeepSeek 官方 ASR，按音频时长计费。')+'</p>'+action('apply-model','5. 应用配置，开启真实实验','ai-primary',(!parent.tested||job?'disabled':''))+'</section>':'') )+
+      '<p class="ai-small">'+(parent.provider==='openrouter'?'转写使用 fish-audio/transcribe-2-pro:free；不可用时不改用付费型号。':'转写使用 DeepSeek 官方 ASR，按音频时长计费。')+'</p>'+action('apply-model','连接完成，开始探索 →','ai-primary',(!parent.tested||job||visionRequired&&!parent.capabilities?.image?'disabled':''))+'</section>':'') )+
       messages()+'<details class="ai-platform-help"><summary>怎样创建 Key、查看用量？</summary><p>Key 是调用凭证；付费路线需要准备账户余额，不购买他人提供的 Key。由家长在所选官方平台管理。</p><p><a href="https://openrouter.ai/settings/keys" target="_blank" rel="noopener">OpenRouter Key 管理</a> · <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek Key 管理</a> · <a href="https://platform.deepseek.com/usage" target="_blank" rel="noopener">DeepSeek 用量</a></p></details>'+
-      (course?action('return-activity','回到刚才的活动','ai-secondary'):'')+'</section>';
+      (course||pendingLessonId?action('return-activity','连接后继续刚才的课程 →','ai-primary',(!connected(status)||job||visionRequired&&!config?.capabilities?.image?'disabled':'')):'')+'</section>';
     if(parent.draftId){main.querySelector('#ai-model-filter').value=parent.filter;renderModelList();}
   }
   async function parentJob(fn){
@@ -344,11 +372,19 @@
     finally{if(token===generation){job=null;render();}}
   }
   async function parentAction(name){
-    if(name==='refresh-status'){await connection.status();render();return;}
+    if(name==='refresh-status'){
+      const token=generation,owner=learners.current()?.id;
+      await connection.status();
+      if(token===generation&&owner===learners.current()?.id&&pane==='parent')render();return;
+    }
     if(name==='refresh-models')return parentJob(async (signal,current)=>{const data=await connection.models(parent.draftId,signal);if(!current())return;parent.models=data.models;parent.tested=false;if(!parent.models.some(m=>m.id===parent.model))parent.model='';announce('列表已刷新，应用前需要重新测试所选型号。');});
-    if(name==='test-model')return parentJob(async (signal,current)=>{const data=await connection.test(parent.draftId,parent.model,signal);if(!current())return;parent.tested=data.tested;announce(data.capabilities.image?'文字与本次看图测试通过。':'文字测试通过；看图活动仍需要支持图片的型号。');});
-    if(name==='apply-model')return parentJob(async (signal,current)=>{await connection.apply(parent.draftId,parent.model,parent.voiceEnabled,signal);if(!current())return;parent.draftId=null;parent.models=[];parent.model='';parent.tested=false;announce('配置已生效。后续请求使用这个服务和型号；有前文对比的活动请重新探索本课，旧记录仍保留。');});
-    if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('本次会话的密钥与配置已清除，基础学习仍可继续。');});
+    if(name==='test-model')return parentJob(async (signal,current)=>{const data=await connection.test(parent.draftId,parent.model,signal);if(!current())return;parent.tested=data.tested;parent.capabilities=data.capabilities;announce(data.capabilities.image?'文字与本次看图测试通过。':'文字测试通过；看图活动仍需要支持图片的型号。');});
+    if(name==='apply-model'){
+      let applied=false;
+      await parentJob(async (signal,current)=>{await connection.apply(parent.draftId,parent.model,parent.voiceEnabled,signal);if(!current())return;parent.draftId=null;parent.models=[];parent.model='';parent.tested=false;applied=true;announce('连接已完成，可以开始探索。');});
+      if(applied){if(pendingLessonId||course)await openLesson(pendingLessonId||course.id);else home();}return;
+    }
+    if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('本次会话的密钥与配置已清除。请重新连接后继续，课程草稿已保留。');});
   }
   function render(){
     const focused=document.activeElement,attributes=['data-ai-item','data-ai-group','data-ai-model','data-ai-action'];
@@ -364,11 +400,12 @@
   async function onAction(name,button){
     clear();
     if(['refresh-status','refresh-models','test-model','apply-model','disconnect'].includes(name))return parentAction(name);
+    if((['return-activity','teach','teach-next','begin','next','restart','send'].includes(name)||name==='record'&&!recorder)&&!await requireConnection())return;
     switch(name){
       case 'home':home();break;
       case 'start-first':openLesson(lessons.list().find(l=>!root.ParkDirectory.courseFinished('ai',l.id))?.id || 'ai-01');break;
       case 'parent':openParent();break;
-      case 'return-activity':stopSpeech();pane=parentReturn||'activity';if(pane==='activity')refresh();render();break;
+      case 'return-activity':if(pendingLessonId)return openLesson(pendingLessonId);stopSpeech();pane=parentReturn||'activity';if(pane==='activity')refresh();render();break;
       case 'teach':stopSpeech();teachingIndex=0;pane='teaching';render();break;
       case 'teach-next':stopSpeech();if(teachingIndex<course.teaching.length-1)teachingIndex++;else pane='activity';render();break;
       case 'begin':stopSpeech();pane='activity';render();break;
@@ -381,7 +418,7 @@
       case 'confirm-input':draft.text=main.querySelector('#ai-request-text').value;draft.checked=true;save();render();break;
       case 'send':await send();break;
       case 'new-attempt':draft.requestId='';draft.attemptInput='';draft.contextStamp='';draft.checked=false;save();announce('已准备新尝试，确认文字后再点击提交。');render();break;
-      case 'restart':save();cancelWork();record=progress.start(course.id,{restart:true});refresh();pane='intro';clear();render();break;
+      case 'restart':save();cancelWork();record=progress.start(course.id,{restart:true,requireLive:true});refresh();pane='intro';clear();render();break;
       case 'cancel':cancelWork();announce('这次等待已取消，没有自动重发。');render();break;
       case 'record':await recording();break;
       case 'use-transcription':draft.text=transcription;draft.checked=false;transcription=null;save();render();break;
@@ -389,7 +426,6 @@
       case 'approve-response':if(pendingReview){record=progress.recordResult(course.id,pendingReview);pendingReview=null;refresh();render();}break;
       case 'reject-response':if(pendingReview)record=progress.recordResult(course.id,{...pendingReview,status:'unusable',text:'',reviewed:false});pendingReview=null;announce('已保留任务，没有展示这份回应。可以先动手或看看案例。');render();break;
       case 'rehearsal':record=progress.recordResult(course.id,{stageId:stage().id,sessionId:record.active.sessionId,source:'rehearsal',text:stage().rehearsal,reviewed:true});refresh();render();break;
-      case 'skip-live':draft.completed=true;save();announce('本节点的真实实验仍未进行。可以以后再回来探索。');render();break;
     }
   }
   main.addEventListener('click',event=>{
@@ -435,8 +471,8 @@
     parentJob(async (signal,current)=>{const data=await connection.connect(parent.provider,key.trim(),signal);if(!current())return;parent.draftId=data.draftId;parent.models=data.models;parent.model='';parent.tested=false;announce('已读取列表。型号仍未选择，请搜索并点选。');}).catch(fail);
   });
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&(recorder||startingVoice)){cancelWork();announce('录音已暂停，可以回来后重新说一句。');if(pane==='activity')render();}});
-  root.AiGlacier=Object.freeze({open(id){if(id)openLesson(id);else home();},leave(){if(course)save();cancelWork();progress.leave();pane='';course=null;main.classList.remove('ai-root');},
-    discard(){cancelWork();progress.discard();pane='';course=null;record=null;},pause(){stopSpeech();if(job||recorder||startingVoice){cancelWork();announce('活动已暂停，没有自动重发请求。');render();}},unpause(){},
+  root.AiGlacier=Object.freeze({open(id){if(id)return openLesson(id);else home();},leave(){if(course)save();cancelWork();progress.leave();pane='';course=null;pendingLessonId=null;entryPending=false;main.classList.remove('ai-root');},
+    discard(){cancelWork();progress.discard();pane='';course=null;record=null;pendingLessonId=null;entryPending=false;},pause(){stopSpeech();if(job||recorder||startingVoice){cancelWork();announce('活动已暂停，没有自动重发请求。');render();}},unpause(){},
     active:()=>course?{...course,subject:'ai'}:null,summary:id=>progress.summary(id),recent:()=>progress.recent(),openParent,
     isOpen:()=>!!pane});
 })(globalThis);

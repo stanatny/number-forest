@@ -93,10 +93,10 @@
     candidates.sort((a,b)=>(Number(a.reply.recordedAt)||0)-(Number(b.reply.recordedAt)||0)||a.priorIndex-b.priorIndex||a.attemptIndex-b.attemptIndex);
     const previousLive=stages.slice(0,index).filter(s=>s.type==='live').at(-1);
     if(continuationCourses.has(course.id) && previousLive && !candidates.some(c=>c.stageId===previousLive.id)){
-      return stop('这一步需要同一轮、同一服务和所选型号的前一个真实回应。请先完成并核对前一个真实节点，或明确继续案例演练。');
+      return stop('这一步需要同一轮、同一服务和所选型号的前一个真实回应。请先完成并核对前一个真实节点；换过模型时，可以重新探索本课。示例不代替真实互动。');
     }
     result.context=candidates.slice(-2).map(({reply})=>({input:reply.confirmedText,output:reply.text}));
-    if(result.context.some(pair=>chars(pair.input)>1200 || chars(pair.output)>600))return stop('已确认的前文超出接口长度限制，不能静默截断后冒充原对话；请先处理前文或继续案例演练。');
+    if(result.context.some(pair=>chars(pair.input)>1200 || chars(pair.output)>600))return stop('已确认的前文超出接口长度限制，不能静默截断后冒充原对话。请由家长重新探索本课，使用更简短的请求；示例只帮助理解。');
     result.contextStamp=fingerprint({provider:config.provider,model:config.model,input:result.input,context:result.context,scene:stage.scene || ''});
 
     const requestId=string(draft.requestId);
@@ -105,7 +105,7 @@
        draft.attemptInput===result.input && draft.contextStamp===result.contextStamp){
       return {...result,requestId,reuse:true,canSend:true,reason:''};
     }
-    if(result.remaining===0)return stop('本轮实时请求次数已用完，可以继续动手、回看或明确选择案例演练；没有自动改用付费路线。');
+    if(result.remaining===0)return stop('本轮实时请求次数已用完。可以回看已审核回应，或由家长决定重新探索本课；未完成的真实互动不能用示例替代。');
     if(requestId && !newAttempt)return {...result,newAttemptRequired:true,reason:'原请求已完成，或文字、前文、图片情境发生变化。请明确选择新尝试后再提交。'};
     if(typeof makeId==='function'){
       const next=makeId();

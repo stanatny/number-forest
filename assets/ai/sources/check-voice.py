@@ -34,7 +34,7 @@ def main():
             if record['path'] != path or record['text'] != text or record['locale'] != 'zh-CN' or sha(ROOT/path) != record['sha256']:
                 mismatched.append(cid+'/'+key)
             files.setdefault(path, {'sha256':record['sha256'],'text':text,'characterId':cid,'keys':[]})['keys'].append(key)
-    invalid, flagged = [], []
+    invalid, flagged, boundary_flags = [], [], []
     for relative, record in files.items():
         path = ROOT/relative
         info = sf.info(path)
@@ -46,6 +46,20 @@ def main():
         frames = np.pad(samples,(0,(-len(samples))%480)).reshape(-1,480)
         rms = np.sqrt(np.mean(frames*frames,axis=1))
         quiet = rms < 10**(-54/20)
+        # The silence trim can leave a synthesis cutoff untouched: inspect the
+        # decoded endpoints too, rather than masking a speech-level ending with
+        # a fade. These are technical review flags, not subjective voice grades.
+        active = np.flatnonzero(rms >= 10**(-42/20))
+        leading = float(active[0]*.02) if len(active) else seconds
+        trailing = max(0., seconds-float((active[-1]+1)*.02)) if len(active) else seconds
+        start_sample, end_sample = float(samples[0]), float(samples[-1])
+        clipped = int(np.sum(np.abs(samples) >= .999))
+        if max(abs(start_sample),abs(end_sample)) > .015:
+            boundary_flags.append({'path':relative,'reason':'speech-level-endpoint','startSample':round(start_sample,6),'endSample':round(end_sample,6)})
+        if leading > .6 or trailing > .8:
+            boundary_flags.append({'path':relative,'reason':'long-edge-quiet','leadingSeconds':round(leading,3),'trailingSeconds':round(trailing,3)})
+        if clipped:
+            boundary_flags.append({'path':relative,'reason':'near-full-scale-samples','count':clipped})
         longest = run = 0
         for q in quiet:
             run = run+1 if q else 0
@@ -54,6 +68,8 @@ def main():
         cps = chars/seconds if seconds else 0
         record.update({'seconds':round(seconds,3),'spokenCharacterCount':chars,'charactersPerSecond':round(cps,3),
                        'sampleRate':info.samplerate,'channels':info.channels,'peak':round(peak,6),
+                       'leadingQuietSecondsAtMinus42dB':round(leading,3),'trailingQuietSecondsAtMinus42dB':round(trailing,3),
+                       'startSample':round(start_sample,6),'endSample':round(end_sample,6),'nearFullScaleSamples':clipped,
                        'longestQuietSeconds':round(longest*.02,3),'completeDecodePassed':valid})
         if not valid: invalid.append(relative)
         if longest*.02 > 1.5: flagged.append({'path':relative,'reason':'quiet-run-over-1.5s','seconds':round(longest*.02,3)})
@@ -70,6 +86,12 @@ def main():
                'coverageComplete':not missing and not mismatched,'allAvailableFilesDecode':not invalid,
                'planSha256':sha(plan_path),'files':files,'initialIndependentSampleReview':review,**extra_reviews,
                'sampleReviewPolicy':'The initial report preserves its original hashes. The two revised files are judged by the directed repair report, not the superseded initial bytes.',
+               'boundaryReview':{'scope':'Every currently referenced MP3, after complete decoding to mono 24 kHz PCM.',
+                                 'thresholds':{'edgeQuietRmsDbFS':-42,'maxLeadingQuietSeconds':.6,'maxTrailingQuietSeconds':.8,'maxAbsoluteEndpointSample':.015,'nearFullScale':.999},
+                                 'flags':boundary_flags,'passed':not boundary_flags,
+                                 'interpretation':'A signal screen only. It does not prove naturalness, age, accent or absence of every audible artifact.'},
+               'currentCourseLabelPolicy':'Fish and cup item labels have no sequence numbers; numbered labels are retired and are not in the active index.',
+               'pronunciationReviewLimits':'Technical checks pass. Local ASR still has homophone/short-name ambiguity for 伙伴甲乙丙 and short words; no human listening or age/accent acceptance is claimed.',
                'listening':{'agentListeningPerformed':False,'subjectiveVoiceAgeNaturalnessAndAccent':'Not independently listened; synthesis instructions and ASR do not prove these qualities.'},
                'productPlayback':'Runtime companion switching, replay, cancellation and offline checks belong to the consuming app verification.'}
     dest=ROOT/'assets/ai/voice-quality.json'

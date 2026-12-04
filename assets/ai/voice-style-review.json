@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-04",
+  "scope": "Current AI companion files only; existing Chinese companion clips used as process/edge references.",
+  "sameMandarinProductionBaseline": {
+    "model": true,
+    "revision": true,
+    "modelSha256": true,
+    "seedPerUtterance": true,
+    "temperature": true,
+    "decoding": true
+  },
+  "samePostprocessingAsChineseCompanions": true,
+  "runtimePlaybackPolicy": {
+    "channel": "ai:<selected companion>",
+    "playbackRate": 0.9,
+    "preservesPitch": true,
+    "defaultInstruction": "One short authored instruction; choices are not auto-enqueued.",
+    "pictureLabels": "Individually requested by the child; same selected companion.",
+    "sharedPlayer": "NumberForestSpeech"
+  },
+  "fullCurrentFileScreen": {
+    "mappedKeys": 456,
+    "uniqueFiles": 414,
+    "mappingMismatches": [],
+    "allFullDecodes": true,
+    "byCompanion": {
+      "xiaobei": {
+        "files": 207,
+        "medianCharactersPerSecond": 3.273,
+        "maxLeadingQuietSeconds": 0.26,
+        "maxTrailingQuietSeconds": 0.182,
+        "maxInternalOrEdgeQuietSeconds": 1.34,
+        "clippedSamples": 0,
+        "maxEndpointAbsoluteSample": 0.002658
+      },
+      "xueya": {
+        "files": 207,
+        "medianCharactersPerSecond": 3.465,
+        "maxLeadingQuietSeconds": 0.24,
+        "maxTrailingQuietSeconds": 0.328,
+        "maxInternalOrEdgeQuietSeconds": 1.26,
+        "clippedSamples": 0,
+        "maxEndpointAbsoluteSample": 0.001422
+      }
+    },
+    "noClippedSamples": true,
+    "noSpeechLevelEndpoints": true
+  },
+  "existingChineseComparison": [
+    {
+      "path": "assets/languages/voice/shasha-greeting.mp3",
+      "sha256": "d6ce707cf76b0e45905e63fe4e26d977e5e32a678b251d283af9dbea2cbeee0a",
+      "text": "我是沙沙。来跟我一起看看图吧。",
+      "seconds": 2.742,
+      "leadingQuietSeconds": 0.06,
+      "trailingQuietSeconds": 0.082
+    },
+    {
+      "path": "assets/languages/voice/momo-greeting.mp3",
+      "sha256": "dea62b8ea300016b1288bd0edd7140a2cad2266994b0229baa146785e71dce5e",
+      "text": "我是墨墨。来跟我一起读字吧。",
+      "seconds": 2.902,
+      "leadingQuietSeconds": 0.04,
+      "trailingQuietSeconds": 0.062
+    },
+    {
+      "path": "assets/languages/voice/shasha-hint-char.mp3",
+      "sha256": "c98dfea7a2c324f012abd34e7830a2c9fc74e632debecc016fb87dbdf64db86d",
+      "text": "看一看笔画，再想一想图里画的是什么。",
+      "seconds": 3.302,
+      "leadingQuietSeconds": 0.04,
+      "trailingQuietSeconds": 0.082
+    },
+    {
+      "path": "assets/languages/voice/momo-hint-char.mp3",
+      "sha256": "3e7d9db1aa3d123442aec7005d352f0dfe0746c5a853b95da604f53608c985ec",
+      "text": "看一看笔画，再想一想图里画的是什么。",
+      "seconds": 3.843,
+      "leadingQuietSeconds": 0.04,
+      "trailingQuietSeconds": 0.123
+    }
+  ],
+  "directedRepair": {
+    "key": "xueya/label:我自己的办法",
+    "sourceLabel": "我自己的办法",
+    "spokenText": "这是我自己的办法。",
+    "reason": "Original whole-utterance PCM ended at speech level. Re-rendered a complete natural sentence with the same character, engine and fixed seed; no signal fade used as a substitute.",
+    "previousPath": "assets/ai/voice/xueya-label-2c8a5deba5476ddc.mp3",
+    "previousSha256": "0e8be99ab80185a8e79b73e477bddf14c0a1e8d6a239f6c719776041c34d071f",
+    "currentPath": "assets/ai/voice/xueya-label-7d0f7a8a49999f14.mp3",
+    "currentSha256": "c1bfe0f4db351a536c8776183e492c6c17c296b38c1c4cf08c74e7979e120997",
+    "before": {
+      "seconds": 1.0620833333333333,
+      "endSample": 0.034338172525167465,
+      "tail20msRms": 0.08604196459054947,
+      "asr": {
+        "base": "我自己的办法",
+        "small": "我自己的办法"
+      }
+    },
+    "after": {
+      "seconds": 1.5420833333333333,
+      "endSample": -8.162949234247208e-05,
+      "tail20msRms": 0.00036638128221966326,
+      "asr": {
+        "base": "這是我自己的辦法",
+        "small": "这是我自己的办法"
+      }
+    },
+    "rawWavBothLocalAsrModelsRecoverWholeSentence": true,
+    "recognitionLimit": "Simplified/traditional Chinese differs between recognizers. ASR is content evidence, not subjective sound acceptance."
+  },
+  "retainedPauseReviewPoints": [
+    {
+      "path": "assets/ai/voice/xiaobei-ai-05-2049809e056a.mp3",
+      "text": "这一课，把需要说清楚。补一条真正需要的条件。",
+      "longestQuietSecondsAtMinus42dB": 1.34,
+      "status": "Signal screen point retained for optional listening; not evidence by itself to re-record the accepted voice."
+    },
+    {
+      "path": "assets/ai/voice/xueya-ai-06-6874693a2acd.mp3",
+      "text": "这一课，接上刚才的话。接话要带上前面的线索。",
+      "longestQuietSecondsAtMinus42dB": 1.24,
+      "status": "Signal screen point retained for optional listening; not evidence by itself to re-record the accepted voice."
+    },
+    {
+      "path": "assets/ai/voice/xueya-ai-12-daa670f2c352.mp3",
+      "text": "这一课，我的冰川小作品。自己定目标，借建议，作最后选择。",
+      "longestQuietSecondsAtMinus42dB": 1.26,
+      "status": "Signal screen point retained for optional listening; not evidence by itself to re-record the accepted voice."
+    }
+  ],
+  "listening": {
+    "agentListeningPerformed": false,
+    "voiceAgeNaturalnessAccentAcceptance": "Not claimed; model instructions, signal checks and local ASR do not establish these qualities."
+  },
+  "localEvidence": "Ignored .local/ai-voice-style-audit/ retains before/after signal and local ASR results."
+}

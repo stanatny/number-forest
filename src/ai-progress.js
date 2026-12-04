@@ -71,7 +71,7 @@
       }
       return {expectedLive:expected.length,liveCompleted,rehearsalCompleted,liveAttempts};
     }
-    function start(id,{restart=false}={}){
+    function start(id,{restart=false,requireLive=false}={}){
       const course=getCourse(id),owner=learners.current()?.id;
       if(!owner)throw Error('请先选择学习者。');
       if(binding && binding.owner!==owner)binding=null;
@@ -83,6 +83,15 @@
         if(record.active)record.archived.push({...copy(record.active),archivedAt:now()});
         record.active={sessionId:makeId(),courseId:id,contentVersion:course.contentVersion,stageIndex:0,stageId:course.stages[0].id,
           stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],startedAt:now(),updatedAt:now()};
+        persist();
+      }
+      if(requireLive){
+        record.active.requireLive=true;
+        // Upgrade an unfinished offline-era round without deleting its work.
+        // An earlier skipped/case-only node is revisited before continuing.
+        const gap=record.active.stageSnapshots.findIndex((s,i)=>i<record.active.stageIndex&&s.type==='live'&&
+          !record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed));
+        if(gap>=0){record.active.stageIndex=gap;record.active.stageId=record.active.stageSnapshots[gap].id;}
         persist();
       }
       return copy(record);
@@ -119,12 +128,15 @@
     });}
     function advance(id){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束。');
+      if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
+        throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
       if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
     });}
     function finish(id,{observation=null,note=''}={}){return update(id,record=>{
       const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
       if(a.stageIndex!==a.stageSnapshots.length-1 || a.completedStageIds.length<a.stageSnapshots.length-1)throw Error('请先走完本轮活动，再完成探索。');
+      if(a.requireLive&&counts(a,getCourse(id)).liveCompleted!==counts(a,getCourse(id)).expectedLive)throw Error('还有真实互动没有完成，请先连接 AI 并核对回应。');
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
       record.history.push({...copy(a),...counts(a,getCourse(id)),finishedAt:now(),
         observation:typeof observation==='number' && [0,1,2].includes(observation)?observation:typeof observation==='string'?text(observation,300):null,

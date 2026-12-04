@@ -178,3 +178,27 @@ test('browser exposes the same pure factory',()=>{
   vm.runInContext(fs.readFileSync(require.resolve('../src/ai-progress.js'),'utf8'),context);
   assert.equal(typeof context.AiProgress.create,'function');
 });
+
+test('connected classroom rounds require a reviewed real response, not a case or a skipped flag',()=>{
+  const {progress}=setup();progress.start('ai-01',{requireLive:true});
+  progress.advance('ai-01');progress.advance('ai-01');
+  progress.saveDraft('ai-01',{completed:true});
+  progress.recordResult('ai-01',{stageId:'ai-01-stage-3',source:'rehearsal',text:'这是案例。',reviewed:true});
+  assert.throws(()=>progress.advance('ai-01'),/真实互动/);
+  progress.recordResult('ai-01',liveInput(progress,'ai-01',{status:'received',text:'图里有衣物。',reviewed:false}));
+  assert.throws(()=>progress.advance('ai-01'),/真实互动/);
+  progress.recordResult('ai-01',liveInput(progress,'ai-01',{status:'received',text:'图里有衣物。',reviewed:true}));
+  progress.advance('ai-01');
+  assert.equal(progress.load('ai-01').active.stageIndex,3);
+});
+
+test('resuming an unfinished offline-era round returns to its first missing live node and keeps all drafts',()=>{
+  const {progress}=setup();progress.start('ai-01');
+  for(let i=0;i<5;i++)progress.advance('ai-01');
+  progress.saveDraft('ai-01',{text:'保留我的实物观察'});
+  const previous=progress.load('ai-01'),resumed=progress.start('ai-01',{requireLive:true});
+  assert.equal(resumed.active.sessionId,previous.active.sessionId);
+  assert.equal(resumed.active.stageIndex,2);
+  assert.equal(resumed.active.drafts['ai-01-stage-6'].text,'保留我的实物观察');
+  assert.equal(resumed.history.length,previous.history.length);
+});
