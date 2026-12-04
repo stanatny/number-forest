@@ -125,3 +125,27 @@ test('timeouts are bounded and clearing the invitation prevents further API call
   await assert.rejects(h.client.transcribe('fixture'),{code:'VOICE_NOT_AVAILABLE'});await h.client.clear();
   const before=h.calls.length;await assert.rejects(h.client.chat(payload('after-clear')),{code:'CONFIG_REQUIRED'});assert.equal(h.calls.length,before);
 });
+test('invite requests cannot enable paid plugins, another provider, alternative models or voice endpoints',async()=>{
+  const h=fixture();await h.activate();const before=h.calls.length;
+  for(const extra of [{provider:{max_price:{prompt:1}}},{models:['paid/model']},{plugins:[{id:'web'}]},
+    {web_search_options:{}},{modalities:['audio']},{tools:[{type:'function'}]}])
+    await assert.rejects(h.client.chat(payload('forbidden-extras',extra)),{code:'INVALID_REQUEST'});
+  await assert.rejects(h.client.transcribe('fixture-audio'),{code:'VOICE_NOT_AVAILABLE'});
+  assert.equal(h.calls.length,before,'no alternative endpoint is requested');
+});
+test('a payment-required response stops the free request without a paid fallback or automatic retry',async()=>{
+  let count=0;const h=fixture({fetch:async url=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(++count===1)return completion('{"count":2,"colors":["red","blue"]}');
+    return reply({error:{message:'payment required'}},402);
+  }});
+  await h.activate();const request=payload('free-capacity-exhausted');
+  await assert.rejects(h.client.chat(request),{code:'UPSTREAM_FAILED',status:402});
+  await assert.rejects(h.client.chat(request),{code:'UPSTREAM_FAILED',status:402});
+  assert.equal(count,2,'one capability check and one failed course call only');
+  for(const call of h.calls.filter(c=>c.body)){
+    assert.equal(call.body.model,'openrouter/free');assert.equal(call.body.models,undefined);
+    assert.deepEqual(call.body.provider.max_price,{prompt:0,completion:0,request:0,image:0});
+    assert.equal(call.body.plugins,undefined);
+  }
+});
