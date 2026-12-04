@@ -231,7 +231,15 @@
     "ai-12:brief-requirements": "assets/ai/recordings/xiaobei-ai-12-brief-requirements-e0050311d43751eff3f7.mp3",
     "label:一次给一点提示": "assets/ai/recordings/xiaobei-label-e6417e5acf7703b2434b.mp3",
     "label:帮我找物品": "assets/ai/recordings/xiaobei-label-78a03bb11f1d993e742f.mp3",
-    "label:帮我整理图卡": "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3"
+    "label:帮我整理图卡": "assets/ai/recordings/xiaobei-label-06c4d96e5ebcc52b173e.mp3",
+    "ai-09:evidence-observe": "assets/ai/recordings/xiaobei-ai-09-evidence-observe-bea51abc06178811dfcb.mp3",
+    "ai-09:evidence-compare": "assets/ai/recordings/xiaobei-ai-09-evidence-compare-82dbc02fa69e3fbf98ab.mp3",
+    "ai-09:evidence-teach:0": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-0-d611738f6bbcbf5be805.mp3",
+    "ai-09:evidence-teach:1": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-1-cbdcc091c6bab34f4c67.mp3",
+    "ai-09:evidence-teach:2": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-2-f381d0f3cfd8452d15f4.mp3",
+    "ai-09:evidence-hidden": "assets/ai/recordings/xiaobei-ai-09-evidence-hidden-bca8e593b781662ae6d7.mp3",
+    "ai-09:evidence-live-fish": "assets/ai/recordings/xiaobei-ai-09-evidence-live-fish-97df7578740615f86a71.mp3",
+    "ai-09:evidence-live-box": "assets/ai/recordings/xiaobei-ai-09-evidence-live-box-f597574acebb06318512.mp3"
   },
   "xueya": {
     "welcome": "assets/ai/voice/xueya-welcome-5b080ec7c80a.mp3",
@@ -465,6 +473,14 @@
     "ai-12:brief-requirements": "assets/ai/recordings/xueya-ai-12-brief-requirements-c966b2408c9b77c3e9d8.mp3",
     "label:一次给一点提示": "assets/ai/recordings/xueya-label-6b770b479e9ba0bcc272.mp3",
     "label:帮我找物品": "assets/ai/recordings/xueya-label-2fbb47727fcb89f17d70.mp3",
-    "label:帮我整理图卡": "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3"
+    "label:帮我整理图卡": "assets/ai/recordings/xueya-label-716c9242b2fcf73959ff.mp3",
+    "ai-09:evidence-observe": "assets/ai/recordings/xueya-ai-09-evidence-observe-f74004aa3b4f1ff74f83.mp3",
+    "ai-09:evidence-compare": "assets/ai/recordings/xueya-ai-09-evidence-compare-79a1982bc78b5df28483.mp3",
+    "ai-09:evidence-teach:0": "assets/ai/recordings/xueya-ai-09-evidence-teach-0-7d5e15364191e0a6edc5.mp3",
+    "ai-09:evidence-teach:1": "assets/ai/recordings/xueya-ai-09-evidence-teach-1-28ae1042f41f38e3a987.mp3",
+    "ai-09:evidence-teach:2": "assets/ai/recordings/xueya-ai-09-evidence-teach-2-d459961ddf7bead116ea.mp3",
+    "ai-09:evidence-hidden": "assets/ai/recordings/xueya-ai-09-evidence-hidden-7b2e4015a90f13ff8396.mp3",
+    "ai-09:evidence-live-fish": "assets/ai/recordings/xueya-ai-09-evidence-live-fish-e06a08d77be7769925fa.mp3",
+    "ai-09:evidence-live-box": "assets/ai/recordings/xueya-ai-09-evidence-live-box-f2c75b57c7be619a8360.mp3"
   }
 }

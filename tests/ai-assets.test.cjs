@@ -12,13 +12,15 @@ test('each companion has complete exact teaching, instruction and non-numbered m
   const keys=new Set(['welcome','operate','retry','finish']);
   for(const course of lessons.list()){
     keys.add(course.id);
-    course.teaching.forEach((_,i)=>keys.add(course.id+':teach:'+i));
+    course.teaching.forEach((t,i)=>{keys.add(course.id+':teach:'+i);if(t.voiceKey)keys.add(t.voiceKey);});
     for(const stage of course.stages){
       keys.add(course.id+':'+stage.id);
+      if(stage.evidence?.voiceKey || stage.voiceKey)keys.add(stage.evidence?.voiceKey || stage.voiceKey);
       if(stage.brief?.voiceKey)keys.add(stage.brief.voiceKey);
       for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[]])keys.add('label:'+item.label);
     }
   }
+  for(const row of read('assets/ai/sources/retained-voice-plan.json'))keys.add(row.key);
   const checked=new Set();
   for(const companion of lessons.companions){
     assert.deepEqual(Object.keys(index[companion.id]).sort(),[...keys].sort(),companion.id);
@@ -40,6 +42,8 @@ test('each companion has complete exact teaching, instruction and non-numbered m
   assert.equal(quality.coverageComplete,true);
   assert.equal(quality.allAvailableFilesDecode,true);
   for(const field of ['missingKeys','mappingOrHashMismatches','invalidFiles','silenceFlags'])assert.deepEqual(quality[field],[]);
+  assert.equal(quality.boundaryReview.passed,true,'do not release a known speech-level cutoff');
+  assert.deepEqual(quality.boundaryReview.flags,[]);
 });
 
 test('new AI retakes use immutable audio paths and remain in the AI audio inventory',()=>{

@@ -48,6 +48,54 @@ test('the project requirements page has real goal-specific cards, refuses oral-o
   await h.pick('aiBriefItem','story-seal');await h.pick('aiBriefItem','story-hat');
   assert.deepEqual(Array.from(h.record('ai-12').active.drafts['ai-12-stage-2'].selectedIds),['story-house','story-hat']);
 });
+test('the verification experiment connects a private observation to the actual reviewed reply without grading agreement',async()=>{
+  const h=fixture(ready);await h.api.open('ai-09');await h.click('begin');
+  assert.match(h.main.innerHTML,/先看图/);assert.match(h.main.innerHTML,/同一张图/);
+  assert.equal((h.main.innerHTML.match(/class="ai-evidence-fish"/g)||[]).length,3);
+  assert.doesNotMatch(h.main.innerHTML,/class="ai-object-tray"|看看我的摆法/);
+  await h.click('next');assert.equal(h.record('ai-09').active.stageIndex,0,'an empty observation does not advance');
+  await h.pick('aiQuantity','3');await h.click('next');assert.equal(h.record('ai-09').active.stageIndex,1);
+  h.api.leave();const r=h.record('ai-09');r.active.stageIndex=2;r.active.stageId='ai-09-stage-3';
+  r.active.completedStageIds=['ai-09-stage-1','ai-09-stage-2'];
+  r.active.results['ai-09-stage-2']={live:[{status:'received',reviewed:true,text:'我看到五条鱼。',recordedAt:1}],rehearsal:[{status:'received',reviewed:true,text:'do not use this example'}],replay:[]};
+  h.context.ForestLearners.set('course.ai-09',r);await h.api.open('ai-09');
+  assert.match(h.main.innerHTML,/3 条鱼/);assert.match(h.main.innerHTML,/我看到五条鱼/);
+  assert.doesNotMatch(h.main.innerHTML,/do not use this example/);
+  await h.pick('aiComparison','forged');await h.click('next');assert.equal(h.record('ai-09').active.stageIndex,2);
+  await h.pick('aiComparison','uncertain');await h.click('next');
+  const saved=h.record('ai-09');assert.equal(saved.active.stageIndex,3);
+  assert.equal(saved.active.drafts['ai-09-stage-3'].choiceId,'uncertain');
+  assert.equal(saved.active.drafts['ai-09-stage-3'].outcome,undefined,'uncertainty is not marked wrong and the model is not a grader');
+});
+test('comparison cannot use an unreviewed, failed or example response as live evidence',async()=>{
+  const h=fixture(ready);await h.api.open('ai-09');h.api.leave();const r=h.record('ai-09');
+  r.active.stageIndex=2;r.active.stageId='ai-09-stage-3';r.active.completedStageIds=['ai-09-stage-1','ai-09-stage-2'];
+  r.active.results['ai-09-stage-2']={live:[{status:'received',reviewed:false,text:'not reviewed'}],rehearsal:[{status:'received',reviewed:true,text:'example only'}],replay:[]};
+  h.context.ForestLearners.set('course.ai-09',r);await h.api.open('ai-09');
+  assert.equal(h.record('ai-09').active.stageIndex,1,'resume revisits the real response before any comparison');
+});
+test('new evidence instructions use their own recordings while an attempted legacy round keeps its original cue',async()=>{
+  const voices=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'));
+  const h=fixture(ready);await h.api.open('ai-09');await h.click('begin');await h.click('listen');
+  assert.ok(voices.xiaobei['ai-09:evidence-observe']);
+  assert.equal(h.speech.at(-1)[0].url,voices.xiaobei['ai-09:evidence-observe']);
+  await h.pick('aiQuantity','3');await h.click('next');await h.click('listen');
+  assert.ok(voices.xiaobei['ai-09:evidence-live-fish']);
+  assert.equal(h.speech.at(-1)[0].url,voices.xiaobei['ai-09:evidence-live-fish']);
+  h.api.leave();const r=h.record('ai-09');r.active.stageIndex=0;r.active.stageId='ai-09-stage-1';r.active.contentVersion=1;
+  r.active.stageSnapshots.forEach(s=>{delete s.evidence;delete s.voiceKey;});
+  r.active.results['ai-09-stage-2']={live:[{status:'failed',requestId:'legacy'}],rehearsal:[],replay:[]};
+  h.context.ForestLearners.set('course.ai-09',r);await h.api.open('ai-09');await h.click('listen');
+  assert.equal(h.speech.at(-1)[0].url,voices.xiaobei['ai-09:ai-09-stage-1']);
+});
+test('a missing new cue or picture label never falls back to the old activity instruction',async()=>{
+  const h=fixture(ready),voices=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'));
+  delete voices.xiaobei['ai-09:evidence-observe'];delete voices.xiaobei['label:小鱼'];
+  h.context.fetch=async()=>({json:async()=>voices});
+  await h.api.open('ai-09');await h.click('begin');await h.click('listen');
+  assert.equal(h.speech.length,0);assert.match(h.main.innerHTML,/暂时没有声音/);
+  await h.pick('aiItem','fish-1');assert.equal(h.speech.length,0);
+});
 test('hearing a choice activity reads one instruction, leaving picture labels for individual taps',async()=>{
   const h=fixture(ready);await h.api.open('ai-01');
   // Resume a real saved round at the choice node; never call model services.

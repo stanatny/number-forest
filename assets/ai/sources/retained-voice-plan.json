@@ -1,0 +1,102 @@
+[
+  {
+    "key": "ai-09:teach:0",
+    "sourceText": "用课程图物检查答案，不制造 AI 必错。",
+    "textByCharacter": {
+      "xiaobei": "用课程图物检查答案，不制造 人工智能 必错。",
+      "xueya": "用课程图物检查答案，不制造 人工智能 必错。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "ai-09:teach:1",
+    "sourceText": "先想或动手，再确认要提交的图片和话。真实回应要一起核对；没有连接时会明确标成案例演练。",
+    "textByCharacter": {
+      "xiaobei": "先想或动手，再确认要提交的图片和话。真实回应要一起核对；没有连接时会明确标成案例演练。",
+      "xueya": "先想或动手，再确认要提交的图片和话。真实回应要一起核对；没有连接时会明确标成案例演练。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "ai-09:teach:2",
+    "sourceText": "说话、图卡和家长代输都可以。转写先确认，工具的回答不替你作决定，也不给你打知识分。",
+    "textByCharacter": {
+      "xiaobei": "说话、图卡和家长代输都可以。转写先确认，工具的回答不替你作决定，也不给你打知识分。",
+      "xueya": "说话、图卡和家长代输都可以。转写先确认，工具的回答不替你作决定，也不给你打知识分。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "ai-09:ai-09-stage-1",
+    "sourceText": "自己指图数一遍，留下自己的判断。",
+    "textByCharacter": {
+      "xiaobei": "自己指图数一遍，留下自己的判断。",
+      "xueya": "自己指图数一遍，留下自己的判断。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "ai-09:ai-09-stage-3",
+    "sourceText": "哪一种能帮助检查数量？",
+    "textByCharacter": {
+      "xiaobei": "哪一种能帮助检查数量？",
+      "xueya": "哪一种能帮助检查数量？"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "ai-09:ai-09-stage-6",
+    "sourceText": "现在能确定盒子里面的数量吗？",
+    "textByCharacter": {
+      "xiaobei": "现在能确定盒子里面的数量吗？",
+      "xueya": "现在能确定盒子里面的数量吗？"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Preserve the authored voice for historical stage/teaching snapshots when a newer explicit voiceKey is supplied."
+  },
+  {
+    "key": "label:逐一指认图里的物品",
+    "sourceText": "逐一指认图里的物品",
+    "textByCharacter": {
+      "xiaobei": "逐一指认图里的物品",
+      "xueya": "逐一指认图里的物品"
+    },
+    "kind": "retained-historical-label",
+    "reason": "Retain original picture-option audio for already-saved course snapshots; newer evidence comparisons have their own controls."
+  },
+  {
+    "key": "label:照着回答抄下来",
+    "sourceText": "照着回答抄下来",
+    "textByCharacter": {
+      "xiaobei": "照着回答抄下来",
+      "xueya": "照着回答抄下来"
+    },
+    "kind": "retained-historical-label",
+    "reason": "Retain original picture-option audio for already-saved course snapshots; newer evidence comparisons have their own controls."
+  },
+  {
+    "key": "ai-09:ai-09-stage-2",
+    "sourceText": "实际发送本课可数图片，不在提示里偷偷补入答案。",
+    "textByCharacter": {
+      "xiaobei": "实际发送本课可数图片，不在提示里偷偷补入答案。",
+      "xueya": "实际发送本课可数图片，不在提示里偷偷补入答案。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Keep prior round snapshots attached to the original live-stage narration; the new child-facing instruction uses its own voiceKey."
+  },
+  {
+    "key": "ai-09:ai-09-stage-5",
+    "sourceText": "发送内部不可见的盒子课程图。",
+    "textByCharacter": {
+      "xiaobei": "发送内部不可见的盒子课程图。",
+      "xueya": "发送内部不可见的盒子课程图。"
+    },
+    "kind": "retained-historical-instruction",
+    "reason": "Keep prior round snapshots attached to the original live-stage narration; the new child-facing instruction uses its own voiceKey."
+  }
+]

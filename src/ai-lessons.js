@@ -41,6 +41,12 @@
       {id:'helper-sort',label:'帮我整理图卡',goalId:'helper',requestText:'小帮手的本领是帮我整理图卡',image:'assets/ai/materials-example-learning.webp'},
       {id:'helper-hint',label:'一次给一点提示',goalId:'helper',requestText:'小帮手每次只给一点提示，让我自己试',image:'assets/ai/covers/ai-08.webp'}
     ]});
+  const evidenceFish=()=>[item('fish-1','小鱼'),item('fish-2','小鱼'),item('fish-3','小鱼')];
+  const evidenceObserve=()=>({...observe('先看完整图片','自己指图数一遍，留下自己的判断。','count',evidenceFish()),
+    localOnly:true,evidence:{kind:'observe',title:'先留一份自己的观察',instruction:'先数鱼，记下数量。再让 AI 看同一张图。',spokenInstruction:'请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。',voiceKey:'ai-09:evidence-observe'}});
+  const evidenceCompare=()=>({...observe('把两份回答放在一起','回到图片重新指一遍，再选你的发现。','count',evidenceFish()),
+    localOnly:true,evidence:{kind:'compare',title:'回到图片，检查 AI 的回答',instruction:'你和 AI 说的一样吗？回图核对，再说说你的发现。',spokenInstruction:'把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍，再选你的发现。',voiceKey:'ai-09:evidence-compare',sourceStage:'ai-09-stage-2',
+      comparisons:[{id:'same',label:'看起来一样'},{id:'different',label:'不一样，再查一查'},{id:'uncertain',label:'我还不能判断'}]}});
   function live(title,instruction,scene,prompt,requiresImage,rehearsal,reviewQuestion,observationPrompt) {
     return {type:'live',title,instruction,scene,prompt,requiresImage,maxCalls:1,
       rehearsal:'案例演练，非本次实时结果：'+rehearsal,reviewQuestion,observationPrompt,
@@ -131,15 +137,16 @@
         '一只杯子配一张纸卡，看看有没有剩下的杯子。','这个例子能帮你自己试吗？','成人记录帮助，不把工具回答视作孩子答案。'),
       observe('换一组自己试','现在数一组没用过的物品，用刚才的方法。','count-new',[item('cup-1','杯子'),item('cup-2','杯子'),item('cup-3','杯子'),item('cup-4','杯子')]),
       reflect('说说哪种帮助有用','可以说不需要工具，或还需要家人示范。','count','用真实物品换一组自己试，说明所需帮助。')]],
-    ['回答有依据吗','答对也核对，没线索可以说不知道。','用课程图物检查答案，不制造 AI 必错。','count',[
-      observe('先看完整图片','自己指图数一遍，留下自己的判断。','count',[item('fish-1','小鱼'),item('fish-2','小鱼'),item('fish-3','小鱼')]),
-      live('请它回答，再检查','实际发送本课可数图片，不在提示里偷偷补入答案。','count','请只根据这张课程图回答清楚看见几条鱼，并用一句话说明；不能看清就说不确定。',true,
-        '我在这幅示例图里数到三条鱼。','你逐个指出来，和它说的一样吗？','正确与错误都可核对；课程材料才是判定依据。'),
-      choose('选你的核对办法','哪一种能帮助检查数量？','count',[['point','逐一指认图里的物品'],['copy','照着回答抄下来']], 'point'),
+    ['回答有依据吗','答对也核对，没线索可以说不知道。','先自己观察，再把 AI 的回答和图片放在一起检查；看不见的地方，可以说还不确定。','count',[
+      evidenceObserve(),
+      {...live('请它回答，再检查','现在请 AI 数同一张图。听完后，我们回图核对。','count','请只根据这张课程图回答清楚看见几条鱼，并用一句话说明；不能看清就说不确定。',true,
+        '我在这幅示例图里数到三条鱼。','你逐个指出来，和它说的一样吗？','正确与错误都可核对；课程材料才是判定依据。'),voiceKey:'ai-09:evidence-live-fish',spokenInstruction:'现在请人工智能数同一张图。听完后，我们回图核对。'},
+      evidenceCompare(),
       observe('看看盒子图','指出我们实际看得见的部分。','closed-box',[item('box','关着的盒子'),item('surface','盒子外面')]),
-      live('信息不足时再问','发送内部不可见的盒子课程图。','closed-box','仅凭这张关着的盒子图片，能确定里面有几个物品吗？请区分看得见的线索与猜测。',true,
-        '盒子里面看不见，不能确定数量。','图片里有没有支持内部数量的依据？','不把预先安排的内部数量当作孩子应该知道的事实。'),
-      choose('没有依据时怎么说','现在能确定盒子里面的数量吗？','closed-box',[['unknown','还不能确定'],['guess','随便报一个数']], 'unknown'),
+      {...live('信息不足时再问','请 AI 看看关着的盒子，再找找它回答的依据。','closed-box','仅凭这张关着的盒子图片，能确定里面有几个物品吗？请区分看得见的线索与猜测。',true,
+        '盒子里面看不见，不能确定数量。','图片里有没有支持内部数量的依据？','不把预先安排的内部数量当作孩子应该知道的事实。'),voiceKey:'ai-09:evidence-live-box',spokenInstruction:'请人工智能看看关着的盒子，再找找它回答的依据。'},
+      {...choose('没有依据时怎么说','现在能确定盒子里面的数量吗？','closed-box',[['unknown','还不能确定'],['guess','随便报一个数']], 'unknown'),
+        localOnly:true,evidence:{kind:'hidden',title:'看不见的地方，先别猜',instruction:'再看盒子和 AI 的回答。图片没拍到里面，能确定数量吗？',spokenInstruction:'再看一遍关着的盒子和人工智能的回答。图片没有拍到里面，我们能确定里面的数量吗？',voiceKey:'ai-09:evidence-hidden',sourceStage:'ai-09-stage-5'}},
       reflect('换一幅图继续核对','向家人说明一次有依据、一次缺依据的情况。','count','对照实物或图书查一条事实；需要时求助，不求模型裁决。')]],
     ['AI 的本领从哪里来','分清课前训练和今天使用工具。','训练过程只作示意，真实节点只调用已经训练好的模型。','training',[
       observe('先看这条示意路线','这是讲解用的图，不是在训练真实模型。','training',[item('examples','很多例子'),item('training','课前训练过程'),item('tool','已经做好的工具')]),
@@ -182,8 +189,12 @@
         '这里的训练路线只是教学示意。实时步骤是在使用已经训练好的模型，没有重新训练云端模型。':
         '说话、图卡和家长代输都可以。转写先确认，工具的回答不替你作决定，也不给你打知识分。',visual:scene}
     ];
+    if(order===9)teaching.splice(0,3,
+      {title:'AI 也会看错吗？',text:'人工智能会看图回答，但它也可能看错。今天我们来做小小核对员：先留下自己的观察，再回到图片检查它的回答。',visual:'count',voiceKey:'ai-09:evidence-teach:0'},
+      {title:'同一张图，一起检查',text:'先自己指着图数一遍，再请人工智能看同一张图。回答一样也要对照图片；不一样，就重新数一遍，不用急着听谁的。',visual:'count',voiceKey:'ai-09:evidence-teach:1'},
+      {title:'看不见，就先不猜',text:'盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。',visual:'closed-box',voiceKey:'ai-09:evidence-teach:2'});
     return {id,subject:'ai',worldId:'glacier',parkIds:['preschool'],order,title,subtitle,description:goal,goal,
-      categoryId:category.id,category:category.title,topic:category.title,duration:'15–20分钟',contentVersion:order===12?2:1,
+      categoryId:category.id,category:category.title,topic:category.title,duration:'15–20分钟',contentVersion:[9,12].includes(order)?2:1,
       voiceIntro:'这一课，'+title.replace(/AI/g,'人工智能')+'。'+subtitle,
       keywords:['AI','人工智能','冰川',category.title,title],teaching,teachingSkippable:true,
       maxCalls:stages.filter(s=>s.type==='live').length,assessmentMode:'exploration',

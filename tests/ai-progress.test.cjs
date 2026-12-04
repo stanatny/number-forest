@@ -39,6 +39,20 @@ test('stable course keys resume a saved draft and keep stage snapshots',()=>{
   assert.deepEqual(fresh.active.drafts[started.active.stageId].selectedIds,['red-glove']);
   assert.equal(fresh.active.stageSnapshots.length,lessons.get('ai-01').stages.length);
 });
+test('only an unattempted verification round adopts the new evidence workflow and preserves the original observation',()=>{
+  for(const attempted of [false,true]){
+    const {learners,progress}=setup();progress.start('ai-09',{requireLive:true});progress.leave();
+    const old=learners.get('course.ai-09');old.active.contentVersion=1;
+    old.active.stageSnapshots.forEach(s=>{delete s.evidence;delete s.localOnly;});
+    old.active.drafts['ai-09-stage-1']={value:'4',selectedIds:['fish-1'],checked:true};
+    if(attempted)old.active.results['ai-09-stage-2']={live:[{requestId:'original',status:'failed'}],rehearsal:[],replay:[]};
+    learners.set('course.ai-09',old);const resumed=progress.start('ai-09',{requireLive:true});
+    assert.equal(resumed.active.sessionId,old.active.sessionId);
+    assert.equal(resumed.active.drafts['ai-09-stage-1'].value,'4');
+    assert.equal(!!resumed.active.stageSnapshots[0].evidence,!attempted);
+    assert.equal(resumed.active.contentVersion,attempted?1:2);
+  }
+});
 
 test('learner switching cannot write the outgoing learner and each child resumes their own draft',()=>{
   const {learners,learner,progress}=setup();

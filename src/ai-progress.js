@@ -91,6 +91,12 @@
         // Existing requests keep the snapshot and input that produced them.
         const a=record.active,brief=course.stages.find(s=>s.brief);
         const attempted=Object.values(a.results).some(bucket=>(bucket.live||[]).length);
+        // The verification experiment keeps the same objects and IDs. Only a
+        // round with no real attempt may adopt its new comparison activities.
+        if(id==='ai-09'&&a.contentVersion<course.contentVersion&&!attempted){
+          a.stageSnapshots=copy(course.stages);a.contentVersion=course.contentVersion;
+          for(const draft of Object.values(a.drafts)){delete draft.confirmedPlanStamp;draft.checked=false;}
+        }
         if(brief&&!a.stageSnapshots.some(s=>s.brief)&&!attempted){
           const index=a.stageSnapshots.findIndex(s=>s.id===brief.id);
           if(index>=0){

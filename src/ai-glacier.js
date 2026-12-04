@@ -47,11 +47,11 @@
   }
   async function listen(key,speakerId){
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
-    const name=key || (pane==='finished'?'finish':pane==='teaching'?course.id+':teach:'+teachingIndex:s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.42'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.43'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
-    const path=clips[name] || (s && clips[course.id+':'+s.id]);
+    const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
     if(!path){announce('这段说明暂时没有声音，请家长陪着读一读。');render();return;}
     let played;
     // Like the other worlds, instructions and tapped picture labels are separate.
@@ -157,6 +157,26 @@
     return '<button type="button" class="ai-tile" '+attribute+'="'+esc(item.id)+'" aria-pressed="'+selected+'">'+picture+'<span>'+esc(item.label)+'</span>'+(selected?'<b class="ai-tile-check" aria-hidden="true">✓</b>':'')+'</button>';
   }
   const needsCount=s=>s.id==='ai-08-stage-6'||s.id==='ai-09-stage-1';
+  function countLayout(key){
+    const n=key==='count'?3:4,size=key==='count'?260:205;
+    return Array.from({length:n},(_,i)=>({x:(900-n*size)/(n+1)*(i+1)+i*size,y:(430-size)/2,size}));
+  }
+  function reviewedReply(stageId){
+    return [...(record.active.results[stageId]?.live||[])].filter(r=>r.status==='received'&&r.reviewed).sort((a,b)=>b.recordedAt-a.recordedAt)[0];
+  }
+  function evidenceControls(s){
+    const kind=s.evidence.kind,selected=draft.selectedIds||[],reply=reviewedReply(s.evidence.sourceStage),mine=record.active.drafts['ai-09-stage-1']?.value;
+    const route=['先看图','问 AI','再核对'];
+    const scene=kind==='hidden'?art('closed-box','课程图片：盒子关着，看不到里面'):
+      '<div class="ai-evidence-board"><canvas class="ai-count-canvas" data-ai-count-scene="count" width="900" height="430" role="img" aria-label="用于自己观察和请 AI 核对的同一张鱼图"></canvas>'+s.items.map((item,i)=>{
+        const p=countLayout('count')[i];
+        return '<button type="button" class="ai-evidence-fish" data-ai-item="'+item.id+'" aria-label="'+(selected.includes(item.id)?'取消这条鱼的观察标记':'标记这条鱼')+'" aria-pressed="'+selected.includes(item.id)+'" style="left:'+p.x/9+'%;top:'+p.y/4.3+'%;width:'+p.size/9+'%;height:'+p.size/4.3+'%"><span aria-hidden="true">已指过</span></button>';
+      }).join('')+'</div>';
+    const observations=kind==='observe'?'<h3>我的观察记录</h3><p>点鱼可做标记，再点可取消。</p><div class="ai-evidence-quantities" aria-label="我数到的数量">'+Array.from({length:6},(_,i)=>'<button type="button" data-ai-quantity="'+(i+1)+'" aria-pressed="'+(draft.value===String(i+1))+'">'+(i+1)+'</button>').join('')+'</div><p class="ai-evidence-summary">'+(draft.value?'我先记下：'+esc(draft.value)+' 条鱼。':'选一个数量，留下你的观察。')+'</p><details class="ai-small"><summary>给家长的说明</summary><p>这份记录不会发给 AI，先保留孩子自己的想法，稍后一起核对。数量材料只是便于孩子亲自验证，本课不按数数成绩评价。</p></details>':
+      '<div class="ai-evidence-replies">'+(kind==='compare'?'<section><h3>我刚才的观察</h3><p>'+(/^[1-6]$/.test(mine)?esc(mine)+' 条鱼':'还没有数量记录')+'</p></section>':'<section><h3>图片提供的线索</h3><p>盒子是关着的，图里看不到里面。</p></section>')+'<section><h3>AI 这次的回答</h3><blockquote>'+esc(reply?.text||'先完成前一步，和家长一起核对这次真实回应。')+'</blockquote></section></div>'+
+      '<p class="ai-step-help">'+(kind==='compare'?'可以点鱼留下核对标记，再选你的发现。':'回答里有图上看不到的数量吗？请指着图说一说。')+'</p><div class="ai-evidence-comparisons">'+(kind==='compare'?s.evidence.comparisons:s.choices).map(item=>'<button type="button" '+(kind==='compare'?'data-ai-comparison':'data-ai-item')+'="'+item.id+'" aria-pressed="'+(kind==='compare'?draft.choiceId===item.id:selected.includes(item.id))+'">'+esc(item.label)+'</button>').join('')+'</div><p class="ai-small">'+(kind==='compare'?'一样也要找依据；不一样，可以重新数或请家人一起查。这里不由 AI 给你判对错。':'没有线索时可以说“还不能确定”，先想办法看见里面，再判断。')+'</p>';
+    return '<section class="ai-evidence-task" aria-label="用图片核对 AI 的小实验"><p class="ai-experiment-purpose">小小核对员：回到图里检查 AI。</p><ol class="ai-evidence-route">'+route.map((label,i)=>'<li '+(i===(kind==='observe'?0:2)?'aria-current="step"':'')+'><span>'+(i+1)+'</span>'+label+'</li>').join('')+'</ol><div class="ai-evidence-workspace"><div class="ai-evidence-scene"><p class="ai-evidence-caption">'+(kind==='hidden'?'换个实验：关着的盒子':'同一张图：先观察，再请 AI 看')+'</p>'+scene+'</div><aside class="ai-evidence-record">'+observations+'</aside></div></section>';
+  }
   const projectSent=()=>course?.id==='ai-12'&&Object.values(record.active.results).some(bucket=>(bucket.live||[]).length);
   function briefState(s){
     const goalId=record.active.drafts['ai-12-stage-1']?.selectedIds?.[0],goal=s.brief.goals[goalId];
@@ -178,6 +198,7 @@
   }
   function controls(s){
     const selected=draft.selectedIds || [];
+    if(s.evidence)return evidenceControls(s);
     if(s.brief)return briefControls(s);
     if(s.type==='sort'){
       const assigned=draft.assignments || {};
@@ -198,7 +219,7 @@
     const enabled=!!status.config;
     const plan=requestPlan(s,status.config);
     const confirmed=!!draft.checked&&draft.confirmedPlanStamp===confirmationStamp(s,plan);
-    return '<div class="ai-live-controls"><div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
+    return '<div class="ai-live-controls">'+(course.id==='ai-09'?'<p class="ai-experiment-purpose">'+(s.id==='ai-09-stage-2'?'现在请 AI 看同一张鱼图。你的数量记录不会告诉它，收到回答后再一起回图检查。':'这次图片看不到盒子里面。请听听 AI 怎么回答，再检查它有没有足够线索。')+'</p>':'')+'<div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
       '<label for="ai-request-text">准备给工具的话</label><textarea id="ai-request-text" maxlength="1200" rows="3">'+esc(draft.text ?? s.prompt)+'</textarea>'+
       (s.requiresImage?'<figure class="ai-payload-preview">'+art(s.scene,'即将自动附上的课程图片','ai-payload-image')+'<figcaption><strong>这张课程图会自动附上</strong><p>不用另找上传按钮。点击“发送课程图和文字”，就会一起发送这张图和下面核对的文字。</p></figcaption></figure>':'<p class="ai-payload-text-note">本次只发文字。左侧插画帮助理解，不会作为图片发送，也不需要上传照片。</p>')+
       '<details class="ai-send-preview" open><summary>核对本次要发送的完整文字</summary><p class="ai-complete-request" data-ai-complete-request>'+esc(plan?.input||'先准备好要求，再回来核对。')+'</p>'+
@@ -236,6 +257,11 @@
       (current?.source==='live'&&older.some(r=>r.source==='live'&&r.model!==current.model)?'<p>这次和上次的实际型号也不一样，不能只把变化归因于提问。</p>':'')+'</details>';
   }
   function completeEnough(s){
+    if(s.evidence){
+      if(s.evidence.kind==='observe')return /^[1-6]$/.test(draft.value);
+      if(!reviewedReply(s.evidence.sourceStage))return false;
+      if(s.evidence.kind==='compare')return s.evidence.comparisons.some(c=>c.id===draft.choiceId);
+    }
     if(s.brief){const b=briefState(s);return !!b.goal&&b.valid&&(b.selected.length>0||!!draft.text?.trim());}
     if(s.type==='live')return !job&&!pendingReview&&!recorder&&!startingVoice&&!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed);
     if(s.type==='reflect')return !!draft.completed || !!draft.text?.trim();
@@ -248,12 +274,12 @@
     const s=stage();if(!s){pane='home';render();return;}
     const total=record.active.stageSnapshots.length,index=record.active.stageIndex;
     main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+'<div class="ai-activity-paper">'+
-      '<div class="ai-activity-heading"><div><h2>'+esc(s.brief?.title||s.title)+'</h2><p>'+esc(s.brief?(briefState(s).goal?.heading||s.brief.heading):s.instruction)+'</p><div class="ai-heading-actions">'+action('listen','听题目','ai-secondary')+'</div></div>'+companionMarkup()+'</div>'+
-      '<div class="ai-activity-layout"><div class="ai-task">'+(s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
+      '<div class="ai-activity-heading"><div><h2>'+esc(s.evidence?.title||s.brief?.title||s.title)+'</h2><p>'+esc(s.evidence?.instruction||(s.brief?(briefState(s).goal?.heading||s.brief.heading):s.instruction))+'</p><div class="ai-heading-actions">'+action('listen','听题目','ai-secondary')+'</div></div>'+companionMarkup()+'</div>'+
+      '<div class="ai-activity-layout"><div class="ai-task">'+(s.evidence||s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
       (draft.checked && s.type!=='live'?'<div class="ai-method-feedback" role="status">'+methodFeedback(s)+'</div>':'')+
       messages()+'<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
-      '<div class="ai-continuation">'+(s.type==='live'||s.type==='reflect'?'':action('check','看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
-      action('next',index===total-1?'完成这次探索 →':s.brief?'下一步：请 AI 试一试 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div></div></div></section>';
+      '<div class="ai-continuation">'+(s.evidence&&s.evidence.kind!=='hidden'||s.type==='live'||s.type==='reflect'?'':action('check',s.evidence?'看看有没有依据':'看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
+      action('next',index===total-1?'完成这次探索 →':s.evidence?.kind==='observe'?'把同一张图交给 AI →':s.brief?'下一步：请 AI 试一试 →':'下一项 →','ai-primary',!completeEnough(s)?'disabled':'')+'</div></div></div></div></section>';
   }
   function check(){
     const s=stage();if(!completeEnough(s))return;
@@ -280,8 +306,7 @@
       ctx.fillStyle='#e7f2eb';ctx.fillRect(0,0,900,430);
       ctx.strokeStyle='#bad5cb';ctx.lineWidth=8;ctx.beginPath();ctx.moveTo(0,365);ctx.bezierCurveTo(260,330,630,410,900,355);ctx.stroke();
       const image=new Image();image.src=key==='count'?'assets/preschool/oasis-cards/fish.webp':'assets/preschool/props/cup.webp';await image.decode();
-      const n=key==='count'?3:4,size=key==='count'?260:205;
-      for(let i=0;i<n;i++)ctx.drawImage(image,(900-n*size)/(n+1)*(i+1)+i*size,(430-size)/2,size,size);
+      for(const p of countLayout(key))ctx.drawImage(image,p.x,p.y,p.size,p.size);
       return canvas;
     })());
     return canvases.get(key);
@@ -464,13 +489,14 @@
   }
   main.addEventListener('click',event=>{
     if(!pane)return;
-    const button=event.target.closest('[data-ai-action],[data-ai-course],[data-ai-brief-item],[data-ai-item],[data-ai-group],[data-ai-model],[data-buddy-action],[data-ai-quantity]');
+    const button=event.target.closest('[data-ai-action],[data-ai-course],[data-ai-brief-item],[data-ai-item],[data-ai-comparison],[data-ai-group],[data-ai-model],[data-buddy-action],[data-ai-quantity]');
     if(!button || button.disabled)return;
     try{
       if(button.dataset.aiCourse)return openLesson(button.dataset.aiCourse);
       if(button.dataset.buddyAction){const card=button.closest('[data-buddy]');if(!card)return;if(button.dataset.buddyAction==='pick'){stopSpeech();learners.set('ai.companion',card.dataset.buddy);render();}else listen('welcome',card.dataset.buddy).catch(fail);return;}
       if(button.dataset.aiModel){if(job)return;parent.model=button.dataset.aiModel;parent.tested=false;render();return;}
-      if(button.dataset.aiQuantity){draft.value=button.dataset.aiQuantity;draft.checked=false;save();render();return;}
+      if(button.dataset.aiQuantity){if(!/^[1-6]$/.test(button.dataset.aiQuantity))return;draft.value=button.dataset.aiQuantity;draft.checked=false;save();render();return;}
+      if(button.dataset.aiComparison){if(!stage().evidence?.comparisons?.some(c=>c.id===button.dataset.aiComparison))return;draft.choiceId=button.dataset.aiComparison;save();render();return;}
       if(button.dataset.aiBriefItem){
         const s=stage();if(!s?.brief)return;
         const b=briefState(s),item=b.items.find(item=>item.id===button.dataset.aiBriefItem);if(!item)return;

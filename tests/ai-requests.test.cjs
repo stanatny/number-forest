@@ -75,6 +75,17 @@ test('visual requests do not receive already counted objects or objective sortin
     assert.match(input,/给一种方法/,'the child\'s desired help remains a valid condition');
   }
 });
+test('private evidence stays local even if a future presentation uses open reflection controls',()=>{
+  for(const liveIndex of [0,1]){
+    const f=fixture('ai-09',liveIndex);
+    for(const prior of f.active.stageSnapshots.filter(s=>s.localOnly)){
+      prior.type='reflect';f.active.drafts[prior.id]={selectedIds:['fish-1'],value:'3',text:'不要发给 AI 的个人观察'};
+    }
+    if(liveIndex)addReply(f,'ai-09-stage-2',{text:'独立上一题的模型回答'});
+    const plan=prepare(f);assert.equal(plan.canSend,true);
+    assert.doesNotMatch(plan.input,/个人观察|小鱼|fish-1/);assert.deepEqual(plan.context,[]);
+  }
+});
 
 test('current wording is preserved and overlong input is rejected without silent truncation',()=>{
   const f=fixture();f.draft.text='  请按我的话回答。\n不要替我改意思。  ';

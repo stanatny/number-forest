@@ -38,6 +38,7 @@
       const draft=active.drafts?.[prior.id];if(!draft)continue;
       // Do not feed counted objects or objectively checked classifications back
       // as the answer to an independent visual task.
+      if(prior.localOnly)continue;
       if(avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
       if(avoidObjectiveAnswers && prior.answer!==undefined)continue;
       const materials=[...(prior.items || []),...(prior.choices || [])];
