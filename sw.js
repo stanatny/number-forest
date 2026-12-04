@@ -9,7 +9,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.47';
+const VERSION = '0.14.0-preview.49';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -371,6 +371,7 @@ async function loadAudio(path, background = false) {
 const voiceDir = 'assets/languages/voice/';
 const START_AUDIO = [
   'assets/music/park.mp3',
+  'assets/music/ai-afd7d04e2591a2c7dfa8.mp3',
   ...['shasha-greeting','momo-greeting','fanfan-greeting','paopao-greeting',
     'ri','pick-picture','listen-char','fanfan-same-upper','paopao-same-upper',
     'fanfan-a','paopao-a'].map(name => voiceDir + name + '.mp3'),

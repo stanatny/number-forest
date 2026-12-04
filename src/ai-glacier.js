@@ -11,6 +11,7 @@
     'ai-tool':'assets/ai/foundations/tool.webp',roles:'assets/ai/foundations/roles.webp',cooperate:'assets/ai/foundations/cooperate.webp',workshop:'assets/ai/foundations/workshop.webp'};
   const canvases=new Map();
   let pane='',course=null,record=null,draft={},teachingIndex=0,generation=0,speechEpoch=0,job=null,recorder=null,startingVoice=false,voiceMap=null;
+  let voiceInputOwner=null;
   let sketchController=null,sketchEditorOpen=false;
   const sketchImages=new Map();
   let info='',error='',pendingReview=null,transcription=null,selectedCard=null,finishSummary=null,renderedPane='',activeAttempt=null;
@@ -39,11 +40,16 @@
   function fail(problem){error=problem?.message || String(problem);info='';render();}
   function save(){if(course && record?.active && pane!=='parent')record=progress.saveDraft(course.id,draft);}
   function stopSpeech(){speechEpoch++;root.NumberForestSpeech.stop();}
+  // A late permission or encoding result cannot release a newer recording's gate.
+  function releaseVoiceInput(owner=voiceInputOwner){
+    if(!owner||owner!==voiceInputOwner)return;
+    voiceInputOwner=null;root.NumberForestAudio?.setInputActive?.(false);
+  }
   function cancelWork(){
     if(activeAttempt && course && record?.active?.sessionId===activeAttempt.sessionId){
       try{record=progress.recordResult(course.id,{...activeAttempt,status:'cancelled',text:'',reviewed:false});}catch(_){/* A changed owner must not receive a late write. */}
     }
-    activeAttempt=null;generation++;connectionCheck++;entryPending=false;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;sketchController?.destroy();sketchController=null;sketchImages.clear();root.NumberForestSpeech.stop();
+    activeAttempt=null;generation++;connectionCheck++;entryPending=false;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;releaseVoiceInput();pendingReview=null;transcription=null;sketchController?.destroy();sketchController=null;sketchImages.clear();root.NumberForestSpeech.stop();
   }
   function clear(){info='';error='';}
   function refresh(){if(course)record=progress.load(course.id);const s=stage();draft=s?{...(record.active.drafts[s.id]||{})}:{};sketchEditorOpen=false;}
@@ -64,9 +70,10 @@
     return '<aside class="ai-companion"><button type="button" data-ai-action="listen" aria-label="听'+b.name+'读说明"><img src="'+artPath('assets/ai/'+b.id+'.webp')+'" alt="'+b.name+'，'+(b.id==='xiaobei'?'北极熊男孩':'北极狐女孩')+'"><span>听'+b.name+'说</span></button><p>'+esc(b.name)+'陪你观察。想法由你决定。</p><details class="ai-companion-switch"><summary>换伙伴</summary><div>'+lessons.companions.map(b=>action('buddy',esc(b.name),'ai-buddy-mini','data-ai-buddy="'+b.id+'" aria-pressed="'+(b.id===buddy().id)+'"')).join('')+'</div></details></aside>';
   }
   async function listen(key,speakerId){
+    if(startingVoice||recorder||voiceInputOwner)return;
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.47'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.49'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
@@ -487,19 +494,20 @@
   }
   async function recording(){
     if(recorder){
-      const recording=recorder;recorder=null;job=new AbortController();const controller=job,token=++generation;render();
-      try{const audio=await recording.stop();if(token!==generation)return;const result=await connection.transcribe(audio.audio,controller.signal);if(token===generation){transcription=result.text;announce('先核对转写，再放回文字框。');}}
+      const recording=recorder,inputOwner=voiceInputOwner;recorder=null;job=new AbortController();const controller=job,token=++generation;render();
+      try{const audio=await recording.stop();releaseVoiceInput(inputOwner);if(token!==generation)return;const result=await connection.transcribe(audio.audio,controller.signal);if(token===generation){transcription=result.text;announce('先核对转写，再放回文字框。');}}
       catch(problem){if(problem.name!=='AbortError'&&token===generation)error=problem.message;}
-      finally{if(token===generation){job=null;render();}}
+      finally{releaseVoiceInput(inputOwner);if(token===generation){job=null;render();}}
     }else{
       if(job||startingVoice||pendingReview)return;
       const token=++generation,owner=learners.current()?.id,sessionId=record?.active?.sessionId;
+      const inputOwner={};voiceInputOwner=inputOwner;stopSpeech();root.NumberForestAudio?.setInputActive?.(true);
       startingVoice=true;render();
       let candidate;
-      try{candidate=await root.AiVoiceInput.start({onStop:()=>{if(recorder?.active()===false)recording().catch(fail);}});}
-      catch(problem){if(token===generation)throw problem;return;}
+      try{candidate=await root.AiVoiceInput.start({onStop:()=>{if(inputOwner===voiceInputOwner&&recorder?.active()===false)recording().catch(fail);}});}
+      catch(problem){releaseVoiceInput(inputOwner);if(token===generation)throw problem;return;}
       finally{if(token===generation)startingVoice=false;}
-      if(token!==generation||owner!==learners.current()?.id||sessionId!==record?.active?.sessionId||pane!=='activity'||document.hidden){candidate.cancel();return;}
+      if(token!==generation||owner!==learners.current()?.id||sessionId!==record?.active?.sessionId||pane!=='activity'||document.hidden){candidate.cancel();releaseVoiceInput(inputOwner);return;}
       recorder=candidate;
       announce('正在录音，最多十五秒。说完点停止。');render();
     }

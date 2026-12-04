@@ -4,18 +4,19 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const path=require('node:path');
 
-const deferred=()=>{let resolve;const promise=new Promise(r=>resolve=r);return {promise,resolve};};
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 const ready={available:true,config:{provider:'openrouter',model:'fixture-model',capabilities:{text:true,image:true}}};
 function fixture(initial={available:true,config:null},modern=false){
-  const values=new Map(),events=new Map(),speech=[],fetches=[];let status=initial,read=null,stops=0,ids=0;
+  const values=new Map(),events=new Map(),documentEvents=new Map(),speech=[],fetches=[],inputAudio=[];let status=initial,read=null,stops=0,ids=0;
   const main={innerHTML:'',dataset:{},classList:{toggle(){},remove(){}},
     querySelector(){return null;},querySelectorAll(){return [];},focus(){},
     addEventListener:(name,fn)=>events.set(name,fn)};
-  const sandbox={console,crypto:{randomUUID:()=> 'fixture-id-'+(++ids)},CSS:{escape:x=>x},
+  const sandbox={console,AbortController,crypto:{randomUUID:()=> 'fixture-id-'+(++ids)},CSS:{escape:x=>x},
     localStorage:{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,String(v)),removeItem:k=>values.delete(k),key:i=>[...values.keys()][i]??null,get length(){return values.size;}},
-    document:{getElementById:()=>main,activeElement:null,addEventListener(){}},
+    document:{getElementById:()=>main,activeElement:null,hidden:false,addEventListener:(name,fn)=>documentEvents.set(name,fn)},
     scrollY:0,scrollTo(){},addEventListener(){},dispatchEvent(){},CustomEvent:class{},
     NumberForestSpeech:{stop(){stops++;},async playClips(clips){speech.push(clips);return true;}},
+    NumberForestAudio:{setInputActive:active=>inputAudio.push(active)},
     fetch:async url=>{fetches.push(url);return {json:async()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'))};},
     AiConnection:{snapshot:()=>status,status:async()=>read?read():status},
     ParkAtlas:{hero:()=>'',buddyShelf:()=>'',buddyCards:()=>'',course:()=>''},
@@ -24,7 +25,8 @@ function fixture(initial={available:true,config:null},modern=false){
   const context=vm.createContext(sandbox);
   for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
-  return {api:context.AiGlacier,main,context,values,speech,fetches,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
+  return {api:context.AiGlacier,main,context,values,speech,fetches,inputAudio,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
+    setHidden(value){context.document.hidden=value;documentEvents.get('visibilitychange')?.();},
     record:id=>context.ForestLearners.get('course.'+id),
     async click(name){const button={disabled:false,dataset:{aiAction:name}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     async pick(field,id){const button={disabled:false,dataset:{[field]:id}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
@@ -212,4 +214,123 @@ test('a late parent status refresh cannot repaint another subject or a different
     assert.equal(h.api.isOpen(),false);assert.equal(h.main.dataset.screen,'chinese');
     assert.equal(h.main.innerHTML,'<section>另一门课</section>');
   });
+});
+
+function microphone(stopResult=Promise.resolve({audio:'fixture-wav'})){
+  let active=true,cancels=0,stops=0,onStop;
+  return {device:{active:()=>active,stop(){stops++;active=false;return stopResult;},cancel(){cancels++;active=false;}},
+    connect:options=>{onStop=options.onStop;},autoStop(){active=false;onStop?.();},
+    get cancels(){return cancels;},get stops(){return stops;}};
+}
+const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};
+
+async function openVoiceActivity(h){
+  h.setStatus({...ready,config:{...ready.config,voiceEnabled:true}});
+  await h.api.open('ai-01');h.api.leave();
+  const record=h.record('ai-01'),index=record.active.stageSnapshots.findIndex(s=>s.type==='live');
+  record.active.stageIndex=index;record.active.stageId=record.active.stageSnapshots[index].id;
+  record.active.completedStageIds=record.active.stageSnapshots.slice(0,index).map(s=>s.id);
+  h.context.ForestLearners.set('course.ai-01',record);await h.api.open('ai-01');
+  assert.match(h.main.innerHTML,/data-ai-action="record"[^>]*>说一句/,'exercise the live activity that actually offers recording');
+}
+
+test('microphone permission and capture stop narration and hold the music input gate',async()=>{
+  const h=fixture(ready),permission=deferred(),mic=microphone();
+  h.context.AiVoiceInput={start:options=>{mic.connect(options);return permission.promise;}};
+  await openVoiceActivity(h);await h.click('listen');
+  const previousSpeech=h.speech.length,previousStops=h.stops;
+  await h.click('record');
+  assert.deepEqual(h.inputAudio,[true],'music must pause before requesting permission');
+  assert.ok(h.stops>previousStops,'an existing narration is stopped before microphone access');
+  await h.click('listen');assert.equal(h.speech.length,previousSpeech,'permission wait cannot start narration');
+  permission.resolve(mic.device);await settle();
+  await h.click('listen');assert.equal(h.speech.length,previousSpeech,'active capture cannot start narration');
+  assert.deepEqual(h.inputAudio,[true]);
+  h.api.leave();assert.deepEqual(h.inputAudio,[true,false]);assert.equal(mic.cancels,1);
+});
+
+test('a permission refusal releases the input gate and restores the listen action',async()=>{
+  const h=fixture(ready),permission=deferred();h.context.AiVoiceInput={start:()=>permission.promise};
+  await openVoiceActivity(h);await h.click('record');
+  permission.reject(Error('fixture microphone refused'));await settle();
+  assert.deepEqual(h.inputAudio,[true,false]);assert.match(h.main.innerHTML,/fixture microphone refused/);
+  await h.click('listen');assert.equal(h.speech.length,1);
+});
+
+test('a narration map that arrives after microphone startup cannot start playback',async()=>{
+  const h=fixture(ready),map=deferred(),mic=microphone();
+  h.context.fetch=()=>map.promise;h.context.AiVoiceInput={start:async()=>mic.device};
+  await openVoiceActivity(h);await h.click('listen');await h.click('record');
+  map.resolve({json:async()=>JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/ai/voice-index.json'),'utf8'))});await settle();
+  assert.equal(h.speech.length,0);assert.deepEqual(h.inputAudio,[true]);
+  h.api.leave();
+});
+
+test('recording remains compatible when the optional shared audio API is unavailable',async()=>{
+  const h=fixture(ready),mic=microphone();delete h.context.NumberForestAudio;
+  h.context.AiVoiceInput={start:async()=>mic.device};
+  await openVoiceActivity(h);await h.click('record');assert.match(h.main.innerHTML,/正在录音/);
+  await h.click('cancel');assert.equal(mic.cancels,1);
+  await h.click('listen');assert.equal(h.speech.length,1);
+});
+
+test('manual and automatic microphone stop release music before the transcription wait',async t=>{
+  for(const automatic of [false,true])await t.test(automatic?'automatic':'manual',async()=>{
+    const h=fixture(ready),encoded=deferred(),transcribed=deferred(),mic=microphone(encoded.promise);let calls=0;
+    h.context.AiVoiceInput={start:async options=>{mic.connect(options);return mic.device;}};
+    h.context.AiConnection.transcribe=async audio=>{assert.equal(audio,'fixture-wav');assert.equal(h.inputAudio.at(-1),false);calls++;return transcribed.promise;};
+    await openVoiceActivity(h);await h.click('record');
+    if(automatic)mic.autoStop();else await h.click('record');
+    await settle();assert.equal(mic.stops,1);assert.deepEqual(h.inputAudio,[true]);
+    encoded.resolve({audio:'fixture-wav'});await settle();
+    assert.equal(calls,1);assert.deepEqual(h.inputAudio,[true,false]);
+    await h.click('listen');assert.equal(h.speech.length,1,'the microphone has closed while ASR is pending');
+    transcribed.resolve({text:'我确认的一句话。'});await settle();
+    assert.match(h.main.innerHTML,/我确认的一句话/);
+  });
+});
+
+test('a recording conversion failure releases the input gate',async()=>{
+  const h=fixture(ready),encoded=deferred(),mic=microphone(encoded.promise);
+  h.context.AiVoiceInput={start:async()=>mic.device};
+  await openVoiceActivity(h);await h.click('record');await h.click('record');
+  encoded.reject(Error('fixture encoding failed'));await settle();
+  assert.deepEqual(h.inputAudio,[true,false]);assert.match(h.main.innerHTML,/fixture encoding failed/);
+});
+
+test('cancel, exit and hiding release a permission wait or an active microphone',async t=>{
+  for(const state of ['permission','capture'])for(const end of ['cancel','leave','hidden'])await t.test(state+' '+end,async()=>{
+    const h=fixture(ready),permission=deferred(),mic=microphone();
+    h.context.AiVoiceInput={start:()=>state==='permission'?permission.promise:Promise.resolve(mic.device)};
+    await openVoiceActivity(h);await h.click('record');
+    if(end==='cancel')await h.click('cancel');else if(end==='leave')h.api.leave();else h.setHidden(true);
+    assert.deepEqual(h.inputAudio,[true,false]);
+    if(state==='capture')assert.equal(mic.cancels,1);
+    else{permission.resolve(mic.device);await settle();assert.equal(mic.cancels,1);assert.deepEqual(h.inputAudio,[true,false]);}
+  });
+});
+
+test('late permission success or refusal cannot release a newer microphone input gate',async t=>{
+  for(const outcome of ['resolve','reject'])await t.test(outcome,async()=>{
+    const h=fixture(ready),first=deferred(),old=microphone(),current=microphone();let starts=0;
+    h.context.AiVoiceInput={start:()=>++starts===1?first.promise:Promise.resolve(current.device)};
+    await openVoiceActivity(h);await h.click('record');await h.click('cancel');await h.click('record');
+    assert.deepEqual(h.inputAudio,[true,false,true]);
+    if(outcome==='resolve')first.resolve(old.device);else first.reject(Error('late permission failure'));
+    await settle();assert.deepEqual(h.inputAudio,[true,false,true]);
+    assert.equal(current.cancels,0);assert.equal(old.cancels,outcome==='resolve'?1:0);
+    assert.doesNotMatch(h.main.innerHTML,/late permission failure/);
+    await h.click('listen');assert.equal(h.speech.length,0);
+    h.api.leave();assert.deepEqual(h.inputAudio,[true,false,true,false]);
+  });
+});
+
+test('a late stopped recording cannot release a newer input gate or send old audio to ASR',async()=>{
+  const h=fixture(ready),encoded=deferred(),old=microphone(encoded.promise),current=microphone();let starts=0,transcriptions=0;
+  h.context.AiVoiceInput={start:async()=>++starts===1?old.device:current.device};
+  h.context.AiConnection.transcribe=async()=>{transcriptions++;return {text:'old input'};};
+  await openVoiceActivity(h);await h.click('record');await h.click('record');await h.click('cancel');await h.click('record');
+  encoded.resolve({audio:'old-wav'});await settle();
+  assert.deepEqual(h.inputAudio,[true,false,true]);assert.equal(transcriptions,0);assert.equal(current.cancels,0);
+  h.api.leave();assert.deepEqual(h.inputAudio,[true,false,true,false]);
 });

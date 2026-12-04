@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { createHash } = require('node:crypto');
 
 const script = fs.readFileSync(path.join(__dirname, '../src/audio.js'), 'utf8');
 const flush = () => new Promise(resolve => setImmediate(resolve));
@@ -94,4 +95,60 @@ test('mute persists on returning and an explicit enable starts the selected scen
   assert.equal(players[0].src, 'assets/music/chinese.mp3');
   assert.equal(players[0].paused, false);
   assert.equal(page({ storage }).audio.isEnabled(), true);
+});
+
+test('microphone input pauses music without changing preference and gestures cannot restart it', async () => {
+  const { audio, players, gesture, doc, voice } = page({ allow: true });
+  const media = players[0];
+  audio.setInputActive(true);
+  assert.equal(media.paused, true);
+  assert.equal(audio.isEnabled(), true);
+  const plays = media.plays;
+  gesture();
+  audio.setTheme('english');
+  await audio.setEnabled(true);
+  await audio.resumeOnVisible();
+  voice(true);
+  assert.equal(media.plays, plays, 'a microphone hold outranks gestures, themes, enabling and visibility');
+  assert.equal(media.paused, true);
+  audio.setInputActive(false);
+  assert.equal(media.src, 'assets/music/english.mp3');
+  assert.equal(media.paused, false);
+  assert.equal(players.length, 1);
+  assert.ok(media.volume < .2, 'finishing input must still respect an active narration');
+  voice(false);
+  assert.equal(media.volume, .34);
+});
+
+test('finishing microphone input respects mute and background state', async () => {
+  const { audio, players, doc } = page({ allow: true });
+  const media = players[0];
+  audio.setInputActive(true);
+  await audio.setEnabled(false);
+  audio.setInputActive(false);
+  assert.equal(media.paused, true, 'input completion cannot undo an explicit mute');
+  audio.setInputActive(true);
+  await audio.setEnabled(true);
+  doc.hidden = true;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  audio.setInputActive(false);
+  assert.equal(media.paused, true, 'input completion cannot restart a hidden page');
+  doc.hidden = false;
+  doc.dispatchEvent(new Event('visibilitychange'));
+  assert.equal(media.paused, false);
+});
+
+test('the glacier has a separate content-addressed local loop and switching back restores the park', () => {
+  const { audio, players } = page({ allow: true });
+  const media = players[0];
+  audio.setTheme('ai');
+  assert.match(media.src, /^assets\/music\/ai-[a-f0-9]{20}\.mp3$/);
+  const bytes = fs.readFileSync(path.join(__dirname, '..', media.src));
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  assert.equal(path.basename(media.src), 'ai-'+digest.slice(0,20)+'.mp3');
+  assert.ok(fs.readFileSync(path.join(__dirname, '../sw.js'), 'utf8').includes(media.src), 'offline warm-up includes the current loop');
+  assert.equal(media.loop, true);
+  audio.setTheme('park');
+  assert.equal(media.src, 'assets/music/park.mp3');
+  assert.equal(players.length, 1, 'returning from the glacier must not stack players');
 });

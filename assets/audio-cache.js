@@ -158,6 +158,7 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/library/sounds/water.mp3": "33cf95062dd164f2cf55af2e7973b3ffa9160d8af4a5d7e3aacd3e0409c9557c",
   "assets/library/sounds/wave.mp3": "d223e45ef37d66664b8784b3af0be21e53a5b7e85ef11c911c145d16ef8bf4ad",
   "assets/library/sounds/wind.mp3": "8d38bb4b47566f3dd870e5d142001084f10de302c887fe44ef18368f2fd5ed86",
+  "assets/music/ai-afd7d04e2591a2c7dfa8.mp3": "afd7d04e2591a2c7dfa8f9447253263ef47db731caa31a320d552d91ce2b7721",
   "assets/music/chinese.mp3": "15b800c6739fef6bdc0ce6d7741c02fe8e2e6dd241f086a29935906f2d943355",
   "assets/music/english.mp3": "2fdd0858535b7589d5a57a152dac8226c4ba02f63f2cbf837c4fcec668a6a30f",
   "assets/music/math.mp3": "d8bae8ffb015e892326d52108f6570071d0c49b70d45073daee621b26d7a5e16",
