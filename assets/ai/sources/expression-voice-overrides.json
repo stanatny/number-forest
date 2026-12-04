@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "scope": "Source-bound equivalent spoken repair for new expression-v2 cues only; all previous 846 mappings remain unchanged.",
+  "overrides": [
+    {
+      "key": "ai-18-stage-4:expression-v2",
+      "expectedSourceText": "核对补充的话和这次的画，再接着做一句介绍。",
+      "spokenByCharacter": {
+        "xiaobei": "核对补充的话和这次的画，再接着做一句介绍吧。"
+      },
+      "reason": "Parent-agent authorised one fixed-seed whole-sentence natural-ending repair after original raw PCM ended at speech level: last 100/20/5 ms RMS 0.105/0.144/0.148, MP3 final sample -0.118. Source and instructional meaning are preserved; no fade, splice, voice change, or seed search."
+    },
+    {
+      "key": "ai-17-stage-1:expression-v2",
+      "expectedSourceText": "先说你想做的活动，图卡只帮你想，不替你说。",
+      "spokenByCharacter": {
+        "xiaobei": "先说你想做的活动。图卡只是帮你想，还是要用自己的话说。"
+      },
+      "reason": "Parent-agent authorised one fixed-seed complete equivalent sentence after both local ASR models transcribed 不替你说 as 不听你说. This is automatic-transcript evidence, not confirmation of incorrect audible pronunciation. Source and agency meaning are preserved; no seed search."
+    }
+  ]
+}

@@ -1,0 +1,709 @@
+{
+  "scene": {
+    "prompt": "Use case: style-transfer. Asset type: wide panoramic background for a child's learning world, 16:9. Image 1 EDIT TARGET is the existing glacier learning camp. Images 2 and 3 are established oasis/bay learning backgrounds and are the exact style references: hand-painted gouache/watercolor, paper texture, a few paper-cut-like flat layered shapes, warm sun, crisp painterly scenery. Redraw glacier camp in this SAME illustrated world, more naturally painted brushwork and less fuzzy 3D/plush texture. Retain icy turquoise glacier ridge, snowy mountain peaks, a gentle pale aurora against day-blue sky, warm wooden little activity shelters and amber lanterns along the BACK of scene; left alcove has blank picture cards, middle low table has books/cards, right alcove has children's books and cushions. Center and lower 45 percent is unobstructed warm creamy snow/ochre-cream ground for HTML companions and controls to be overlaid; not solid blank white, subtle painted snow texture. Keep colder glacier setting distinct while warm wood/cream/sunlight connects it to other worlds. No characters in this background because interactive companions are overlaid separately. No robots, no labels, no letters/numbers, no text, no watermarks, no modern tech panels. Full-bleed horizontal illustration with gently irregular paper-edge feel at corners; important shelters remain in upper half.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-313c9c6b-c4ed-4316-942f-f75d91e5da31.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-scene.png",
+    "sourceSha256": "3e03ef45a4628af054294e8e1dbbc2045cb1f5ddbc78a53113900ad8cce91063",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/scene.webp",
+        "sha256": "09314e7315947cab601ef9b3f0c372c1eb94f37c5d9312a2159f53330d40419f",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+        "role": "accepted-background-style"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a",
+        "role": "accepted-background-style"
+      }
+    ]
+  },
+  "xiaobei": {
+    "prompt": "Use case: style-transfer. Asset type: transparent full-body children's educational storybook companion. Input image 1 is the EDIT TARGET: Xiaobei, white polar bear boy, yellow scarf and blue coat. Input images 2 and 3 are STYLE REFERENCES ONLY (the squirrel and turtle from the same existing children's learning site). Redraw Xiaobei so he clearly belongs to the illustrated world of the squirrel/turtle. Keep species, gender, young friendly personality, full-body standing and waving pose, yellow scarf, blue coat, blue boots, readable paws. Replace plush doll rendering and tiny black bead eyes with hand-painted gouache/watercolor shapes, expressive large warm brown eyes with white sclera like the style references, confident inkless painterly contours, paper grain and slightly irregular brush strokes. Keep polar bear round ears, bear muzzle and white/off-white fur; do not turn him into the squirrel/turtle or a human. He should look lively like a children's picture-book character, not a stuffed toy, not 3D, no simulated stitched wool or fleece fibers, no photorealistic texture. Transparent background, clean alpha around the entire full-body silhouette. No letters, no text, no border, no extra props. Strong clear silhouette at 150px high.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-3542ca35-2529-4da0-be06-be4e8f142a87.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-xiaobei.png",
+    "sourceSha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+    "transparentRequested": true,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "8b321527a5599a6e3cf03f6153db63103ef4511fad5204bbb3fec49bd2183ed7",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": "assets/companion/lili-idle.webp",
+        "sha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+        "role": "accepted-project-style"
+      },
+      {
+        "path": "assets/languages/companions/momo-wave.webp",
+        "sha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+        "role": "accepted-project-style"
+      }
+    ]
+  },
+  "xueya": {
+    "prompt": "Use case: style-transfer. Asset type: transparent full-body children's educational storybook companion. Image 1 is EDIT TARGET, Xueya the Arctic fox girl in teal coat. Image 2 is the newly approved matching bear companion and PRIMARY style reference; images 3 and 4 are established site companions, STYLE REFERENCES. Redraw Xueya in the SAME hand-painted gouache/watercolor illustrated character style as those references. Preserve young friendly fox girl, white fur, pointed fox ears, fox muzzle, large flowing white tail, teal green coat with small cream leaf motifs, cream scarf/cuffs and brown boots, full-body waving pose. Use expressive large warm brown eyes with sclera like the squirrel/turtle and bear; painterly color shapes with paper grain and confident inkless contours. Change plush doll/fleece/knit realism to flat lively picture-book painting; no 3D rendered toy, no tiny bead eyes, no highly realistic fur fibers. Transparent background and full silhouette with clear alpha edges, no text, no border, no extra props. Keep readable at 150px height.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-f068d233-5913-44e9-9471-75c0fc7ce3d1.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-xueya.png",
+    "sourceSha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b",
+    "transparentRequested": true,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "ad0dc88f4e423d45f030e6a4ae9e543fff3d2bcd1b63c20a6c8a05aacee873fd",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+        "role": "approved-character-style"
+      },
+      {
+        "path": "assets/companion/lili-idle.webp",
+        "sha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+        "role": "accepted-project-style"
+      },
+      {
+        "path": "assets/languages/companions/momo-wave.webp",
+        "sha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+        "role": "accepted-project-style"
+      }
+    ]
+  },
+  "materials-clothes": {
+    "prompt": "Use case: scientific-educational illustration-story. Production learning image for a Chinese preschool game. Recreate exactly the FOUR reference clothing categories, in an uncluttered 2 by 2 arrangement on genuine transparent background, with each complete item separated by generous empty space. Image 1: ONE cream knitted five-finger glove with blue horizontal stripes and blue cuff. Image 2: ONE matched pair of yellow rain boots shown together as one pair. Image 3: ONE blue hooded raincoat with yellow buttons. Image 4: ONE yellow hooded raincoat with tan buttons. Image 5: accepted warm painted-paper/gouache style. Preserve each object's characteristic colors and silhouette. No red clothing, no hat, no other clothing items, no body wearing them. All four categories clear at phone size, similar occupied tile size, natural hand-painted paper texture and cream highlights. No words, labels, arrows, digits, frames, card backgrounds, UI, logos or watermark. Exactly glove, yellow boots pair, blue coat, yellow coat. Genuine alpha transparency.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-08317e46-18e9-43c3-9991-230b5f79ad1a.png",
+    "sourceFile": ".local/ai-assets/sources/materials-clothes-final.png",
+    "sourceSha256": "a225a6730a98cfc9b37f203c79789bd59fbfada2729c1279877b077c4ca670f2",
+    "transparentRequested": true,
+    "referenceImages": [
+      {
+        "path": "assets/preschool/bay-cards/glove.webp",
+        "sha256": "42fca83288472906720444c406eab15480629b1f04b3061bc8e6a427d4c0e7c5"
+      },
+      {
+        "path": "assets/preschool/props/boots.webp",
+        "sha256": "790147ef139dab69fc44788eb9aa1154eb844f7c431cc9ff795955b41046dd7d"
+      },
+      {
+        "path": "assets/preschool/bay-cards/blue-coat.webp",
+        "sha256": "ecc4c0d3a43f66ea05c03395c999f7ebe456c744bcd2cdca995bb7bc0f165dfd"
+      },
+      {
+        "path": "assets/preschool/bay-cards/yellow-coat.webp",
+        "sha256": "dda97d21b1b7a8a1151cc0db2aaf835cc870ae0331ae10a059bf854563731f0b"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "materials-shelter": {
+    "prompt": "Use case: style-transfer. Landscape educational picture-book illustration, 3:2 aspect ratio. Image 1 is the EDIT TARGET: the tabletop shelter lesson. Images 2 and 3 are approved character identity/style references, Xiaobei the polar bear boy and Xueya the Arctic fox girl. Image 4 is an established oasis painting as palette, gouache brushwork and paper-texture reference. Redraw the target in that same expressive gouache storybook style. Preserve the target composition and teaching materials: bear left with blue coat and mustard yellow scarf, fox right in teal coat, icy bay seen from wooden shelter, table across foreground. Both have expressive warm brown eyes with white sclera as the new references, no bead eyes and no plush toy/fleece texture. On the tabletop, all clearly separated and unobstructed: one very thin blank paper card at left with a lightly curled corner; a wooden cube, a short wooden cylinder and a wooden triangular prism in front; a folded paper shelter with open rectangular entrance at center-right; a simple beige cup at far right. Do not merge the triangular block with the shelter; no hands hiding materials. Render real paper thinness and hand-painted warm wood, textured shapes rather than simulated 3D toys. Rich warm amber/cream against glacier teal, friendly child-curious faces. No letters, captions, numbers, borders or watermark.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-5ab18519-82bd-453a-82d7-326160b19514.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-shelter.png",
+    "sourceSha256": "32717af5b97b3ce2122c414702b752276207245b85cc6b23d311f0284444672f",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-shelter.webp",
+        "sha256": "27dc9d7d0de7f0ccdd7cbe107d5345e789aca66d0bf3fbf084ba9584d66e4bd2",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+        "role": "accepted-background-style"
+      }
+    ]
+  },
+  "materials-red-hat-story": {
+    "prompt": "Use case: style-transfer. Asset type: landscape educational picture-book scene, 3:2. Image 1 EDIT TARGET: red hat story on an Arctic coast. Images 2/3 are approved Xiaobei/Xueya identity and painting references; image 4 is the established site's watercolor-gouache medium reference. Redraw target with lively hand-painted gouache shapes, visible paper grain, expressive warm brown eyes with white sclera, no plush toy or realistic fleece/fur fibers. Preserve target composition and identities: white polar bear boy in blue coat and mustard scarf on left; white Arctic fox girl in teal coat center-left; little white seal wearing a RED knitted bobble hat center, resting on a wooden bench. Right background is clearly an ice-block dome igloo with arched doorway and a warm light, not a wooden house; icy turquoise stream and snow mountains. Keep the red hat visually prominent. The seal must retain flippers and whiskers, not become a bear. Bear/fox large expressive pupils and smile match approved portraits. Rich painted landscape at the same polish as oasis, warm wood against icy blues, no captions, letters, numerals, frame or watermark. No new story props.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-50a473c4-0949-4f50-ad07-0e8f58c3e9e8.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-red-hat-story.png",
+    "sourceSha256": "969590f2b2735f1847b4dc2f1501e3dbfba6f0403b873dd713e5e127a4f5041d",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-red-hat-story.webp",
+        "sha256": "a921fd0c746aa4ff50ab7d06515572f4d0243c99f8f35fa0abc012a8434cb54e",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+        "role": "accepted-background-style"
+      }
+    ]
+  },
+  "materials-fish-box": {
+    "prompt": "Use case: scientific-educational illustration-story. Production object cutouts for a Chinese preschool counting and hidden-information game. Exactly TWO separate objects on a genuine transparent background: LEFT one single complete small silvery-blue arctic fish, lying horizontally, clear head/tail/fins and friendly natural fish shape, RIGHT one sturdy closed cream-and-tan cardboard storage box, simple folded-paper edges and a fitted opaque lid, seen in a slight three-quarter view. The box is closed so its contents cannot be seen. The one fish and box must not overlap; leave a very wide empty gap between them and generous transparent margins. No extra fish, no fish drawn on the box, no digits, no symbols, no labels, no lettering. Hand-painted gouache, warm textured cut-paper children's picture-book style matching the provided image, softly shaded but no ground or connecting shadows. Shapes clear at phone size. No scene, no characters, no UI or chart.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-22da753d-1686-4b21-b03f-e39cd0163162.png",
+    "sourceFile": ".local/ai-assets/sources/materials-fish-box.png",
+    "sourceSha256": "9f231fe546a2bebffd25b749caacbd757d03dad5c2c4bff6fe1d0eb3426043cd",
+    "transparentRequested": true,
+    "referenceImages": [
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "materials-example-learning": {
+    "prompt": "Use case: style-transfer. Educational storybook illustration, landscape 3:2. Image 1 EDIT TARGET shows two Arctic child companions opening a book of mittens and boots, with a drawn friendly robot and example card. Images 2/3 are final approved bear/fox portraits, image 4 is the site gouache medium reference. Redraw target to match the bear/fox reference identities, expressive large brown eyes with white sclera, warm hand-painted gouache color planes, paper grain, lively illustrated forms, no plush 3D doll realism or tiny bead eyes. Preserve target meaning and composition: Xiaobei white bear boy left blue coat/yellow scarf, Xueya white fox girl right teal coat/cream scarf; big open picture book centered foreground on low round wooden table. Left book page shows several separate pairs of colorful mittens on top and boots below; right page has a simple friendly robot illustration and one illustrated mitten/boot card as examples. This is ONLY a book picture of example-based learning, not a working machine and no arrows or glowing AI effects. Cozy curved wooden reading nook, amber lantern, glacier through window. Crisp object silhouettes. No letters, numbers, labels, caption, speech bubbles, watermark or frame.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-248f3cf2-ea57-475a-a81e-993c3f4e9ea6.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-example-learning.png",
+    "sourceSha256": "21d7f60b52d0a00fa03081e32a1a7fbc4aa763cd4576fa624ff16ec873aa541b",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-example-learning.webp",
+        "sha256": "e5e695e2a8b28d61cb438e90f40bd101ad30af61bb0962327b2173e73d66c3b1",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+        "role": "accepted-background-style"
+      }
+    ]
+  },
+  "materials-evidence": {
+    "prompt": "Use case: style-transfer. Asset: landscape educational picture-book illustration 3:2. Image 1 EDIT TARGET, looking for evidence by comparing a real red hat and a hat picture. Images 2 and 3 approved final bear/fox identities and expressive gouache style; image 4 established oasis gouache brushwork reference. Redraw target to match those references, with hand-painted watercolor/gouache color planes and paper texture. Preserve all semantic content and placement: Xiaobei white polar bear boy left blue coat and yellow scarf, holding a small blank notebook; Xueya white Arctic fox girl right teal coat and cream scarf, holding a simple magnifying glass and gesturing toward a real RED bobble winter hat on the round wooden table. Open book on right of table shows a picture of the same RED hat, no writing. Both characters have large warm brown eyes with white sclera, expressive friendly thoughtful faces and painted white fur shapes. Change fuzzy realistic plush toy/knit fibers to illustrated brush strokes, no 3D. Glacier, turquoise river, warm lantern and reading alcove behind. Hat/hat picture unobstructed and easy to compare. No text, numbers, letters, borders, labels or watermark.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-ab641648-b02d-4eff-b139-3f4aa5c311e5.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-evidence.png",
+    "sourceSha256": "d1c3c70da463efac22570d66836d95027764b2068d1b32c45f956a9a8dd9afa4",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-evidence.webp",
+        "sha256": "bc0781aee4d368fbc6bfe9fdc14001ea69d82a46b68d70475872e1db43222e9f",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b",
+        "role": "approved-character-identity-and-style"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787",
+        "role": "accepted-background-style"
+      }
+    ]
+  },
+  "materials-friend-a": {
+    "prompt": "Use case: style-transfer. Asset: square educational picture-book card. Image 1 is EDIT TARGET, fictional rabbit friend drawing on paper. Images 2/3 are site's established expressive illustrated companion style references. Redraw exactly the rabbit scene so it belongs to the same warm hand-painted gouache/watercolor storybook world as squirrel and turtle references: lively large brown eyes with white sclera, painted shapes, soft paper grain, confident inkless outline, NO stuffed toy/fleece realism, NO 3D or shiny digital rendering. Preserve white young rabbit with long ears, coral orange coat, pale teal scarf, seated at simple low wooden table drawing a blue mountain and yellow sun on a sheet of paper with a blue crayon. Other crayons yellow/green clearly on table. Only painting materials, no blocks or toys. Keep full rabbit ears, paws and table visible in the square; warm cream paper background lightly textured, gentle contact shadow, no text, labels, numerals, border or watermark. This represents fictional preference for drawing, not a stereotype based on species.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-41b259cb-2b12-479d-95b9-3ae633406f30.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-friend-a.png",
+    "sourceSha256": "b5ce54680c8c1ded2fd908081c89c45159471a45d362db6aa58334f6c6554f1b",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-friend-a.webp",
+        "sha256": "48ee0686fc15307f4a1caa6bfc4f480c6c29e637a503da8b7509c3719ac67042",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": "assets/companion/lili-idle.webp",
+        "sha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+        "role": "accepted-project-style"
+      },
+      {
+        "path": "assets/languages/companions/momo-wave.webp",
+        "sha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+        "role": "accepted-project-style"
+      }
+    ]
+  },
+  "materials-friend-b": {
+    "prompt": "Use case: style-transfer. Asset: square educational picture-book card. Image 1 is EDIT TARGET, fictional young reindeer friend building wooden blocks. Images 2/3 are the site's established illustrated companion style references. Redraw target in same warm hand-painted gouache/watercolor style: large brown eyes with visible white sclera, expressive smiling child face, painterly fur color patches and soft paper grain, irregular brushwork, NO 3D stuffed toy/fleece/knit realism. Preserve light brown young reindeer with short simple antlers and ears, rust red sweater/coat, cream scarf, seated and putting a wooden block on a small wooden block structure. Wooden cylinder, cube, triangular prism and arch shapes on the floor are recognizable, do not contain printed numbers or letters. Only building materials, no crayons, pencils, paper or painting. Cream warm paper background, complete character ears/hooves and blocks visible, no text/labels/numerals/border/watermark. Card means a fictional character likes building, not an inference based on species.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-0779e2a3-cc42-4b60-9a42-ddde47f5c1eb.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-friend-b.png",
+    "sourceSha256": "2ddbe627259f3eb90990b4e82af40a40ed1873b4760ff882f31127a0d8a5d121",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-friend-b.webp",
+        "sha256": "d83652022c6cdeab9cfa77aab3e518eb9d6de5613493591e2723022016f4339b",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": "assets/companion/lili-idle.webp",
+        "sha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+        "role": "accepted-project-style"
+      },
+      {
+        "path": "assets/languages/companions/momo-wave.webp",
+        "sha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+        "role": "accepted-project-style"
+      }
+    ]
+  },
+  "materials-friend-c": {
+    "prompt": "Use case: style-transfer. Square educational picture-book card. Image 1 is EDIT TARGET, fictional bear friend with BOTH drawing and building materials. Images 2/3 are existing site's illustrated companion style references. Redraw target with hand-painted gouache/watercolor color planes, visible paper grain, expressive large brown eyes with white sclera and lively illustrated smile, no black bead eyes or photorealistic plush/fleece/knit texture, no 3D. Preserve young honey-brown bear in lavender coat with cream leaf motifs and cream scarf/cuffs, sitting at a round wooden table. Left foreground on table: clearly visible drawing paper with a blue mountain, green hill and yellow sun, a blue crayon in the bear's paw and separate colored crayons. Right foreground on table: clearly distinct small arch-shaped building made from colorful wooden blocks, red triangular roof, blue lintel, natural wood arch block, a yellow cube and green cylinder. Both types of materials need equal visual presence; do not hide drawing behind blocks or vice versa. Warm cream paper background, full character and table in square, no letters, text, numerals, label, border or watermark. This means fictional character wants both activities, not a claim based on species or gender.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-0d2b744d-35be-484d-a894-73b1e4d7ba07.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-materials-friend-c.png",
+    "sourceSha256": "2cc5538f08bd67e2fcec8b7334bd65fd026397a55e43dbcfd4e9e3379a2fa024",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-friend-c.webp",
+        "sha256": "f99b118a5f062027f07624542195167ada576dd2b7dde253e864bcf591b4ed1a",
+        "role": "edit-target-before-style-alignment"
+      },
+      {
+        "path": "assets/companion/lili-idle.webp",
+        "sha256": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+        "role": "accepted-project-style"
+      },
+      {
+        "path": "assets/languages/companions/momo-wave.webp",
+        "sha256": "7ef8af707aaca5004b9b68215cd35e8907ab01091c3ea9d2b4f89f3c7a63dc1b",
+        "role": "accepted-project-style"
+      }
+    ]
+  },
+  "badge-glacier": {
+    "prompt": "Use case: illustration-story. Production award art for a Chinese preschool glacier learning game, a single beautiful physical GLACIER EXPLORER MEDAL, not a scene, not UI. Front-facing circular/faceted ice-blue medallion with a thick softly carved frosty crystalline rim, warm brass-gold edge accents, and a short folded teal-and-mustard cloth ribbon attached above. In the middle, one clearly readable small brass magnifying glass rests over a painted snowflake and a tiny open paper book motif, symbolising observation and checking. High-contrast clear silhouette readable at 80 pixels, warm hand-painted gouache and layered painted-paper texture matching the supplied world art, soft depth and cream highlights, tactile picture-book object rather than polished plastic/photorealism. Entire medal and ribbon centered with generous transparent margins on a genuine transparent background. Exactly one medal, no characters, landscape, words, letters, numbers, logo, UI, watermark or border. Do not write AI or any text.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-f063def8-4a40-41dd-9f39-b36e5fa657b9.png",
+    "sourceFile": ".local/ai-assets/sources/semantic-badge.png",
+    "sourceSha256": "7d0e2ca819134c2a2b593c549b7fd7262238e595958b34d0c1e9d2d87cdf8221",
+    "transparentRequested": true,
+    "referenceImages": [
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": ".local/ai-assets/sources/scene.png",
+        "sha256": "724f5e8dc2b92b89cbe40b1cec7029c45985c3f701da4c85a5e3a125682a331e"
+      }
+    ]
+  },
+  "ice-house": {
+    "prompt": "Use case: illustration-story, scientific-educational. One standalone object picture card for a Chinese preschool glacier story: a clearly recognisable IGLOO / ICE HOUSE, a small domed house built from large visible pale blue-white ice blocks, with a short arched entrance tunnel. Gentle warm golden light inside the dark doorway, frosted blue edges, a little cream snow beneath. No wooden walls or roof; this must not resemble a log cabin. No characters, footprints, red hats, fish, mountains, furniture outside or other independent objects. Warm hand-painted gouache with layered painted-paper texture, matching the reference glacier image. Center the complete ice house with generous margins on calm cream paper background, readable at 200 pixels. No words, text, numbers, signs, arrows, UI, logos, border or watermark.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-0382e77e-081c-4c0a-b5d3-096f0d47d253.png",
+    "sourceFile": ".local/ai-assets/sources/semantic-ice-house.png",
+    "sourceSha256": "21751a59cd48757b3cea9860a16e15db9a44bf7d82fa5a1e23a5f55c5f4229cd",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-assets/sources/semantic-story-igloo.png",
+        "sha256": "977dbd98caa53b9c2c8877cc7ac8b5d44360bf9c213cc4530298b4df85f9513e"
+      }
+    ]
+  },
+  "paper": {
+    "prompt": "Use case: precise-object-edit. Edit the provided single blank card illustration. Change the material so this is unmistakably ONE THIN FLEXIBLE PAPER CARD / cardstock sheet, not a wooden board or thick slab. Remove the thick brown beveled edge and all wood-like grain. Use pale off-white fibrous paper, a crisp very thin white edge, a tiny gently curled corner and a slight natural bow that shows paper flexibility. Keep one blank complete rectangular sheet lying at a slight angle, warm gouache paper texture, calm cream background and soft light shadow. No writing, text, drawings, letters, numbers, holes, extra sheets, hands or other objects. Preserve generous margins. It should look like a preschool child could bend or fold this single paper card by hand.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-373072bc-8d62-4d37-99be-05719ec953bc.png",
+    "sourceFile": ".local/ai-assets/sources/semantic-paper-thin.png",
+    "sourceSha256": "0dcf334430ff42cbf5e4ad01f84b81fc0bf1bbfce7e92475467821d954ac799e",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-assets/sources/semantic-paper.png",
+        "sha256": "6941429aa097dd8d0aaa55d80a6badd95f195de16d1f6cbcec25659f9422657f"
+      }
+    ]
+  },
+  "blocks": {
+    "prompt": "Use case: scientific-educational illustration-story. One standalone preschool learning object picture: a small group of exactly THREE chunky natural wooden building blocks, one cube, one broad cylinder and one triangular prism, arranged together with generous separation so each solid wooden form and tactile wood grain is clear. Warm honey and light tan wood, softly rounded edges, a little hand-painted gouache shading on cream paper ground; no painted letters, numbers, dots, faces or symbols. Matching the reference warm painted-paper picture-book style. No other materials, paper, cups, characters, furniture, plants, scene or UI. Complete objects centered with generous margins, readable at phone size. A finished tangible object illustration, not flat geometric diagram shapes or emoji.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-707438c0-b81a-4b89-b24b-ecda53cbd901.png",
+    "sourceFile": ".local/ai-assets/sources/semantic-blocks.png",
+    "sourceSha256": "50dbebb632062d3f18e5b94d4158e8f0a02879cd0068ace66cee4c35ff5095da",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "covers/ai-01": {
+    "prompt": "Use case: illustration-story. Create ONE finished landscape 3:2 children's picture-book course cover for a preschool learning website. Reference images 1 and 2 are identity references: Xiaobei, a white polar-bear boy in a blue coat, golden-yellow scarf and blue shoes; Xueya, a white Arctic-fox girl in a teal green coat with cream leaf stitching, pale cream scarf and brown boots. Keep their exact facial proportions, warm brown expressive eyes, small child bodies, clothes and colors. Reference images 3 and 4 are STYLE ONLY: match their richly painted warm gouache, watercolor paper grain, layered painted-paper shapes, clean readable silhouettes, cheerful sophisticated storybook quality. The characters are painted illustrations, NOT plush toys, stuffed animals, knitted dolls, fuzzy 3D renders, glossy plastic or photoreal fur. Arctic learning camp in soft daylight with luminous ice-blue glacier scenery and a warm honey-colored wooden activity table. Two companions actively working together, visible faces and hands and clear learning props. Fill the composition as a cohesive narrative painting; no big blank panels. No writing, no letters, no numerals, no diagrams, no watermark, no collage, no split panels, no UI. The image is decorative lesson-entry art, never an exact-count answer key. Lesson 1: observing clothing and checking a picture card together. Xiaobei holds a cream glove with blue stripes, looking closely; Xueya points between the glove on their table and a clear matching glove picture on a small simple tablet standing beside the clothes. Blue and yellow coats and yellow rainboots form a tidy clothing rack nearby. The companions seem curious and confident; this is an active hands-on observation, not typing or watching a screen. Show the large glove and both characters clearly, with warm cozy learning-camp details and the glacier behind.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-71fd21c7-5a85-4d63-a2eb-1da0043ec16d.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-01.png",
+    "sourceSha256": "248d63592e85018edb7e576fde6fdc8ec0b5c3fef6ef85bda2ee74ae329c8218",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-02": {
+    "prompt": "Use case: illustration-story. Create ONE finished landscape 3:2 children's picture-book course cover for a preschool learning website. Reference images 1 and 2 are identity references: Xiaobei, a white polar-bear boy in a blue coat, golden-yellow scarf and blue shoes; Xueya, a white Arctic-fox girl in a teal green coat with cream leaf stitching, pale cream scarf and brown boots. Keep their exact facial proportions, warm brown expressive eyes, small child bodies, clothes and colors. Reference images 3 and 4 are STYLE ONLY: match their richly painted warm gouache, watercolor paper grain, layered painted-paper shapes, clean readable silhouettes, cheerful sophisticated storybook quality. The characters are painted illustrations, NOT plush toys, stuffed animals, knitted dolls, fuzzy 3D renders, glossy plastic or photoreal fur. Arctic learning camp in soft daylight with luminous ice-blue glacier scenery and a warm honey-colored wooden activity table. Two companions actively working together, visible faces and hands and clear learning props. Fill the composition as a cohesive narrative painting; no big blank panels. No writing, no letters, no numerals, no diagrams, no watermark, no collage, no split panels, no UI. The image is decorative lesson-entry art, never an exact-count answer key. Lesson 2: clear versus partially hidden visual clues. Xiaobei and Xueya are comparing two physical clothing picture cards on a small wooden easel. One card clearly shows a blue-striped glove; the second identical type of picture is partly hidden by a plain cream paper flap held by Xiaobei. Xueya leans forward with a little wooden magnifying glass to inspect the visible clue. A real glove and a yellow boot rest apart on the table. Both companions are active, with thoughtful friendly expressions. The teaching theme of visibility should be obvious through the paper flap and inspection, without arrows, labels or answer symbols.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-d3374a7d-6344-49bd-a634-3110eec5f23c.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-02.png",
+    "sourceSha256": "ed0cc52c146d0622b203b1239a33da61718aafd65a44baf12b520e036949e059",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-03": {
+    "prompt": "Use case: illustration-story. Create ONE finished landscape 3:2 children's picture-book course cover for a preschool learning website. Reference images 1 and 2 are identity references: Xiaobei, a white polar-bear boy in a blue coat, golden-yellow scarf and blue shoes; Xueya, a white Arctic-fox girl in a teal green coat with cream leaf stitching, pale cream scarf and brown boots. Keep their exact facial proportions, warm brown expressive eyes, small child bodies, clothes and colors. Reference images 3 and 4 are STYLE ONLY: match their richly painted warm gouache, watercolor paper grain, layered painted-paper shapes, clean readable silhouettes, cheerful sophisticated storybook quality. The characters are painted illustrations, NOT plush toys, stuffed animals, knitted dolls, fuzzy 3D renders, glossy plastic or photoreal fur. Arctic learning camp in soft daylight with luminous ice-blue glacier scenery and a warm honey-colored wooden activity table. Two companions actively working together, visible faces and hands and clear learning props. Fill the composition as a cohesive narrative painting; no big blank panels. No writing, no letters, no numerals, no diagrams, no watermark, no collage, no split panels, no UI. The image is decorative lesson-entry art, never an exact-count answer key. Lesson 3: sorting the same clothing using different rules. At the wooden activity table, Xiaobei and Xueya arrange large illustrated clothing cards in two shallow fabric-lined baskets and on a small sorting mat. Xiaobei holds a blue coat card beside a yellow coat card to consider color; Xueya holds a glove card beside a boot card to consider what part of the body each is worn on. Include a few visible real clothes on a small rack behind. Show a collaborative moment of changing the grouping, not a completed puzzle or an exact-count pattern. Keep their faces, hands and the clothing silhouettes large and clear.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-d0a568a4-e9e5-4953-8300-02eef9e8ff82.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-03.png",
+    "sourceSha256": "525e6be9768cb0a996c0630f7bfac466b2551ea6f5466122db8b03daad0d3288",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-04": {
+    "prompt": "Use case: illustration-story. Create ONE finished landscape 3:2 children's picture-book course cover for a preschool learning website. Reference images 1 and 2 are identity references: Xiaobei, a white polar-bear boy in a blue coat, golden-yellow scarf and blue shoes; Xueya, a white Arctic-fox girl in a teal green coat with cream leaf stitching, pale cream scarf and brown boots. Keep their exact facial proportions, warm brown expressive eyes, small child bodies, clothes and colors. Reference images 3 and 4 are STYLE ONLY: match their richly painted warm gouache, watercolor paper grain, layered painted-paper shapes, clean readable silhouettes, cheerful sophisticated storybook quality. The characters are painted illustrations, NOT plush toys, stuffed animals, knitted dolls, fuzzy 3D renders, glossy plastic or photoreal fur. Arctic learning camp in soft daylight with luminous ice-blue glacier scenery and a warm honey-colored wooden activity table. Two companions actively working together, visible faces and hands and clear learning props. Fill the composition as a cohesive narrative painting; no big blank panels. No writing, no letters, no numerals, no diagrams, no watermark, no collage, no split panels, no UI. The image is decorative lesson-entry art, never an exact-count answer key. Lesson 4: test whether an idea works using real materials. Xiaobei and Xueya sit at the camp table constructing a tiny wind shelter from a flexible sheet of cream paper supported by wooden cube and cylinder blocks. Xiaobei carefully adjusts the paper roof with one paw while Xueya checks its stability with a gentle puff or simple handheld paper fan; no dramatic wind. A separate cup, a spare flat paper sheet and a few wooden block shapes are visible. The two companions are trying their own design, cheerful but focused. Clear structure, tangible materials and warm hands-on story action; distant blue glacier and a cozy camp lantern.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-10edbf9a-ff3f-4919-aeac-7afbc70362dd.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-04.png",
+    "sourceSha256": "96fb126f7a862acd127ddb647c99bd5e3474b5dbe7bdf38a2fa0aba0966ea463",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-05": {
+    "prompt": "Use case: illustration-story / identity-preserve edit. Asset type: one independent 3:2 landscape course cover for a children's illustrated learning site. Image 1 is the EDIT TARGET, an existing glacier illustration to transform into the specific new learning activity below, not a new collage. Images 2 and 3 are PRIMARY identity/style references: Xiaobei, a young white polar bear boy with large warm brown eyes and visible white sclera, round ears, yellow scarf, blue coat and blue boots; Xueya, a young white Arctic fox girl, large brown eyes, pointed ears, big white tail, teal coat with cream leaf patterns, cream scarf and brown boots. Preserve those identities and clothes exactly. Images 4 and 5 are painted world STYLE references only: hand-painted gouache and watercolor on warm textured paper, expressive shapes, irregular brushwork and paper grain. Keep the glacier world icy turquoise and blue, with warm honey wood and lantern light. NO photorealistic plush toy, fleece fiber texture, no plastic/3D render, no tiny black bead eyes, no emoji or UI panels. Clear readable action, medium-wide framing, large characters and useful picture props in the central 80%, good when cropped slightly into a course card. No lettering, numerals, captions, watermark, logos, printed words or speech text. Do not depict a human-like AI authority or robot teacher. Create exactly ONE single continuous scene, not a contact sheet or multi-panel poster. Full opaque background. Specific edit for lesson 05, 'Make your request clear': Replace the magnifying-glass/hat investigation with a friendly invitation-planning activity at a warm wooden work table near a glacier hut. Xiaobei is holding a small invitation card illustrated with a simple puzzle activity (large colored wooden puzzle pieces drawn on it; no words), while he points toward Xueya, the friend he wants to invite. Xueya listens and points at an actual partly assembled colorful wooden puzzle on the table, helping clarify what they want to do together. Nearby, a second small picture card shows the two friends together, and another shows the puzzle activity. This depicts adding the purpose, intended friend and activity detail to an invitation. Remove red hat and investigation book. Make two partners actively talking and choosing, not presenting empty paper. The puzzle and invitation are clearly visible. No answer marks or correct/incorrect symbolism.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-37483807-08d9-4291-a04b-7adf8e771169.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-05.png",
+    "sourceSha256": "74c967d17251d73e981d56bd7b1d7c6b4569cf392c211ef3729719eb8b3731a4",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-evidence.webp",
+        "sha256": "d980fce0c71c08d481c10a378f8eb4f5b18ad84790736bf4806d5d8c2498ce24"
+      },
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-06": {
+    "prompt": "Use case: illustration-story / identity-preserve edit. Asset type: one independent 3:2 landscape course cover for a children's illustrated learning site. Image 1 is the EDIT TARGET, an existing glacier illustration to transform into the specific new learning activity below, not a new collage. Images 2 and 3 are PRIMARY identity/style references: Xiaobei, a young white polar bear boy with large warm brown eyes and visible white sclera, round ears, yellow scarf, blue coat and blue boots; Xueya, a young white Arctic fox girl, large brown eyes, pointed ears, big white tail, teal coat with cream leaf patterns, cream scarf and brown boots. Preserve those identities and clothes exactly. Images 4 and 5 are painted world STYLE references only: hand-painted gouache and watercolor on warm textured paper, expressive shapes, irregular brushwork and paper grain. Keep the glacier world icy turquoise and blue, with warm honey wood and lantern light. NO photorealistic plush toy, fleece fiber texture, no plastic/3D render, no tiny black bead eyes, no emoji or UI panels. Clear readable action, medium-wide framing, large characters and useful picture props in the central 80%, good when cropped slightly into a course card. No lettering, numerals, captions, watermark, logos, printed words or speech text. Do not depict a human-like AI authority or robot teacher. Create exactly ONE single continuous scene, not a contact sheet or multi-panel poster. Full opaque background. Specific edit for lesson 06, 'Continue what we just said': Transform the outdoor seal story scene into the two companions arranging a simple story-picture trail at a wooden bench overlooking a glacier lagoon. Xiaobei and Xueya kneel on opposite sides of the bench and point to adjacent large illustrated cards: a small friendly seal, a cozy ice house, and a bright red hat. The last picture continues the same scene: wind has lifted that same red hat, and the same little seal follows it. The real red hat may be resting near the cards as a story prop; keep one coherent imaginary-story activity, not a comic poster. A little seal storybook illustration on a laid-open page can visually connect the previous cards and the continuation. Their finger/paw gestures show that the new story builds on the earlier clues. No arrows, letters or numbers, no instruction labels, and no claim of permanent memory. Large legible story objects, not tiny scattered cards.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-24a4a51a-a78d-41b1-9e99-23bc7cfc4ffc.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-06.png",
+    "sourceSha256": "5277099dbf992d34197600eb72a09801dfc58bf80dc4ce31a10133ecaf56d38c",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-red-hat-story.webp",
+        "sha256": "94260743f7cddcbf4270a998924e5de05695177e639b04eb1b1fe38438147430"
+      },
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-07": {
+    "prompt": "Use case: illustration-story / identity-preserve edit. Asset type: one independent 3:2 landscape course cover for a children's illustrated learning site. Image 1 is the EDIT TARGET, an existing glacier illustration to transform into the specific new learning activity below, not a new collage. Images 2 and 3 are PRIMARY identity/style references: Xiaobei, a young white polar bear boy with large warm brown eyes and visible white sclera, round ears, yellow scarf, blue coat and blue boots; Xueya, a young white Arctic fox girl, large brown eyes, pointed ears, big white tail, teal coat with cream leaf patterns, cream scarf and brown boots. Preserve those identities and clothes exactly. Images 4 and 5 are painted world STYLE references only: hand-painted gouache and watercolor on warm textured paper, expressive shapes, irregular brushwork and paper grain. Keep the glacier world icy turquoise and blue, with warm honey wood and lantern light. NO photorealistic plush toy, fleece fiber texture, no plastic/3D render, no tiny black bead eyes, no emoji or UI panels. Clear readable action, medium-wide framing, large characters and useful picture props in the central 80%, good when cropped slightly into a course card. No lettering, numerals, captions, watermark, logos, printed words or speech text. Do not depict a human-like AI authority or robot teacher. Create exactly ONE single continuous scene, not a contact sheet or multi-panel poster. Full opaque background. Specific edit for lesson 07, 'Create a glacier story together': Make an original story-creation workshop inside a cozy open glacier reading nook. Xiaobei has drawn his own ending in a large open picture sketchbook: a small seal carries its red hat home to an ice house. Xueya offers a separate large illustrated story card with an alternate ending: the same seal and a friend play beside the red hat near the ice house. Xiaobei points thoughtfully to the part he wants to keep, while Xueya smiles and listens. A few chunky colored crayons lie on the table. The two endings are visual suggestions in a real sketchbook and a held card, not a flat split-screen layout; the main scene remains one continuous storybook painting. Child ownership, comparison and choice are central. Keep seal, red hat and ice house readable, no verdict or check marks, no text, and no AI robot supplying a perfect answer.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-7ddf853c-b0ae-4f81-8b25-c89a9e2bafb4.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-07.png",
+    "sourceSha256": "ffef426a293fe36f88bbb84dfbc265709614aa3891be79787ea1ef219c55c9fb",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-red-hat-story.webp",
+        "sha256": "94260743f7cddcbf4270a998924e5de05695177e639b04eb1b1fe38438147430"
+      },
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-08": {
+    "prompt": "Use case: illustration-story / identity-preserve edit. Asset type: one independent 3:2 landscape course cover for a children's illustrated learning site. Image 1 is the EDIT TARGET, an existing glacier illustration to transform into the specific new learning activity below, not a new collage. Images 2 and 3 are PRIMARY identity/style references: Xiaobei, a young white polar bear boy with large warm brown eyes and visible white sclera, round ears, yellow scarf, blue coat and blue boots; Xueya, a young white Arctic fox girl, large brown eyes, pointed ears, big white tail, teal coat with cream leaf patterns, cream scarf and brown boots. Preserve those identities and clothes exactly. Images 4 and 5 are painted world STYLE references only: hand-painted gouache and watercolor on warm textured paper, expressive shapes, irregular brushwork and paper grain. Keep the glacier world icy turquoise and blue, with warm honey wood and lantern light. NO photorealistic plush toy, fleece fiber texture, no plastic/3D render, no tiny black bead eyes, no emoji or UI panels. Clear readable action, medium-wide framing, large characters and useful picture props in the central 80%, good when cropped slightly into a course card. No lettering, numerals, captions, watermark, logos, printed words or speech text. Do not depict a human-like AI authority or robot teacher. Create exactly ONE single continuous scene, not a contact sheet or multi-panel poster. Full opaque background. Specific edit for lesson 08, 'Only a little hint': Replace the hat and magnifying glass with a hands-on one-to-one counting-method activity on a wooden table. Xiaobei is independently moving a large illustrated fish-shaped paper card from a scattered collection into a separate shallow wooden tray, one at a time. Xueya gives a small method hint by pointing to the space between the unprocessed cards and the moved-aside tray, not by giving a final number or doing his work. Beside Xueya is a small unlettered method picture card showing a paw moving one fish card aside. A few ordinary cups sit farther back as a different material to try independently next. Do not render any total, equations, number symbols or exact-answer pattern. This is a course cover illustrating a strategy, not the actual countable quiz diagram. Both expressive companions stay large and clearly painted, with the action readable at thumbnail size.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-5ad3fc67-9e70-436a-9145-02f457d66b77.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-08.png",
+    "sourceSha256": "228a6b664846a2f4a035ce0ac0814f6822b60c094586eecca8637180cc6f459e",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": "assets/ai/materials-evidence.webp",
+        "sha256": "d980fce0c71c08d481c10a378f8eb4f5b18ad84790736bf4806d5d8c2498ce24"
+      },
+      {
+        "path": "assets/ai/xiaobei.webp",
+        "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849"
+      },
+      {
+        "path": "assets/ai/xueya.webp",
+        "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      },
+      {
+        "path": "assets/languages/bay-scene.webp",
+        "sha256": "e90b62e10defcf820c8aa64d3c74ca677d9b382dc9c42beb1ec350107b4c5a6a"
+      }
+    ]
+  },
+  "covers/ai-09": {
+    "prompt": "Use case: illustration-story. Asset: unique curriculum cover for lesson 9, 'Does the answer have evidence?' Landscape 3:2 picture-book scene at a glacier learning camp. Reference image 1 is Xiaobei polar bear boy identity and gouache style; image 2 Xueya Arctic fox girl identity and style; image 3 established painted oasis world. Show Xiaobei wearing blue coat and yellow scarf, Xueya teal coat and cream scarf, seated together at a warm wooden table. They thoughtfully compare an open picture card showing a few separate fish silhouettes with a closed opaque wooden box beside it. Xueya points to a fish on the picture card, Xiaobei looks at the CLOSED box and raises one thoughtful open paw, suggesting you can see the fish picture but cannot know what is inside the closed box. The box lid must be tightly closed, no transparent walls, no fish or numbers visible inside. No computer screen needed. Expressive large brown eyes with white sclera, hand-painted gouache strokes/paper grain, warm amber and cream palette against teal glacier/river window. Do not use tiny bead eyes, 3D plush toy realism or emojis. Learning action clear even as a small course thumbnail; friendly curious mood, no words, captions, numerals, symbols, speech bubble or watermark. Keep both characters and key card/box in central 80% for safe cropping.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-0715d22a-06df-477e-b466-f371df0c8c4c.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-09.png",
+    "sourceSha256": "2b7022f0b4e726cb4752bcc4fedd3bbaa4fc0b718388199d1d0dd8c2707cf0f3",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "covers/ai-10": {
+    "prompt": "Use case: illustration-story. Asset: unique children's AI curriculum cover for lesson 10, where AI abilities come from. Landscape 3:2. Reference 1/2 are final Xiaobei polar bear boy / Xueya Arctic fox girl identities, reference 3 established oasis painting style. Create a fresh view in a warm glacier library. Xiaobei (blue coat, yellow scarf) and Xueya (teal coat, cream scarf) kneel beside a large open PICTURE BOOK on the low table, thoughtfully pointing between many small example picture cards of mittens, boots and coats on one book page and an illustrated finished simple friendly robot/tool on the other page. Put the robot only FLAT ON THE BOOK PAGE, not physically present or magical; this is a teaching illustration about prior training/examples, not actual model training taking place. Behind them, neat shelves with books and soft glacier turquoise window. Different composition from other covers: diagonal book in lower foreground, fox on left pointing to examples, bear on right holding a single blue mitten picture card. Keep no letters, arrows, numbers or words anywhere. Expressive large brown eyes with sclera, lively drawn faces, hand-painted gouache brush shapes, paper grain, warm cream/ochre/teal, no toy/fleece/3D realism. Clear subject action at thumbnail size, safe central framing, no border/watermark.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-3c8e2456-0925-42b4-ae8d-89d7d839a842.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-10.png",
+    "sourceSha256": "d47ba698320164b7eff7d14c6e84b0a49986b94787f861648226c247cf7e0c22",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "covers/ai-11": {
+    "prompt": "Use case: illustration-story. Unique curriculum cover for lesson 11, considering different friends' needs. Landscape 3:2 hand-painted gouache storybook. References 1/2 final Xiaobei white bear boy (blue coat yellow scarf) and Xueya white fox girl (teal coat); reference 3 rabbit who likes drawing, reference 4 reindeer who likes blocks, reference 5 brown bear who likes both. Compose a warm glacier activity nook with two adjoining low wooden tables: at LEFT the white rabbit in coral coat draws on blank paper with crayons; at RIGHT little reindeer in rust coat builds a small wooden block bridge. The brown bear in lavender coat sits between, looking happily at both. Main companions Xiaobei and Xueya stand behind them and gently indicate both activities, helping arrange fair turns, not commanding or scoring. Keep all five faces readable but not crowded, clearly separate painting materials from building materials. A simple shared basket of wooden blocks in the middle suggests taking turns. Glacier window, warm wood, cream paper, amber lantern, no TV/robot dominating. Painterly color shapes and paper grain, lively large brown eyes with white sclera, avoid plush toy fleece/3D rendering. No arrows, numbers, letters, writing, label, border or watermark. Central safe composition for thumbnail.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-7ed07990-cb03-48d7-b4a2-d2ea0101dc36.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-11.png",
+    "sourceSha256": "a291239f2b02a77668074901274509b4fedd2d0cde01cef808e2af5347f584a8",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b"
+      },
+      {
+        "path": ".local/ai-assets/sources/style-20261204-materials-friend-a.png",
+        "sha256": "b5ce54680c8c1ded2fd908081c89c45159471a45d362db6aa58334f6c6554f1b"
+      },
+      {
+        "path": ".local/ai-assets/sources/style-20261204-materials-friend-b.png",
+        "sha256": "2ddbe627259f3eb90990b4e82af40a40ed1873b4760ff882f31127a0d8a5d121"
+      },
+      {
+        "path": ".local/ai-assets/sources/style-20261204-materials-friend-c.png",
+        "sha256": "2cc5538f08bd67e2fcec8b7334bd65fd026397a55e43dbcfd4e9e3379a2fa024"
+      }
+    ]
+  },
+  "covers/ai-12": {
+    "prompt": "Use case: illustration-story. Unique cover for children's AI lesson 12, 'My glacier creation'. Landscape 3:2, no text. References 1 and 2 are final approved white polar bear boy Xiaobei (blue coat/yellow scarf) and Arctic fox girl Xueya (teal coat/cream scarf), reference 3 established hand-painted oasis medium. Show an inviting finished creative scene at a warm glacier art table. Xiaobei proudly holds up a sheet of CHILDLIKE CRAYON ART depicting a little seal in a red hat beside an igloo; Xueya smiles and points to one change the child made on a separate small draft picture card lying on the table. Open colored pencils/crayons, spare paper and three little picture-story cards on tabletop, creative choices by children, not a machine making finished work for them. A simple friendly AI helper sketch may appear very small on one reference card but no physical robot, no glowing technology, no score or medals. Different scene from lesson 11: two protagonists only, bear presenting own paper on left, fox arranging story cards on right, bright glacier and bunting through window behind, warm lantern/wood. Expressive large brown eyes with white sclera, painterly gouache color shapes/paper grain and subtle irregular brush marks, no plush doll/fleece/3D realism. Safe central 80% framing, story art large enough to read visually at thumbnail; no words, writing, numbers, arrows, captions, watermark or border.",
+    "tool": "built-in image_gen",
+    "toolSourceFile": "exec-9e126de2-124c-4b7d-a941-2e07e05f8d85.png",
+    "sourceFile": ".local/ai-assets/sources/style-20261204-cover-ai-12.png",
+    "sourceSha256": "7ef0e65d50366efa4ee5c243c63b474da076997cb0b568520aaaf440e83e0bba",
+    "transparentRequested": false,
+    "referenceImages": [
+      {
+        "path": ".local/ai-art-alignment/xiaobei.png",
+        "sha256": "7962c146ca66d811a920377515bc285079814346baebbff5500abce5433a4b1f"
+      },
+      {
+        "path": ".local/ai-art-alignment/xueya.png",
+        "sha256": "18def7f4a3d907521fb54ddb95459ffd414eee9cd311b3e9fc1c29d692dd0d4b"
+      },
+      {
+        "path": "assets/languages/oasis-scene.webp",
+        "sha256": "aa4152ec163a7605a054d0688144677e3036e36d677f822d28997612d1501787"
+      }
+    ]
+  },
+  "seal": {
+    "tool": "OpenAI ImageGen, existing accepted project asset",
+    "sourceFile": "assets/preschool/bay-actions/seal.webp",
+    "sourceSha256": "b8129245c2be80eaa79ea6053c6ec8a4b17f55374ac0d7948f13c8247a1188b8",
+    "originalGenerationRecord": "assets/preschool/bay-actions/generation.json",
+    "originalGenerationAssetKey": "seal",
+    "processing": "byte-identical copy; no new raster editing"
+  }
+}

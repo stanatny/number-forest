@@ -312,7 +312,14 @@
         (last ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
         (note ? ' · 家庭观察：'+note : '')+'</div>'+(details||practice?'<details><summary>分项表现</summary><ul>'+details+practice+'</ul></details>':'')+(last?.note?'<blockquote>'+esc(last.note)+'</blockquote>':'')+'</section>';
     }).join('');
-    const aiReviews=(root.AiLessons?.list() || []).map(c=>({course:c,summary:root.AiGlacier.summary(c.id)})).filter(v=>v.summary.completedRounds||v.summary.activeStageIndex!==null).map(({course:c,summary:s})=>'<section><h2>冰川 AI · '+esc(c.title)+'</h2><p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成基础探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+'</p><small>记录参与、观察与真实调用，不作为知识掌握分数。</small>'+(s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
+    const aiReviews=(root.AiLessons?.all?.() || root.AiLessons?.list() || []).map(c=>({course:c,
+      summary:root.AiGlacier.summary(c.id),mark:root.ParkDirectory.parentMarkStatus('ai',c.id)}))
+      .filter(v=>v.summary.completedRounds||v.summary.activeStageIndex!==null||v.mark)
+      .map(({course:c,summary:s,mark})=>'<section><h2>冰川 AI · '+(c.legacy?'旧版 · ':'')+esc(c.title)+'</h2>'+
+        (mark?'<p>家长标记：'+(mark==='learned'?'已学':'未学')+'</p>':'')+
+        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+'</p>'+
+        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+'记录参与、观察与真实调用，不作为知识掌握分数。</small>'+
+        (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
     showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+reviews+aiReviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');

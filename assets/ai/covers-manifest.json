@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "createdOn": "2026-12-04",
+  "purpose": "Decorative character-led course-entry covers; never an exact-count material or answer key.",
+  "images": {
+    "ai-01": {
+      "path": "assets/ai/covers/ai-01.webp",
+      "sha256": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+      "bytes": 118208,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-01：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-01",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-02": {
+      "path": "assets/ai/covers/ai-02.webp",
+      "sha256": "04c23b7707331f48efd148a86a8d98ca77eee662b047371f68928ec9595b5fa5",
+      "bytes": 115630,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-02：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-02",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-03": {
+      "path": "assets/ai/covers/ai-03.webp",
+      "sha256": "ed2da2930872a3defbdb50c15246df2a8c7fd6562cfda2842445a3f757f45cb0",
+      "bytes": 116932,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-03：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-03",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-04": {
+      "path": "assets/ai/covers/ai-04.webp",
+      "sha256": "7edfc0a983b3e1d486d1c2f31d37a2ce10527bf3d34a7d3ef8fb6ceaf882fbc4",
+      "bytes": 106574,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-04：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-04",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-05": {
+      "path": "assets/ai/covers/ai-05.webp",
+      "sha256": "bd7285eee3044fa5d754eb118bab252fd23134af3febd092fbdb78b5ee239698",
+      "bytes": 120898,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-05：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-05",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-06": {
+      "path": "assets/ai/covers/ai-06.webp",
+      "sha256": "f93482f9d6012972a58c61e7cea8fed3a1e8b74b3a7d1651d16733261d562ba2",
+      "bytes": 125502,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-06：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-06",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-07": {
+      "path": "assets/ai/covers/ai-07.webp",
+      "sha256": "118eac4f85985457d6220f8916115fa81da66736377d1bb9bec92361e8e7a362",
+      "bytes": 146244,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-07：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-07",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-08": {
+      "path": "assets/ai/covers/ai-08.webp",
+      "sha256": "6d2ee2ae1b0fb38f57605e50f1deea15820771ac70940c711a798cf0ed7c2fd3",
+      "bytes": 116786,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-08：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-08",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-09": {
+      "path": "assets/ai/covers/ai-09.webp",
+      "sha256": "bb49692fa7c129160271cb2cba150034d721081259dc1a5feb889ae51babc686",
+      "bytes": 105816,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-09：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-09",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-10": {
+      "path": "assets/ai/covers/ai-10.webp",
+      "sha256": "a51c7e50af80fef8754816a10eb9166746c3b189a58f2168739d2c0fae68d261",
+      "bytes": 114262,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-10：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-10",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-11": {
+      "path": "assets/ai/covers/ai-11.webp",
+      "sha256": "7e58c5f5d96e610b294f4a7ab4bd15cd7beec5639eaaa345d6344e10696cc0cf",
+      "bytes": 120162,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-11：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-11",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ai-12": {
+      "path": "assets/ai/covers/ai-12.webp",
+      "sha256": "f1ff2133cd3bfa585c6dcff4a354d734d3a7f14b16aa0c54d5648284010f1c70",
+      "bytes": 130746,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-12：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-12",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    }
+  }
+}

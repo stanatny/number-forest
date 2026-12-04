@@ -1,10 +1,10 @@
 /* Pure preparation of a confirmed classroom request. No storage, network or credentials. */
 (function(root,factory){
   'use strict';
-  const api=factory();
+  const api=factory(typeof module==='object'&&module.exports?require('./ai-sketch.js'):root.AiSketch);
   if(typeof module==='object' && module.exports)module.exports=api;
   else root.AiRequests=api;
-})(globalThis,function(){
+})(globalThis,function(sketch){
   'use strict';
   const continuationCourses=new Set(['ai-06','ai-07','ai-11','ai-12']);
   const retryable=new Set(['pending','failed','cancelled']);
@@ -31,18 +31,20 @@
     }
     return unique;
   }
-  function confirmedConditions(stages,index,active,avoidObjectiveAnswers){
+  function confirmedConditions(stages,index,active,avoidObjectiveAnswers,allowedIds){
     const completed=new Set(active.completedStageIds || []),lines=[];
     for(const prior of stages.slice(0,index)){
       if(!completed.has(prior.id) || prior.type==='live')continue;
+      if(allowedIds&&!allowedIds.includes(prior.id))continue;
       const draft=active.drafts?.[prior.id];if(!draft)continue;
       // Do not feed counted objects or objectively checked classifications back
       // as the answer to an independent visual task.
-      if(avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
+      if(prior.localOnly)continue;
+      if(!allowedIds&&avoidObjectiveAnswers && prior.type!=='choose' && prior.type!=='reflect')continue;
       if(avoidObjectiveAnswers && prior.answer!==undefined)continue;
-      const materials=[...(prior.items || []),...(prior.choices || [])];
-      const labels=new Map(materials.map(item=>[item.id,item.label]));
-      const selected=(draft.selectedIds || []).map(id=>labels.get(id)).filter(Boolean);
+      const materials=[...(prior.items || []),...(prior.choices || []),...(prior.responseOptions||[])];
+      const labels=new Map(materials.map(item=>[item.id,prior.brief||['plan','reflect'].includes(prior.type)?item.requestText||item.label:item.label]));
+      const selected=prior.requireOwnWords?[]:[...(draft.selectedIds || []),...(prior.type==='reflect'&&draft.choiceId?[draft.choiceId]:[])].map(id=>labels.get(id)).filter(Boolean);
       if(selected.length)lines.push(prior.title+'：'+selected.join('、'));
       if(!avoidObjectiveAnswers){
         const order=(draft.order || draft.sequence || []).map(id=>labels.get(id)).filter(Boolean);
@@ -53,7 +55,7 @@
           if(assignments.length)lines.push(prior.title+'的摆法：'+assignments.join('、'));
         }
       }
-      if(prior.type==='reflect' && string(draft.text).trim())lines.push(prior.title+'：'+draft.text);
+      if(['reflect','plan'].includes(prior.type) && string(draft.text).trim())lines.push(prior.title+'：'+draft.text);
     }
     return lines;
   }
@@ -68,11 +70,41 @@
     if(index<0 || stage.type!=='live' || (Number.isInteger(active.stageIndex)&&active.stageIndex!==index))return stop('当前不是待提交的实时活动。');
     if(!config?.provider || !config?.model)return stop('请家长明确选择服务和型号，并完成连接测试。');
     if(budget<1)return stop('本课没有可用的实时请求预算。');
-    const base=draft.text ?? stage.prompt;
+    const explicit=Array.isArray(stage.conditionStageIds)?stage.conditionStageIds:null;
+    if(explicit){
+      if(new Set(explicit).size!==explicit.length)return stop('本次材料清单有重复，请重新进入课程。');
+      for(const id of explicit){
+        const source=stages.slice(0,index).find(s=>s.id===id),saved=active.drafts?.[id]||{};
+        if(!source||source.type==='live'||source.localOnly||!active.completedStageIds?.includes(id))return stop('请先准备并确认这次要交给 AI 的任务材料。');
+        if(source.type==='plan'){
+          const chosen=saved.selectedIds||[],known=source.choices||[];
+          if(!Array.isArray(chosen)||new Set(chosen).size!==chosen.length||chosen.length>(source.maxSelections||1)||chosen.some(key=>!known.some(c=>c.id===key))||
+             (!chosen.length&&!(source.allowCustom&&string(saved.text).trim())))return stop('请先选好自己的任务，或写下一条自己的想法。');
+          if(source.requireOwnWords&&!string(saved.text).trim())return stop('请先用自己的话说一说。可以分几句说，也可以请家人原样代输入。');
+        }
+        if(source.type==='reflect'&&!string(saved.text).trim()&&!(source.responseOptions||[]).some(option=>option.id===saved.choiceId))return stop('先留下一条可发送的实际发现，再请 AI 帮忙。口头完成标记不会替你编出试验结果。');
+      }
+    }
+    const brief=stages.find(s=>s.brief);
+    if(brief&&stages.indexOf(brief)<index){
+      const goals=active.drafts?.['ai-12-stage-1']?.selectedIds||[],saved=active.drafts?.[brief.id]||{};
+      const chosen=saved.selectedIds||[],goal=goals[0],items=new Map((brief.items||[]).map(item=>[item.id,item]));
+      if(!Array.isArray(goals)||goals.length!==1||!brief.brief.goals[goal])return stop('请先回到作品选择，选一种自己想做的作品。');
+      if(!active.completedStageIds?.includes(brief.id)||(!chosen.length&&!string(saved.text).trim()))return stop('请先回到作品要求，选一两张卡或写下一条要求，再确认下一项。');
+      if(!Array.isArray(chosen)||chosen.length>brief.brief.maxSelections||new Set(chosen).size!==chosen.length||chosen.some(id=>items.get(id)?.goalId!==goal))
+        return stop('要求卡与这次作品不一致，请回到作品要求重新选择一两张。');
+    }
+    const childText=string(draft.text).trim();
+    if(stage.requestOwnWords&&!childText)return stop('请自己说清这次想改什么，再核对发送。已经够用也可以跳过这次额外帮助。');
+    const drawingAttached=stage.sketch?.enabled===true&&draft.drawingAttached===true;
+    if(drawingAttached&&(!sketch?.hasInk(draft.drawing)||!/^[a-f0-9]{64}$/.test(draft.drawingHash||'')))return stop('先画一点，再把这张草图加入请求并核对预览。');
+    if(drawingAttached&&config.capabilities?.image!==true)return stop('这张草图需要支持看图并通过测试的模型。请先由家长选择合适型号，尚未发送或消耗次数。');
+    let base=stage.expressionInput?stage.prompt+(childText?'\n\n孩子这次补充的原话：\n'+childText:''):draft.text ?? stage.prompt;
     if(typeof base!=='string' || !base.trim())return stop('先准备并确认要提交的话。');
+    if(drawingAttached)base+='\n\n附图是孩子的黑白简笔画。请结合孩子的说明理解，不替孩子决定画的含义；看不清时只问一个简短问题。没有说明的颜色或虚构本领不要猜，不给绘画能力打分。';
     // Lesson eight asks for counting methods without supplying the child's
     // already counted cards, even though those method requests have no image.
-    const conditions=confirmedConditions(stages,index,active,!!stage.requiresImage || course.id==='ai-08');
+    const conditions=confirmedConditions(stages,index,active,!!stage.requiresImage || course.id==='ai-08',explicit);
     result.input=base+(conditions.length?'\n\n孩子此前按下一项确认的条件'+(stage.requiresImage?'（这些是孩子的选择，图中事实仍须依据图片核对）':'')+'：\n'+conditions.join('\n'):'');
     if(chars(result.input)>1200)return stop('完整请求超过1200字，请由孩子和家长精简后再次确认；没有自动截断。');
 
@@ -84,20 +116,25 @@
       string(result.confirmedText).trim() && string(result.text).trim();
     // Only authored continuation tasks receive a conversation. Independent
     // picture/counting trials must not inherit an earlier answer as a clue.
-    for(const [priorIndex,prior] of (continuationCourses.has(course.id)?stages.slice(0,index):[]).entries()){
+    const contextIds=Array.isArray(stage.contextStageIds)?stage.contextStageIds:null;
+    const continuation=contextIds!==null||continuationCourses.has(course.id);
+    if(contextIds&&(new Set(contextIds).size!==contextIds.length||contextIds.some(id=>!stages.slice(0,index).some(s=>s.id===id&&s.type==='live'))))return stop('本次接话来源无效，请重新进入课程。');
+    for(const [priorIndex,prior] of (continuation?stages.slice(0,index):[]).entries()){
       if(prior.type!=='live')continue;
+      if(contextIds&&!contextIds.includes(prior.id))continue;
       for(const [attemptIndex,reply] of (active.results?.[prior.id]?.live || []).entries()){
         if(eligible(reply))candidates.push({stageId:prior.id,priorIndex,attemptIndex,reply});
       }
     }
     candidates.sort((a,b)=>(Number(a.reply.recordedAt)||0)-(Number(b.reply.recordedAt)||0)||a.priorIndex-b.priorIndex||a.attemptIndex-b.attemptIndex);
     const previousLive=stages.slice(0,index).filter(s=>s.type==='live').at(-1);
-    if(continuationCourses.has(course.id) && previousLive && !candidates.some(c=>c.stageId===previousLive.id)){
-      return stop('这一步需要同一轮、同一服务和所选型号的前一个真实回应。请先完成并核对前一个真实节点，或明确继续案例演练。');
+    const requiredContext=contextIds||((continuationCourses.has(course.id)&&previousLive)?[previousLive.id]:[]);
+    if(requiredContext.some(id=>!candidates.some(c=>c.stageId===id))){
+      return stop('这一步需要同一轮、同一服务和所选型号的前一个真实回应。请先完成并核对前一个真实节点；换过模型时，可以重新探索本课。示例不代替真实互动。');
     }
     result.context=candidates.slice(-2).map(({reply})=>({input:reply.confirmedText,output:reply.text}));
-    if(result.context.some(pair=>chars(pair.input)>1200 || chars(pair.output)>600))return stop('已确认的前文超出接口长度限制，不能静默截断后冒充原对话；请先处理前文或继续案例演练。');
-    result.contextStamp=fingerprint({provider:config.provider,model:config.model,input:result.input,context:result.context,scene:stage.scene || ''});
+    if(result.context.some(pair=>chars(pair.input)>1200 || chars(pair.output)>600))return stop('已确认的前文超出接口长度限制，不能静默截断后冒充原对话。请由家长重新探索本课，使用更简短的请求；示例只帮助理解。');
+    result.contextStamp=fingerprint({provider:config.provider,model:config.model,input:result.input,context:result.context,scene:stage.scene || '',...(drawingAttached?{drawingHash:draft.drawingHash}:{})});
 
     const requestId=string(draft.requestId);
     const previous=(active.results?.[stage.id]?.live || []).find(reply=>reply.requestId===requestId && isLive(reply) && (!reply.sessionId || reply.sessionId===active.sessionId));
@@ -105,7 +142,7 @@
        draft.attemptInput===result.input && draft.contextStamp===result.contextStamp){
       return {...result,requestId,reuse:true,canSend:true,reason:''};
     }
-    if(result.remaining===0)return stop('本轮实时请求次数已用完，可以继续动手、回看或明确选择案例演练；没有自动改用付费路线。');
+    if(result.remaining===0)return stop('本轮实时请求次数已用完。可以回看已审核回应，或由家长决定重新探索本课；未完成的真实互动不能用示例替代。');
     if(requestId && !newAttempt)return {...result,newAttemptRequired:true,reason:'原请求已完成，或文字、前文、图片情境发生变化。请明确选择新尝试后再提交。'};
     if(typeof makeId==='function'){
       const next=makeId();

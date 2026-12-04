@@ -53,9 +53,21 @@
       ? (english ? 'Finish “' + lesson + '”.' : '完成「' + lesson + '」。')
       : (english ? 'Finish any lesson in ' + lesson + '.' : '完成' + lesson + '的任意一课。');
     if (english && courseId && !lesson) criteria = 'Finish this maths lesson.';
-    return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, image, glyph};
+    return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, image, glyph,
+      ...(definition.legacy ? {legacy:true} : {})};
+  }
+  function aiBadge(course) {
+    return {subject:'ai',courseId:course.id,legacy:Boolean(course.legacy),
+      zh:(course.legacy?'旧版冰川探索':'冰川探索')+' · '+course.order,
+      en:(course.legacy?'Legacy Glacier Explorer ':'Glacier Explorer ')+course.order,
+      lessonZh:(course.legacy?'旧版 · ':'')+course.title,
+      lessonEn:(course.legacy?'Legacy AI exploration ':'AI exploration ')+course.order,
+      image:'assets/ai/badge-glacier.webp',glyph:'✦'};
   }
   function badge(subject, courseId, locale = 'zh') {
+    if(subject==='ai' && park.AiLessons?.get(courseId)) {
+      return describe(aiBadge(park.AiLessons.get(courseId)),locale);
+    }
     const definition = catalogue.find(item => item.subject === subject && item.courseId === courseId);
     if (definition) return describe(definition, locale);
     const advanced=park.Preschool?.get(courseId);
@@ -65,6 +77,7 @@
   }
   function courseRounds(subject, courseId) {
     if (!park.ForestLearners.current()) return 0;
+    if(subject==='ai') return park.AiGlacier?.summary(courseId).completedRounds || 0;
     const advanced=park.Preschool?.get(courseId);
     if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length;
     return subject === 'math' ? park.ForestMath.record(courseId)?.sessions || 0
@@ -76,12 +89,19 @@
     const knownMath = new Set(catalogue.filter(item => item.subject === 'math').map(item => item.courseId));
     const moreMath = (park.NumberForestCore?.chapters || []).filter(chapter => !knownMath.has(chapter.id)).map(genericForestBadge);
     const advanced=(park.Preschool?.list() || []).map(c=>park.Preschool.award(c));
-    const items = [...catalogue, ...advanced, ...moreMath].map(definition => {
+    // Current lessons lead the album. Retired lessons retain their stable badge
+    // IDs when earned, without adding a second set of locked course entries.
+    const currentAi=park.AiLessons?.list() || [];
+    const currentAiIds=new Set(currentAi.map(c=>c.id));
+    const archivedAi=(park.AiLessons?.all?.() || []).filter(c=>!currentAiIds.has(c.id));
+    const archivedAiIds=new Set(archivedAi.map(c=>c.id));
+    const ai=[...currentAi,...archivedAi].map(aiBadge);
+    const items = [...catalogue, ...advanced, ...moreMath, ...ai].map(definition => {
       const item = describe(definition, locale);
       const earned = Boolean(item.courseId) && courseCompleted(item.subject, item.courseId);
       if (earned) earnedSubjects.add(item.subject);
       return {...item, earned};
-    });
+    }).filter(item=>item.subject!=='ai'||!archivedAiIds.has(item.courseId)||item.earned);
     for (const item of items) {
       if (!item.courseId) item.earned = earnedSubjects.has(item.subject);
     }

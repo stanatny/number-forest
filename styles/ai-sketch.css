@@ -1,0 +1,20 @@
+/* The paper frame belongs to the classroom; only the canvas pixels are sent. */
+.ai-sketch{min-width:0;color:var(--ai-ink,#254c55)}
+.ai-sketch-paper{position:relative;padding:8px;border:1px solid var(--ai-rule,#c4c9b6);border-radius:18px;background:var(--ai-paper,#fffdf4);box-shadow:0 3px 0 #d8d8c1}
+.ai-sketch-canvas{display:block;box-sizing:border-box;width:100%;min-width:min(300px,100%);height:auto;aspect-ratio:8/5;margin:0;padding:0;border:0;border-radius:11px;background:#fff;box-shadow:inset 0 0 0 1px #d8d3bd;cursor:crosshair;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.ai-sketch-canvas:focus-visible{outline:3px solid #175c96;outline-offset:4px}
+.ai-sketch-canvas[aria-disabled=true]{cursor:default}
+.ai-sketch-tools{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.ai-sketch-tools button{min-width:44px;min-height:44px}
+.ai-sketch-help{font-size:16px;line-height:1.6;color:#566a5d}
+.ai-sketch-preview{margin:14px 0;padding:10px;border:1px solid #c4c9b6;border-radius:15px;background:var(--ai-paper,#fffdf4)}
+.ai-sketch-preview img{display:block;width:100%;height:auto;aspect-ratio:8/5;border-radius:9px;background:#fff;object-fit:contain}
+.ai-sketch-preview figcaption{margin-top:9px;font-size:16px;line-height:1.6;color:var(--ai-ink,#254c55)}
+@media(max-width:600px){.ai-sketch-paper{padding:6px;border-radius:14px}.ai-sketch-tools{gap:8px}.ai-sketch-tools button{flex:1 1 auto}.ai-sketch-help{font-size:15px}}
+.ai-sketch-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ai-sketch-heading h3{margin:0;font-size:23px}
+.ai-sketch-paper,.ai-sketch-preview{max-width:800px;margin-inline:auto}
+.ai-live-controls:has(.ai-sketch){max-width:940px;margin-inline:auto;width:100%;box-sizing:border-box}
+.ai-live-controls:has(.ai-sketch)>.ai-own-material{margin:12px 0 18px}
+.ai-live-controls:has(.ai-sketch) .ai-input-help{margin:12px 0}
+@media(max-width:620px){.ai-sketch-heading h3{font-size:21px}.ai-sketch-heading .ai-secondary{font-size:14px!important}.ai-live-controls:has(.ai-sketch){padding:12px}.ai-sketch-tools .ai-primary{flex:1 1 100%}}

@@ -8,7 +8,7 @@
   const dialog = document.getElementById('park-dialog');
   const toolsMenu = document.getElementById('park-tools');
   const notice = document.getElementById('park-notice');
-  const subjects = { math: '数学', chinese: '语文', english: '英语' };
+  const subjects = { math: '数学', chinese: '语文', english: '英语', ai: 'AI 通识' };
   let screen = 'overview';
   let resumeTarget = null;
   let previousFocus;
@@ -67,7 +67,7 @@
     const label = profile ? profile.avatar + ' ' + profile.name + (en ? ' · Switch learner' : ' · 切换用户') :
       (en ? 'Create learner' : '创建用户');
     if (b.textContent !== label) b.textContent = label;
-    document.getElementById('park-map-button').hidden = ['overview','map','chinese','english'].includes(screen);
+    document.getElementById('park-map-button').hidden = ['overview','map','chinese','english','ai'].includes(screen);
     document.body.dataset.parkScreen = screen;
     updateMusicButton();
     updateReadAloud();
@@ -75,8 +75,8 @@
   }
   function courseList() {
     const mathCourses = root.NumberForestCore.chapters.map(c => ({...c, subject:'math', area:'数感森林'}));
-    const all = mathCourses.concat(languages.courses(), root.Preschool?.list() || []);
-    return ['math','chinese','english'].flatMap(subject => root.ParkLearningPaths.sort(subject,all.filter(c => c.subject === subject)));
+    const all = mathCourses.concat(languages.courses(), root.Preschool?.list() || [],root.AiLessons?.list() || []);
+    return ['math','chinese','english','ai'].flatMap(subject => root.ParkLearningPaths.sort(subject,all.filter(c => c.subject === subject)));
   }
   function latest() {
     const recent = math.recent();
@@ -87,9 +87,12 @@
     }
     const newer = root.Preschool?.recent();
     if (newer) runs.push(newer);
+    const ai=root.AiGlacier?.recent();
+    if(ai)runs.push(ai);
     return runs.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
   }
   function leave() {
+    if(root.AiGlacier?.isOpen()) { root.AiGlacier.leave(); return; }
     if (root.PreschoolPlayer?.active()) { root.PreschoolPlayer.leave(); return; }
     if (screen === 'math') math.leave();
     else if (screen === 'chinese' || screen === 'english') languages.leave();
@@ -133,7 +136,8 @@
   function showDialog(html) {
     if (!dialog.open) {
       previousFocus = document.activeElement;
-      if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.pause();
+      if (root.AiGlacier?.isOpen()) root.AiGlacier.pause();
+      else if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.pause();
       else if (screen === 'math') math.pause();
       else if (screen === 'english' || screen === 'chinese') languages.pause();
     }
@@ -149,7 +153,8 @@
     if (event.target.matches?.('.book-medal-art img')) event.target.remove();
   }, true);
   dialog.addEventListener('close', () => {
-    if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.unpause();
+    if (root.AiGlacier?.isOpen()) root.AiGlacier.unpause();
+    else if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.unpause();
     else if (screen === 'math') math.resume();
     else if (screen === 'english' || screen === 'chinese') languages.unpause();
     if (previousFocus?.isConnected) previousFocus.focus({preventScroll:true});
@@ -206,6 +211,10 @@
     if (!requireProfile()) return;
     leave();
     screen = subject;
+    if(subject==='ai') {
+      main.dataset.screen='ai';delete main.dataset.chapter;delete main.dataset.motion;delete main.dataset.outcome;
+      root.AiGlacier.open(chapterId);updateHeader();window.scrollTo(0,0);return;
+    }
     if (root.NumberForestCache) root.NumberForestCache.visitSubject(subject);
     else root.addEventListener('numberforest:cache-ready', () => {
       if (screen === subject) root.NumberForestCache.visitSubject(subject);
@@ -246,7 +255,7 @@
   function search() {
     leave();
     showPage('search','<section class="park-library"><h1>全站找课</h1><label for="library-query">课程或知识点</label><input id="library-query" type="search" placeholder="试试「加法」或「字母」" autocomplete="off">' +
-      '<label for="library-subject">学科</label><div class="sd-tools"><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option></select>' +
+      '<label for="library-subject">学科</label><div class="sd-tools"><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option><option value="ai">AI 通识</option></select>' +
       root.ParkDirectory.progressControl() + '</div><div id="library-results" class="park-results" aria-live="polite"></div></section>');
     const catalog = root.ParkCatalog.create(courseList());
     const query = main.querySelector('#library-query');
@@ -303,8 +312,16 @@
         (last ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
         (note ? ' · 家庭观察：'+note : '')+'</div>'+(details||practice?'<details><summary>分项表现</summary><ul>'+details+practice+'</ul></details>':'')+(last?.note?'<blockquote>'+esc(last.note)+'</blockquote>':'')+'</section>';
     }).join('');
+    const aiReviews=(root.AiLessons?.all?.() || root.AiLessons?.list() || []).map(c=>({course:c,
+      summary:root.AiGlacier.summary(c.id),mark:root.ParkDirectory.parentMarkStatus('ai',c.id)}))
+      .filter(v=>v.summary.completedRounds||v.summary.activeStageIndex!==null||v.mark)
+      .map(({course:c,summary:s,mark})=>'<section><h2>冰川 AI · '+(c.legacy?'旧版 · ':'')+esc(c.title)+'</h2>'+
+        (mark?'<p>家长标记：'+(mark==='learned'?'已学':'未学')+'</p>':'')+
+        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+'</p>'+
+        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+'记录参与、观察与真实调用，不作为知识掌握分数。</small>'+
+        (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
-    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+reviews+
+    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+reviews+aiReviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
   }
   function backup() {
@@ -319,7 +336,7 @@
     switch (id) {
     case 'overview': overview(); break;
     case 'enter': case 'map': openMap(); break;
-    case 'math': case 'chinese': case 'english': openCourse(id); break;
+    case 'math': case 'chinese': case 'english': case 'ai': openCourse(id); break;
     case 'badges': showBadgeBook(); break;
     case 'badge-back': showBadgeBook(badgeFilter, true); break;
     case 'profiles': profiles(); break;
@@ -334,7 +351,7 @@
       learners.resetProgress();
       closeDialog();
       parent();
-      notify(p.name + '的三科学习进度已重置。');
+      notify(p.name + '的学习进度已重置。');
       break;
     }
     case 'close': closeDialog(); break;
@@ -422,6 +439,11 @@
   root.addEventListener('storage', event => {
     const profile = learners.current();
     if (!profile) return;
+    const ai=root.AiGlacier?.active();
+    if(ai && event.key===learners.storageKey('course.'+ai.id)){
+      root.AiGlacier.discard();closeDialog();openCourse('ai');
+      notify('另一页已更新这门冰川课，已读取最新进度。');return;
+    }
     const advanced=root.PreschoolPlayer?.active();
     if(advanced && event.key!==learners.resetKey(profile.id) &&
        (event.key===learners.storageKey(root.Preschool.recordKey(advanced)) ||
@@ -437,6 +459,7 @@
       if (screen === 'overview' && event.key?.startsWith(learners.storageKey('parent-mark.'))) updateResume();
       return;
     }
+    root.AiGlacier?.discard();
     root.PreschoolPlayer?.discard();
     if (screen === 'math') math.discard();
     if (screen === 'english' || screen === 'chinese') languages.discard();

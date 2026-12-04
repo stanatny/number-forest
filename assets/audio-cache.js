@@ -158,6 +158,7 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/library/sounds/water.mp3": "33cf95062dd164f2cf55af2e7973b3ffa9160d8af4a5d7e3aacd3e0409c9557c",
   "assets/library/sounds/wave.mp3": "d223e45ef37d66664b8784b3af0be21e53a5b7e85ef11c911c145d16ef8bf4ad",
   "assets/library/sounds/wind.mp3": "8d38bb4b47566f3dd870e5d142001084f10de302c887fe44ef18368f2fd5ed86",
+  "assets/music/ai-afd7d04e2591a2c7dfa8.mp3": "afd7d04e2591a2c7dfa8f9447253263ef47db731caa31a320d552d91ce2b7721",
   "assets/music/chinese.mp3": "15b800c6739fef6bdc0ce6d7741c02fe8e2e6dd241f086a29935906f2d943355",
   "assets/music/english.mp3": "2fdd0858535b7589d5a57a152dac8226c4ba02f63f2cbf837c4fcec668a6a30f",
   "assets/music/math.mp3": "d8bae8ffb015e892326d52108f6570071d0c49b70d45073daee621b26d7a5e16",
@@ -165,4 +166,5 @@ self.NUMBER_FOREST_AUDIO = {
 };
 self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "3b263d74bd6437bcde8bb334a90ddace3cf807bebb28d797f3885fd05c24abd2";
 self.NUMBER_FOREST_LETTER_AUDIO_REVISION = "c5f39450359b9439995648174c97cd77a0c13b3ff2f580e04f0e286cfca64c5a";
+self.NUMBER_FOREST_AI_AUDIO_REVISION = "4fc95ec0d9065e576618e2a535bde7114010c02dae375a00b37cecc46d16b6e9";
 self.NUMBER_FOREST_MATH_AUDIO_REVISION = "c312d17c2e765010590bfb820a059a99efd8af98ad95c1336a55c596a9782ab4";

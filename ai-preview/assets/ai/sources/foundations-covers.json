@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "curriculumId": "glacier-ai-foundations-v2",
+  "note": "Each new course has a distinct cover. Previously accepted paintings are deliberately reused for corresponding learning activities without changing historical assets.",
+  "courses": [
+    {
+      "courseId": "ai-13",
+      "path": "assets/ai/foundations/tool.webp",
+      "source": "assets/ai/sources/foundations-prompts.json#tool",
+      "reuseReason": "新绘对应主题场景",
+      "newlyGenerated": true
+    },
+    {
+      "courseId": "ai-14",
+      "path": "assets/ai/covers/ai-10.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-10",
+      "reuseReason": "训练示意与工具本领",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-15",
+      "path": "assets/ai/foundations/roles.webp",
+      "source": "assets/ai/sources/foundations-prompts.json#roles",
+      "reuseReason": "新绘对应主题场景",
+      "newlyGenerated": true
+    },
+    {
+      "courseId": "ai-16",
+      "path": "assets/ai/covers/ai-05.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-05",
+      "reuseReason": "邀请对象与活动表达",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-17",
+      "path": "assets/ai/covers/ai-11.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-11",
+      "reuseReason": "伙伴需要与活动条件",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-18",
+      "path": "assets/ai/foundations/cooperate.webp",
+      "source": "assets/ai/sources/foundations-prompts.json#cooperate",
+      "reuseReason": "新绘对应主题场景",
+      "newlyGenerated": true
+    },
+    {
+      "courseId": "ai-19",
+      "path": "assets/ai/covers/ai-06.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-06",
+      "reuseReason": "故事图卡与前后线索",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-20",
+      "path": "assets/ai/covers/ai-09.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-09",
+      "reuseReason": "可见图片与不可见盒内",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-21",
+      "path": "assets/ai/covers/ai-04.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-04",
+      "reuseReason": "亲手测试纸张结构",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-22",
+      "path": "assets/ai/covers/ai-07.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-07",
+      "reuseReason": "故事结尾由孩子取舍",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-23",
+      "path": "assets/ai/covers/ai-12.webp",
+      "source": "assets/ai/sources/cover-prompts.json#ai-12",
+      "reuseReason": "纸笔设计与伙伴共同创作",
+      "newlyGenerated": false
+    },
+    {
+      "courseId": "ai-24",
+      "path": "assets/ai/foundations/workshop.webp",
+      "source": "assets/ai/sources/foundations-prompts.json#workshop",
+      "reuseReason": "新绘对应主题场景",
+      "newlyGenerated": true
+    }
+  ]
+}

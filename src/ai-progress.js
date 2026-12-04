@@ -1,0 +1,220 @@
+/* Learner-owned glacier exploration records. Credentials never belong in this store. */
+(function(root,factory){
+  'use strict';
+  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'));
+  else root.AiProgress=factory(root.AiLessons,root.AiSketch);
+})(globalThis,function(lessons,sketch){
+  'use strict';
+  const copy=value=>JSON.parse(JSON.stringify(value));
+  const sources=['live','rehearsal','replay'];
+  const statuses=['pending','received','failed','unusable','cancelled'];
+  function text(value,max=2000){
+    if(typeof value!=='string')return '';
+    if(/data:(?:image|audio)\/|\bBearer\s+\S+|\bsk-(?:or-v1-)?[a-z\d_-]{12,}/i.test(value))return '';
+    return value.slice(0,max);
+  }
+  function ids(value){return Array.isArray(value)?value.slice(0,80).filter(v=>typeof v==='string').map(v=>text(v,100)).filter(Boolean):[];}
+  function draftOf(input){
+    const out={};if(!input || typeof input!=='object')return out;
+    for(const key of ['selectedIds','order','sequence','evidenceIds'])if(Array.isArray(input[key]))out[key]=ids(input[key]);
+    for(const key of ['text','confirmedText','confirmedPlanStamp','transcript','requestText','choiceId','reason','prediction','value','requestId','attemptInput','contextStamp']){
+      if(typeof input[key]==='string')out[key]=text(input[key]);
+    }
+    if(input.assignments && typeof input.assignments==='object' && !Array.isArray(input.assignments)){
+      out.assignments={};
+      for(const [key,value]of Object.entries(input.assignments).slice(0,80)){
+        if(/^[a-z\d_-]{1,100}$/i.test(key) && !/api.?key|authorization|secret|credential|token|config|password|base64/i.test(key) && typeof value==='string')out.assignments[key]=text(value,100);
+      }
+    }
+    for(const key of ['checked','completed','drawingAttached'])if(typeof input[key]==='boolean')out[key]=input[key];
+    // Store bounded strokes, never image/audio Base64 or arbitrary object fields.
+    for(const key of ['drawing','drawingUndo']){
+      if(input[key]===null)out[key]=null;
+      else if(input[key]!==undefined){const clean=sketch?.normalize(input[key]);if(clean)out[key]=clean;}
+    }
+    if(typeof input.drawingHash==='string')out.drawingHash=/^[a-f0-9]{64}$/.test(input.drawingHash)?input.drawingHash:'';
+    if(typeof input.outcome==='boolean' || typeof input.outcome==='string')out.outcome=typeof input.outcome==='string'?text(input.outcome,100):input.outcome;
+    return out;
+  }
+  function create(learners,options={}){
+    if(!learners?.get || !learners?.set || !learners?.current || !learners?.storageKey)throw Error('需要学习者存储接口。');
+    const now=options.now || Date.now;
+    const makeId=options.makeId || (()=>globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+'-'+Math.random().toString(36).slice(2));
+    let binding=null;
+    const getCourse=id=>{const c=lessons.get(id);if(!c)throw Error('找不到这节冰川课。');return c;};
+    const keyOf=id=>'course.'+getCourse(id).id;
+    function read(id){
+      const value=learners.get(keyOf(id),{version:1,active:null,history:[],archived:[]});
+      if(value?.version!==1 || !Array.isArray(value.history) || (value.archived && !Array.isArray(value.archived)))throw Error('冰川学习记录无法读取，原记录已保留。');
+      return {...copy(value),archived:copy(value.archived || [])};
+    }
+    function verify(id){
+      if(!binding || binding.courseId!==id || binding.owner!==learners.current()?.id || binding.storageKey!==learners.storageKey(keyOf(id)))
+        throw Error('学习者或进度已变化，请重新进入这节课。');
+      if(JSON.stringify(read(id))!==binding.snapshot)throw Error('另一页已更新本课，请重新进入后继续。');
+      return binding;
+    }
+    function persist(){
+      verify(binding.courseId);
+      if(binding.snapshot!==JSON.stringify(binding.record))learners.set(keyOf(binding.courseId),copy(binding.record));
+      binding.snapshot=JSON.stringify(binding.record);
+      return copy(binding.record);
+    }
+    function update(id,fn){
+      const current=verify(id),before=copy(current.record);
+      try{fn(current.record);if(current.record.active)current.record.active.updatedAt=now();return persist();}
+      catch(error){current.record=before;throw error;}
+    }
+    function counts(session,course){
+      const liveStages=(session?.stageSnapshots || course.stages).filter(s=>s.type==='live');
+      const expected=liveStages.filter(s=>!s.optional);
+      let liveCompleted=0,rehearsalCompleted=0,liveAttempts=0,optionalLiveCompleted=0;
+      for(const stage of liveStages){
+        const result=session?.results?.[stage.id] || {};
+        const real=result.live || [];
+        liveAttempts+=real.length;
+        if(real.some(v=>v.status==='received' && v.reviewed===true)){if(stage.optional)optionalLiveCompleted++;else liveCompleted++;}
+        if(!stage.optional&&(result.rehearsal || []).some(v=>v.status==='received' && v.reviewed===true))rehearsalCompleted++;
+      }
+      return {expectedLive:expected.length,liveCompleted,rehearsalCompleted,liveAttempts,optionalLiveCompleted,
+        optionalLiveTotal:liveStages.length-expected.length,optionalLiveSkipped:(session?.skippedStageIds||[]).filter(id=>liveStages.some(s=>s.id===id&&s.optional)&&!session?.results?.[id]?.live?.some(r=>r.status==='received'&&r.reviewed===true)).length};
+    }
+    function start(id,{restart=false,requireLive=false}={}){
+      const course=getCourse(id),owner=learners.current()?.id;
+      if(!owner)throw Error('请先选择学习者。');
+      if(binding && binding.owner!==owner)binding=null;
+      if(binding && binding.courseId!==id)leave();
+      const record=read(id);
+      binding={courseId:id,owner,storageKey:learners.storageKey(keyOf(id)),snapshot:JSON.stringify(record),record};
+      if(record.active && record.active.courseId!==id)throw Error('本课记录标识不一致，原记录已保留。');
+      if(!record.active || restart){
+        if(record.active)record.archived.push({...copy(record.active),archivedAt:now()});
+        record.active={sessionId:makeId(),courseId:id,contentVersion:course.contentVersion,stageIndex:0,stageId:course.stages[0].id,
+          stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],skippedStageIds:[],startedAt:now(),updatedAt:now()};
+        persist();
+      }
+      if(requireLive){
+        record.active.requireLive=true;
+        // Only an unsent legacy project may adopt the new requirements cards.
+        // Existing requests keep the snapshot and input that produced them.
+        const a=record.active,brief=course.stages.find(s=>s.brief);
+        const attempted=Object.values(a.results).some(bucket=>(bucket.live||[]).length);
+        // The verification experiment keeps the same objects and IDs. Only a
+        // round with no real attempt may adopt its new comparison activities.
+        if(id==='ai-09'&&a.contentVersion<course.contentVersion&&!attempted){
+          a.stageSnapshots=copy(course.stages);a.contentVersion=course.contentVersion;
+          for(const draft of Object.values(a.drafts)){delete draft.confirmedPlanStamp;draft.checked=false;}
+        }
+        if(brief&&!a.stageSnapshots.some(s=>s.brief)&&!attempted){
+          const index=a.stageSnapshots.findIndex(s=>s.id===brief.id);
+          if(index>=0){
+            a.stageSnapshots[index]=copy(brief);a.contentVersion=course.contentVersion;
+            a.drafts[brief.id]={...a.drafts[brief.id],selectedIds:[],checked:false,completed:false};
+            if(a.stageIndex>index){a.stageIndex=index;a.stageId=brief.id;}
+          }
+        }
+        // Upgrade an unfinished offline-era round without deleting its work.
+        // An earlier skipped/case-only node is revisited before continuing.
+        const gap=record.active.stageSnapshots.findIndex((s,i)=>i<record.active.stageIndex&&s.type==='live'&&!s.optional&&
+          !record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed));
+        if(gap>=0){record.active.stageIndex=gap;record.active.stageId=record.active.stageSnapshots[gap].id;}
+        persist();
+      }
+      return copy(record);
+    }
+    function load(id){return read(id);}
+    function currentStage(id){const record=read(id);return record.active?copy(record.active.stageSnapshots[record.active.stageIndex]):null;}
+    function saveDraft(id,draft){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束，请重新开始。');
+      const clean=draftOf(draft),before=a.drafts[a.stageId]||{};
+      if(id==='ai-12'&&['ai-12-stage-1','ai-12-stage-2'].includes(a.stageId)&&Object.values(a.results).some(bucket=>(bucket.live||[]).length)){
+        if(['selectedIds','text'].some(key=>Object.hasOwn(clean,key)&&JSON.stringify(clean[key]??null)!==JSON.stringify(before[key]??null)))
+          throw Error('这一轮已经向 AI 发过请求。要修改作品目标或要求，请重新探索本课，旧记录会保留。');
+      }
+      a.drafts[a.stageId]={...before,...clean};
+    });}
+    function recordResult(id,input){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束。');
+      if(input?.sessionId && input.sessionId!==a.sessionId)throw Error('这不是当前学习轮次的结果。');
+      const stageId=input?.stageId || a.stageId;
+      const stage=a.stageSnapshots.find(s=>s.id===stageId);
+      if(!stage || stage.type!=='live')throw Error('只能把模型结果记录在实时活动节点。');
+      const source=input?.source || input?.mode;
+      if(!sources.includes(source))throw Error('请区分实时、案例演练与历史回看。');
+      if(source==='live' && input.sessionId!==a.sessionId)throw Error('实时结果需要绑定发起请求时的学习轮次。');
+      const status=input.status || 'received';if(!statuses.includes(status))throw Error('模型结果状态无效。');
+      const requestId=text(input.requestId,180)||makeId();
+      const bucket=a.results[stageId] || (a.results[stageId]={live:[],rehearsal:[],replay:[]});
+      const prior=bucket[source].findIndex(v=>v.requestId===requestId);
+      const previous=prior>=0?bucket[source][prior]:{};
+      const entry={...previous,source,status,sessionId:a.sessionId,
+        text:typeof input.text==='string'?text(input.text,8000):(previous.text || ''),
+        provider:typeof input.provider==='string'?text(input.provider,100):(previous.provider || ''),
+        model:typeof input.model==='string'?text(input.model,160):(previous.model || ''),
+        requestId,reviewed:status==='received' && input.reviewed!==false,recordedAt:now()};
+      if(entry.status==='received' && !entry.text.trim())entry.status='unusable';
+      for(const field of ['requestedModel','errorCode','confirmedText'])if(typeof input[field]==='string')entry[field]=text(input[field],field==='confirmedText'?2000:180);
+      if(typeof input.imageHash==='string'&&/^[a-f0-9]{64}$/.test(input.imageHash))entry.imageHash=input.imageHash;
+      if(input.inputDrawing!==undefined){const clean=sketch?.normalize(input.inputDrawing);if(clean)entry.inputDrawing=clean;}
+      if(Array.isArray(input.imageIds))entry.imageIds=ids(input.imageIds);
+      if(prior>=0)bucket[source][prior]=entry;else bucket[source].push(entry);
+    });}
+    function advance(id){return update(id,record=>{
+      const a=record.active;if(!a)throw Error('这轮已经结束。');
+      if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!(a.stageSnapshots[a.stageIndex].optional&&a.skippedStageIds?.includes(a.stageId))&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
+        throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
+      if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
+    });}
+    function skipOptional(id){return update(id,record=>{
+      const a=record.active,s=a?.stageSnapshots[a.stageIndex];
+      if(!s||s.type!=='live'||s.optional!==true)throw Error('只有明确标出的额外帮助可以跳过。');
+      if(a.results[s.id]?.live?.some(r=>r.status==='pending'))throw Error('请先取消正在等待的请求，再决定是否跳过。');
+      if(a.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed===true))throw Error('这次额外回应已经收到并核对，请直接继续；是否采用仍由你决定。');
+      a.skippedStageIds=a.skippedStageIds||[];
+      if(!a.skippedStageIds.includes(s.id))a.skippedStageIds.push(s.id);
+      if(!a.completedStageIds.includes(s.id))a.completedStageIds.push(s.id);
+      if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
+    });}
+    function revisit(id,stageId){return update(id,record=>{
+      const a=record.active,index=a?.stageSnapshots.findIndex(s=>s.id===stageId);
+      if(!a||index<0||index>a.stageIndex)throw Error('只能回到本轮已经到过的活动。');
+      if(id==='ai-12'&&index<2&&Object.values(a.results).some(bucket=>(bucket.live||[]).length))throw Error('这一轮已经向 AI 发过请求。修改作品要求请重新探索本课，旧记录会保留。');
+      a.stageIndex=index;a.stageId=stageId;
+    });}
+    function finish(id,{observation=null,note=''}={}){return update(id,record=>{
+      const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
+      if(a.stageIndex!==a.stageSnapshots.length-1 || a.completedStageIds.length<a.stageSnapshots.length-1)throw Error('请先走完本轮活动，再完成探索。');
+      if(a.requireLive&&counts(a,getCourse(id)).liveCompleted!==counts(a,getCourse(id)).expectedLive)throw Error('还有真实互动没有完成，请先连接 AI 并核对回应。');
+      if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      record.history.push({...copy(a),...counts(a,getCourse(id)),finishedAt:now(),
+        observation:typeof observation==='number' && [0,1,2].includes(observation)?observation:typeof observation==='string'?text(observation,300):null,
+        note:text(note,1000),completion:'exploration-complete'});
+      record.active=null;
+    });}
+    function summary(id){
+      const course=getCourse(id),record=read(id),latest=record.history.at(-1),session=record.active || latest;
+      return {courseId:id,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
+        activeStageId:record.active?.stageId ?? null,...counts(session,course),observation:latest?.observation ?? null,note:latest?.note || '',
+        updatedAt:session?.updatedAt || latest?.finishedAt || 0};
+    }
+    function recent(){
+      let best=null;
+      for(const course of lessons.list()){
+        const a=read(course.id).active;
+        const mark=learners.parentMark?.('ai',course.id);
+        // {roundsAtMark} is the explicit "unlearned" marker, despite being truthy.
+        const learned=mark===true || mark==='learned';
+        if(a && !learned && (!best || a.updatedAt>best.updatedAt))best={courseId:course.id,subject:'ai',title:course.title,round:a.stageIndex+1,stageIndex:a.stageIndex,updatedAt:a.updatedAt};
+      }
+      return best;
+    }
+    function leave(){
+      if(!binding)return null;
+      const result=persist();binding=null;return result;
+    }
+    function discard(){binding=null;}
+    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+  }
+  return Object.freeze({create});
+});

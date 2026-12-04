@@ -1,0 +1,632 @@
+{
+  "schemaVersion": 1,
+  "createdOn": "2026-12-04",
+  "images": {
+    "scene": {
+      "path": "assets/ai/scene.webp",
+      "sha256": "957d6da1476babc5e545f9367990ab906f295f25d83cefc42e37123a62cebf6a",
+      "bytes": 128664,
+      "width": 1200,
+      "height": 676,
+      "alt": "冰川学习营地，前景留出供课程操作的空间",
+      "role": "background",
+      "sourceKey": "style-20261204-scene",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "xiaobei": {
+      "path": "assets/ai/xiaobei.webp",
+      "sha256": "a5835a21cf11860b098046361c46772b75d0548034dd6884f26607c885cb3849",
+      "bytes": 72648,
+      "width": 657,
+      "height": 768,
+      "alt": "小北：戴暖黄围巾、穿蓝外套的北极熊男孩",
+      "role": "transparent-companion",
+      "sourceKey": "style-20261204-xiaobei",
+      "alpha": true,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "xueya": {
+      "path": "assets/ai/xueya.webp",
+      "sha256": "dca21377c545b54a49136e039f39d6c1d9bfef9bf7665d93286f8216311359c6",
+      "bytes": 89636,
+      "width": 668,
+      "height": 768,
+      "alt": "雪芽：穿青绿外套的北极狐女孩",
+      "role": "transparent-companion",
+      "sourceKey": "style-20261204-xueya",
+      "alpha": true,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-clothes": {
+      "path": "assets/ai/materials-clothes.webp",
+      "sha256": "aa03ce36b4cc9f1ef8f7566c367ddb789398b37678ad59dc6fb48da4c73e9a04",
+      "bytes": 191788,
+      "width": 960,
+      "height": 948,
+      "alt": "一只米白蓝条手套、一双黄色雨靴、蓝外套和黄外套",
+      "role": "transparent-material-board",
+      "sourceKey": "materials-clothes-final",
+      "alpha": true,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-shelter": {
+      "path": "assets/ai/materials-shelter.webp",
+      "sha256": "e9ae9b32c7e0823408560a022dda4032a8657ad682f1d2f8836f6c0c15f1c524",
+      "bytes": 135436,
+      "width": 960,
+      "height": 640,
+      "alt": "纸卡、三块积木、杯子与折纸庇护都清楚可见",
+      "role": "illustration",
+      "sourceKey": "style-20261204-materials-shelter",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-red-hat-story": {
+      "path": "assets/ai/materials-red-hat-story.webp",
+      "sha256": "94260743f7cddcbf4270a998924e5de05695177e639b04eb1b1fe38438147430",
+      "bytes": 148530,
+      "width": 960,
+      "height": 640,
+      "alt": "两位伙伴、小海豹、红帽子和冰块穹顶冰屋",
+      "role": "illustration",
+      "sourceKey": "style-20261204-materials-red-hat-story",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-fish-box": {
+      "path": "assets/ai/materials-fish-box.webp",
+      "sha256": "b9e425ecc548fc130d537bf1deda7bff8d4fd04adebb9aa507542d37164b820e",
+      "bytes": 43686,
+      "width": 1200,
+      "height": 400,
+      "alt": "彼此分开的单条鱼和盖紧的不透明盒子",
+      "role": "transparent-material-board",
+      "sourceKey": "materials-fish-box",
+      "alpha": true,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-example-learning": {
+      "path": "assets/ai/materials-example-learning.webp",
+      "sha256": "e59c5a8e13e4b6fc156e743cdc280be9c42488a67fac61b2f2b7cb23af44b1ee",
+      "bytes": 154404,
+      "width": 960,
+      "height": 640,
+      "alt": "伙伴在绘本上观察例子与已经做好的工具；训练教学示意",
+      "role": "illustration-only-training",
+      "sourceKey": "style-20261204-materials-example-learning",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-evidence": {
+      "path": "assets/ai/materials-evidence.webp",
+      "sha256": "d980fce0c71c08d481c10a378f8eb4f5b18ad84790736bf4806d5d8c2498ce24",
+      "bytes": 137164,
+      "width": 960,
+      "height": 640,
+      "alt": "伙伴对照真实红帽子与书上的红帽子图画寻找依据",
+      "role": "illustration",
+      "sourceKey": "style-20261204-materials-evidence",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-friend-a": {
+      "path": "assets/ai/materials-friend-a.webp",
+      "sha256": "2d15b467cd100a4a7da4d524acbb12d52a424ea249a97e6a2d4811a54b637e66",
+      "bytes": 43880,
+      "width": 600,
+      "height": 600,
+      "alt": "虚构伙伴甲：在纸上画画",
+      "role": "fictional-preference-card",
+      "sourceKey": "style-20261204-materials-friend-a",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-friend-b": {
+      "path": "assets/ai/materials-friend-b.webp",
+      "sha256": "6e16146326b7fc9788acecfee565a97988acfec942b283cb705465614ffd09c2",
+      "bytes": 47160,
+      "width": 600,
+      "height": 600,
+      "alt": "虚构伙伴乙：用积木搭建",
+      "role": "fictional-preference-card",
+      "sourceKey": "style-20261204-materials-friend-b",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "materials-friend-c": {
+      "path": "assets/ai/materials-friend-c.webp",
+      "sha256": "a965c636d8bc45557fa28b7e4c606554fa57cdbca5996c6024b1d4225851382f",
+      "bytes": 63796,
+      "width": 600,
+      "height": 600,
+      "alt": "虚构伙伴丙：画画与积木都愿意参加",
+      "role": "fictional-preference-card",
+      "sourceKey": "style-20261204-materials-friend-c",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "badge-glacier": {
+      "path": "assets/ai/badge-glacier.webp",
+      "sha256": "af8262712171b0ea08cb82378b8e5152efd1d3b58b883d4bafc61d3cd3187f12",
+      "bytes": 104224,
+      "width": 600,
+      "height": 746,
+      "alt": "带布带、冰晶边框和放大镜的冰川探索奖章",
+      "role": "transparent-badge",
+      "sourceKey": "semantic-badge",
+      "alpha": true,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "ice-house": {
+      "path": "assets/ai/ice-house.webp",
+      "sha256": "cfcfb93fe023666b555f0d9107356b467b72de4d01c0c51df11c76fdb1be1219",
+      "bytes": 23818,
+      "width": 600,
+      "height": 400,
+      "alt": "独立冰屋图卡：冰块穹顶与拱形入口",
+      "role": "object-card",
+      "sourceKey": "semantic-ice-house",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "paper": {
+      "path": "assets/ai/paper.webp",
+      "sha256": "304cc1c507f0e50eb1822320947d8f20ddabe135e0ed5e08a70e3d772381d220",
+      "bytes": 5630,
+      "width": 600,
+      "height": 400,
+      "alt": "一张薄而可弯折的空白纸卡",
+      "role": "object-card",
+      "sourceKey": "semantic-paper-thin",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "blocks": {
+      "path": "assets/ai/blocks.webp",
+      "sha256": "d197842d7e13ca466e419546f8d6a1e598fdfc84f0522a7c5b12ca2ffb288f4e",
+      "bytes": 18132,
+      "width": 600,
+      "height": 400,
+      "alt": "三块有木纹的积木：方块、圆柱和三角柱",
+      "role": "object-card",
+      "sourceKey": "semantic-blocks",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-01": {
+      "path": "assets/ai/covers/ai-01.webp",
+      "sha256": "f130b37a14d144b90ca95b59aeb9d8cf907b20ec03ddc8bdb6317a0df875c9c9",
+      "bytes": 118208,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-01：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-01",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-02": {
+      "path": "assets/ai/covers/ai-02.webp",
+      "sha256": "04c23b7707331f48efd148a86a8d98ca77eee662b047371f68928ec9595b5fa5",
+      "bytes": 115630,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-02：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-02",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-03": {
+      "path": "assets/ai/covers/ai-03.webp",
+      "sha256": "ed2da2930872a3defbdb50c15246df2a8c7fd6562cfda2842445a3f757f45cb0",
+      "bytes": 116932,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-03：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-03",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-04": {
+      "path": "assets/ai/covers/ai-04.webp",
+      "sha256": "7edfc0a983b3e1d486d1c2f31d37a2ce10527bf3d34a7d3ef8fb6ceaf882fbc4",
+      "bytes": 106574,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-04：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-04",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-05": {
+      "path": "assets/ai/covers/ai-05.webp",
+      "sha256": "bd7285eee3044fa5d754eb118bab252fd23134af3febd092fbdb78b5ee239698",
+      "bytes": 120898,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-05：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-05",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-06": {
+      "path": "assets/ai/covers/ai-06.webp",
+      "sha256": "f93482f9d6012972a58c61e7cea8fed3a1e8b74b3a7d1651d16733261d562ba2",
+      "bytes": 125502,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-06：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-06",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-07": {
+      "path": "assets/ai/covers/ai-07.webp",
+      "sha256": "118eac4f85985457d6220f8916115fa81da66736377d1bb9bec92361e8e7a362",
+      "bytes": 146244,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-07：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-07",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-08": {
+      "path": "assets/ai/covers/ai-08.webp",
+      "sha256": "6d2ee2ae1b0fb38f57605e50f1deea15820771ac70940c711a798cf0ed7c2fd3",
+      "bytes": 116786,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-08：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-08",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-09": {
+      "path": "assets/ai/covers/ai-09.webp",
+      "sha256": "bb49692fa7c129160271cb2cba150034d721081259dc1a5feb889ae51babc686",
+      "bytes": 105816,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-09：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-09",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-10": {
+      "path": "assets/ai/covers/ai-10.webp",
+      "sha256": "a51c7e50af80fef8754816a10eb9166746c3b189a58f2168739d2c0fae68d261",
+      "bytes": 114262,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-10：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-10",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-11": {
+      "path": "assets/ai/covers/ai-11.webp",
+      "sha256": "7e58c5f5d96e610b294f4a7ab4bd15cd7beec5639eaaa345d6344e10696cc0cf",
+      "bytes": 120162,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-11：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-11",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "covers/ai-12": {
+      "path": "assets/ai/covers/ai-12.webp",
+      "sha256": "f1ff2133cd3bfa585c6dcff4a354d734d3a7f14b16aa0c54d5648284010f1c70",
+      "bytes": 130746,
+      "width": 840,
+      "height": 560,
+      "alt": "ai-12：伙伴参与的具体学习活动封面",
+      "role": "course-cover",
+      "sourceKey": "style-20261204-cover-ai-12",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      },
+      "interaction": "Static raster material. Click targets, quantities, answer rules and model input are provided by course code."
+    },
+    "seal": {
+      "path": "assets/ai/seal.webp",
+      "sha256": "b8129245c2be80eaa79ea6053c6ec8a4b17f55374ac0d7948f13c8247a1188b8",
+      "bytes": 29066,
+      "width": 336,
+      "height": 336,
+      "alpha": false,
+      "alt": "海豹独立图卡，复用已有已验收海豹插画",
+      "role": "reused-object-card",
+      "reusedFrom": "assets/preschool/bay-actions/seal.webp",
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04"
+      }
+    },
+    "foundations-tool": {
+      "path": "assets/ai/foundations/tool.webp",
+      "sha256": "791dbd327dc46a1c16fc7b1afec7afa927ef03e8314a7314941b59240660066a",
+      "bytes": 150258,
+      "width": 960,
+      "height": 640,
+      "alt": "学习伙伴认识平板中的 AI 工具",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-tool",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-roles": {
+      "path": "assets/ai/foundations/roles.webp",
+      "sha256": "ca2d3833d4579388312d20946e56838d4491971c735ca29a447d6382ebbcbefe",
+      "bytes": 159036,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子决定目标并亲自动手，平板提供候选",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-roles",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-cooperate": {
+      "path": "assets/ai/foundations/cooperate.webp",
+      "sha256": "858796dc92eb4a651b8474234d052e3d7a18a310ccb4bf4aa9529f260b5d73d8",
+      "bytes": 173910,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子用图卡补充邀请条件，与工具交流",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-cooperate",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    },
+    "foundations-workshop": {
+      "path": "assets/ai/foundations/workshop.webp",
+      "sha256": "53e8e0060d8f08659d47bc2eb0d887cfecd51136000cd0d8d5f8408170f5e436",
+      "bytes": 171730,
+      "width": 960,
+      "height": 640,
+      "alt": "孩子创作故事与游戏，工具在一旁辅助",
+      "role": "foundations-teaching-scene",
+      "sourceKey": "foundations-20261204-workshop",
+      "alpha": false,
+      "visualReview": {
+        "productionWebPInspected": true,
+        "method": "view_image",
+        "date": "2026-12-04",
+        "notes": {}
+      },
+      "interaction": "Scene art; course code supplies the actual task, choices and exact model input. No quantities or AI identity are inferred from decoration."
+    }
+  },
+  "license": {
+    "kind": "original-project-generated-art",
+    "generationTool": "built-in image_gen",
+    "externalStockOrBrandsUsed": false,
+    "note": "Original generated project artwork; references are existing original project art. No claim of public-domain status or third-party endorsement."
+  },
+  "sourceStorage": "Multi-megabyte PNGs remain in ignored .local/ai-assets/sources; prompts, source hashes and compressed selected WebP are retained here.",
+  "courseMaterialBoundary": "Use the actual item.image assets for factual classification and counting. Scene illustrations are not an answer key or evidence that model training occurred.",
+  "voice": {
+    "index": "assets/ai/voice-index.json",
+    "quality": "assets/ai/voice-quality.json",
+    "companions": [
+      "xiaobei",
+      "xueya"
+    ],
+    "keysPerCompanion": 439,
+    "distinctMp3Files": 836,
+    "locale": "zh-CN",
+    "subjectiveListeningStatus": "Not human-listened. Technical full decode/hash/text coverage checked; local ASR has short-name/orthographic ambiguities.",
+    "generationManifest": "assets/ai/voice-generation.json",
+    "engine": "local-Qwen3-TTS-VoiceDesign",
+    "labelQueue": {
+      "status": "complete",
+      "uniqueLabels": 172
+    },
+    "currentMappings": 878,
+    "uniqueCurrentLabelsPerCompanion": 172
+  },
+  "reusedAssets": [
+    {
+      "path": "assets/preschool/bay-cards/glove.webp",
+      "sha256": "42fca83288472906720444c406eab15480629b1f04b3061bc8e6a427d4c0e7c5"
+    },
+    {
+      "path": "assets/preschool/props/boots.webp",
+      "sha256": "790147ef139dab69fc44788eb9aa1154eb844f7c431cc9ff795955b41046dd7d"
+    },
+    {
+      "path": "assets/preschool/bay-cards/blue-coat.webp",
+      "sha256": "ecc4c0d3a43f66ea05c03395c999f7ebe456c744bcd2cdca995bb7bc0f165dfd"
+    },
+    {
+      "path": "assets/preschool/bay-cards/yellow-coat.webp",
+      "sha256": "dda97d21b1b7a8a1151cc0db2aaf835cc870ae0331ae10a059bf854563731f0b"
+    },
+    {
+      "path": "assets/preschool/props/mittens.webp",
+      "sha256": "8e4c6d0627f2cc643c28cfb390c71381fe2e39b5d81a22f8d37243aa6b083206"
+    },
+    {
+      "path": "assets/preschool/props/box.webp",
+      "sha256": "65a687ad291d0131afc23c1d1be4e554f75606d52c6c87848a826219237f66bb"
+    },
+    {
+      "path": "assets/preschool/props/cup.webp",
+      "sha256": "5931c5e5f7efbbd3d79f6304b0dfdbace40eb464c56b2c74fca284ba354eed8b"
+    },
+    {
+      "path": "assets/preschool/oasis-cards/fish.webp",
+      "sha256": "9ba6bc66fbd9f0c70dbfc5ce603ae58394f5dfd9665c4d6511c6b73dec3e51e5"
+    }
+  ]
+}

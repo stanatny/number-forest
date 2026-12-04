@@ -5,12 +5,12 @@
   root.ParkCatalog = catalog;
 })(globalThis, function () {
   'use strict';
-  const subjects = { math: '数学思维', chinese: '语文', english: '英语' };
+  const subjects = { math: '数学思维', chinese: '语文', english: '英语', ai: 'AI 人工智能通识' };
   const areas = [
     { id: 'preschool-math', subject: 'math', worldId: 'number-forest', title: '数感森林', availability: 'open' },
     { id: 'preschool-chinese', subject: 'chinese', worldId: 'hanzi-oasis', title: '汉字绿洲', availability: 'open' },
     { id: 'preschool-english', subject: 'english', worldId: 'letter-bay', title: '字母海湾', availability: 'open' },
-    { id: 'preschool-glacier', subject: null, worldId: 'glacier', title: '冰川', availability: 'building' }
+    { id: 'preschool-glacier', subject: 'ai', worldId: 'glacier', title: '冰川 AI 探索', availability: 'open' }
   ];
   const parks = Object.freeze([
     Object.freeze({ id: 'preschool', title: '幼小衔接园', availability: 'open', areas: Object.freeze(areas.map(Object.freeze)) }),

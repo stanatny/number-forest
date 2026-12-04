@@ -1,0 +1,923 @@
+{
+  "schemaVersion": 1,
+  "changedOn": "2026-12-04",
+  "reason": "Independent observation, real model response and return-to-picture evidence checking; new keys preserve historical instructions and recordings.",
+  "originalMappedKeysPreserved": 464,
+  "allPreviousIndexMappingsAndGenerationRecordsUnchanged": true,
+  "clips": [
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-teach:0",
+      "sourceText": "人工智能会看图回答，但它也可能看错。今天我们来做小小核对员：先留下自己的观察，再回到图片检查它的回答。",
+      "spokenText": "人工智能会看图回答，但它也可能看错。今天我们来做小小核对员：先留下自己的观察，再回到图片检查它的回答。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-0-d611738f6bbcbf5be805.mp3",
+      "sha256": "d611738f6bbcbf5be80593bae5fcba5e7ffecf57a0d6a0b4cbf314c357ad6208",
+      "bytes": 103917,
+      "seconds": 12.916,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-teach-0-69e3c0c8c446.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-0-d611738f6bbcbf5be805.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 4.801715931535e-07,
+        "endSample": -4.1108123696176335e-05,
+        "peak": 0.6569262146949768,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "人工智能会看图回答但他也可能看错今天我们来做小小核对员先留下自己的观察再回到图片检查他的回答",
+        "small": "人工智能會看圖回答,但他也可能看錯。今天,我們來做小小核隊員。先留下自己的觀察,再回到圖片檢查他的回答。"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-live-fish",
+      "sourceText": "现在请人工智能数同一张图。听完后，我们回图核对。",
+      "spokenText": "现在请人工智能数同一张图。听完后，我们回图核对。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-live-fish-97df7578740615f86a71.mp3",
+      "sha256": "97df7578740615f86a718136d6e43d115977f726d64ae020b7d7539db5255791",
+      "bytes": 65517,
+      "seconds": 8.115,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-live-fish-2d71ecabd9e0.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-live-fish-97df7578740615f86a71.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 4.63070546175004e-06,
+        "endSample": 4.190967501926934e-06,
+        "peak": 0.5190725922584534,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "现在,请人工智能鼠同一张图。听完后,我们回图合对。",
+        "small": "現在請人工智能屬同一張圖聽完後我們回圖合對"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-hidden",
+      "sourceText": "再看一遍关着的盒子和人工智能的回答。图片没有拍到里面，我们能确定里面的数量吗？",
+      "spokenText": "再看一遍关着的盒子和人工智能的回答。图片没有拍到里面，我们能确定里面的数量吗？",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-hidden-bca8e593b781662ae6d7.mp3",
+      "sha256": "bca8e593b781662ae6d7553684e6dd268f15ddd9125997bd78f1da37e6f31fbf",
+      "bytes": 72429,
+      "seconds": 8.977,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-hidden-a9294d8cb466.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-hidden-bca8e593b781662ae6d7.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 0.0,
+        "endSample": -1.7071509716970468e-07,
+        "peak": 0.6314042210578918,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "再看一遍关着的盒子和人工智能的回答图片没有拍到里面我们能确定里面的数量吗",
+        "small": "再看一遍關著的盒子和人工智能的回答圖片沒有拍到裡面我們能確定裡面的數量嗎?"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-teach:2",
+      "sourceText": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+      "spokenText": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-2-f381d0f3cfd8452d15f4.mp3",
+      "sha256": "f381d0f3cfd8452d15f4c8e5e16f01697d435112bcbfc7a02b435ba3cc32acb7",
+      "bytes": 88557,
+      "seconds": 11.009,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-teach-2-318cc8df347f.wav",
+      "previousGeneratedPath": "assets/ai/voice/xiaobei-ai-09-evidence-teach-2-318cc8df347f.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 7.765500527057156e-07,
+        "endSample": -5.0533722060208675e-06,
+        "peak": 0.7113972902297974,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "何此官者看不到里面有几件东西没有线索时可以说不知道先打开看一看或者请大人一起找线索吧",
+        "small": "盒子關著,看不到裡面有幾件東西沒有線索時,可以說不知道先打開看一看,或者請大人一起找線索吧"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-live-box",
+      "sourceText": "请人工智能看看关着的盒子，再找找它回答的依据。",
+      "spokenText": "请人工智能看看关着的盒子，再找找它回答的依据。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-live-box-f597574acebb06318512.mp3",
+      "sha256": "f597574acebb063185129185eb96ce603cca3346667e56c1ef515bf34b8bfc53",
+      "bytes": 45165,
+      "seconds": 5.584,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-live-box-1ff7081305a4.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-live-box-f597574acebb06318512.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": -2.864718737782823e-07,
+        "endSample": -7.94685838627629e-05,
+        "peak": 0.5157732367515564,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "请人工智能看看关着的盒子再找找他回答的一句",
+        "small": "请人工智能看看关着的盒子,再找找他回答的依据。"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-compare",
+      "sourceText": "把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍，再选你的发现。",
+      "spokenText": "把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍，再选你的发现。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-compare-82dbc02fa69e3fbf98ab.mp3",
+      "sha256": "82dbc02fa69e3fbf98ab4821c641527a9865a86160a0ea2d1216270ba963f27d",
+      "bytes": 64557,
+      "seconds": 7.996,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-compare-704888c37ea1.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-compare-82dbc02fa69e3fbf98ab.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 3.307216900338972e-07,
+        "endSample": 3.3418828593312355e-07,
+        "peak": 0.6729485392570496,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "把你刚才的观察和人工智能的回答放在一起回到图片重新指一遍再选你的发现",
+        "small": "把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍,再选你的发现。"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-observe",
+      "sourceText": "请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。",
+      "spokenText": "请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-observe-bea51abc06178811dfcb.mp3",
+      "sha256": "bea51abc06178811dfcbb0064ced1aef343df22809b6039cde1bfd4aa84419fe",
+      "bytes": 118701,
+      "seconds": 14.776,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-observe-de9d03c3999d.wav",
+      "previousGeneratedPath": "assets/ai/voice/xiaobei-ai-09-evidence-observe-de9d03c3999d.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 4.496674534948397e-07,
+        "endSample": 0.00021260841458570212,
+        "peak": 0.64974445104599,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "请你用手指点一下图里的每条鱼然后按下一个数字既下你鼠道的数量下一步再请人工智能看同一张图",
+        "small": "请你用手指点一下图里的每条鱼,然后按下一个数字记下你数到的数量。下一步再请人工智能看同一张图。"
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-09:evidence-teach:1",
+      "sourceText": "先自己指着图数一遍，再请人工智能看同一张图。回答一样也要对照图片；不一样，就重新数一遍，不用急着听谁的。",
+      "spokenText": "先自己指着图数一遍，再请人工智能看同一张图。回答一样也要对照图片；不一样，就重新数一遍，不用急着听谁的。",
+      "path": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-1-cbdcc091c6bab34f4c67.mp3",
+      "sha256": "cbdcc091c6bab34f4c674e6014f599a28a52ccd5f349e15cbe79b220128548f5",
+      "bytes": 122925,
+      "seconds": 15.289,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-09-evidence-teach-1-4db029ec9714.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-1-cbdcc091c6bab34f4c67.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 2.0583782315952703e-05,
+        "endSample": -1.7308053429587744e-05,
+        "peak": 0.5315206050872803,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "先自己指着图数一遍再请人工智能看同一张图回答一样也要对照图片不一样就重新属一遍不用记着听谁的",
+        "small": "先自己指着图数一遍,再请人工智能看同一张图,回答一样也要对照图片。不一样,就重新数一遍,不用急着听谁的。"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-teach:0",
+      "sourceText": "人工智能会看图回答，但它也可能看错。今天我们来做小小核对员：先留下自己的观察，再回到图片检查它的回答。",
+      "spokenText": "人工智能会看图回答，但它也可能看错。今天我们来做小小核对员：先留下自己的观察，再回到图片检查它的回答。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-teach-0-7d5e15364191e0a6edc5.mp3",
+      "sha256": "7d5e15364191e0a6edc57b1fc63d32d72d96f701eb1705da6c06bf1de63a99f2",
+      "bytes": 104877,
+      "seconds": 13.034,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-teach-0-a5b120c37ab4.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-teach-0-7d5e15364191e0a6edc5.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": -1.4582371754556789e-08,
+        "endSample": 8.225704846154258e-07,
+        "peak": 0.647010326385498,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "人工智能会看图回答但他也可能看错今天我们来做小小核对员先留下自己的观察再回到图片检查他的回答",
+        "small": "人工智能會看圖回答,但他也可能看錯今天我們來做小小核隊員,先留下自己的觀察,再回到圖片檢查他的回答"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-live-fish",
+      "sourceText": "现在请人工智能数同一张图。听完后，我们回图核对。",
+      "spokenText": "现在请人工智能数同一张图。听完后，我们回图核对。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-live-fish-e06a08d77be7769925fa.mp3",
+      "sha256": "e06a08d77be7769925fa13ca2ce61db60ac238a94c2fbe8498239a8f320f7d24",
+      "bytes": 58413,
+      "seconds": 7.237,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-live-fish-6e2229ba184c.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-live-fish-e06a08d77be7769925fa.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 1.6616539824099164e-06,
+        "endSample": 8.013154797481548e-07,
+        "peak": 0.55516117811203,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "现在 请人工智能鼠统一张图听完后 我们回图核对",
+        "small": "現在請人工智能數同一張圖聽完後我們回圖核對"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-hidden",
+      "sourceText": "再看一遍关着的盒子和人工智能的回答。图片没有拍到里面，我们能确定里面的数量吗？",
+      "spokenText": "再看一遍关着的盒子和人工智能的回答。图片没有拍到里面，我们能确定里面的数量吗？",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-hidden-7b2e4015a90f13ff8396.mp3",
+      "sha256": "7b2e4015a90f13ff83962c92b4e8edfa8d99e27ba41adade06a91a3e996dee68",
+      "bytes": 66861,
+      "seconds": 8.292,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-hidden-1ee8c3140be3.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-hidden-7b2e4015a90f13ff8396.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 2.2853821946000608e-08,
+        "endSample": 4.116126547160093e-06,
+        "peak": 0.5945436358451843,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "再看一遍关着的盒子和人工智能的回答图片没有拍到里面我们能确定里面的数量吗",
+        "small": "再看一遍關著的盒子和人工智慧的回答圖片沒有拍到裡面我們能確定裡面的數量嗎?"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-teach:2",
+      "sourceText": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+      "spokenText": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-teach-2-d459961ddf7bead116ea.mp3",
+      "sha256": "d459961ddf7bead116eaf8a67804d7487e176a2935ef1e7831ac31a069076513",
+      "bytes": 107565,
+      "seconds": 13.382,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-teach-2-ffcc2d72aa33.wav",
+      "previousGeneratedPath": "assets/ai/voice/xueya-ai-09-evidence-teach-2-ffcc2d72aa33.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": -5.988582870486425e-06,
+        "endSample": 0.002757933922111988,
+        "peak": 0.7535547018051147,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "何子关着看不到里面有几件东西没有线索时可以说不知道先打开看一看或者请大人一起找线索吧",
+        "small": "盒子关着,看不到里面有几件东西,没有线索石,可以说不知道。先打开看一看,或者请大人一起找线索吧。"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-live-box",
+      "sourceText": "请人工智能看看关着的盒子，再找找它回答的依据。",
+      "spokenText": "请人工智能看看关着的盒子，再找找它回答的依据。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-live-box-f2c75b57c7be619a8360.mp3",
+      "sha256": "f2c75b57c7be619a8360e0d91373e28b1680c9f3b47657de03b8d350f9ae78b5",
+      "bytes": 44973,
+      "seconds": 5.542,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-live-box-761c34794ca9.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-live-box-f2c75b57c7be619a8360.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": -3.205707059805718e-07,
+        "endSample": 0.0,
+        "peak": 0.6315658688545227,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "请人工智能看看关着的盒子啊再找找他回答的一句",
+        "small": "请人工智能看看关着的盒子啊再找找他回答的依据"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-compare",
+      "sourceText": "把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍，再选你的发现。",
+      "spokenText": "把你刚才的观察和人工智能的回答放在一起。回到图片重新指一遍，再选你的发现。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-compare-79a1982bc78b5df28483.mp3",
+      "sha256": "79a1982bc78b5df284834354bb008fb6b7e662353153df90f5ae0f7e6df88d54",
+      "bytes": 79917,
+      "seconds": 9.919,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-compare-62b836ba6a36.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-compare-79a1982bc78b5df28483.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": -1.346549834124744e-05,
+        "endSample": 1.3840351975602516e-08,
+        "peak": 0.6032617092132568,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "把你刚才的观察和人工智能都回答放在一起回到图片重新只一遍再选你的发现",
+        "small": "把你剛才的觀察和人工智能的回答放在一起回到圖片重新指一遍再學你的發現"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-observe",
+      "sourceText": "请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。",
+      "spokenText": "请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-observe-f74004aa3b4f1ff74f83.mp3",
+      "sha256": "f74004aa3b4f1ff74f83cf2ae0fbe3cb757c3ead40a95a15d651b4e13799590c",
+      "bytes": 103149,
+      "seconds": 12.822,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-observe-3d8869953997.wav",
+      "previousGeneratedPath": "assets/ai/voice/xueya-ai-09-evidence-observe-3d8869953997.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 0.0,
+        "endSample": -7.023351645329967e-05,
+        "peak": 0.66304612159729,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "请你用手指点一下图里的每条鱼然后按下一个数字记下你手刀的数量下一步再请人工智能看同一张图",
+        "small": "请你用手指点一下图里的每条鱼,然后按下一个数字记下你数到的数量。下一步,再请人工智能看同一张图。"
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-09:evidence-teach:1",
+      "sourceText": "先自己指着图数一遍，再请人工智能看同一张图。回答一样也要对照图片；不一样，就重新数一遍，不用急着听谁的。",
+      "spokenText": "先自己指着图数一遍，再请人工智能看同一张图。回答一样也要对照图片；不一样，就重新数一遍，不用急着听谁的。",
+      "path": "assets/ai/recordings/xueya-ai-09-evidence-teach-1-28ae1042f41f38e3a987.mp3",
+      "sha256": "28ae1042f41f38e3a98709ae76bf29be9815277b43682d363aa2da4b17c22024",
+      "bytes": 99885,
+      "seconds": 12.422,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-09-evidence-teach-1-7fd994c15a63.wav",
+      "previousGeneratedPath": "assets/ai/recordings/xueya-ai-09-evidence-teach-1-28ae1042f41f38e3a987.mp3",
+      "signal": {
+        "completeDecode": true,
+        "startSample": 1.1033469490939751e-05,
+        "endSample": -3.116629522992298e-05,
+        "peak": 0.6168522238731384,
+        "nearFullScaleSamples": 0
+      },
+      "transcripts": {
+        "base": "先自己指着图书一遍再请人工智能看同一张图回答一样也要对照图片不一样就重新书一遍不用记着听谁的",
+        "small": "先自己指著圖數一遍,再請人工智能看同一張圖,回答一樣也要對照圖片,不一樣就重新數一遍,不用記著聽誰的。"
+      }
+    }
+  ],
+  "humanListeningPerformed": false,
+  "asr": {
+    "engine": "mlx-whisper",
+    "version": "0.4.3",
+    "models": [
+      "local whisper-base",
+      "local whisper-small"
+    ],
+    "language": "zh",
+    "temperature": 0,
+    "conditionOnPreviousText": false,
+    "initialPrompt": null,
+    "network": "offline"
+  },
+  "directedObserveRephrases": {
+    "rootAuthorizedFinalText": "请你用手指，点一下图里的每条鱼。然后按下一个数字，记下你数到的数量。下一步，再请人工智能看同一张图。",
+    "reason": "The first Point-a-little opener and second 再选 clause had persistent recognition ambiguities. Two explicit, root-authorized wording revisions made the actions concrete. Original voices and fixed seed retained; no further retries.",
+    "priorReviews": [
+      ".local/ai-voice-evidence-20261204/asr.before-observe-rephrase.json",
+      ".local/ai-voice-evidence-20261204/asr.before-final-observe.json"
+    ]
+  },
+  "directedTeachingEndingRepair": {
+    "reason": "Original PCM, not only MP3, retained speech-level energy through the final 100 ms. Root authorized one whole-utterance natural-ending wording; no fade or clipping used to conceal an unfinished sound.",
+    "rootAuthorizedText": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+    "initialDiagnostic": ".local/ai-voice-evidence-20261204/initial-teaching-end-diagnostic.json",
+    "finalDiagnostic": ".local/ai-voice-evidence-20261204/teaching-end-diagnostic.json"
+  },
+  "otherTwelveClipsUnchanged": true,
+  "limits": [
+    "ASR and signal screening do not establish age impression, naturalness, accent or subjective sound quality.",
+    "No direct human listening performed."
+  ],
+  "assessment": {
+    "status": "All sixteen final recordings fully decode and pass endpoint/silence/hash screens. Both local ASR models cover every final clip. Direct listening acceptance is not claimed.",
+    "wholeSentenceReview": "No confirmed omitted clause, repeated sentence or whole-sentence truncation was found in the final observation, comparison, three teaching passages, hidden-box reflection and two live-step instructions.",
+    "finalObservation": "Both small-model transcripts recover the complete final instruction: point at every fish, press a number to record the count, then ask AI to view the same picture. The original 点一点 and subsequent 再选 ambiguities are not in the final wording.",
+    "remainingListeningPoints": [
+      {
+        "key": "xueya/ai-09:evidence-teach:1",
+        "source": "不用急着听谁的",
+        "base": "不用记着听谁的",
+        "small": "不用記著聽誰的",
+        "interpretation": "Tone/word recognition ambiguity retained for direct listening; ASR does not certify the actual tone or subjective naturalness."
+      }
+    ],
+    "otherAsrDifferences": "Homophones, near-syllable errors and simplified/traditional spelling remain in some automatic transcripts; they are not treated as proof of exact pronunciation or as a reason for repeated seed retries.",
+    "humanListeningPerformed": false,
+    "protectedPreviousMappedKeys": 464,
+    "currentKeysPerCompanion": 240,
+    "currentMappedKeys": 480,
+    "currentUniqueFiles": 438
+  },
+  "sourceRetention": {
+    "file": "assets/ai/sources/retained-voice-plan.json",
+    "purpose": "Original authored text for eight historical teaching/stage cues and two retired option labels. New teaching/evidence/live cues have independent voice keys.",
+    "retainedRows": 10
+  },
+  "teachingEndingDiagnostics": {
+    "initial": {
+      "scope": "Final 100/20/5 ms of the two evidence-teach:2 current PCM sources and deployed MP3 decodes.",
+      "directListeningPerformed": false,
+      "clips": [
+        {
+          "characterId": "xiaobei",
+          "key": "ai-09:evidence-teach:2",
+          "text": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道，先打开看一看，或请大人一起查。",
+          "files": [
+            {
+              "path": ".local/ai-assets/voice/xiaobei-ai-09-evidence-teach-2-ea730766ae09.wav",
+              "sha256": "4f86cc0ce95b71a68596c6148e959da09e7f69c12e1920154068de5ad13653f5",
+              "seconds": 9.68,
+              "endSample": 0.115234375,
+              "tail": {
+                "200ms": {
+                  "rms": 0.08994438499212265,
+                  "peak": 0.47259521484375,
+                  "mean": -9.843190491665155e-05,
+                  "zeroCrossings": 869
+                },
+                "100ms": {
+                  "rms": 0.11663778871297836,
+                  "peak": 0.47259521484375,
+                  "mean": -0.0002764511154964566,
+                  "zeroCrossings": 286
+                },
+                "20ms": {
+                  "rms": 0.09243909269571304,
+                  "peak": 0.289703369140625,
+                  "mean": -0.0001253763766726479,
+                  "zeroCrossings": 53
+                },
+                "5ms": {
+                  "rms": 0.06892549246549606,
+                  "peak": 0.198333740234375,
+                  "mean": -0.0009941101307049394,
+                  "zeroCrossings": 10
+                }
+              },
+              "last100msFiveMsRms": [
+                0.063329,
+                0.045256,
+                0.067816,
+                0.063822,
+                0.070747,
+                0.070237,
+                0.143869,
+                0.130397,
+                0.131438,
+                0.170632,
+                0.130808,
+                0.155646,
+                0.165394,
+                0.135822,
+                0.159782,
+                0.128358,
+                0.104232,
+                0.106973,
+                0.084391,
+                0.068925
+              ]
+            },
+            {
+              "path": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-2-a9289f955e9d1c693650.mp3",
+              "sha256": "a9289f955e9d1c6936503f33fef92d45b1af326eb2824c96984a50f43f6b7854",
+              "seconds": 9.702083333333333,
+              "endSample": 0.15520153939723969,
+              "tail": {
+                "200ms": {
+                  "rms": 0.14710988104343414,
+                  "peak": 0.7564614415168762,
+                  "mean": -0.00015491976228076965,
+                  "zeroCrossings": 867
+                },
+                "100ms": {
+                  "rms": 0.1888555884361267,
+                  "peak": 0.7564614415168762,
+                  "mean": -0.0004359215381555259,
+                  "zeroCrossings": 280
+                },
+                "20ms": {
+                  "rms": 0.15144431591033936,
+                  "peak": 0.4814158082008362,
+                  "mean": 0.0005378315690904856,
+                  "zeroCrossings": 51
+                },
+                "5ms": {
+                  "rms": 0.11426219344139099,
+                  "peak": 0.32507169246673584,
+                  "mean": -0.0009626542450860143,
+                  "zeroCrossings": 10
+                }
+              },
+              "last100msFiveMsRms": [
+                0.111664,
+                0.079389,
+                0.117232,
+                0.108493,
+                0.121163,
+                0.123034,
+                0.241626,
+                0.215101,
+                0.209497,
+                0.269587,
+                0.207305,
+                0.25392,
+                0.26085,
+                0.21594,
+                0.249834,
+                0.204269,
+                0.172564,
+                0.172589,
+                0.138277,
+                0.114262
+              ]
+            }
+          ]
+        },
+        {
+          "characterId": "xueya",
+          "key": "ai-09:evidence-teach:2",
+          "text": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道，先打开看一看，或请大人一起查。",
+          "files": [
+            {
+              "path": ".local/ai-assets/voice/xueya-ai-09-evidence-teach-2-e47083df0e59.wav",
+              "sha256": "4a7511f8aaef44c5ca7622bbe5e87a6d1deee90eb29d6bac4074dbf263397222",
+              "seconds": 10.64,
+              "endSample": 0.0218505859375,
+              "tail": {
+                "200ms": {
+                  "rms": 0.07040920853614807,
+                  "peak": 0.234283447265625,
+                  "mean": -0.0003982798370998353,
+                  "zeroCrossings": 959
+                },
+                "100ms": {
+                  "rms": 0.06975646317005157,
+                  "peak": 0.234283447265625,
+                  "mean": -0.0007500203209929168,
+                  "zeroCrossings": 415
+                },
+                "20ms": {
+                  "rms": 0.08125151693820953,
+                  "peak": 0.234283447265625,
+                  "mean": -0.0009734471677802503,
+                  "zeroCrossings": 53
+                },
+                "5ms": {
+                  "rms": 0.08060385286808014,
+                  "peak": 0.20794677734375,
+                  "mean": -0.013567098416388035,
+                  "zeroCrossings": 5
+                }
+              },
+              "last100msFiveMsRms": [
+                0.034201,
+                0.030016,
+                0.051094,
+                0.05645,
+                0.082201,
+                0.061475,
+                0.071892,
+                0.076098,
+                0.086717,
+                0.066012,
+                0.066257,
+                0.073921,
+                0.068861,
+                0.067737,
+                0.07103,
+                0.073766,
+                0.089814,
+                0.072818,
+                0.080878,
+                0.080604
+              ]
+            },
+            {
+              "path": "assets/ai/recordings/xueya-ai-09-evidence-teach-2-fb96ca9d8b255b760a15.mp3",
+              "sha256": "fb96ca9d8b255b760a15d8fa81eb563c667b7992959a209a03a13f321a4b2f45",
+              "seconds": 10.662083333333333,
+              "endSample": 0.021406620740890503,
+              "tail": {
+                "200ms": {
+                  "rms": 0.09309576451778412,
+                  "peak": 0.3095254600048065,
+                  "mean": -0.00050035968888551,
+                  "zeroCrossings": 998
+                },
+                "100ms": {
+                  "rms": 0.09210751950740814,
+                  "peak": 0.29612305760383606,
+                  "mean": -0.0009571550181135535,
+                  "zeroCrossings": 413
+                },
+                "20ms": {
+                  "rms": 0.10620319843292236,
+                  "peak": 0.29612305760383606,
+                  "mean": -0.0010394756682217121,
+                  "zeroCrossings": 50
+                },
+                "5ms": {
+                  "rms": 0.10562315583229065,
+                  "peak": 0.27678608894348145,
+                  "mean": -0.016982626169919968,
+                  "zeroCrossings": 5
+                }
+              },
+              "last100msFiveMsRms": [
+                0.04658,
+                0.040307,
+                0.067322,
+                0.07317,
+                0.110309,
+                0.080116,
+                0.091395,
+                0.102521,
+                0.115273,
+                0.089757,
+                0.085389,
+                0.09363,
+                0.091937,
+                0.090377,
+                0.095092,
+                0.101802,
+                0.114984,
+                0.096723,
+                0.106694,
+                0.105623
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "final": {
+      "scope": "Final 100/20/5 ms of the two evidence-teach:2 current PCM sources and deployed MP3 decodes.",
+      "directListeningPerformed": false,
+      "clips": [
+        {
+          "characterId": "xiaobei",
+          "key": "ai-09:evidence-teach:2",
+          "text": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+          "files": [
+            {
+              "path": ".local/ai-assets/voice/xiaobei-ai-09-evidence-teach-2-318cc8df347f.wav",
+              "sha256": "45e7a1264f8aa64a38034fd639ea1b6ced4e470566f2447a716b7d651745c6a9",
+              "seconds": 11.04,
+              "endSample": 0.0,
+              "tail": {
+                "200ms": {
+                  "rms": 0.002987973392009735,
+                  "peak": 0.02569580078125,
+                  "mean": 5.900064934394322e-06,
+                  "zeroCrossings": 240
+                },
+                "100ms": {
+                  "rms": 1.4381627806869801e-05,
+                  "peak": 6.103515625e-05,
+                  "mean": -1.5385945744128549e-06,
+                  "zeroCrossings": 23
+                },
+                "20ms": {
+                  "rms": 1.0044564987765625e-05,
+                  "peak": 3.0517578125e-05,
+                  "mean": -1.5258789289873675e-06,
+                  "zeroCrossings": 1
+                },
+                "5ms": {
+                  "rms": 6.229374776012264e-06,
+                  "peak": 3.0517578125e-05,
+                  "mean": -1.271565793103946e-06,
+                  "zeroCrossings": 0
+                }
+              },
+              "last100msFiveMsRms": [
+                2.1e-05,
+                2.1e-05,
+                2.3e-05,
+                2.1e-05,
+                2.1e-05,
+                2.2e-05,
+                1.8e-05,
+                6e-06,
+                7e-06,
+                8e-06,
+                9e-06,
+                1.3e-05,
+                8e-06,
+                3e-06,
+                5e-06,
+                1e-05,
+                1.1e-05,
+                1.1e-05,
+                1.1e-05,
+                6e-06
+              ]
+            },
+            {
+              "path": "assets/ai/recordings/xiaobei-ai-09-evidence-teach-2-f381d0f3cfd8452d15f4.mp3",
+              "sha256": "f381d0f3cfd8452d15f4c8e5e16f01697d435112bcbfc7a02b435ba3cc32acb7",
+              "seconds": 11.008541666666666,
+              "endSample": -5.0533722060208675e-06,
+              "tail": {
+                "200ms": {
+                  "rms": 0.02304433472454548,
+                  "peak": 0.1897134780883789,
+                  "mean": -7.424951036227867e-05,
+                  "zeroCrossings": 1216
+                },
+                "100ms": {
+                  "rms": 0.00014205464685801417,
+                  "peak": 0.001112698344513774,
+                  "mean": -4.408030690683518e-06,
+                  "zeroCrossings": 754
+                },
+                "20ms": {
+                  "rms": 1.7451715393690392e-05,
+                  "peak": 6.868918717373163e-05,
+                  "mean": -1.1117022040707525e-06,
+                  "zeroCrossings": 231
+                },
+                "5ms": {
+                  "rms": 9.968499398382846e-06,
+                  "peak": 4.96748361911159e-05,
+                  "mean": -1.5834748978704738e-07,
+                  "zeroCrossings": 69
+                }
+              },
+              "last100msFiveMsRms": [
+                0.00047,
+                0.000334,
+                0.000186,
+                0.000141,
+                4.6e-05,
+                5.7e-05,
+                4.5e-05,
+                3.8e-05,
+                3e-05,
+                3.2e-05,
+                3.2e-05,
+                2.7e-05,
+                3e-05,
+                3.1e-05,
+                2.5e-05,
+                2.9e-05,
+                2.6e-05,
+                2e-05,
+                5e-06,
+                1e-05
+              ]
+            }
+          ]
+        },
+        {
+          "characterId": "xueya",
+          "key": "ai-09:evidence-teach:2",
+          "text": "盒子关着，看不到里面有几件东西。没有线索时，可以说不知道。先打开看一看，或者请大人一起找线索吧。",
+          "files": [
+            {
+              "path": ".local/ai-assets/voice/xueya-ai-09-evidence-teach-2-ffcc2d72aa33.wav",
+              "sha256": "1608ef24da54db2609038bd79f19348cf88ab09979c6c491cd1e6148a23c587d",
+              "seconds": 13.36,
+              "endSample": 0.001708984375,
+              "tail": {
+                "200ms": {
+                  "rms": 0.10717156529426575,
+                  "peak": 0.400634765625,
+                  "mean": 0.00012325287389103323,
+                  "zeroCrossings": 417
+                },
+                "100ms": {
+                  "rms": 0.06198853254318237,
+                  "peak": 0.30474853515625,
+                  "mean": 0.0002728525723796338,
+                  "zeroCrossings": 221
+                },
+                "20ms": {
+                  "rms": 0.009080839343369007,
+                  "peak": 0.031402587890625,
+                  "mean": -9.422302537132055e-05,
+                  "zeroCrossings": 54
+                },
+                "5ms": {
+                  "rms": 0.003194920951500535,
+                  "peak": 0.0081787109375,
+                  "mean": -0.00024541220045648515,
+                  "zeroCrossings": 18
+                }
+              },
+              "last100msFiveMsRms": [
+                0.116273,
+                0.10724,
+                0.093005,
+                0.100212,
+                0.087984,
+                0.067393,
+                0.072492,
+                0.060575,
+                0.056548,
+                0.054755,
+                0.043561,
+                0.0336,
+                0.032655,
+                0.023559,
+                0.020669,
+                0.018193,
+                0.012502,
+                0.011291,
+                0.005988,
+                0.003195
+              ]
+            },
+            {
+              "path": "assets/ai/recordings/xueya-ai-09-evidence-teach-2-d459961ddf7bead116ea.mp3",
+              "sha256": "d459961ddf7bead116eaf8a67804d7487e176a2935ef1e7831ac31a069076513",
+              "seconds": 13.382083333333334,
+              "endSample": 0.002757933922111988,
+              "tail": {
+                "200ms": {
+                  "rms": 0.16476503014564514,
+                  "peak": 0.6304737329483032,
+                  "mean": 0.0001964164839591831,
+                  "zeroCrossings": 434
+                },
+                "100ms": {
+                  "rms": 0.09570536762475967,
+                  "peak": 0.47465211153030396,
+                  "mean": 0.00045119086280465126,
+                  "zeroCrossings": 233
+                },
+                "20ms": {
+                  "rms": 0.01378793828189373,
+                  "peak": 0.04511607065796852,
+                  "mean": -0.00021359020320232958,
+                  "zeroCrossings": 56
+                },
+                "5ms": {
+                  "rms": 0.0048788622952997684,
+                  "peak": 0.012658887542784214,
+                  "mean": -0.0003699247899930924,
+                  "zeroCrossings": 19
+                }
+              },
+              "last100msFiveMsRms": [
+                0.180191,
+                0.167286,
+                0.14316,
+                0.155273,
+                0.136471,
+                0.104209,
+                0.111858,
+                0.093234,
+                0.085096,
+                0.083101,
+                0.065479,
+                0.051538,
+                0.049578,
+                0.036147,
+                0.031931,
+                0.028436,
+                0.018757,
+                0.017318,
+                0.009213,
+                0.004879
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "interpretation": "Initial raw PCM retained speech-level energy through its ending. The one approved whole-sentence re-render has natural decay: final raw 5-ms RMS approximately 0.000006 for the boy and 0.003195 for the girl. No fade or splice was used to hide the original unfinished endpoint."
+  },
+  "candidateCleanup": {
+    "removedUnpublishedCandidates": [
+      "assets/ai/recordings/xiaobei-ai-09-evidence-observe-500e390e801886336fea.mp3",
+      "assets/ai/recordings/xueya-ai-09-evidence-observe-09ceaaac1c2acc0a5ed5.mp3",
+      "assets/ai/recordings/xiaobei-ai-09-evidence-teach-2-a9289f955e9d1c693650.mp3",
+      "assets/ai/recordings/xueya-ai-09-evidence-teach-2-fb96ca9d8b255b760a15.mp3"
+    ],
+    "protectedOriginalUniqueFiles": 422,
+    "currentUniqueFiles": 438,
+    "remainingUnreferencedAIClipPaths": [],
+    "otherTwelveNewClipsAndAllOlderRecordsUnchanged": true
+  },
+  "candidateArchivePolicy": "Only final indexed clips are in assets. Superseded unpublished candidates and original PCM remain in the ignored project-local source folders; no old published clip was removed."
+}

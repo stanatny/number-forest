@@ -5,7 +5,8 @@
     park: 'assets/music/park.mp3',
     math: 'assets/music/math.mp3',
     chinese: 'assets/music/chinese.mp3',
-    english: 'assets/music/english.mp3'
+    english: 'assets/music/english.mp3',
+    ai: 'assets/music/ai-afd7d04e2591a2c7dfa8.mp3'
   };
   const key = 'number-forest:background-music';
   let enabled = true;
@@ -17,6 +18,7 @@
   let context;
   let gain;
   let voiceActive = false;
+  let inputActive = false;
   let suspended = false;
 
   function mix() {
@@ -51,7 +53,7 @@
   }
 
   function play() {
-    if (!enabled || suspended || root.document.hidden || typeof root.Audio !== 'function') return;
+    if (!enabled || inputActive || suspended || root.document.hidden || typeof root.Audio !== 'function') return;
     if (!media) {
       media = new root.Audio();
       media.loop = true;
@@ -97,6 +99,14 @@
     play();
   }
 
+  function setInputActive(value) {
+    const next = value === true;
+    if (inputActive === next) return;
+    inputActive = next;
+    if (inputActive) pause();
+    else play();
+  }
+
   function pauseForHidden() {
     suspended = true;
     pause();
@@ -118,7 +128,7 @@
   root.addEventListener('pagehide', pauseForHidden);
   root.addEventListener('pageshow', resumeOnVisible);
   const gesture = () => {
-    if (!enabled || suspended || root.document.hidden) return;
+    if (!enabled || inputActive || suspended || root.document.hidden) return;
     play();
     unlockMixer();
   };
@@ -131,7 +141,7 @@
   });
 
   root.NumberForestAudio = Object.freeze({
-    setTheme, setEnabled, isEnabled: () => enabled, pauseForHidden, resumeOnVisible
+    setTheme, setEnabled, setInputActive, isEnabled: () => enabled, pauseForHidden, resumeOnVisible
   });
   play();
 })(globalThis);
