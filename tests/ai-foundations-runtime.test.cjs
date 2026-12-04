@@ -42,7 +42,7 @@ test('an optional real-world adjustment receives the chosen actual outcome, neve
 });
 
 test('authored continuation uses precisely the approved source and refuses a changed service/model',()=>{
-  const f=planned('ai-17',1);for(const id of f.stage.conditionStageIds){const s=f.active.stageSnapshots.find(s=>s.id===id);f.active.drafts[id]={selectedIds:[s.choices[0].id]};}
+  const f=planned('ai-17',1);for(const id of f.stage.conditionStageIds){const s=f.active.stageSnapshots.find(s=>s.id===id);f.active.drafts[id]={selectedIds:[s.choices[0].id],text:'这是孩子自己说的'+s.title};}
   reply(f,'ai-17-stage-2','前一次真实活动候选');
   f.active.results['unrelated']={live:[{...f.active.results['ai-17-stage-2'].live[0],text:'不能混进来的回应'}]};
   const plan=prepare(f);assert.equal(plan.canSend,true);assert.deepEqual(plan.context.map(x=>x.output),['前一次真实活动候选']);

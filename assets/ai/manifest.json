@@ -582,18 +582,18 @@
       "xiaobei",
       "xueya"
     ],
-    "keysPerCompanion": 228,
-    "distinctMp3Files": 414,
+    "keysPerCompanion": 439,
+    "distinctMp3Files": 836,
     "locale": "zh-CN",
     "subjectiveListeningStatus": "Not human-listened. Technical full decode/hash/text coverage checked; local ASR has short-name/orthographic ambiguities.",
     "generationManifest": "assets/ai/voice-generation.json",
     "engine": "local-Qwen3-TTS-VoiceDesign",
     "labelQueue": {
       "status": "complete",
-      "uniqueLabels": 92
+      "uniqueLabels": 172
     },
-    "currentMappings": 456,
-    "uniqueCurrentLabelsPerCompanion": 92
+    "currentMappings": 878,
+    "uniqueCurrentLabelsPerCompanion": 172
   },
   "reusedAssets": [
     {

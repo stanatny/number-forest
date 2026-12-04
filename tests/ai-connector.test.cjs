@@ -5,6 +5,8 @@ const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { mkdir, mkdtemp, writeFile, symlink, rm } = require('node:fs/promises');
 const { spawnSync } = require('node:child_process');
+const { createHash } = require('node:crypto');
+const { deflateSync } = require('node:zlib');
 const lessons = require('../src/ai-lessons.js');
 const { prepare } = require('../src/ai-requests.js');
 
@@ -16,6 +18,49 @@ const modulePromise = import(pathToFileURL(path.join(PROJECT, 'scripts/ai-connec
 const jsonResponse = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
 const chatResponse = (text = '你好，我们一起找红帽子吧。', extra = {}) => ({ model: 'deepseek-flash', choices: [{ finish_reason: 'stop', message: { content: text, reasoning_content: 'Never expose internal reasoning.' } }], usage: { prompt_tokens: 7, completion_tokens: 9, total_tokens: 16, secret: KEY }, ...extra });
 const model = (id = 'vendor/free-model:free', image = true) => ({ id, name: 'A model', architecture: { input_modalities: image ? ['text', 'image'] : ['text'], output_modalities: ['text'] }, endpoints: ['/api/v1/chat/completions'], pricing: { prompt: '0', completion: '0', secret: KEY }, supported_parameters: ['max_tokens', 'reasoning'] });
+const childWords = {
+  'ai-16-stage-1': '我想请故事里的小北来。',
+  'ai-16-stage-2': '我想和他坐下来画一条长长的鱼。',
+  'ai-17-stage-1': '我们想用积木搭一条小路。',
+  'ai-17-stage-3': '只有一盒积木，要你放一块我放一块。',
+  'ai-18-stage-1': '我画了一只会飞的小杯子，想给它做展览。',
+  'ai-18-stage-3': '我想保留会飞的小杯子这个主意，再说明它能带小纸条。',
+  'ai-24-stage-1': '我想画一张有长耳朵小车的邀请卡。',
+  'ai-24-stage-2': '只帮我想一句邀请的话，车子和背景我自己画。',
+};
+function currentPlan(course, config) {
+  const stages = structuredClone(course.stages), index = stages.findIndex(stage => stage.type === 'live');
+  const active = { courseId: course.id, sessionId: 'registry-' + course.id, stageIndex: index, stageSnapshots: stages,
+    completedStageIds: stages.slice(0, index).map(stage => stage.id), drafts: {}, results: {} };
+  for (const prior of stages.slice(0, index)) if (prior.type === 'plan') {
+    if (prior.requireOwnWords) {
+      assert.equal(typeof childWords[prior.id], 'string', prior.id + ' needs actual child-authored fixture text');
+      active.drafts[prior.id] = { text: childWords[prior.id], selectedIds: [] };
+    } else active.drafts[prior.id] = { selectedIds: [prior.choices[0].id] };
+  }
+  const stage = stages[index];
+  return { course, config, active, stage, draft: { text: stage.expressionInput ? '' : stage.prompt } };
+}
+function sketchPNG(variant = 0) {
+  const width = 800, height = 500, stride = 1 + width * 4, raw = Buffer.alloc(height * stride, 255);
+  for (let y = 0; y < height; y++) raw[y * stride] = 0;
+  for (let x = 80; x <= 440; x++) {
+    const center = 100 + Math.floor(x / 3) + variant * 35;
+    for (let y = center - 3; y <= center + 3; y++) raw.fill(0, y * stride + 1 + x * 4, y * stride + 1 + x * 4 + 3);
+  }
+  const crc = buffer => {
+    let value = 0xffffffff;
+    for (const byte of buffer) { value ^= byte; for (let i = 0; i < 8; i++) value = value & 1 ? (value >>> 1) ^ 0xedb88320 : value >>> 1; }
+    return (value ^ 0xffffffff) >>> 0;
+  };
+  const chunk = (type, data) => {
+    const tag = Buffer.from(type), out = Buffer.alloc(data.length + 12); out.writeUInt32BE(data.length, 0); tag.copy(out, 4); data.copy(out, 8);
+    out.writeUInt32BE(crc(Buffer.concat([tag, data])), out.length - 4); return out;
+  };
+  const header = Buffer.alloc(13); header.writeUInt32BE(width, 0); header.writeUInt32BE(height, 4); header[8] = 8; header[9] = 6;
+  const bytes = Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', header), chunk('IDAT', deflateSync(raw)), chunk('IEND', Buffer.alloc(0))]);
+  return { bytes, hash: createHash('sha256').update(bytes).digest('hex'), image: { data: bytes.toString('base64'), mime: 'image/png' } };
+}
 
 function wav(seconds = 1, bits = 16) {
   const dataSize = Math.round(16000 * 2 * seconds), b = Buffer.alloc(44 + dataSize);
@@ -260,11 +305,16 @@ test('the local connector recognizes all twelve current registry IDs without inv
   const current = lessons.list(), expected = Array.from({ length: 12 }, (_, i) => 'ai-' + String(i + 13).padStart(2, '0'));
   assert.deepEqual(current.map(course => course.id), expected);
   assert.ok(current.every(course => !course.legacy));
-  const h = await harness(t); await h.configure();
+  const h = await harness(t), { applied } = await h.configure();
   const before = h.calls.length;
   for (const course of current) {
+    const fixture = currentPlan(course, applied.body.config), plan = prepare({ ...fixture, makeId: () => 'current-' + course.id });
+    assert.equal(plan.canSend, true, course.id + ': ' + plan.reason);
+    for (const id of fixture.stage.conditionStageIds || []) if (fixture.active.stageSnapshots.find(stage => stage.id === id).requireOwnWords) {
+      assert.ok(plan.input.includes(childWords[id]), id + ' must forward the child’s actual words rather than a selected card');
+    }
     const response = await h.chat('current-' + course.id, { lessonId: course.id, roundId: 'registry-' + course.id,
-      input: course.stages.find(stage => stage.type === 'live').prompt });
+      input: plan.input, context: plan.context });
     assert.equal(response.status, 200, course.id + ': ' + response.text);
     assert.equal(response.body.source, 'live');
   }
@@ -331,6 +381,42 @@ test('current two-required and optional-help courses share the hard three-call r
     assert.equal(h.calls.length, before);
   }
   assert.equal((await h.status()).body.usage.requests, 8, 'two tests and six distinct classroom attempts, with no fourth calls');
+});
+
+test('a child sketch PNG reaches the injected upstream byte-for-byte; changed image identity conflicts and untested vision never calls upstream', async t => {
+  const h = await harness(t), { applied } = await h.configure(), firstImage = sketchPNG(), changedImage = sketchPNG(1);
+  const f = currentPlan(lessons.get('ai-16'), applied.body.config);
+  const firstDrawing = { version: 1, strokes: [[[100, 250], [550, 500]]] };
+  f.draft = { text: '这是我想和小北一起画的长鱼。', drawing: firstDrawing, drawingAttached: true, drawingHash: firstImage.hash };
+  const plan = prepare({ ...f, makeId: () => 'child-sketch-request' });
+  assert.equal(plan.canSend, true); assert.match(plan.input, /看不清时只问一个简短问题/);
+  assert.ok(plan.input.includes(childWords['ai-16-stage-1'])); assert.ok(plan.input.includes(childWords['ai-16-stage-2']));
+  const payload = { lessonId: f.course.id, roundId: f.active.sessionId, input: plan.input, context: plan.context, image: firstImage.image };
+  const before = h.calls.length, first = await h.chat(plan.requestId, payload);
+  assert.equal(first.status, 200); assert.equal(h.calls.length, before + 1);
+  const message = h.calls.at(-1).body.messages.at(-1);
+  assert.deepEqual(message.content[0], { type: 'text', text: plan.input });
+  assert.equal(message.content[1].type, 'image_url');
+  const sentURL = message.content[1].image_url.url;
+  assert.equal(sentURL, 'data:image/png;base64,' + firstImage.image.data);
+  assert.deepEqual(Buffer.from(sentURL.split(',')[1], 'base64'), firstImage.bytes);
+  assert.equal(createHash('sha256').update(Buffer.from(sentURL.split(',')[1], 'base64')).digest('hex'), firstImage.hash);
+  const sent = h.calls.length;
+  assert.deepEqual((await h.chat(plan.requestId, payload)).body, first.body); assert.equal(h.calls.length, sent);
+  const changed = prepare({ ...f, draft: { ...f.draft, drawing: { version: 1, strokes: [[[100, 320], [550, 570]]] }, drawingHash: changedImage.hash } });
+  assert.equal(changed.canSend, true); assert.equal(changed.input, plan.input);
+  assert.notEqual(changedImage.hash, firstImage.hash); assert.notEqual(changed.contextStamp, plan.contextStamp, 'image-only changes must invalidate the confirmation identity');
+  const conflict = await h.chat(plan.requestId, { ...payload, image: changedImage.image });
+  assert.equal(conflict.status, 409); assert.equal(conflict.body.error.code, 'REQUEST_CONFLICT'); assert.equal(h.calls.length, sent);
+  assert.equal((await h.status()).body.usage.requests, 3, 'one PNG call, excluding the two connection tests');
+
+  const noVision = await harness(t), textOnly = await noVision.configure('deepseek', false, 'deepseek-v4-pro');
+  assert.deepEqual(textOnly.applied.body.config.capabilities, { text: true, image: false });
+  assert.equal(prepare({ ...f, config: textOnly.applied.body.config }).canSend, false);
+  const gatedCalls = noVision.calls.length, usage = (await noVision.status()).body.usage.requests;
+  const denied = await noVision.chat('forced-sketch-without-vision', payload);
+  assert.equal(denied.status, 400); assert.equal(denied.body.error.code, 'VISION_NOT_ENABLED');
+  assert.equal(noVision.calls.length, gatedCalls); assert.equal((await noVision.status()).body.usage.requests, usage);
 });
 
 test('bounded context is forwarded as real user/assistant turns and remains part of idempotent payloads', async t => {

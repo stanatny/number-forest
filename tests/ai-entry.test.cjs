@@ -22,7 +22,7 @@ function fixture(initial={available:true,config:null},modern=false){
     ParkDirectory:{mount(){},courseFinished:()=>false}};
   sandbox.window=sandbox;
   const context=vm.createContext(sandbox);
-  for(const file of ['learners',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
+  for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
   return {api:context.AiGlacier,main,context,values,speech,fetches,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     record:id=>context.ForestLearners.get('course.'+id),
@@ -144,6 +144,44 @@ test('a current validated configuration opens and resumes the same saved course 
   assert.match(h.main.innerHTML,/这次要发现什么/);
   h.api.leave();await h.api.open('ai-01');
   assert.equal(h.record('ai-01').active.sessionId,round);
+});
+test('a late sketch preview export failure cannot alter a newer drawing, a removed attachment or a resumed generation',async t=>{
+  for(const change of ['drawing','remove','generation'])await t.test(change,async()=>{
+    const h=fixture(ready,true),id='ai-16',stageId='ai-16-stage-3';
+    vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/ai-requests.js'),'utf8'),h.context,{filename:'ai-requests.js'});
+    await h.api.open(id);h.api.leave();
+    const oldDrawing={version:1,strokes:[[[100,100]],[[500,500]]]},oldFingerprint=h.context.AiSketch.fingerprint(oldDrawing);
+    const saved=h.record(id);saved.active.stageIndex=2;saved.active.stageId=stageId;
+    saved.active.completedStageIds=['ai-16-stage-1','ai-16-stage-2'];
+    saved.active.drafts={
+      'ai-16-stage-1':{text:'我想请故事里的小北来。'},
+      'ai-16-stage-2':{text:'我们一起画长长的鱼。'},
+      [stageId]:{text:'这是我的画。',drawing:oldDrawing,drawingAttached:true,drawingHash:'a'.repeat(64)}
+    };
+    h.context.ForestLearners.set('course.'+id,saved);
+    let rejectOld,exports=0;
+    const oldExport=new Promise((_,reject)=>{rejectOld=reject;});
+    const original=h.context.AiSketch;
+    h.context.AiSketch={...original,exportPNG:drawing=>{
+      exports++;if(exports===1)return oldExport;
+      const sha256=original.fingerprint(drawing)===oldFingerprint?'a'.repeat(64):'b'.repeat(64);
+      return Promise.resolve({data:'AQ==',mime:'image/png',sha256,width:800,height:500});
+    }};
+    h.main.querySelector=selector=>selector==='#ai-request-text'?{value:'这是我确认过的画和说明。'}:null;
+    await h.api.open(id);assert.equal(exports,1,'the original attachment export is deliberately unresolved');
+    if(change==='drawing'){
+      await h.click('sketch-open');await h.click('sketch-undo');await h.click('sketch-attach');
+      assert.equal(h.record(id).active.drafts[stageId].drawingHash,'b'.repeat(64));
+    }else if(change==='remove')await h.click('sketch-remove');
+    else{await h.click('parent');await h.click('return-activity');assert.ok(exports>=2,'returning starts a fresh export after cancelWork');}
+    await h.click('confirm-input');
+    const before=JSON.stringify(h.context.ForestLearners.exportBackup());
+    assert.equal(h.record(id).active.drafts[stageId].checked,true,'the current materials have their own valid confirmation');
+    rejectOld(Error('late failure from the superseded PNG'));
+    for(let i=0;i<16;i++)await Promise.resolve();
+    assert.ok(JSON.stringify(h.context.ForestLearners.exportBackup())===before,'the outdated rejection must not save over the current attachment or confirmation');
+    assert.doesNotMatch(h.main.innerHTML,/late failure from the superseded PNG/,'the outdated error must not replace the current activity status');
+  });
 });
 test('leaving or changing learner while connection status is pending cannot start a stale course',async t=>{
   for(const change of ['leave','learner'])await t.test(change,async()=>{

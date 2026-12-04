@@ -1,9 +1,9 @@
 /* Learner-owned glacier exploration records. Credentials never belong in this store. */
 (function(root,factory){
   'use strict';
-  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'));
-  else root.AiProgress=factory(root.AiLessons);
-})(globalThis,function(lessons){
+  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'));
+  else root.AiProgress=factory(root.AiLessons,root.AiSketch);
+})(globalThis,function(lessons,sketch){
   'use strict';
   const copy=value=>JSON.parse(JSON.stringify(value));
   const sources=['live','rehearsal','replay'];
@@ -26,7 +26,13 @@
         if(/^[a-z\d_-]{1,100}$/i.test(key) && !/api.?key|authorization|secret|credential|token|config|password|base64/i.test(key) && typeof value==='string')out.assignments[key]=text(value,100);
       }
     }
-    for(const key of ['checked','completed'])if(typeof input[key]==='boolean')out[key]=input[key];
+    for(const key of ['checked','completed','drawingAttached'])if(typeof input[key]==='boolean')out[key]=input[key];
+    // Store bounded strokes, never image/audio Base64 or arbitrary object fields.
+    for(const key of ['drawing','drawingUndo']){
+      if(input[key]===null)out[key]=null;
+      else if(input[key]!==undefined){const clean=sketch?.normalize(input[key]);if(clean)out[key]=clean;}
+    }
+    if(typeof input.drawingHash==='string')out.drawingHash=/^[a-f0-9]{64}$/.test(input.drawingHash)?input.drawingHash:'';
     if(typeof input.outcome==='boolean' || typeof input.outcome==='string')out.outcome=typeof input.outcome==='string'?text(input.outcome,100):input.outcome;
     return out;
   }
@@ -148,6 +154,8 @@
         requestId,reviewed:status==='received' && input.reviewed!==false,recordedAt:now()};
       if(entry.status==='received' && !entry.text.trim())entry.status='unusable';
       for(const field of ['requestedModel','errorCode','confirmedText'])if(typeof input[field]==='string')entry[field]=text(input[field],field==='confirmedText'?2000:180);
+      if(typeof input.imageHash==='string'&&/^[a-f0-9]{64}$/.test(input.imageHash))entry.imageHash=input.imageHash;
+      if(input.inputDrawing!==undefined){const clean=sketch?.normalize(input.inputDrawing);if(clean)entry.inputDrawing=clean;}
       if(Array.isArray(input.imageIds))entry.imageIds=ids(input.imageIds);
       if(prior>=0)bucket[source][prior]=entry;else bucket[source].push(entry);
     });}

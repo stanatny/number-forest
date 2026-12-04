@@ -98,5 +98,95 @@
     },
     "kind": "retained-historical-instruction",
     "reason": "Keep prior round snapshots attached to the original live-stage narration; the new child-facing instruction uses its own voiceKey."
+  },
+  {
+    "key": "ai-16:ai-16-stage-1",
+    "text": "选一个虚构伙伴，或者说说你自己画出来的故事角色。",
+    "sourceText": "选一个虚构伙伴，或者说说你自己画出来的故事角色。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16:ai-16-stage-2",
+    "text": "选一项你真想一起做的活动，或者说出自己的活动。",
+    "sourceText": "选一项你真想一起做的活动，或者说出自己的活动。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16:ai-16-stage-3",
+    "text": "核对邀请谁、做什么，再请工具给一句邀请短话。",
+    "sourceText": "核对邀请谁、做什么，再请工具给一句邀请短话。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16:ai-16-stage-4",
+    "text": "对照刚才选的两张卡，看看真实回应里有没有你的目的。",
+    "sourceText": "对照刚才选的两张卡，看看真实回应里有没有你的目的。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-17:ai-17-stage-1",
+    "text": "选一种想做的桌边活动，先请工具给一个简单点子。",
+    "sourceText": "选一种想做的桌边活动，先请工具给一个简单点子。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-17:ai-17-stage-3",
+    "text": "想一想什么对这次活动重要，补上一条真实的需要。",
+    "sourceText": "想一想什么对这次活动重要，补上一条真实的需要。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-1",
+    "text": "选一件课程物品，为它做张小展览卡。",
+    "sourceText": "选一件课程物品，为它做张小展览卡。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-2",
+    "text": "把要展示的物品说清楚，只请工具先想一个短标题。",
+    "sourceText": "把要展示的物品说清楚，只请工具先想一个短标题。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-3",
+    "text": "接着这张展览卡，选你希望介绍的一件事。",
+    "sourceText": "接着这张展览卡，选你希望介绍的一件事。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-4",
+    "text": "带上本轮刚才的标题，再告诉工具介绍要突出什么。",
+    "sourceText": "带上本轮刚才的标题，再告诉工具介绍要突出什么。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-5",
+    "text": "看着真实标题和介绍，挑要保留的部分，也可以换成自己的说法。",
+    "sourceText": "看着真实标题和介绍，挑要保留的部分，也可以换成自己的说法。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-24:ai-24-stage-1",
+    "text": "选一个想做的小项目，或者请家人原样记下你的新点子。",
+    "sourceText": "选一个想做的小项目，或者请家人原样记下你的新点子。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-24:ai-24-stage-2",
+    "text": "选一两条真正需要的帮助，也可以说一句更具体的要求。",
+    "sourceText": "选一两条真正需要的帮助，也可以说一句更具体的要求。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-24:ai-24-stage-3",
+    "text": "核对自己的目标和帮助要求，再收一份真实的候选。",
+    "sourceText": "核对自己的目标和帮助要求，再收一份真实的候选。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-24:ai-24-stage-5",
+    "text": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
+    "sourceText": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
+    "kind": "stage-instruction"
   }
 ]

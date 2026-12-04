@@ -11,6 +11,8 @@
     'ai-tool':'assets/ai/foundations/tool.webp',roles:'assets/ai/foundations/roles.webp',cooperate:'assets/ai/foundations/cooperate.webp',workshop:'assets/ai/foundations/workshop.webp'};
   const canvases=new Map();
   let pane='',course=null,record=null,draft={},teachingIndex=0,generation=0,speechEpoch=0,job=null,recorder=null,startingVoice=false,voiceMap=null;
+  let sketchController=null,sketchEditorOpen=false;
+  const sketchImages=new Map();
   let info='',error='',pendingReview=null,transcription=null,selectedCard=null,finishSummary=null,renderedPane='',activeAttempt=null;
   let directoryState={categoryId:'all',query:''},parentReturn='home',pendingLessonId=null,entryPending=false,connectionCheck=0;
   let parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};
@@ -18,6 +20,20 @@
   const artPath=src=>root.AiArtwork?.[src] || src;
   const scenePath=key=>{if(directScenes[key])return artPath(directScenes[key]);if(!scenes[key])throw Error('这项活动的图片尚未登记。');return artPath('assets/ai/materials-'+scenes[key]+'.webp');};
   const stage=()=>record?.active?.stageSnapshots[record.active.stageIndex];
+  const sketchEnabled=s=>s?.sketch?.enabled===true&&!!root.AiSketch;
+  const hasSketch=s=>sketchEnabled(s)&&draft.drawingAttached===true&&root.AiSketch.hasInk(draft.drawing);
+  const needsStageImage=s=>s?.requiresImage||hasSketch(s);
+  const sketchKey=(drawing,id)=>[learners.current()?.id,course?.id,record?.active?.sessionId,id,root.AiSketch.fingerprint(drawing)].join('|');
+  function cachedSketch(s){return hasSketch(s)?sketchImages.get(sketchKey(draft.drawing,s.id))?.image:null;}
+  function exportSketch(drawing,id){
+    const key=sketchKey(drawing,id);let item=sketchImages.get(key);
+    if(!item){
+      item={};sketchImages.set(key,item);
+      item.promise=root.AiSketch.exportPNG(drawing).then(image=>{item.image=image;return image;}).catch(error=>{sketchImages.delete(key);throw error;});
+      while(sketchImages.size>12)sketchImages.delete(sketchImages.keys().next().value);
+    }
+    return item.promise;
+  }
   const buddy=()=>lessons.companions.find(b=>b.id===learners.get('ai.companion','xiaobei')) || lessons.companions[0];
   function announce(message){info=message;error='';}
   function fail(problem){error=problem?.message || String(problem);info='';render();}
@@ -27,10 +43,10 @@
     if(activeAttempt && course && record?.active?.sessionId===activeAttempt.sessionId){
       try{record=progress.recordResult(course.id,{...activeAttempt,status:'cancelled',text:'',reviewed:false});}catch(_){/* A changed owner must not receive a late write. */}
     }
-    activeAttempt=null;generation++;connectionCheck++;entryPending=false;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;root.NumberForestSpeech.stop();
+    activeAttempt=null;generation++;connectionCheck++;entryPending=false;speechEpoch++;startingVoice=false;job?.abort();job=null;recorder?.cancel();recorder=null;pendingReview=null;transcription=null;sketchController?.destroy();sketchController=null;sketchImages.clear();root.NumberForestSpeech.stop();
   }
   function clear(){info='';error='';}
-  function refresh(){if(course)record=progress.load(course.id);const s=stage();draft=s?{...(record.active.drafts[s.id]||{})}:{};}
+  function refresh(){if(course)record=progress.load(course.id);const s=stage();draft=s?{...(record.active.drafts[s.id]||{})}:{};sketchEditorOpen=false;}
   function art(key,alt='',classes=''){
     if(key==='count'||key==='count-new')return '<div class="ai-illustration '+classes+'"><canvas class="ai-count-canvas" data-ai-count-scene="'+key+'" width="900" height="430" role="img" aria-label="'+esc(key==='count'?'可以逐条点数的鱼':'换一组可以逐只点数的杯子')+'"></canvas></div>';
     const covered=key==='gloves-covered';
@@ -40,7 +56,8 @@
   function messages(){return (error?'<p class="ai-error" role="alert">'+esc(error)+'</p>':'')+(info?'<p class="ai-notice" role="status">'+esc(info)+'</p>':'');}
   function top(title,eyebrow='冰川 AI 探索'){
     return '<div class="ai-top"><div><p class="ai-eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1></div><div class="ai-top-actions">'+
-      action('home','选一节课','ai-secondary')+action('parent','家长连接 AI','ai-secondary')+'</div></div>';
+      action('home','选一节课','ai-secondary')+action('parent','家长连接 AI','ai-secondary')+'</div></div>'+
+      (course?.contentVersion>record?.active?.contentVersion&&course.stages.some(s=>s.expressionInput)?'<aside class="ai-notice">正在继续原来的轮次，原题和记录会保留。想使用新画板和表达练习，可以'+action('restart','保留原轮次，重新探索','ai-secondary')+'</aside>':'');
   }
   function companionMarkup(){
     const b=buddy();
@@ -49,7 +66,7 @@
   async function listen(key,speakerId){
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.45'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.47'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
@@ -71,7 +88,7 @@
     connection.status().then(()=>{if(pane==='home')updateConnectionLabel();});
   }
   const connected=status=>!!(status.available&&status.config?.provider&&status.config?.model&&status.config?.capabilities?.text);
-  const needsVision=()=>!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage);
+  const needsVision=()=>!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage)||((!pendingLessonId||pendingLessonId===course?.id)&&hasSketch(stage()));
   function connectionGate(){
     if(connected(connection.snapshot()))return '';
     return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
@@ -110,8 +127,11 @@
     try{
       const status=await connection.status();
       if(token!==generation||owner!==learners.current()?.id)return false;
-      if(connected(status)&&(!needsVision()||status.config.capabilities.image))return true;
-      const vision=connected(status)&&needsVision();
+      const mandatoryVision=!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage);
+      // Optional drawing must not trap a text-only family in setup: they can
+      // return to the task and explicitly remove the attachment instead.
+      if(connected(status)&&(!mandatoryVision||status.config.capabilities.image))return true;
+      const vision=connected(status)&&mandatoryVision;
       openParent();announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
     }finally{if(check===connectionCheck){entryPending=false;if(pane==='home')updateConnectionLabel();}}
   }
@@ -198,22 +218,22 @@
     const source=record.active.stageSnapshots.find(s=>s.id===id),saved=record.active.drafts[id]||{};
     if(!source)return '';
     const items=[...(source.choices||[]),...(source.items||[]),...(source.responseOptions||[])];
-    const labels=(saved.selectedIds||[]).map(key=>items.find(v=>v.id===key)).filter(Boolean).map(v=>v.requestText||v.label);
+    const labels=source.requireOwnWords?[]:(saved.selectedIds||[]).map(key=>items.find(v=>v.id===key)).filter(Boolean).map(v=>v.requestText||v.label);
     return [...labels,saved.text?.trim()].filter(Boolean).join('；');
   }
   function planControls(s){
     const chosen=draft.selectedIds||[],items=s.choices||[];
     const previous=(s.contextPlanIds||[]).map(id=>materialSummary(id)).filter(Boolean);
     return '<section class="ai-plan">'+(previous.length?'<div class="ai-own-material"><h3>我原来想做的事</h3>'+previous.map(value=>'<p>'+esc(value)+'</p>').join('')+'</div>':'')+'<p class="ai-step-help">'+esc(s.selectionHelp||(s.maxSelections>1?'点一两张卡，也可以提出自己的想法。':'选一张作为起点，也可以说自己的想法。'))+'</p><div class="ai-plan-choices">'+items.map(item=>tile(item,s,chosen.includes(item.id))).join('')+'</div>'+
-      (s.allowCustom?'<details class="ai-plan-note" '+(draft.text?.trim()?'open':'')+'><summary>'+esc(s.customPrompt||'我有自己的想法')+'</summary><label for="ai-reflection">'+esc(s.reflectionPrompt||'请家人帮忙记下你的原意，也可以用语音输入法')+'</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea></details>':'')+
+      (s.allowCustom?'<details class="ai-plan-note" '+(s.requireOwnWords||draft.text?.trim()?'open':'')+'><summary>'+esc(s.customPrompt||'我有自己的想法')+'</summary><label for="ai-reflection">'+esc(s.reflectionPrompt||'请家人帮忙记下你的原意，也可以用语音输入法')+'</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea>'+(s.requireOwnWords?'<p class="ai-small">图卡帮你想，接下来要留下你自己的说法；可以分几句说，请家人原样记录。</p>':'')+'</details>':'')+
       '<p class="ai-plan-summary" data-ai-plan-summary aria-live="polite">'+esc(planSummary(s))+'</p></section>';
   }
-  function planSummary(s){return [...(s.choices||[]).filter(item=>(draft.selectedIds||[]).includes(item.id)).map(item=>item.requestText||item.label),draft.text?.trim()].filter(Boolean).join('；')||'想好后，留下你的选择。';}
+  function planSummary(s){if(s.requireOwnWords)return draft.text?.trim()||'先留下自己的说法，图卡只帮你想。';return [...(s.choices||[]).filter(item=>(draft.selectedIds||[]).includes(item.id)).map(item=>item.requestText||item.label),draft.text?.trim()].filter(Boolean).join('；')||'想好后，留下你的选择。';}
   function reviewControls(s){
     const replies=(s.sourceStageIds||[]).map(id=>({id,result:reviewedReply(id)}));
     const materials=(s.compareDraftStageIds||[]).map(id=>materialSummary(id)).filter(Boolean);
     return '<section class="ai-review-task">'+(materials.length?'<section class="ai-own-material"><h3>我先前的想法</h3><p>'+esc(materials.join('；'))+'</p></section>':'')+
-      replies.map(({result})=>'<section class="ai-reviewed-material"><h3>这次 AI 提供的材料</h3><blockquote tabindex="0" aria-label="本轮已审核的 AI 回应，可滚动阅读">'+esc(result?.text||'请先完成前一步，由家长核对本轮真实回应。')+'</blockquote><small>请家长读给孩子听，再由孩子作选择。</small>'+(result?.confirmedText?'<details><summary>回看这次送出的完整文字</summary><p>'+esc(result.confirmedText)+'</p></details>':'')+'</section>').join('')+
+      replies.map(({result})=>'<section class="ai-reviewed-material"><h3>这次 AI 提供的材料</h3>'+drawingResult(result)+'<blockquote tabindex="0" aria-label="本轮已审核的 AI 回应，可滚动阅读">'+esc(result?.text||'请先完成前一步，由家长核对本轮真实回应。')+'</blockquote><small>请家长读给孩子听，再由孩子作选择。</small>'+(result?.confirmedText?'<details><summary>回看这次送出的完整文字</summary><p>'+esc(result.confirmedText)+'</p></details>':'')+'</section>').join('')+
       '<p class="ai-step-help">'+esc(s.reviewPrompt||'回到任务和材料里，说说你的发现。')+'</p><div class="ai-review-choices">'+(s.choices||[]).map(item=>tile(item,s,(draft.selectedIds||[]).includes(item.id))).join('')+'</div>'+
       (s.reflectionPrompt?'<details class="ai-plan-note" '+(draft.text?.trim()?'open':'')+'><summary>'+esc(s.reflectionPrompt)+'</summary><label for="ai-reflection">我的理由（选填）</label><textarea id="ai-reflection" maxlength="700" rows="2">'+esc(draft.text||'')+'</textarea></details>':'')+'</section>';
   }
@@ -262,6 +282,61 @@
     const items=s.items || s.choices || [];
     return '<div class="ai-object-tray">'+items.map(i=>tile(i,s,selected.includes(i.id))).join('')+'</div>'+(needsCount(s)?'<div class="ai-count-choice"><p>一件一件指过，再留下你数到的数量。</p>'+Array.from({length:6},(_,i)=>'<button type="button" data-ai-quantity="'+(i+1)+'" aria-pressed="'+(draft.value===String(i+1))+'">'+(i+1)+'</button>').join('')+'</div>':'');
   }
+  function earlierDrawing(s){
+    if(!sketchEnabled(s)||!s.sketch.fromStageId)return null;
+    return [...(record.active.results[s.sketch.fromStageId]?.live||[])].reverse().find(r=>r.status==='received'&&r.reviewed&&root.AiSketch.hasInk(r.inputDrawing))||null;
+  }
+  function drawingResult(result){
+    if(!result?.imageHash||!root.AiSketch?.hasInk(result.inputDrawing))return '';
+    return '<figure class="ai-sketch-preview" data-ai-result-drawing="'+esc(result.requestId)+'"><figcaption>这次交给 AI 的草图</figcaption><p>正在准备当时的草图…</p></figure>';
+  }
+  function sketchControls(s){
+    if(!sketchEnabled(s))return '';
+    const ink=root.AiSketch.hasInk(draft.drawing),locked=!!(job||pendingReview||recorder||startingVoice),image=cachedSketch(s);
+    return '<section class="ai-sketch" aria-label="画一画，表达自己的意思"><div class="ai-sketch-heading"><h3>也可以画给工具看</h3>'+action('sketch-help','听画板说明','ai-secondary')+'</div><p class="ai-sketch-help">画简单线条，再说说这是什么、希望工具帮哪一步。画得像不像不计分。</p>'+
+      (sketchEditorOpen?'<div class="ai-sketch-paper"><canvas class="ai-sketch-canvas" data-ai-sketch width="800" height="500" aria-label="白底黑线画板，可以用手指或鼠标画，也可以直接用文字说明"></canvas></div><div class="ai-sketch-tools">'+action('sketch-undo',root.AiSketch.hasInk(draft.drawingUndo)?'撤销清空':'撤销一笔','ai-secondary',locked||!ink&&!root.AiSketch.hasInk(draft.drawingUndo)?'disabled':'')+action('sketch-clear','清空画板','ai-secondary',locked||!ink?'disabled':'')+action('sketch-attach','把这张草图加入请求','ai-primary',locked||!ink?'disabled':'')+'</div><p class="ai-small">笔画自动保存在本机；画的时候不会发送，也不消耗 AI 次数。</p>':action('sketch-open',ink?'继续画我的草图':'打开黑白画板','ai-secondary',locked?'disabled':''))+
+      (earlierDrawing(s)?action('sketch-reuse','沿用刚才已看过的草图','ai-secondary',locked?'disabled':''):'')+
+      (hasSketch(s)?'<figure class="ai-sketch-preview">'+(image?'<img src="data:image/png;base64,'+image.data+'" alt="即将发送的本人黑白草图">':'<p>正在准备草图预览…</p>')+'<figcaption>这张草图会和核对过的话一起发送；页面的装饰插画不发送。</figcaption></figure>'+action('sketch-remove','这次不附草图，只发文字','ai-secondary',locked?'disabled':''):'<p class="ai-small">当前没有附上自己的画；也可以直接用自己的话说明。</p>')+'</section>';
+  }
+  function changeDrawing(value,{undo=null}={}){
+    const normalized=root.AiSketch.normalize(value);if(!normalized)throw Error('这份草图无法保存，请保留原画后重试。');
+    draft={...draft,drawing:normalized,drawingUndo:undo,drawingAttached:false,drawingHash:'',checked:false,confirmedPlanStamp:''};
+    save();render();
+  }
+  async function attachDrawing(){
+    const s=stage(),value=root.AiSketch.normalize(draft.drawing);if(!sketchEnabled(s)||!root.AiSketch.hasInk(value))throw Error('先画一点，再把草图加入请求。');
+    const owner=learners.current()?.id,session=record.active.sessionId,id=s.id,token=generation,key=root.AiSketch.fingerprint(value);
+    const image=await exportSketch(value,id);
+    if(token!==generation||owner!==learners.current()?.id||session!==record?.active?.sessionId||id!==stage()?.id||key!==root.AiSketch.fingerprint(draft.drawing)||pane!=='activity')return;
+    draft={...draft,drawingAttached:true,drawingHash:image.sha256,checked:false,confirmedPlanStamp:''};sketchEditorOpen=false;save();render();
+  }
+  function mountDrawings(){
+    const s=stage(),target=main.querySelector('[data-ai-sketch]');
+    if(target&&sketchEnabled(s)){
+      const owner=learners.current()?.id,session=record.active.sessionId,id=s.id;
+      sketchController=root.AiSketch.mount(target,{drawing:draft.drawing||root.AiSketch.empty(),disabled:()=>!!(job||pendingReview||recorder||startingVoice),
+        onChange:value=>{if(owner===learners.current()?.id&&session===record?.active?.sessionId&&id===stage()?.id&&pane==='activity'){try{changeDrawing(value);}catch(problem){fail(problem);}}},onError:problem=>fail(problem)});
+    }
+    if(hasSketch(s)&&!cachedSketch(s)){
+      const owner=learners.current()?.id,session=record.active.sessionId,id=s.id,key=root.AiSketch.fingerprint(draft.drawing),token=generation;
+      exportSketch(draft.drawing,id).then(image=>{
+        if(token!==generation||owner!==learners.current()?.id||session!==record?.active?.sessionId||id!==stage()?.id||!hasSketch(stage())||key!==root.AiSketch.fingerprint(draft.drawing)||pane!=='activity')return;
+        if(draft.drawingHash!==image.sha256){draft.drawingHash=image.sha256;draft.checked=false;draft.confirmedPlanStamp='';save();}render();
+      }).catch(problem=>{
+        if(token!==generation||owner!==learners.current()?.id||session!==record?.active?.sessionId||id!==stage()?.id||!hasSketch(stage())||key!==root.AiSketch.fingerprint(draft.drawing)||pane!=='activity')return;
+        draft.drawingAttached=false;draft.drawingHash='';draft.checked=false;try{save();}catch(_){}fail(problem);
+      });
+    }
+    for(const node of main.querySelectorAll('[data-ai-result-drawing]')){
+      const id=node.dataset.aiResultDrawing,result=Object.values(record?.active?.results||{}).flatMap(b=>b.live||[]).find(r=>r.requestId===id&&r.reviewed&&r.status==='received');
+      if(!result?.inputDrawing)continue;
+      const owner=learners.current()?.id,session=record.active.sessionId;
+      exportSketch(result.inputDrawing,'result:'+id).then(image=>{
+        if(!node.isConnected||owner!==learners.current()?.id||session!==record?.active?.sessionId)return;
+        node.innerHTML=image.sha256===result.imageHash?'<img src="data:image/png;base64,'+image.data+'" alt="当时确认并发送给 AI 的草图"><figcaption>当时确认并发送的草图</figcaption>':'<p>这台浏览器重新绘制的图片编码不同，请以当时的笔画记录和回应一起核对。</p>';
+      }).catch(()=>{if(node.isConnected)node.innerHTML='<p>草图暂时无法重现，原来的笔画记录仍保留。</p>';});
+    }
+  }
   function liveControls(s){
     const status=connection.snapshot(),result=currentResult();
     const receivedReal=!!record.active.results[s.id]?.live?.some(r=>r.status==='received'&&r.reviewed===true);
@@ -269,36 +344,39 @@
     const plan=requestPlan(s,status.config);
     const confirmed=!!draft.checked&&draft.confirmedPlanStamp===confirmationStamp(s,plan);
     return '<div class="ai-live-controls">'+(s.optional&&!receivedReal?'<section class="ai-optional-help"><strong>这是额外帮助，可以不选</strong><p>已经有自己的办法，就直接继续；不会因此少完成一项必要互动。</p>'+action('skip-optional','这次不需要更多帮助，继续 →','ai-secondary',job||pendingReview||recorder?'disabled':'')+'</section>':s.optional?'<p class="ai-small">这次额外回应已收到，可以直接继续。是否采用，仍由你决定。</p>':'')+(course.id==='ai-09'?'<p class="ai-experiment-purpose">'+(s.id==='ai-09-stage-2'?'现在请 AI 数同一张图。你的数量记录不会告诉它，收到回答后再一起回图检查。':'这次图片看不到盒子里面。请听听 AI 怎么回答，再检查它有没有足够线索。')+'</p>':'')+'<div class="ai-source-label">'+(enabled?'真实 AI · '+esc(status.config.provider)+' · '+esc(status.config.model):'真实实验尚未启用')+'</div>'+
-      '<label for="ai-request-text">准备给工具的话</label><textarea id="ai-request-text" maxlength="1200" rows="3">'+esc(draft.text ?? s.prompt)+'</textarea>'+
-      (s.requiresImage?'<figure class="ai-payload-preview">'+art(s.scene,'即将自动附上的课程图片','ai-payload-image')+'<figcaption><strong>这张课程图会自动附上</strong><p>不用另找上传按钮。点击“发送课程图和文字”，就会一起发送这张图和下面核对的文字。</p></figcaption></figure>':'<p class="ai-payload-text-note">本次只发文字。左侧插画帮助理解，不会作为图片发送，也不需要上传照片。</p>')+
-      '<details class="ai-send-preview" open><summary>核对本次要发送的完整文字</summary><p class="ai-complete-request" data-ai-complete-request>'+esc(plan?.input||'先准备好要求，再回来核对。')+'</p>'+
+      (s.expressionInput?'<section class="ai-own-material"><h3>我刚才说的话</h3>'+(s.conditionStageIds||[]).map(id=>materialSummary(id)).filter(Boolean).map(value=>'<p>'+esc(value)+'</p>').join('')+'</section>':'')+
+      sketchControls(s)+(s.expressionInput?'<details class="ai-input-help"><summary>给家长的课程说明</summary><p>'+esc(s.prompt)+'</p></details>':'')+
+      '<label for="ai-request-text">'+(s.requestOwnWords?'这次想改什么？用自己的话说清楚':s.expressionInput?'我想再补充一句（选填）':'准备给工具的话')+'</label><textarea id="ai-request-text" maxlength="1200" rows="3" '+(job||pendingReview?'disabled':'')+' placeholder="'+esc(s.expressionInput?'可以用语音输入法，或请家人原样代输入':'')+'">'+esc(draft.text ?? (s.expressionInput?'':s.prompt))+'</textarea>'+
+      (hasSketch(s)?'':s.requiresImage?'<figure class="ai-payload-preview">'+art(s.scene,'即将自动附上的课程图片','ai-payload-image')+'<figcaption><strong>这张课程图会自动附上</strong><p>不用另找上传按钮。点击“发送课程图和文字”，就会一起发送这张图和下面核对的文字。</p></figcaption></figure>':'<p class="ai-payload-text-note">本次只发文字。左侧插画帮助理解，不会作为图片发送，也不需要上传照片。</p>')+
+      '<details class="ai-send-preview" '+(s.expressionInput?'':'open')+'><summary>核对本次要发送的完整文字</summary><p class="ai-complete-request" data-ai-complete-request>'+esc(plan?.input||'先准备好要求，再回来核对。')+'</p>'+
       (plan?.context?.length?'<details><summary>还会带上刚才已核对的 '+plan.context.length+' 轮对话</summary>'+plan.context.map(pair=>'<p>'+esc(pair.input)+'</p><blockquote>'+esc(pair.output)+'</blockquote>').join('')+'</details>':'')+'</details>'+
       '<p class="ai-small">只发送这里核对过的材料，不附带学习档案。不要说真实姓名、学校或地址。</p>'+
       (course.id==='ai-12'&&s.id==='ai-12-stage-3'?(projectSent()?'<p class="ai-small">本轮已发送过要求。想换作品或要求，可以用下方“重新探索本课”，旧记录会保留。</p>':action('edit-brief','回去修改作品要求','ai-secondary',job||pendingReview?'disabled':'')):'')+
       '<div class="ai-live-actions">'+action('record',recorder?'停止录音，准备文字':startingVoice?'正在准备麦克风':'说一句，转成文字','ai-secondary',(enabled&&status.config.voiceEnabled&&!job&&!startingVoice&&!pendingReview?'':'disabled'))+
-      action('confirm-input',s.requiresImage?'我已核对图片和完整文字':'我已核对完整文字','ai-secondary','aria-pressed="'+confirmed+'" '+(!plan?.canSend||job?'disabled':''))+
-      action('send',plan?.reuse?'恢复上次请求的结果':s.requiresImage?'发送课程图和文字':'发送这段完整文字','ai-primary',(!enabled||!confirmed||!!job||recorder||startingVoice||pendingReview||!plan?.canSend?'disabled':''))+'</div>'+
+      action('confirm-input',needsStageImage(s)?'我已核对图片和完整文字':'我已核对完整文字','ai-secondary','aria-pressed="'+confirmed+'" '+(!plan?.canSend||job?'disabled':''))+
+      action('send',plan?.reuse?'恢复上次请求的结果':hasSketch(s)?'发送我的草图和说明':s.requiresImage?'发送课程图和文字':'发送这段完整文字','ai-primary',(!enabled||!confirmed||!!job||recorder||startingVoice||pendingReview||!plan?.canSend?'disabled':''))+'</div>'+
       (plan?.reason?'<p class="ai-small">'+esc(plan.reason)+'</p>':'')+
-      (plan?.newAttemptRequired?action('new-attempt','明确开始一次新尝试（另计用量）','ai-secondary',plan.remaining<=0?'disabled':''):'')+
+      (plan?.newAttemptRequired&&!(s.expressionInput&&result)?action('new-attempt','明确开始一次新尝试（另计用量）','ai-secondary',plan.remaining<=0?'disabled':''):'')+
       '<details class="ai-input-help"><summary>不能录音时怎么办？</summary><p>用系统听写、豆包输入法或微信输入法填入同一个框，再核对原意；也可以请家长代输。</p><a href="https://shurufa.doubao.com/" target="_blank" rel="noopener">豆包输入法</a> · <a href="https://wetype.weixin.qq.com/" target="_blank" rel="noopener">微信输入法</a></details>'+
       '<div class="ai-case-actions">'+action('rehearsal','看个示例，帮我理解','ai-secondary')+'<p class="ai-small">示例帮助理解操作。需要完成这次真实互动、由家长核对后，才能继续下一项。</p></div>'+
       (job?'<div class="ai-wait" role="status"><img src="'+artPath('assets/ai/'+buddy().id+'.webp')+'" alt=""><p>正在等待这次回应。先想一想：你想从图里核对什么？</p>'+action('cancel','取消等待','ai-secondary')+'</div>':'')+
       (transcription?'<section class="ai-transcription"><h3>只是转写，还没有提交 AI</h3><p>'+esc(transcription)+'</p>'+action('use-transcription','放回文字框，再核对','ai-primary')+action('drop-transcription','这句不对，重新说','ai-secondary')+'</section>':'')+
       (pendingReview?'<section class="ai-parent-review" aria-label="家长核对模型回应"><h3>请家长先读一读</h3><p>这份回应来自真实接口，尚未给孩子展示。确认适合本次活动后再一起看。</p><blockquote>'+esc(pendingReview.text)+'</blockquote>'+action('approve-response','已核对，和孩子一起看','ai-primary')+action('reject-response','这份回应不适合，先不用','ai-secondary')+'</section>':'')+
-      (result?'<section class="ai-response" data-source="'+result.source+'"><h3>'+(result.source==='live'?'本次真实回应':'案例演练 · 不是本次实时结果')+'</h3><blockquote>'+esc(result.text)+'</blockquote>'+
-        '<p class="ai-small">'+(result.source==='live'?esc(result.provider+' · '+result.model):'预先准备的教学材料')+'</p><p>'+esc(s.reviewQuestion)+'</p></section>':'')+
+      (result?'<section class="ai-response" data-source="'+result.source+'"><h3>'+(result.source==='live'?'本次真实回应':'案例演练 · 不是本次实时结果')+'</h3>'+drawingResult(result)+'<blockquote>'+esc(result.text)+'</blockquote>'+
+        '<p class="ai-small">'+(result.source==='live'?esc(result.provider+' · '+result.model):'预先准备的教学材料')+'</p><p>'+esc(s.reviewQuestion)+'</p>'+(s.expressionInput&&result.source==='live'?action('clarify-response','补充我的说明，再问一次（另计一次）','ai-secondary',plan?.remaining>0&&!job&&!pendingReview?'':'disabled'):'')+'</section>':'')+
       previousReplies(s,result)+'<div>'+action('restart','重新探索本课（保留旧记录）','ai-secondary')+'</div></div>';
   }
   function requestPlan(s,config,generate=false){
     if(!root.AiRequests)return null;
-    if(s.requiresImage&&config&&config.capabilities?.image!==true)return {canSend:false,reason:'这一步需要看图。请家长选择并测试支持图片的型号；当前没有发送请求，也不占用本课次数。'};
+    if(needsStageImage(s)&&config&&config.capabilities?.image!==true)return {canSend:false,reason:'这一步需要看图。请家长选择并测试支持图片的型号；当前没有发送请求，也不占用本课次数。'};
+    if(hasSketch(s)&&(!cachedSketch(s)||cachedSketch(s).sha256!==draft.drawingHash))return {canSend:false,reason:'正在准备这张草图的预览，准备好后再核对。'};
     const attemptDraft={...draft};
     const connectionId=config?.connectionId || String(config?.revision || '');
     if(config&&attemptDraft.requestId&&!attemptDraft.requestId.startsWith('r'+connectionId+'-'))attemptDraft.requestId='';
     return root.AiRequests.prepare({course,active:record.active,stage:s,draft:attemptDraft,config,
       ...(generate?{makeId:()=> 'r'+connectionId+'-'+uid()}: {})});
   }
-  const confirmationStamp=(s,plan)=>plan?.contextStamp?(plan.contextStamp+(s.requiresImage?'|'+scenePath(s.scene):'')):'';
+  const confirmationStamp=(s,plan)=>plan?.contextStamp?(plan.contextStamp+(hasSketch(s)?'|'+draft.drawingHash:s.requiresImage?'|'+scenePath(s.scene):'')):'';
   function previousReplies(s,current){
     const older=Object.entries(record.active.results).filter(([id])=>id!==s.id).flatMap(([,bucket])=>[...(bucket.live||[]),...(bucket.rehearsal||[])]).filter(r=>r.status==='received'&&r.reviewed).sort((a,b)=>a.recordedAt-b.recordedAt).slice(-2);
     if(!older.length)return '';
@@ -308,7 +386,7 @@
   function completeEnough(s){
     if(s.type==='plan'){
       const ids=draft.selectedIds||[];
-      return new Set(ids).size===ids.length&&ids.length<=(s.maxSelections||1)&&ids.every(id=>(s.choices||[]).some(item=>item.id===id))&&(ids.length>0||!!(s.allowCustom&&draft.text?.trim()));
+      return new Set(ids).size===ids.length&&ids.length<=(s.maxSelections||1)&&ids.every(id=>(s.choices||[]).some(item=>item.id===id))&&(!s.requireOwnWords||!!draft.text?.trim())&&(ids.length>0||!!(s.allowCustom&&draft.text?.trim()));
     }
     if(s.type==='review')return (s.sourceStageIds||[]).every(id=>!!reviewedReply(id))&&(s.choices||[]).some(item=>(draft.selectedIds||[]).includes(item.id));
     if(s.evidence){
@@ -329,7 +407,7 @@
     const total=record.active.stageSnapshots.length,index=record.active.stageIndex;
     main.innerHTML='<section class="ai-world ai-activity">'+top(course.title,'活动 '+(index+1)+' / '+total)+'<div class="ai-activity-paper">'+
       '<div class="ai-activity-heading"><div><h2>'+esc(s.evidence?.title||s.brief?.title||s.title)+'</h2><p>'+esc(s.evidence?.instruction||(s.brief?(briefState(s).goal?.heading||s.brief.heading):s.instruction))+'</p><div class="ai-heading-actions">'+action('listen','听题目','ai-secondary')+'</div></div>'+companionMarkup()+'</div>'+
-      '<div class="ai-activity-layout"><div class="ai-task '+(!course.legacy?'ai-task-modern':'')+'">'+(s.evidence||s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
+      '<div class="ai-activity-layout"><div class="ai-task '+(!course.legacy?'ai-task-modern':'')+'">'+(s.sketch?.enabled||s.evidence||s.brief||s.type==='sort'||s.type==='observe'&&(['count','count-new'].includes(s.scene)||course.id==='ai-11')?'':art(s.scene,'用于观察和动手的本课图物'))+controls(s)+
       (draft.checked && s.type!=='live'?'<div class="ai-method-feedback" role="status">'+methodFeedback(s)+'</div>':'')+
       messages()+'<nav class="ai-stage-progress" aria-label="探索进度">'+record.active.stageSnapshots.map((v,i)=>'<span '+(i===index?'aria-current="step"':'')+' data-completed="'+record.active.completedStageIds.includes(v.id)+'">'+(i+1)+'</span>').join('')+'</nav>'+
       '<div class="ai-continuation">'+(s.evidence&&s.evidence.kind!=='hidden'||['live','reflect','plan','review'].includes(s.type)?'':action('check',s.evidence?'看看有没有依据':'看看我的摆法','ai-secondary',!completeEnough(s)?'disabled':''))+
@@ -367,6 +445,10 @@
   }
   function fillCanvases(){for(const target of main.querySelectorAll('[data-ai-count-scene]'))paintedScene(target.dataset.aiCountScene).then(canvas=>{if(target.isConnected)target.getContext('2d').drawImage(canvas,0,0);}).catch(()=>{if(target.isConnected){error='点数图物还没准备好，请重新进入这项活动。';target.setAttribute('aria-label','图片暂不可用');}});}
   async function imageForStage(s){
+    if(hasSketch(s)){
+      const image=cachedSketch(s);if(!image||image.sha256!==draft.drawingHash)throw Error('这张草图还没核对好，请重新加入预览。');
+      return {data:image.data,mime:image.mime};
+    }
     if(s.scene==='count'||s.scene==='count-new')return {data:(await paintedScene(s.scene)).toDataURL('image/png').split(',')[1],mime:'image/png'};
     const source=root.NumberForestCache?.resolveImageURL?.(scenePath(s.scene)) || scenePath(s.scene);
     const response=await fetch(source,{cache:'force-cache'});if(!response.ok)throw Error('本课图片还没准备好，请稍后再试。');
@@ -390,10 +472,11 @@
       if(!plan.canSend)throw Error(plan.reason);
       if(draft.confirmedPlanStamp!==confirmationStamp(s,plan))throw Error('要发送的材料已经改变，请重新核对完整文字和图片。');
       const input=plan.input;
-      const image=s.requiresImage?await imageForStage(s):undefined;
+      const drawing=hasSketch(s)?root.AiSketch.normalize(draft.drawing):null,imageHash=hasSketch(s)?draft.drawingHash:'';
+      const image=needsStageImage(s)?await imageForStage(s):undefined;
       if(token!==generation)return;
       draft={...draft,requestId:plan.requestId,attemptInput:plan.input,contextStamp:plan.contextStamp};save();
-      activeAttempt={stageId:s.id,sessionId,source:'live',status:'pending',requestId:plan.requestId,provider:config.provider,requestedModel:config.model,confirmedText:input,reviewed:false};
+      activeAttempt={stageId:s.id,sessionId,source:'live',status:'pending',requestId:plan.requestId,provider:config.provider,requestedModel:config.model,confirmedText:input,reviewed:false,...(drawing?{imageHash,inputDrawing:drawing}:{})};
       record=progress.recordResult(course.id,activeAttempt);
       const response=await connection.chat({lessonId:course.id,roundId:sessionId,requestId:plan.requestId,input,context:plan.context,...(image?{image}:{})},signal);
       if(token!==generation || owner!==learners.current()?.id || record?.active?.sessionId!==sessionId)return;
@@ -454,12 +537,13 @@
       (matches.length>35?'<p>还有 '+(matches.length-35)+' 项，请缩小关键词或筛选范围。</p>':'')+(!matches.length?'<p>没有匹配的型号，请换个关键词。</p>':'');
   }
   function renderParent(){
-    const status=connection.snapshot(),config=status.config,visionRequired=needsVision();
+    const status=connection.snapshot(),config=status.config,visionRequired=!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage),optionalDrawing=needsVision()&&!visionRequired;
     main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选')+
       '<ol class="ai-parent-steps" aria-label="连接步骤"><li data-current="'+!parent.draftId+'" data-completed="'+!!parent.draftId+'">1 · 连接 Key</li><li data-current="'+(!!parent.draftId&&!parent.tested)+'" data-completed="'+parent.tested+'">2 · 选模型并测试</li><li data-current="'+parent.tested+'">3 · 开始探索</li></ol>'+
       '<p><strong>AI 连接是本课程的必要准备。</strong>小北和雪芽会带孩子看真实回应。'+(pendingLessonId?'连接后将继续「'+esc(lessons.get(pendingLessonId).title)+'」。':'完成连接后再选择课程。')+'</p>'+
       '<p>服务商与型号都不会预选。先连接对应 Key、读取列表，再选择和测试。Key 只在家庭连接器的本次会话中保留，重启或断开后需要重新连接。</p>'+
       (visionRequired?'<p class="ai-notice">这节课包含看图实验，请选择支持图片并通过看图测试的模型。</p>':'')+
+      (optionalDrawing?'<p class="ai-notice">刚才附了自己的草图，发送它需要看图能力。也可以回到课堂，选择这次不附草图，只用文字继续。</p>':'')+
       (config?'<p class="ai-current-config">当前生效：'+esc(config.provider+' · '+config.model)+action('disconnect','断开并清除 Key','ai-secondary')+'</p>':'')+
       (!status.available?'<section class="ai-setup-unavailable"><h2>此地址尚未连接家庭 AI 服务</h2><p>AI 课程需要可用的接口和家长自己的 Key，暂时不能开课。请使用已提供的家庭版预览地址，再完成连接；学习进度会保留。</p>'+action('refresh-status','重新检查连接','ai-secondary')+'</section>':
       '<form data-ai-form="connect"><fieldset class="ai-provider-options" '+(job?'disabled':'')+'><legend>1. 选择服务商</legend>'+['openrouter','deepseek'].map(id=>'<label><input type="radio" name="ai-provider" value="'+id+'" '+(parent.provider===id?'checked':'')+'><span>'+({openrouter:'OpenRouter',deepseek:'DeepSeek'}[id])+'</span></label>').join('')+'</fieldset>'+
@@ -496,6 +580,7 @@
     if(name==='disconnect')return parentJob(async (signal,current)=>{await connection.clear(signal);if(!current())return;parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};announce('本次会话的密钥与配置已清除。请重新连接后继续，课程草稿已保留。');});
   }
   function render(){
+    sketchController?.destroy();sketchController=null;
     const focused=document.activeElement,attributes=['data-ai-brief-item','data-ai-item','data-ai-group','data-ai-model','data-ai-action'];
     const focus=focused && attributes.map(k=>focused.hasAttribute(k)?'['+k+'="'+CSS.escape(focused.getAttribute(k))+'"]':null).find(Boolean);
     const oldPane=renderedPane,scrollY=window.scrollY;
@@ -503,12 +588,13 @@
     if(pane==='home')renderHome();else if(pane==='intro')renderIntro();else if(pane==='teaching')renderTeaching();
     else if(pane==='activity')renderActivity();else if(pane==='parent')renderParent();else if(pane==='finished')renderFinished();
     main.querySelector('.ai-world')?.style.setProperty('--ai-scene-image','url("'+artPath('assets/ai/scene.webp')+'")');
-    fillCanvases();renderedPane=pane;
+    fillCanvases();if(pane==='activity')mountDrawings();renderedPane=pane;
     if(oldPane===pane){if(focus)main.querySelector(focus)?.focus({preventScroll:true});window.scrollTo(0,scrollY);}
     else{main.focus({preventScroll:true});window.scrollTo(0,0);}
   }
   async function onAction(name,button){
     clear();
+    if(name?.startsWith('sketch-')&&name!=='sketch-help'&&(!sketchEnabled(stage())||job||pendingReview||recorder||startingVoice))return;
     if(['refresh-status','refresh-models','test-model','apply-model','disconnect'].includes(name))return parentAction(name);
     if((['return-activity','teach','teach-next','begin','next','restart','send','edit-brief','choose-project','skip-optional'].includes(name)||name==='record'&&!recorder)&&!await requireConnection())return;
     switch(name){
@@ -520,6 +606,16 @@
       case 'teach-next':stopSpeech();if(teachingIndex<course.teaching.length-1)teachingIndex++;else pane='activity';render();break;
       case 'begin':stopSpeech();pane='activity';render();break;
       case 'listen':await listen();break;
+      case 'sketch-help':await listen('sketch-help');break;
+      case 'sketch-open':sketchEditorOpen=true;draft.drawingAttached=false;draft.drawingHash='';draft.checked=false;draft.confirmedPlanStamp='';save();render();break;
+      case 'sketch-attach':await attachDrawing();break;
+      case 'sketch-remove':draft.drawingAttached=false;draft.drawingHash='';draft.checked=false;draft.confirmedPlanStamp='';save();render();break;
+      case 'sketch-clear':{const old=root.AiSketch.normalize(draft.drawing);changeDrawing(root.AiSketch.empty(),{undo:old});break;}
+      case 'sketch-undo':{
+        if(!root.AiSketch.hasInk(draft.drawing)&&root.AiSketch.hasInk(draft.drawingUndo))changeDrawing(draft.drawingUndo);
+        else{const value=root.AiSketch.normalize(draft.drawing)||root.AiSketch.empty();value.strokes.pop();changeDrawing(value);}break;
+      }
+      case 'sketch-reuse':{const previous=earlierDrawing(stage());if(previous){draft={...draft,drawing:root.AiSketch.normalize(previous.inputDrawing),drawingUndo:null,drawingAttached:false,drawingHash:'',checked:false,confirmedPlanStamp:''};save();await attachDrawing();}break;}
       case 'buddy':stopSpeech();learners.set('ai.companion',button.dataset.aiBuddy);render();break;
       case 'check':check();break;
       case 'next':next();break;
@@ -533,6 +629,10 @@
       }
       case 'send':await send();break;
       case 'new-attempt':draft.requestId='';draft.attemptInput='';draft.contextStamp='';draft.checked=false;save();announce('已准备新尝试，确认文字后再点击提交。');render();break;
+      case 'clarify-response':{
+        if(job||pendingReview||!stage()?.expressionInput||requestPlan(stage(),connection.snapshot().config)?.remaining<=0)return;
+        draft.requestId='';draft.attemptInput='';draft.contextStamp='';draft.checked=false;draft.confirmedPlanStamp='';save();announce('请补充自己的说明，核对图片和文字后再发；还没有发送新请求。');render();main.querySelector('#ai-request-text')?.focus();main.querySelector('#ai-request-text')?.scrollIntoView({block:'center'});break;
+      }
       case 'restart':save();cancelWork();record=progress.start(course.id,{restart:true,requireLive:true});refresh();pane='intro';clear();render();break;
       case 'cancel':cancelWork();announce('这次等待已取消，没有自动重发。');render();break;
       case 'record':await recording();break;
@@ -590,8 +690,8 @@
     if(event.target.id==='ai-reflection'||event.target.id==='ai-request-text'){
       draft.text=event.target.value;draft.checked=false;
       try{save();const next=main.querySelector('[data-ai-action="next"]');if(next)next.disabled=!completeEnough(stage());const send=main.querySelector('[data-ai-action="send"]');if(send)send.disabled=true;
-        main.querySelector('[data-ai-action="confirm-input"]')?.setAttribute('aria-pressed','false');
-        const preview=main.querySelector('[data-ai-complete-request]');if(preview)preview.textContent=requestPlan(stage(),connection.snapshot().config)?.input||'先准备好要求，再回来核对。';
+        const plan=requestPlan(stage(),connection.snapshot().config),confirm=main.querySelector('[data-ai-action="confirm-input"]');if(confirm){confirm.setAttribute('aria-pressed','false');confirm.disabled=!plan?.canSend||!!job;}
+        const preview=main.querySelector('[data-ai-complete-request]');if(preview)preview.textContent=plan?.input||'先准备好要求，再回来核对。';
         const summary=main.querySelector('[data-ai-brief-summary]');if(summary)summary.textContent=briefSummary(stage());
         const planSummaryNode=main.querySelector('[data-ai-plan-summary]');if(planSummaryNode)planSummaryNode.textContent=planSummary(stage());
       }catch(problem){fail(problem);}

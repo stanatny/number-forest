@@ -10,7 +10,8 @@ const plan = [
   {key:'welcome', textByCharacter:{xiaobei:'你好，我是小北。我们一起先试一试，再找找证据。',xueya:'你好，我是雪芽。我们一起先试一试，再找找证据。'}},
   {key:'operate', text:'先看一看，再选图卡。想好了，就点确定。'},
   {key:'retry', text:'没关系。再找一条线索，试试别的办法。'},
-  {key:'finish', text:'今天的探索完成了。说说你的发现吧。'}
+  {key:'finish', text:'今天的探索完成了。说说你的发现吧。'},
+  {key:'sketch-help',text:'可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。',sourceText:'可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。',kind:'sketch-help'}
 ];
 for (const c of courses) plan.push({key:c.id,text:c.voiceIntro,sourceText:c.voiceIntro,kind:'course-intro'});
 function instructionRow(key,text,kind,voiceKey){
@@ -23,7 +24,7 @@ function instructionRow(key,text,kind,voiceKey){
 }
 for (const c of courses) c.teaching.forEach((t,i)=>instructionRow(`${c.id}:teach:${i}`,t.text,'teaching',t.voiceKey));
 for (const c of courses) c.stages.forEach(s=>{
-  instructionRow(`${c.id}:${s.id}`,s.evidence?.spokenInstruction || s.evidence?.instruction || s.spokenInstruction || s.instruction,'stage-instruction',s.evidence?.voiceKey || s.voiceKey);
+  instructionRow(`${c.id}:${s.id}`,s.evidence?.spokenInstruction || s.evidence?.instruction || s.voiceInstruction || s.spokenInstruction || s.instruction,'stage-instruction',s.evidence?.voiceKey || s.voiceKey);
   // A new brief cue has its own stable key. Historical stage snapshots keep
   // their original instruction recording rather than acquiring new wording.
   if(s.brief?.voiceKey && s.brief.instruction)plan.push({key:s.brief.voiceKey,text:s.brief.instruction.replaceAll('AI','人工智能'),sourceText:s.brief.instruction,kind:'brief-instruction'});
@@ -66,7 +67,8 @@ if(originalMethodLabel)Object.assign(originalMethodLabel,{
 });
 // Only new-curriculum cues may receive a documented, source-bound equivalent
 // spoken variant. Existing lesson snapshots keep their accepted recordings.
-const overrideFile=path.join(root,'assets/ai/sources/curriculum-voice-overrides.json');
+for(const overrideName of ['curriculum-voice-overrides.json','expression-voice-overrides.json']){
+const overrideFile=path.join(root,'assets/ai/sources',overrideName);
 if(fs.existsSync(overrideFile)){
   const document=JSON.parse(fs.readFileSync(overrideFile,'utf8'));
   if(document.schemaVersion!==1 || !Array.isArray(document.overrides))throw new Error('Invalid curriculum voice overrides');
@@ -90,6 +92,7 @@ if(fs.existsSync(overrideFile)){
     row.spokenByCharacter={...row.spokenByCharacter,...override.spokenByCharacter};
     row.spokenVariantReason=override.reason;
   }
+}
 }
 if (!plan.every(row=>row.key&&(row.text||row.textByCharacter)) || new Set(plan.map(row=>row.key)).size!==plan.length) throw new Error('Invalid public narration plan');
 const out=path.join(root,'.local/ai-assets/voice-course-plan.json');

@@ -9,7 +9,7 @@ const read=file=>JSON.parse(fs.readFileSync(path.join(root,file),'utf8'));
 
 test('each companion has complete exact teaching, instruction and non-numbered material narration',()=>{
   const index=read('assets/ai/voice-index.json'),quality=read('assets/ai/voice-quality.json');
-  const keys=new Set(['welcome','operate','retry','finish']);
+  const keys=new Set(['welcome','operate','retry','finish','sketch-help']);
   for(const course of typeof lessons.all==='function'?lessons.all():lessons.list()){
     keys.add(course.id);
     course.teaching.forEach((t,i)=>{keys.add(course.id+':teach:'+i);if(t.voiceKey)keys.add(t.voiceKey);});
@@ -54,7 +54,7 @@ test('new-curriculum spoken repairs remain bound to the visible authored source 
     authored.set(course.id,course.voiceIntro);
     course.teaching.forEach((t,i)=>authored.set(t.voiceKey||course.id+':teach:'+i,t.text));
     for(const stage of course.stages){
-      authored.set(stage.evidence?.voiceKey||stage.voiceKey||course.id+':'+stage.id,stage.evidence?.spokenInstruction||stage.evidence?.instruction||stage.spokenInstruction||stage.instruction);
+      authored.set(stage.evidence?.voiceKey||stage.voiceKey||course.id+':'+stage.id,stage.evidence?.spokenInstruction||stage.evidence?.instruction||stage.voiceInstruction||stage.spokenInstruction||stage.instruction);
       for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[]])authored.set('label:'+item.label,item.label);
     }
   }
@@ -69,6 +69,35 @@ test('new-curriculum spoken repairs remain bound to the visible authored source 
       assert.equal(entry.text,expected,'the actual clip follows the selected character variant');
       assert.equal(quality.files[entry.path].text,expected,'quality report covers these exact spoken words');
     }
+  }
+});
+
+test('expression instructions and shared drawing guidance use fresh role-owned cues while preserving old narration',()=>{
+  const generation=read('assets/ai/voice-generation.json'),index=read('assets/ai/voice-index.json');
+  const retained=new Map(read('assets/ai/sources/retained-voice-plan.json').map(row=>[row.key,row]));
+  const overrides=new Map(read('assets/ai/sources/expression-voice-overrides.json').overrides.map(row=>[row.key,row]));
+  const changed=lessons.list().flatMap(course=>course.stages.filter(stage=>stage.voiceKey?.endsWith(':expression-v2')).map(stage=>({course,stage})));
+  assert.equal(changed.length,15);
+  for(const {course,stage} of changed){
+    const oldKey=course.id+':'+stage.id,old=retained.get(oldKey);
+    assert.ok(old,'saved rounds retain the original source: '+oldKey);
+    assert.notEqual(stage.voiceKey,oldKey);
+    assert.equal(stage.voiceInstruction,stage.instruction);
+    for(const companion of lessons.companions){
+      const clip=generation.clips[companion.id+'/'+stage.voiceKey];
+      assert.equal(clip.sourceText,stage.voiceInstruction);
+      const override=overrides.get(stage.voiceKey);
+      if(override)assert.equal(override.expectedSourceText,stage.voiceInstruction);
+      assert.equal(clip.text,override?.spokenByCharacter[companion.id]||stage.voiceInstruction.replaceAll('AI','人工智能'));
+      assert.equal(index[companion.id][stage.voiceKey],clip.path);
+      const oldText=old.spokenByCharacter?.[companion.id]||old.textByCharacter?.[companion.id]||old.text;
+      assert.equal(generation.clips[companion.id+'/'+oldKey].text,oldText);
+    }
+  }
+  for(const companion of lessons.companions){
+    const clip=generation.clips[companion.id+'/sketch-help'];
+    assert.equal(clip.text,'可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。');
+    assert.equal(index[companion.id]['sketch-help'],clip.path);
   }
 });
 

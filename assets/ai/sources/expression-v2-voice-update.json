@@ -1,0 +1,1839 @@
+{
+  "schemaVersion": 1,
+  "changedOn": "2026-12-04",
+  "reason": "Self-expression and optional monochrome sketchboard: fifteen new stage cues plus shared sketch-help; all prior narration remains unchanged.",
+  "frozenPlanSha256": "e84dd7a285b25f88119532aeca4a3cd3e45febaf510e64284502dfd06df12a89",
+  "baselineFilesManifestSha256": "07efc2a6bc2b10af299e48ba7e0f27dc2b0d6a3ed012140e52a2a846b71b6f36",
+  "pipelineSha256": "97697ac60d94818a3148c651b029d40620836ca1221ff05e8734b76684bd20d2",
+  "protectedPreviousMappedKeys": 846,
+  "protectedPreviousUniqueFiles": 804,
+  "allPreviousIndexMappingsGenerationRecordsAndAudioBytesUnchanged": true,
+  "newCueKeysPerCompanion": 16,
+  "newMappedKeys": 32,
+  "newPhysicalClips": 32,
+  "currentKeysPerCompanion": {
+    "xiaobei": 439,
+    "xueya": 439
+  },
+  "currentMappedKeys": 878,
+  "currentUniqueFiles": 836,
+  "engine": {
+    "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+    "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+    "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+    "versions": {
+      "mlx-audio": "0.6.2",
+      "mlx": "0.32.4",
+      "mlx-metal": "0.32.4",
+      "numpy": "2.5.4",
+      "soundfile": "0.14.0",
+      "transformers": "5.21.0",
+      "tokenizers": "0.23.3",
+      "huggingface-hub": "2.3.0"
+    },
+    "seedPerUtterance": 43,
+    "temperature": 0.7,
+    "maxTokens": 300,
+    "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio."
+  },
+  "asr": {
+    "engine": "mlx-whisper",
+    "version": "0.4.3",
+    "language": "zh",
+    "temperature": 0,
+    "conditionOnPreviousText": false,
+    "initialPrompt": null,
+    "models": [
+      {
+        "name": "local-whisper-base",
+        "weightsSha256": "2f57d5f3ef473054c638961f90716f4ee415e8108de81313eccb2c5fd62eff0b",
+        "configSha256": "737220a6d958b3ad48e78f840fa991556266983c84ea2ca40e413389c62e4c2f",
+        "version": "0.4.3",
+        "language": "zh",
+        "temperature": 0,
+        "conditionOnPreviousText": false
+      },
+      {
+        "name": "local-whisper-small",
+        "weightsSha256": "55b6674c9b339702d486e2b1573839a66f8ec8f821ed2886993ef717a86b09f5",
+        "configSha256": "e8f58e638208af66d5d5d67801259dc7a12d199e971967a9f9d33a8e3635668e",
+        "version": "0.4.3",
+        "language": "zh",
+        "temperature": 0,
+        "conditionOnPreviousText": false
+      }
+    ],
+    "network": "offline"
+  },
+  "contentReview": {
+    "schemaVersion": 1,
+    "auditSha256": "a1dc7c50017a13f67865807d0a2cf72a674274938c281faac996783c1ebdffba",
+    "allTranscriptsReviewed": true,
+    "reviewMethod": "Both independent local transcripts were compared against every one of the 32 final authored utterances and read by the agent. Homophones, simplified/traditional forms and near-syllable spelling are not automatic evidence of an audible defect.",
+    "reviewedClipSha256": [
+      "2054855803b739e5f144c575b85c33682407a7f405c56d23b55bbf9a19fe9773",
+      "267d729cf5200763df1082175951baffa2565762cb4944f82d11475e38c5f580",
+      "26a787609692a1422b9914d486f95242dbf87112bb45d0f41073cf323f095a2a",
+      "285c64c57fbb7442a54437f4513d647b6e35dae7f7457f1f5f0dee62eb7497bc",
+      "39345b8f3404deb37e5213bb0d1231a659ffdae929b4631bcd5543e11df219c5",
+      "41068fb1b0ed8823dd084d7695143b7dcdd4d8f119fcf777de497c4c6d4debde",
+      "52959db587a4cf84218ddfd94927a2c6006799d8f33f4705708fd2e7232f3a7c",
+      "54bcfbc380eec442a41b1fdaf37205cfb387391485e877f479abd86f6b3a4ea3",
+      "5fe75fca718ed1d5e4fbbcdd5140b5d375b1edde8c1ad931f863bcea35099283",
+      "72842a8204912d6ff453129f84148c5981e6636c955ce60ead9f115159587711",
+      "7613fcf0c1af431207f62f4e90071fb801a0b8d439518b14e09fe1edfe463bff",
+      "7a8935d967f322b0da9cb5f47763e8580b609540456c5001f7f7ff6a7ef6e7df",
+      "7b3482d488ee0f736f6b38d8fa81b0d8f293671bee2b84dc3b1b8f7f9ea87652",
+      "8049003f33221cdc79072a57e33809a7d3d5ca39efec3fc2157fa07b6f58c9ec",
+      "841fd43426ed863cafbd97acb124c8cf9ddd716b45a7e027daee329709c24d75",
+      "87f94b2c0466b4a19a7e184c7550c7ce9ed5450043988c5658cb9543c948aa5a",
+      "8a3ec1896f32013215780f333501950034a746e1c142db059bb9a68e2f89673a",
+      "8ed2e66a4f55828da6210d8172c41769fb2558535c84fb3926b5afb7c1fc8e90",
+      "a7f362e42f64c64d81b3baf4d571301bfde6e09467aff73da09af87d7b3d6eed",
+      "af0255e0bc94892a9d22694411e4cdf2370ad9bfed5ac838b5bcdef36be84e23",
+      "b215b106485fdbc2b697b4582e1e34ae9608b46c554064560cf1a8f23be92402",
+      "c04bd9ae44bd37dd88a1d4adf5e804b246b67a5350b328de2054e62bc684b40b",
+      "c2296c3a26e22866192471ff43c2115f5c33b68b7cbc014f3f6db8506948326d",
+      "cd617a7e02c86ab146d4a6368430dce9895f10aa68c35f99cc0fcfc1d6bfd29c",
+      "d1b5d8e6ed2456437c8a467d4b927480d16ea176f6a4a002c1f715131c106e35",
+      "d251e4776d109701c22bf00898197a0804245f4ce717b24825376123e6aa4fb4",
+      "d4f0688df0f8073d93ce3b2939511ff050f0b622afc9ab3819c6da8b046848b3",
+      "df68419110e1fb022a0ddfac7f1c7ed5d4b796d9d36a3227a1f9c2c265f52302",
+      "e33882b2d5956b850356d9cabe8d497e182920c4f0c122a3fbc07cc910837dd8",
+      "e40dfc771bc6eecd68f3fd86d29c38ad88284e86d5523205eb280016d367a694",
+      "ed7ec7142ae070d433a09fe5e50faf9d9b16f1762b5ba562905d70a161554f8d",
+      "ff962f347a5d5d8fd58d6073b0a0f745362f1a9e9772488076128c3b6ace0902"
+    ],
+    "blockingIssues": [],
+    "acceptanceBasis": "Local audio technical candidates only: complete decode/hash/signal and double-ASR screening. Direct human listening for pronunciation, accent, age or naturalness has not been performed.",
+    "assessment": "All 32 final new clips have both local transcripts. No complete instruction clause omission or repeated sentence was established. Both sketch-help instructions are recovered in full. The two directed complete-sentence repairs retain the source meaning and pass raw/encoded ending checks.",
+    "remainingListeningPoints": [
+      {
+        "key": "xueya/ai-16-stage-4:expression-v2",
+        "candidatePath": ".local/ai-expression-v2/voice/runs/expression-v2/candidates/xueya-ai-16-stage-4-expression-v2-e6ea9cb7b787.mp3",
+        "sha256": "ff962f347a5d5d8fd58d6073b0a0f745362f1a9e9772488076128c3b6ace0902",
+        "spokenText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+        "transcripts": {
+          "base": "对照自己的话和话看看压情有没有说出你的意思",
+          "small": "对照自己的话和话,看看丫情有没有说出你的意思啊。"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Invitation-word near-syllable spelling remains in ASR. Whole instruction clauses are represented. No additional seed/text retries or claim of actual pronunciation acceptance.",
+        "path": "assets/ai/recordings/xueya-ai-16-stage-4-expression-v2-ff962f347a5d5d8fd58d.mp3"
+      }
+    ],
+    "directedRepairs": [
+      {
+        "key": "xiaobei/ai-17-stage-1:expression-v2",
+        "candidatePath": ".local/ai-expression-v2/voice/runs/expression-v2/candidates/xiaobei-ai-17-stage-1-expression-v2-2e2e7661fff4.mp3",
+        "candidateSha256": "53c8b482b426a1e2f24fd23e14dd0ab7b382740c3c1b1fef5675f7fa7e5e48ac",
+        "sourceText": "先说你想做的活动，图卡只帮你想，不替你说。",
+        "signal": {
+          "passed": true,
+          "flags": [],
+          "seconds": 5.488,
+          "peak": 0.6651292443275452,
+          "nearFullScaleSamples": 0,
+          "startSample": 1.695630658105074e-06,
+          "endSample": 3.619516348862817e-07,
+          "leadingQuietSeconds": 0.06,
+          "trailingQuietSeconds": 0.10800000000000054,
+          "longestQuietSecondsAtMinus54dB": 0.48,
+          "charactersPerSecond": 3.279883381924198,
+          "rawEnding": {
+            "seconds": 5.52,
+            "endSample": 0.0,
+            "rms": {
+              "100ms": 9.488300747761969e-06,
+              "20ms": 0.0,
+              "5ms": 0.0
+            }
+          }
+        },
+        "transcripts": {
+          "base": "先说你想做的活动突卡只帮你想不听你说",
+          "small": "先说你想做的活动,图卡只帮你想,不听你说。"
+        },
+        "action": "One authorised complete equivalent sentence with the original fictional role and fixed seed 43; no fade/splice/seed search.",
+        "reason": "Both ASR models interpreted 不替你说 as 不听你说; this is not confirmation of incorrect audible pronunciation.",
+        "notPublished": true
+      },
+      {
+        "key": "xiaobei/ai-18-stage-4:expression-v2",
+        "candidatePath": ".local/ai-expression-v2/voice/runs/expression-v2/candidates/xiaobei-ai-18-stage-4-expression-v2-4a0b61eadbba.mp3",
+        "candidateSha256": "8cad108345fe55092c48b820a1de848278998b65b87352c8e2f56bda0b919a98",
+        "sourceText": "核对补充的话和这次的画，再接着做一句介绍。",
+        "signal": {
+          "passed": false,
+          "flags": [
+            "speech-level-endpoint"
+          ],
+          "seconds": 5.3821,
+          "peak": 0.6199340224266052,
+          "nearFullScaleSamples": 0,
+          "startSample": -3.2870286759134615e-06,
+          "endSample": -0.11810649186372757,
+          "leadingQuietSeconds": 0.06,
+          "trailingQuietSeconds": 0.0,
+          "longestQuietSecondsAtMinus54dB": 0.2,
+          "charactersPerSecond": 3.530231477897345,
+          "rawEnding": {
+            "seconds": 5.36,
+            "endSample": -0.116241455078125,
+            "rms": {
+              "100ms": 0.10493452101945877,
+              "20ms": 0.14379426836967468,
+              "5ms": 0.14807316660881042
+            }
+          }
+        },
+        "transcripts": {
+          "base": "和对补充的话和这次的话再接着做一句介绍",
+          "small": "和对补充的话和这次的话再接着做一句介绍"
+        },
+        "action": "One authorised complete equivalent sentence with the original fictional role and fixed seed 43; no fade/splice/seed search.",
+        "reason": "Raw PCM ended at speech level",
+        "notPublished": true
+      }
+    ],
+    "previousKnownListeningPoints": "The prior five ai-13 to ai-24 near-phoneme points remain preserved in curriculumVoiceReview and their original source report.",
+    "candidateOnlyPathsRemainIgnored": true,
+    "seedStrategy": "Original fictional roles, local model, seed 43 and whole-sentence production unchanged; exactly one directed repair per each of two new cues. No seed search.",
+    "humanListeningPerformed": false,
+    "voiceAgeNaturalnessAndAccentAcceptance": "Not claimed"
+  },
+  "clips": [
+    {
+      "characterId": "xiaobei",
+      "key": "sketch-help",
+      "sourceText": "可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。",
+      "spokenText": "可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。",
+      "path": "assets/ai/recordings/xiaobei-sketch-help-7613fcf0c1af431207f6.mp3",
+      "sha256": "7613fcf0c1af431207f62f4e90071fb801a0b8d439518b14e09fe1edfe463bff",
+      "bytes": 94509,
+      "seconds": 11.739,
+      "rawPath": ".local/ai-assets/voice/xiaobei-sketch-help-e37f29f8bd20.wav",
+      "generationFingerprint": "e37f29f8bd207ae28dff3adfed587d669400c922f0a0e63f3360d935856a1106",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 11.7385,
+        "peak": 0.5853182077407837,
+        "nearFullScaleSamples": 0,
+        "startSample": 0.0,
+        "endSample": 4.883719952886167e-07,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.11854166666666544,
+        "longestQuietSecondsAtMinus54dB": 0.76,
+        "charactersPerSecond": 3.5779572277930605,
+        "rawEnding": {
+          "seconds": 11.76,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 5.174882244318724e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以用手指或鼠标画简单的线条画完后说说这是什么再请工具看一看工具看不清时可以再补一句",
+        "small": "可以用手指或鼠标画简单的线条画完后说说这是什么再请工具看一看工具看不清时可以再补一句"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "sketch-help",
+      "sourceText": "可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。",
+      "spokenText": "可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。",
+      "path": "assets/ai/recordings/xueya-sketch-help-d4f0688df0f8073d93ce.mp3",
+      "sha256": "d4f0688df0f8073d93ce3b2939511ff050f0b622afc9ab3819c6da8b046848b3",
+      "bytes": 95469,
+      "seconds": 11.862,
+      "rawPath": ".local/ai-assets/voice/xueya-sketch-help-4f8da384bfe1.wav",
+      "generationFingerprint": "4f8da384bfe1daf9805d62acb8f51ee915549bdb992ab6edbc3ee4a7652fc25a",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 11.8621,
+        "peak": 0.7344520688056946,
+        "nearFullScaleSamples": 0,
+        "startSample": 4.7044662210282695e-07,
+        "endSample": -5.559228520723991e-05,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.10208333333333286,
+        "longestQuietSecondsAtMinus54dB": 0.8,
+        "charactersPerSecond": 3.5406933857880505,
+        "rawEnding": {
+          "seconds": 11.84,
+          "endSample": -3.0517578125e-05,
+          "rms": {
+            "100ms": 0.0015997097361832857,
+            "20ms": 4.82122995890677e-05,
+            "5ms": 3.1022034818306565e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以用手指或鼠标花简单的线条画完后说说这是什么在请工具看一看工具看不清时可以再补一句",
+        "small": "可以用手指或鼠标画简单的线条画完后说说这是什么再请工具看一看工具看不清时可以再补一句"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-16-stage-1:expression-v2",
+      "sourceText": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+      "spokenText": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+      "path": "assets/ai/recordings/xiaobei-ai-16-stage-1-expression-v2-cd617a7e02c86ab146d4.mp3",
+      "sha256": "cd617a7e02c86ab146d4a6368430dce9895f10aa68c35f99cc0fcfc1d6bfd29c",
+      "bytes": 46125,
+      "seconds": 5.702,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-16-stage-1-expression-v2-8d3dd00a29fe.wav",
+      "generationFingerprint": "8d3dd00a29fe6b5ce1c5807ed8ca40e019c5cf383e3f28b306b6416faed434ee",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.7021,
+        "peak": 0.706701934337616,
+        "nearFullScaleSamples": 0,
+        "startSample": -2.204437123509706e-06,
+        "endSample": -4.516097033047117e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.08208333333333329,
+        "longestQuietSecondsAtMinus54dB": 0.8200000000000001,
+        "charactersPerSecond": 3.332115454877603,
+        "rawEnding": {
+          "seconds": 5.68,
+          "endSample": -3.0517578125e-05,
+          "rms": {
+            "100ms": 0.004515580367296934,
+            "20ms": 3.907660357072018e-05,
+            "5ms": 2.8273401767364703e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想要请谁用自己的话说一说土卡可以帮你想",
+        "small": "想邀請誰?用自己的話說一說,圖卡可以幫你想"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8947368421052632,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.631578947368421,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-16-stage-1:expression-v2",
+      "sourceText": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+      "spokenText": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+      "path": "assets/ai/recordings/xueya-ai-16-stage-1-expression-v2-52959db587a4cf84218d.mp3",
+      "sha256": "52959db587a4cf84218ddfd94927a2c6006799d8f33f4705708fd2e7232f3a7c",
+      "bytes": 42669,
+      "seconds": 5.254,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-16-stage-1-expression-v2-cb975e5565e6.wav",
+      "generationFingerprint": "cb975e5565e6c7f6bcce770021b2bce4be959ccbdaa00601ce77e030298155c5",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.2542,
+        "peak": 0.6130481958389282,
+        "nearFullScaleSamples": 0,
+        "startSample": 9.401008327358795e-08,
+        "endSample": 1.3791618584946264e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.11416666666666675,
+        "longestQuietSecondsAtMinus54dB": 0.36,
+        "charactersPerSecond": 3.6161776367961935,
+        "rawEnding": {
+          "seconds": 5.28,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 3.601203570724465e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想要请谁用自己的话说一说土卡可以帮你想",
+        "small": "想邀請誰?用自己的話說一說,圖卡可以幫你想"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8947368421052632,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.631578947368421,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-16-stage-2:expression-v2",
+      "sourceText": "想一起做什么？自己说一句，也可以分两句说。",
+      "spokenText": "想一起做什么？自己说一句，也可以分两句说。",
+      "path": "assets/ai/recordings/xiaobei-ai-16-stage-2-expression-v2-e33882b2d5956b850356.mp3",
+      "sha256": "e33882b2d5956b850356d9cabe8d497e182920c4f0c122a3fbc07cc910837dd8",
+      "bytes": 39597,
+      "seconds": 4.893,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-16-stage-2-expression-v2-5c74579d6202.wav",
+      "generationFingerprint": "5c74579d6202e96ef00ab64e7123086d0102382200a2c6f86e81234288a143f6",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.8932,
+        "peak": 0.7913113832473755,
+        "nearFullScaleSamples": 0,
+        "startSample": 3.0704154596605804e-06,
+        "endSample": 8.756259148867684e-07,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.11320833333333269,
+        "longestQuietSecondsAtMinus54dB": 0.44,
+        "charactersPerSecond": 3.678568083312755,
+        "rawEnding": {
+          "seconds": 4.96,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 2.246032863695291e-06,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想一起做什么自己说一句也可以分两句说",
+        "small": "想一起做什么?自己说一句也可以分两句说"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-16-stage-2:expression-v2",
+      "sourceText": "想一起做什么？自己说一句，也可以分两句说。",
+      "spokenText": "想一起做什么？自己说一句，也可以分两句说。",
+      "path": "assets/ai/recordings/xueya-ai-16-stage-2-expression-v2-d1b5d8e6ed2456437c8a.mp3",
+      "sha256": "d1b5d8e6ed2456437c8a467d4b927480d16ea176f6a4a002c1f715131c106e35",
+      "bytes": 49389,
+      "seconds": 6.102,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-16-stage-2-expression-v2-f183aae7eae8.wav",
+      "generationFingerprint": "f183aae7eae8a4ef3ce0451f3e741e81d7b932ac813f9287b313da5d45337218",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.1021,
+        "peak": 0.6926062107086182,
+        "nearFullScaleSamples": 0,
+        "startSample": -3.090023255936103e-06,
+        "endSample": 9.005215133583988e-07,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.12208333333333332,
+        "longestQuietSecondsAtMinus54dB": 0.76,
+        "charactersPerSecond": 2.94981222260157,
+        "rawEnding": {
+          "seconds": 6.08,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.00026828289264813066,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想一起做什么自己说一句也可以分两句说",
+        "small": "想一起做什么,自己说一句也可以分两句说。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-16-stage-3:expression-v2",
+      "sourceText": "可以画一画，再核对自己的话，请工具帮你写邀请。",
+      "spokenText": "可以画一画，再核对自己的话，请工具帮你写邀请。",
+      "path": "assets/ai/recordings/xiaobei-ai-16-stage-3-expression-v2-b215b106485fdbc2b697.mp3",
+      "sha256": "b215b106485fdbc2b697b4582e1e34ae9608b46c554064560cf1a8f23be92402",
+      "bytes": 50733,
+      "seconds": 6.262,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-16-stage-3-expression-v2-05b367144e93.wav",
+      "generationFingerprint": "05b367144e9356c3c64778c5511f86e93047b6a6f0f63a4c5da5ba0076669865",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.2621,
+        "peak": 0.6083405613899231,
+        "nearFullScaleSamples": 0,
+        "startSample": 0.0,
+        "endSample": -0.00013426730583887547,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.04208333333333325,
+        "longestQuietSecondsAtMinus54dB": 0.58,
+        "charactersPerSecond": 3.193825271142458,
+        "rawEnding": {
+          "seconds": 6.24,
+          "endSample": -0.0001220703125,
+          "rms": {
+            "100ms": 0.020420152693986893,
+            "20ms": 0.000527457392308861,
+            "5ms": 0.00024706361000426114
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以化一化在和对自己的话请工具帮你写邀请",
+        "small": "可以画一画在合对自己的话请工具帮你写邀请"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-16-stage-3:expression-v2",
+      "sourceText": "可以画一画，再核对自己的话，请工具帮你写邀请。",
+      "spokenText": "可以画一画，再核对自己的话，请工具帮你写邀请。",
+      "path": "assets/ai/recordings/xueya-ai-16-stage-3-expression-v2-7a8935d967f322b0da9c.mp3",
+      "sha256": "7a8935d967f322b0da9cb5f47763e8580b609540456c5001f7f7ff6a7ef6e7df",
+      "bytes": 39213,
+      "seconds": 4.822,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-16-stage-3-expression-v2-603f421e9fe7.wav",
+      "generationFingerprint": "603f421e9fe7d2c70c8e953010830dad18002fd958212d212a8b59d5243afbd6",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.8221,
+        "peak": 0.777458667755127,
+        "nearFullScaleSamples": 0,
+        "startSample": 1.4787798363613547e-07,
+        "endSample": -8.182400051737204e-05,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.08208333333333329,
+        "longestQuietSecondsAtMinus54dB": 0.3,
+        "charactersPerSecond": 4.147584895878337,
+        "rawEnding": {
+          "seconds": 4.8,
+          "endSample": -6.103515625e-05,
+          "rms": {
+            "100ms": 0.004858701024204493,
+            "20ms": 0.00011293909483356401,
+            "5ms": 5.870173481525853e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以畫一畫在和對自己的話請工具幫你寫要求",
+        "small": "可以画一画,在合对自己的话,请工具帮你写邀请。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.45,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-16-stage-4:expression-v2",
+      "sourceText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+      "spokenText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+      "path": "assets/ai/recordings/xiaobei-ai-16-stage-4-expression-v2-c2296c3a26e228661924.mp3",
+      "sha256": "c2296c3a26e22866192471ff43c2115f5c33b68b7cbc014f3f6db8506948326d",
+      "bytes": 41709,
+      "seconds": 5.142,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-16-stage-4-expression-v2-644556827d5f.wav",
+      "generationFingerprint": "644556827d5ffed99c2751ee05498a522adc8294b1c4a46df082b2d1f348e639",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.1421,
+        "peak": 0.5763930678367615,
+        "nearFullScaleSamples": 0,
+        "startSample": 3.0494295515381964e-06,
+        "endSample": -8.457152944174595e-06,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.10208333333333286,
+        "longestQuietSecondsAtMinus54dB": 0.34,
+        "charactersPerSecond": 4.083947816222349,
+        "rawEnding": {
+          "seconds": 5.12,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0028078542090952396,
+            "20ms": 0.0002341905201319605,
+            "5ms": 1.214328676724108e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "对照自己的话和话看看邀请有没有说出你的意思",
+        "small": "对照自己的话和话,看看邀请有没有说出你的意思"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-16-stage-4:expression-v2",
+      "sourceText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+      "spokenText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+      "path": "assets/ai/recordings/xueya-ai-16-stage-4-expression-v2-ff962f347a5d5d8fd58d.mp3",
+      "sha256": "ff962f347a5d5d8fd58d6073b0a0f745362f1a9e9772488076128c3b6ace0902",
+      "bytes": 35373,
+      "seconds": 4.342,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-16-stage-4-expression-v2-e6ea9cb7b787.wav",
+      "generationFingerprint": "e6ea9cb7b7871b47a57c68bb6663448e15e1d51ca7b59ef7ad2dbd4ba58ebee6",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.3421,
+        "peak": 0.5745377540588379,
+        "nearFullScaleSamples": 0,
+        "startSample": -2.1378702974583774e-10,
+        "endSample": -0.0011154009262099862,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.08208333333333329,
+        "longestQuietSecondsAtMinus54dB": 0.28,
+        "charactersPerSecond": 4.836388062565973,
+        "rawEnding": {
+          "seconds": 4.32,
+          "endSample": -0.0013427734375,
+          "rms": {
+            "100ms": 0.01422885525971651,
+            "20ms": 0.0017786544049158692,
+            "5ms": 0.0014286170480772853
+          }
+        }
+      },
+      "transcripts": {
+        "base": "对照自己的话和话看看压情有没有说出你的意思",
+        "small": "对照自己的话和话,看看丫情有没有说出你的意思啊。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8571428571428571,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8372093023255814,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-17-stage-1:expression-v2",
+      "sourceText": "先说你想做的活动，图卡只帮你想，不替你说。",
+      "spokenText": "先说你想做的活动。图卡只是帮你想，还是要用自己的话说。",
+      "path": "assets/ai/recordings/xiaobei-ai-17-stage-1-expression-v2-5fe75fca718ed1d5e4fb.mp3",
+      "sha256": "5fe75fca718ed1d5e4fbbcdd5140b5d375b1edde8c1ad931f863bcea35099283",
+      "bytes": 51309,
+      "seconds": 6.351,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-17-stage-1-expression-v2-a87d9c584826.wav",
+      "generationFingerprint": "a87d9c58482685a317fc00bc934da2eb6ff76210f29bea56c36c7d6a5e958e2c",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.3515,
+        "peak": 0.75393146276474,
+        "nearFullScaleSamples": 0,
+        "startSample": 1.6345709354936844e-06,
+        "endSample": 5.258907094685128e-06,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.11145833333333321,
+        "longestQuietSecondsAtMinus54dB": 0.4,
+        "charactersPerSecond": 3.7786597566175746,
+        "rawEnding": {
+          "seconds": 6.4,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 3.4210555895697325e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "先说你想做的活动突卡只是帮你想还是要用自己的话说",
+        "small": "先说你想做的活动图卡只是帮你想还是要用自己的话说"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9583333333333334,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-17-stage-1:expression-v2",
+      "sourceText": "先说你想做的活动，图卡只帮你想，不替你说。",
+      "spokenText": "先说你想做的活动，图卡只帮你想，不替你说。",
+      "path": "assets/ai/recordings/xueya-ai-17-stage-1-expression-v2-841fd43426ed863cafbd.mp3",
+      "sha256": "841fd43426ed863cafbd97acb124c8cf9ddd716b45a7e027daee329709c24d75",
+      "bytes": 45165,
+      "seconds": 5.568,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-17-stage-1-expression-v2-cf0f58912135.wav",
+      "generationFingerprint": "cf0f58912135724324e85c78a88baa22d74e60cf4660edffec91784cab15cfb2",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.5679,
+        "peak": 0.689841091632843,
+        "nearFullScaleSamples": 0,
+        "startSample": 6.554990363838442e-07,
+        "endSample": 1.7953470887732692e-07,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.12791666666666668,
+        "longestQuietSecondsAtMinus54dB": 0.58,
+        "charactersPerSecond": 3.232807004415176,
+        "rawEnding": {
+          "seconds": 5.6,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 3.3546207305334974e-06,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "先说你想做的活动突开之帮你想不替你说",
+        "small": "先说你想做的活动涂卡只帮你想不替你说"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8333333333333334,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9444444444444444,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-17-stage-3:expression-v2",
+      "sourceText": "自己补一句重要的需要，想不出来时可以看看图卡。",
+      "spokenText": "自己补一句重要的需要，想不出来时可以看看图卡。",
+      "path": "assets/ai/recordings/xiaobei-ai-17-stage-3-expression-v2-e40dfc771bc6eecd68f3.mp3",
+      "sha256": "e40dfc771bc6eecd68f3fd86d29c38ad88284e86d5523205eb280016d367a694",
+      "bytes": 42669,
+      "seconds": 5.263,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-17-stage-3-expression-v2-2ce8f02b9b69.wav",
+      "generationFingerprint": "2ce8f02b9b690ac0a912e20446655246cb2feb89803164f5a71207df7752d4c4",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.2626,
+        "peak": 0.6918225288391113,
+        "nearFullScaleSamples": 0,
+        "startSample": 5.87780704108809e-08,
+        "endSample": -4.299908596294699e-06,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.12258333333333393,
+        "longestQuietSecondsAtMinus54dB": 0.26,
+        "charactersPerSecond": 3.990435622555462,
+        "rawEnding": {
+          "seconds": 5.28,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 6.0018981457687914e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "自己補一句重要的需要想不出来时可以看看图卡",
+        "small": "自己补一句重要的需要想不出来时可以看看图卡"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-17-stage-3:expression-v2",
+      "sourceText": "自己补一句重要的需要，想不出来时可以看看图卡。",
+      "spokenText": "自己补一句重要的需要，想不出来时可以看看图卡。",
+      "path": "assets/ai/recordings/xueya-ai-17-stage-3-expression-v2-72842a8204912d6ff453.mp3",
+      "sha256": "72842a8204912d6ff453129f84148c5981e6636c955ce60ead9f115159587711",
+      "bytes": 39213,
+      "seconds": 4.822,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-17-stage-3-expression-v2-38638e859a6f.wav",
+      "generationFingerprint": "38638e859a6f7a6205135567acfe16f1c0bb4d5f5b3f92b654829f301befdcf7",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.8221,
+        "peak": 0.7583366632461548,
+        "nearFullScaleSamples": 0,
+        "startSample": -6.992464136601484e-07,
+        "endSample": -2.4058397684711963e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.08208333333333329,
+        "longestQuietSecondsAtMinus54dB": 0.3,
+        "charactersPerSecond": 4.354964140672254,
+        "rawEnding": {
+          "seconds": 4.8,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.003234711242839694,
+            "20ms": 0.00029981028637848794,
+            "5ms": 9.239655810233671e-06
+          }
+        }
+      },
+      "transcripts": {
+        "base": "自己捕一句重要的需要想不出来时可以看看图卡",
+        "small": "自己补一句重要的需要想不出来时可以看看图卡"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-18-stage-1:expression-v2",
+      "sourceText": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+      "spokenText": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+      "path": "assets/ai/recordings/xiaobei-ai-18-stage-1-expression-v2-af0255e0bc94892a9d22.mp3",
+      "sha256": "af0255e0bc94892a9d22694411e4cdf2370ad9bfed5ac838b5bcdef36be84e23",
+      "bytes": 49389,
+      "seconds": 6.108,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-18-stage-1-expression-v2-b8f1ebafaeb7.wav",
+      "generationFingerprint": "b8f1ebafaeb7c08512541121ecf4564f46451201f69b60d98dfdc0c62a283584",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.1077,
+        "peak": 0.6140367388725281,
+        "nearFullScaleSamples": 0,
+        "startSample": 8.091629410955647e-08,
+        "endSample": 0.00012105128553230315,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.12766666666666637,
+        "longestQuietSecondsAtMinus54dB": 0.78,
+        "charactersPerSecond": 3.7657588822791026,
+        "rawEnding": {
+          "seconds": 6.16,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 7.092738815117627e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想介绍什么先用自己的话说也可以介绍自己化的小物",
+        "small": "想介紹什麼?先用自己的話說,也可以介紹自己畫的小物"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9565217391304348,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.7391304347826086,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-18-stage-1:expression-v2",
+      "sourceText": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+      "spokenText": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+      "path": "assets/ai/recordings/xueya-ai-18-stage-1-expression-v2-2054855803b739e5f144.mp3",
+      "sha256": "2054855803b739e5f144c575b85c33682407a7f405c56d23b55bbf9a19fe9773",
+      "bytes": 48813,
+      "seconds": 6.022,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-18-stage-1-expression-v2-a3ce0bd10903.wav",
+      "generationFingerprint": "a3ce0bd10903fb0eedbd0aeff25092187a8a8b0c3e77454cc8b8eb08df435282",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.0221,
+        "peak": 0.6918782591819763,
+        "nearFullScaleSamples": 0,
+        "startSample": 6.424766070267651e-07,
+        "endSample": -8.952974167186767e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.04208333333333325,
+        "longestQuietSecondsAtMinus54dB": 0.62,
+        "charactersPerSecond": 3.8192762748218363,
+        "rawEnding": {
+          "seconds": 6.0,
+          "endSample": -6.103515625e-05,
+          "rms": {
+            "100ms": 0.01931307278573513,
+            "20ms": 0.00028372733504511416,
+            "5ms": 9.467829659115523e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "想接受什么?先用自己的话说也可以接受自己化的小物",
+        "small": "想介紹什麼?先用自己的話說也可以介紹自己畫的小物"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.782608695652174,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.7391304347826086,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-18-stage-2:expression-v2",
+      "sourceText": "可以画出小物，再核对自己的说明，请工具想一个标题。",
+      "spokenText": "可以画出小物，再核对自己的说明，请工具想一个标题。",
+      "path": "assets/ai/recordings/xiaobei-ai-18-stage-2-expression-v2-7b3482d488ee0f736f6b.mp3",
+      "sha256": "7b3482d488ee0f736f6b38d8fa81b0d8f293671bee2b84dc3b1b8f7f9ea87652",
+      "bytes": 52845,
+      "seconds": 6.548,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-18-stage-2-expression-v2-be9c16e9761d.wav",
+      "generationFingerprint": "be9c16e9761d865e7a2a3bf0ed5029ca50d60c1d5187562a674b5ab6ad56398a",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.5481,
+        "peak": 0.6997916102409363,
+        "nearFullScaleSamples": 0,
+        "startSample": -2.560007885676896e-07,
+        "endSample": -1.0991259387083119e-06,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.10808333333333309,
+        "longestQuietSecondsAtMinus54dB": 0.7000000000000001,
+        "charactersPerSecond": 3.3597617623477607,
+        "rawEnding": {
+          "seconds": 7.2,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以花出小物再和对自己的说明请工具下一个标题",
+        "small": "可以花出小物,再合对自己的说明。请工具想一个标题。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8636363636363636,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9090909090909091,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-18-stage-2:expression-v2",
+      "sourceText": "可以画出小物，再核对自己的说明，请工具想一个标题。",
+      "spokenText": "可以画出小物，再核对自己的说明，请工具想一个标题。",
+      "path": "assets/ai/recordings/xueya-ai-18-stage-2-expression-v2-41068fb1b0ed8823dd08.mp3",
+      "sha256": "41068fb1b0ed8823dd084d7695143b7dcdd4d8f119fcf777de497c4c6d4debde",
+      "bytes": 54381,
+      "seconds": 6.72,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-18-stage-2-expression-v2-0f9d3001192f.wav",
+      "generationFingerprint": "0f9d3001192fbdab56a3859f8cd4d7be5148b076dbccf27dd41926e533450991",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.7195,
+        "peak": 0.7456573843955994,
+        "nearFullScaleSamples": 0,
+        "startSample": -1.0549519480207437e-08,
+        "endSample": -1.6743579180911183e-05,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.11954166666666577,
+        "longestQuietSecondsAtMinus54dB": 0.34,
+        "charactersPerSecond": 3.274032827139748,
+        "rawEnding": {
+          "seconds": 6.72,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.000820938206743449,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以花出小物在和对自己的说明请工具下一个标题",
+        "small": "可以画出小物,再合对自己的说明,请工具想一个标题。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8181818181818182,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9545454545454546,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-18-stage-3:expression-v2",
+      "sourceText": "接着刚才的回应，说说要保留什么，还想补充什么。",
+      "spokenText": "接着刚才的回应，说说要保留什么，还想补充什么。",
+      "path": "assets/ai/recordings/xiaobei-ai-18-stage-3-expression-v2-26a787609692a1422b99.mp3",
+      "sha256": "26a787609692a1422b9914d486f95242dbf87112bb45d0f41073cf323f095a2a",
+      "bytes": 49965,
+      "seconds": 6.181,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-18-stage-3-expression-v2-aa6e03f1cd6c.wav",
+      "generationFingerprint": "aa6e03f1cd6c67fe3d09b1a76197a918df78772f71c40a1f1ca908f2db1bd300",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.1806,
+        "peak": 0.5679806470870972,
+        "nearFullScaleSamples": 0,
+        "startSample": 4.992337494513777e-07,
+        "endSample": -8.827274022848997e-09,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.12058333333333326,
+        "longestQuietSecondsAtMinus54dB": 0.38,
+        "charactersPerSecond": 3.235940512626909,
+        "rawEnding": {
+          "seconds": 6.16,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0001656392851145938,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "接着刚才的回应说说要保留什么还想补充什么",
+        "small": "接着刚才的回应 说说要保留什么还想补充什么"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-18-stage-3:expression-v2",
+      "sourceText": "接着刚才的回应，说说要保留什么，还想补充什么。",
+      "spokenText": "接着刚才的回应，说说要保留什么，还想补充什么。",
+      "path": "assets/ai/recordings/xueya-ai-18-stage-3-expression-v2-87f94b2c0466b4a19a7e.mp3",
+      "sha256": "87f94b2c0466b4a19a7e184c7550c7ce9ed5450043988c5658cb9543c948aa5a",
+      "bytes": 38445,
+      "seconds": 4.742,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-18-stage-3-expression-v2-d97dff42556d.wav",
+      "generationFingerprint": "d97dff42556dfeeff7de8c21ff7cf2015d9902b7a6ffaa54a4462ba66c4ecb72",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.7421,
+        "peak": 0.7547834515571594,
+        "nearFullScaleSamples": 0,
+        "startSample": 0.0,
+        "endSample": -5.2475748816505075e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.08208333333333329,
+        "longestQuietSecondsAtMinus54dB": 0.3,
+        "charactersPerSecond": 4.217555575081276,
+        "rawEnding": {
+          "seconds": 4.72,
+          "endSample": -3.0517578125e-05,
+          "rms": {
+            "100ms": 0.004163272213190794,
+            "20ms": 8.13762380857952e-05,
+            "5ms": 5.661538307322189e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "接着刚才的回应说说要保留什么还想补充什么",
+        "small": "接着刚才的回应 说说要保留什么 还想补充什么"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-18-stage-4:expression-v2",
+      "sourceText": "核对补充的话和这次的画，再接着做一句介绍。",
+      "spokenText": "核对补充的话和这次的画，再接着做一句介绍吧。",
+      "path": "assets/ai/recordings/xiaobei-ai-18-stage-4-expression-v2-8a3ec1896f3201321578.mp3",
+      "sha256": "8a3ec1896f32013215780f333501950034a746e1c142db059bb9a68e2f89673a",
+      "bytes": 45549,
+      "seconds": 5.622,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-18-stage-4-expression-v2-3c1ed9bb4c2f.wav",
+      "generationFingerprint": "3c1ed9bb4c2f25ef6f520c397bac507d64f7ebad4b339c64e701ffd172acd2c3",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.6221,
+        "peak": 0.7143941521644592,
+        "nearFullScaleSamples": 0,
+        "startSample": 3.510866008582525e-06,
+        "endSample": -2.8684711651294492e-05,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.10208333333333286,
+        "longestQuietSecondsAtMinus54dB": 0.3,
+        "charactersPerSecond": 3.557400133402505,
+        "rawEnding": {
+          "seconds": 5.6,
+          "endSample": -3.0517578125e-05,
+          "rms": {
+            "100ms": 0.0008348221890628338,
+            "20ms": 6.988292443566024e-05,
+            "5ms": 6.0971542552579194e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "何对补充的话和这次的话再接着做一句介绍吧",
+        "small": "和对补充的话和这次的话再接着做一句介绍吧"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-18-stage-4:expression-v2",
+      "sourceText": "核对补充的话和这次的画，再接着做一句介绍。",
+      "spokenText": "核对补充的话和这次的画，再接着做一句介绍。",
+      "path": "assets/ai/recordings/xueya-ai-18-stage-4-expression-v2-8049003f33221cdc7907.mp3",
+      "sha256": "8049003f33221cdc79072a57e33809a7d3d5ca39efec3fc2157fa07b6f58c9ec",
+      "bytes": 35373,
+      "seconds": 4.342,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-18-stage-4-expression-v2-487224d6f89f.wav",
+      "generationFingerprint": "487224d6f89f05fb34cb7da6a684aa5257bbc64b7e3a523cf83bcbc0afc90042",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.3421,
+        "peak": 0.63125079870224,
+        "nearFullScaleSamples": 0,
+        "startSample": -7.239926276270126e-07,
+        "endSample": 0.0007995685446076095,
+        "leadingQuietSeconds": 0.08,
+        "trailingQuietSeconds": 0.02208333333333279,
+        "longestQuietSecondsAtMinus54dB": 0.22,
+        "charactersPerSecond": 4.375779675654928,
+        "rawEnding": {
+          "seconds": 4.32,
+          "endSample": 0.000640869140625,
+          "rms": {
+            "100ms": 0.08217921108007431,
+            "20ms": 0.0022408459335565567,
+            "5ms": 0.0009468690259382129
+          }
+        }
+      },
+      "transcripts": {
+        "base": "合對補充的話合這次的話再接著做一句介紹",
+        "small": "核对补充的话和这次的话再接着做一句介绍"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.5263157894736842,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9473684210526315,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-18-stage-5:expression-v2",
+      "sourceText": "看着两次真实回应，指出接得上或还要说明的一处。",
+      "spokenText": "看着两次真实回应，指出接得上或还要说明的一处。",
+      "path": "assets/ai/recordings/xiaobei-ai-18-stage-5-expression-v2-8ed2e66a4f55828da621.mp3",
+      "sha256": "8ed2e66a4f55828da6210d8172c41769fb2558535c84fb3926b5afb7c1fc8e90",
+      "bytes": 48045,
+      "seconds": 5.942,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-18-stage-5-expression-v2-4db22b147f28.wav",
+      "generationFingerprint": "4db22b147f287c62ca963e2f5393ee83d45090c93b0b2711e1e1bb0200d90a66",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.9421,
+        "peak": 0.659837543964386,
+        "nearFullScaleSamples": 0,
+        "startSample": 6.007202841828985e-07,
+        "endSample": -1.0596230559656306e-08,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.10208333333333375,
+        "longestQuietSecondsAtMinus54dB": 0.28,
+        "charactersPerSecond": 3.534114017249842,
+        "rawEnding": {
+          "seconds": 5.92,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0006407604087144136,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "看着两次真是回应只出街的上或还要说明的一处",
+        "small": "看着两次真是回应指出接得上或还要说明的一处"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8095238095238095,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9523809523809523,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-18-stage-5:expression-v2",
+      "sourceText": "看着两次真实回应，指出接得上或还要说明的一处。",
+      "spokenText": "看着两次真实回应，指出接得上或还要说明的一处。",
+      "path": "assets/ai/recordings/xueya-ai-18-stage-5-expression-v2-a7f362e42f64c64d81b3.mp3",
+      "sha256": "a7f362e42f64c64d81b3baf4d571301bfde6e09467aff73da09af87d7b3d6eed",
+      "bytes": 45549,
+      "seconds": 5.622,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-18-stage-5-expression-v2-862d326ff0eb.wav",
+      "generationFingerprint": "862d326ff0eb045b06fd427a4622f96d9276a49351dbcbfb898ac49d71af49ab",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.6221,
+        "peak": 0.6804700493812561,
+        "nearFullScaleSamples": 0,
+        "startSample": -3.314351317840192e-07,
+        "endSample": 0.0,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.10208333333333286,
+        "longestQuietSecondsAtMinus54dB": 0.24,
+        "charactersPerSecond": 3.7352701400726303,
+        "rawEnding": {
+          "seconds": 5.6,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.001316042966209352,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "看这两次真实回应只出街的上或还要说明的一处",
+        "small": "看這兩次真實回應指出接得上或還要說明的一處"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8095238095238095,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.6666666666666666,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-24-stage-1:expression-v2",
+      "sourceText": "这次想做什么？先说自己的目标，需要时再看图卡。",
+      "spokenText": "这次想做什么？先说自己的目标，需要时再看图卡。",
+      "path": "assets/ai/recordings/xiaobei-ai-24-stage-1-expression-v2-ed7ec7142ae070d433a0.mp3",
+      "sha256": "ed7ec7142ae070d433a09fe5e50faf9d9b16f1762b5ba562905d70a161554f8d",
+      "bytes": 39597,
+      "seconds": 4.889,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-24-stage-1-expression-v2-0e1f4ef7b101.wav",
+      "generationFingerprint": "0e1f4ef7b10102e59c6b772648aaf14496740b4554e0e2ef51f4e79e018bff15",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 4.8888,
+        "peak": 0.64727383852005,
+        "nearFullScaleSamples": 0,
+        "startSample": 1.6872151320512785e-07,
+        "endSample": 6.856313850001072e-10,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.1287916666666673,
+        "longestQuietSecondsAtMinus54dB": 0.8200000000000001,
+        "charactersPerSecond": 4.0909904458327295,
+        "rawEnding": {
+          "seconds": 4.88,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 4.189920218777843e-05,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "這次想做什麼?先說自己的目標需要時再看圖卡",
+        "small": "这次想做什么?先说自己的目标需要时再看图卡"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.7,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-24-stage-1:expression-v2",
+      "sourceText": "这次想做什么？先说自己的目标，需要时再看图卡。",
+      "spokenText": "这次想做什么？先说自己的目标，需要时再看图卡。",
+      "path": "assets/ai/recordings/xueya-ai-24-stage-1-expression-v2-285c64c57fbb7442a544.mp3",
+      "sha256": "285c64c57fbb7442a54437f4513d647b6e35dae7f7457f1f5f0dee62eb7497bc",
+      "bytes": 41709,
+      "seconds": 5.142,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-24-stage-1-expression-v2-9496c54daaaf.wav",
+      "generationFingerprint": "9496c54daaaf54faa8e277848471eccd4db9b5bdccafbae2ad1422b8868c6bea",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.1419,
+        "peak": 0.6600360870361328,
+        "nearFullScaleSamples": 0,
+        "startSample": 2.772306118004053e-08,
+        "endSample": 2.0125035007367842e-05,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.12191666666666645,
+        "longestQuietSecondsAtMinus54dB": 0.56,
+        "charactersPerSecond": 3.889600181514675,
+        "rawEnding": {
+          "seconds": 5.12,
+          "endSample": 3.0517578125e-05,
+          "rms": {
+            "100ms": 0.00010271103383274749,
+            "20ms": 5.512204734259285e-05,
+            "5ms": 4.517907291301526e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "最次想做什么先说自己的目标需要是在看突卡",
+        "small": "这次想做什么?先说自己的目标,需要实在看图卡"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-24-stage-2:expression-v2",
+      "sourceText": "哪一步想借帮助？用自己的话说，多少由你决定。",
+      "spokenText": "哪一步想借帮助？用自己的话说，多少由你决定。",
+      "path": "assets/ai/recordings/xiaobei-ai-24-stage-2-expression-v2-39345b8f3404deb37e52.mp3",
+      "sha256": "39345b8f3404deb37e5213bb0d1231a659ffdae929b4631bcd5543e11df219c5",
+      "bytes": 46125,
+      "seconds": 5.702,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-24-stage-2-expression-v2-ecda55a5873b.wav",
+      "generationFingerprint": "ecda55a5873b09aa27bbca383365fe820f848f51b968ebae6b5172298e1aca34",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.7021,
+        "peak": 0.626302182674408,
+        "nearFullScaleSamples": 0,
+        "startSample": 2.5606607323425123e-06,
+        "endSample": 4.131081368541345e-06,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.12208333333333332,
+        "longestQuietSecondsAtMinus54dB": 0.86,
+        "charactersPerSecond": 3.332115454877603,
+        "rawEnding": {
+          "seconds": 5.68,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0005518898833543062,
+            "20ms": 4.224967415211722e-05,
+            "5ms": 1.694573074928485e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "哪一步想接帮助?用自己的话说,多少有你决定?",
+        "small": "哪一步想借帮助?用自己的话说多少有你决定。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8947368421052632,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9473684210526315,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-24-stage-2:expression-v2",
+      "sourceText": "哪一步想借帮助？用自己的话说，多少由你决定。",
+      "spokenText": "哪一步想借帮助？用自己的话说，多少由你决定。",
+      "path": "assets/ai/recordings/xueya-ai-24-stage-2-expression-v2-c04bd9ae44bd37dd88a1.mp3",
+      "sha256": "c04bd9ae44bd37dd88a1d4adf5e804b246b67a5350b328de2054e62bc684b40b",
+      "bytes": 47469,
+      "seconds": 5.862,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-24-stage-2-expression-v2-b434e9a26cef.wav",
+      "generationFingerprint": "b434e9a26cef1405379e7a91984040d99be61ce322c9a91aa4ff1a9302ca4f6d",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.8621,
+        "peak": 0.7728410363197327,
+        "nearFullScaleSamples": 0,
+        "startSample": 2.591104021121282e-06,
+        "endSample": 5.982518814562354e-06,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.10208333333333375,
+        "longestQuietSecondsAtMinus54dB": 0.42,
+        "charactersPerSecond": 3.241168526547729,
+        "rawEnding": {
+          "seconds": 5.84,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0008202806930057704,
+            "20ms": 2.02813735086238e-05,
+            "5ms": 1.7838214262155816e-05
+          }
+        }
+      },
+      "transcripts": {
+        "base": "哪一步想接帮助?用自己的话说多少有你决定?",
+        "small": "哪一步想接幫助?用自己的話說,多少有你決定?"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.8947368421052632,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.6842105263157895,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-24-stage-3:expression-v2",
+      "sourceText": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
+      "spokenText": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
+      "path": "assets/ai/recordings/xiaobei-ai-24-stage-3-expression-v2-d251e4776d109701c22b.mp3",
+      "sha256": "d251e4776d109701c22bf00898197a0804245f4ce717b24825376123e6aa4fb4",
+      "bytes": 50733,
+      "seconds": 6.262,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-24-stage-3-expression-v2-ff609f447e7b.wav",
+      "generationFingerprint": "ff609f447e7ba70568d05a283d9a0e745e25c814511ae8a5dec40baa97bb6f9d",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.2621,
+        "peak": 0.7507324814796448,
+        "nearFullScaleSamples": 0,
+        "startSample": 2.4478686100337654e-07,
+        "endSample": -2.297653054483817e-06,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.10208333333333286,
+        "longestQuietSecondsAtMinus54dB": 0.46,
+        "charactersPerSecond": 3.83259032537095,
+        "rawEnding": {
+          "seconds": 6.24,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.00039752048905938864,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以花草图和对自己的目标和要求再请工具帮这一小步",
+        "small": "可以画草图和对自己的目标和要求再请工具帮这一小步"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9166666666666666,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9583333333333334,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-24-stage-3:expression-v2",
+      "sourceText": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
+      "spokenText": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
+      "path": "assets/ai/recordings/xueya-ai-24-stage-3-expression-v2-54bcfbc380eec442a41b.mp3",
+      "sha256": "54bcfbc380eec442a41b1fdaf37205cfb387391485e877f479abd86f6b3a4ea3",
+      "bytes": 46893,
+      "seconds": 5.805,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-24-stage-3-expression-v2-9f573d619cc2.wav",
+      "generationFingerprint": "9f573d619cc2788e8ee43eb1be53b0d59c5a5ab1f64b9c57976d1e7243852088",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.8045,
+        "peak": 0.6749845147132874,
+        "nearFullScaleSamples": 0,
+        "startSample": 1.4826602523498877e-07,
+        "endSample": 2.396258423686959e-06,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.12454166666666655,
+        "longestQuietSecondsAtMinus54dB": 0.34,
+        "charactersPerSecond": 4.1346933794657925,
+        "rawEnding": {
+          "seconds": 5.84,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.00023698655422776937,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "可以花草图和对自己的目标和要求再请工具帮这小布",
+        "small": "可以化草图,核对自己的目标和要求,再请工具帮这一小步。"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.851063829787234,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9583333333333334,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xiaobei",
+      "key": "ai-24-stage-5:expression-v2",
+      "sourceText": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
+      "spokenText": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
+      "path": "assets/ai/recordings/xiaobei-ai-24-stage-5-expression-v2-df68419110e1fb022a0d.mp3",
+      "sha256": "df68419110e1fb022a0ddfac7f1c7ed5d4b796d9d36a3227a1f9c2c265f52302",
+      "bytes": 45165,
+      "seconds": 5.58,
+      "rawPath": ".local/ai-assets/voice/xiaobei-ai-24-stage-5-expression-v2-a7f78a7a0d2f.wav",
+      "generationFingerprint": "a7f78a7a0d2fb89dcfa1ff5722fbcecc6a1d14358f4bdcbcbae99c10409cb17c",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 5.58,
+        "peak": 0.602209210395813,
+        "nearFullScaleSamples": 0,
+        "startSample": 3.344083779666107e-06,
+        "endSample": -1.860684051280259e-08,
+        "leadingQuietSeconds": 0.04,
+        "trailingQuietSeconds": 0.14004166666666595,
+        "longestQuietSecondsAtMinus54dB": 0.2,
+        "charactersPerSecond": 4.121833020960119,
+        "rawEnding": {
+          "seconds": 5.6,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.00023059037630446255,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "需要是自己说清想改什么已经够用就跳过继续做作品",
+        "small": "需要时自己说清想改什么已经够用就跳过继续做作品"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.9565217391304348,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        }
+      }
+    },
+    {
+      "characterId": "xueya",
+      "key": "ai-24-stage-5:expression-v2",
+      "sourceText": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
+      "spokenText": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
+      "path": "assets/ai/recordings/xueya-ai-24-stage-5-expression-v2-267d729cf5200763df10.mp3",
+      "sha256": "267d729cf5200763df1082175951baffa2565762cb4944f82d11475e38c5f580",
+      "bytes": 50349,
+      "seconds": 6.234,
+      "rawPath": ".local/ai-assets/voice/xueya-ai-24-stage-5-expression-v2-8fcfb5c1c546.wav",
+      "generationFingerprint": "8fcfb5c1c546636b2f1cd7c8ac318aabe7c3739079188ec1462ff52d83d92f89",
+      "signal": {
+        "passed": true,
+        "flags": [],
+        "seconds": 6.2335,
+        "peak": 0.7276836037635803,
+        "nearFullScaleSamples": 0,
+        "startSample": 9.51544123495296e-08,
+        "endSample": -2.7567912397330474e-09,
+        "leadingQuietSeconds": 0.06,
+        "trailingQuietSeconds": 0.11354166666666643,
+        "longestQuietSecondsAtMinus54dB": 0.28,
+        "charactersPerSecond": 3.6897162527990375,
+        "rawEnding": {
+          "seconds": 6.24,
+          "endSample": 0.0,
+          "rms": {
+            "100ms": 0.0001172082920675166,
+            "20ms": 0.0,
+            "5ms": 0.0
+          }
+        }
+      },
+      "transcripts": {
+        "base": "需要时自己说清想改什么已经够用就跳过继续做作品",
+        "small": "需要是自己說清想改什麼已經夠用就跳過繼續做作品"
+      },
+      "automaticTextComparison": {
+        "base": {
+          "normalizedExactMatch": true,
+          "roughSimilarityForReview": 1.0,
+          "notAPronunciationGrade": true
+        },
+        "small": {
+          "normalizedExactMatch": false,
+          "roughSimilarityForReview": 0.6521739130434783,
+          "notAPronunciationGrade": true
+        }
+      }
+    }
+  ],
+  "humanListeningPerformed": false,
+  "limits": [
+    "Signal checks and ASR do not prove voice age, accent, naturalness, or absence of every audible artifact.",
+    "Content requires review of actual transcripts; similarity scores do not authorize word/seed retries.",
+    "The corpus has not received human listening acceptance for age, accent, or naturalness."
+  ],
+  "protectedPreviousIndexSha256": "52c3d210426d6a61668628eee982f2077c62fd088c615b3b18a1e77af7159b66",
+  "protectedPreviousGenerationSha256": "5d6fde042b4ad51943a934f9a10f3a9b1745cbf39a0e62c0a85f52547a50e117",
+  "retainedOriginalCueKeys": [
+    "ai-16:ai-16-stage-1",
+    "ai-16:ai-16-stage-2",
+    "ai-16:ai-16-stage-3",
+    "ai-16:ai-16-stage-4",
+    "ai-17:ai-17-stage-1",
+    "ai-17:ai-17-stage-3",
+    "ai-18:ai-18-stage-1",
+    "ai-18:ai-18-stage-2",
+    "ai-18:ai-18-stage-3",
+    "ai-18:ai-18-stage-4",
+    "ai-18:ai-18-stage-5",
+    "ai-24:ai-24-stage-1",
+    "ai-24:ai-24-stage-2",
+    "ai-24:ai-24-stage-3",
+    "ai-24:ai-24-stage-5"
+  ],
+  "retainedSourceRows": 25,
+  "commonCue": "sketch-help",
+  "priorKnownListeningPoints": {
+    "source": "assets/ai/sources/curriculum-v3-voice-update.json",
+    "count": 5,
+    "status": "Preserved unchanged; near-phoneme transcripts have not received human listening acceptance."
+  }
+}

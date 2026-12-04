@@ -75,3 +75,83 @@ test('the evidence lesson uses independent real pictures without sending the chi
   const helper=curriculum.courses.find(c=>c.id==='ai-19');
   assert.equal(helper.stages[0].localOnly,true,'the initial story-card order must not leak into a method-only hint');
 });
+
+test('expression practice keeps the child’s own words in the next actual request rather than requiring card selection',()=>{
+  const planned={'ai-16':[1,2],'ai-17':[1,3],'ai-18':[1,3],'ai-24':[1,2]};
+  for(const [id,numbers] of Object.entries(planned)){
+    const course=curriculum.courses.find(c=>c.id===id);
+    assert.equal(course.contentVersion,2,'new rounds must not silently reuse the published task version');
+    for(const number of numbers){
+      const index=course.stages.findIndex(s=>s.id===`${id}-stage-${number}`),stage=course.stages[index];
+      assert.equal(stage.type,'plan');
+      assert.equal(stage.requireOwnWords,true);
+      assert.equal(stage.allowCustom,true,'a child may express a different idea instead of choosing a preset card');
+      assert.equal(stage.localOnly,false,'confirmed task words must be eligible for the explicit request');
+      const next=course.stages.slice(index+1).find(s=>s.type==='live');
+      assert.ok(next.conditionStageIds.includes(stage.id),'the following actual request must include this confirmed expression');
+      assert.equal(stage.answer,undefined,'own words cannot be an automatically scored standard sentence');
+    }
+    for(const stage of course.stages.filter(s=>s.type==='live')){
+      assert.equal(stage.expressionInput,true,'author instructions and child input must have different roles');
+      assert.ok(stage.prompt.trim(),'bounded author instructions remain present even when the child input starts empty');
+    }
+  }
+});
+
+test('optional child sketches have explicit provenance and do not turn private review into an upload',()=>{
+  const expected=new Map([
+    ['ai-16-stage-3',undefined],['ai-18-stage-2',undefined],['ai-18-stage-4','ai-18-stage-2'],
+    ['ai-24-stage-3',undefined],['ai-24-stage-5','ai-24-stage-3']
+  ]);
+  const actual=[];
+  for(const course of curriculum.courses){
+    const previous=new Map();
+    for(const stage of course.stages){
+      if(stage.sketch?.enabled){
+        actual.push(stage.id);
+        assert.equal(stage.type,'live');
+        assert.ok(expected.has(stage.id),'a sketch upload must belong to an explicitly authored child task');
+        assert.equal(stage.requiresImage,false,'the child can still choose a words-only route');
+        assert.equal(stage.sketch.fromStageId,expected.get(stage.id));
+        if(stage.sketch.fromStageId){
+          const source=previous.get(stage.sketch.fromStageId);
+          assert.equal(source?.type,'live');
+          assert.equal(source.sketch?.enabled,true,'reuse must refer to a previous eligible drawing, not arbitrary private work');
+        }
+      }
+      previous.set(stage.id,stage);
+    }
+  }
+  assert.deepEqual(actual.sort(),[...expected.keys()].sort());
+  const project=curriculum.courses.find(c=>c.id==='ai-24'),review=project.stages[3],followup=project.stages[4];
+  assert.equal(review.localOnly,true);
+  assert.equal(followup.optional,true);
+  assert.equal(followup.requestOwnWords,true,'an optional actual modification needs words explicitly provided in this step');
+  assert.ok(followup.requestPlaceholder&&followup.requestHelp);
+  assert.ok(!followup.conditionStageIds.includes(review.id),'private adoption/rejection notes cannot be sent automatically');
+  assert.deepEqual(followup.contextStageIds,['ai-24-stage-3']);
+});
+
+test('revised spoken instructions use new keys while the stage IDs and call budgets stay stable',()=>{
+  const versions={
+    'ai-16':{count:5,calls:2,changed:[1,2,3,4]},
+    'ai-17':{count:6,calls:3,changed:[1,3]},
+    'ai-18':{count:6,calls:3,changed:[1,2,3,4,5]},
+    'ai-24':{count:6,calls:3,changed:[1,2,3,5]}
+  };
+  const keys=new Set();
+  for(const [id,expected] of Object.entries(versions)){
+    const course=curriculum.courses.find(c=>c.id===id);
+    assert.equal(course.stages.length,expected.count);
+    assert.equal(course.maxCalls,expected.calls);
+    assert.deepEqual(course.stages.map(s=>s.id),Array.from({length:expected.count},(_,i)=>`${id}-stage-${i+1}`));
+    for(const number of expected.changed){
+      const stage=course.stages[number-1];
+      assert.equal(stage.voiceKey,stage.id+':expression-v2');
+      assert.equal(stage.voiceInstruction,stage.instruction);
+      assert.ok(!keys.has(stage.voiceKey),'a new instruction cannot overwrite another spoken cue');
+      keys.add(stage.voiceKey);
+    }
+  }
+  assert.equal(keys.size,15);
+});

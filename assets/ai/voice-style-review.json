@@ -20,14 +20,14 @@
     "sharedPlayer": "NumberForestSpeech"
   },
   "fullCurrentFileScreen": {
-    "mappedKeys": 846,
-    "uniqueFiles": 804,
+    "mappedKeys": 878,
+    "uniqueFiles": 836,
     "mappingMismatches": [],
     "allFullDecodes": true,
     "byCompanion": {
       "xiaobei": {
-        "files": 402,
-        "medianCharactersPerSecond": 3.3274999999999997,
+        "files": 418,
+        "medianCharactersPerSecond": 3.339,
         "maxLeadingQuietSeconds": 0.26,
         "maxTrailingQuietSeconds": 0.436,
         "maxQuietSecondsAtMinus54dB": 1.2,
@@ -35,8 +35,8 @@
         "maxEndpointAbsoluteSample": 0.004602
       },
       "xueya": {
-        "files": 402,
-        "medianCharactersPerSecond": 3.583,
+        "files": 418,
+        "medianCharactersPerSecond": 3.6035,
         "maxLeadingQuietSeconds": 0.24,
         "maxTrailingQuietSeconds": 0.328,
         "maxQuietSecondsAtMinus54dB": 1.3,
@@ -281,5 +281,29 @@
       }
     ],
     "assessment": "All 366 final new clips have full decode/hash/signal checks and two complete local ASR transcripts. No complete missing instruction clause or repeated sentence was established in the reviewed final corpus. Short-word, homophone, near-syllable and simplified/traditional transcript differences remain."
+  },
+  "expressionVoiceUpdate": {
+    "source": "assets/ai/sources/expression-v2-voice-update.json",
+    "newMappedKeys": 32,
+    "newPhysicalClips": 32,
+    "fullNewScopeTechnicalAndDoubleAsr": true,
+    "allPreviousMappingsAndBytesProtected": true,
+    "humanListeningPerformed": false,
+    "remainingListeningPoints": [
+      {
+        "key": "xueya/ai-16-stage-4:expression-v2",
+        "candidatePath": ".local/ai-expression-v2/voice/runs/expression-v2/candidates/xueya-ai-16-stage-4-expression-v2-e6ea9cb7b787.mp3",
+        "sha256": "ff962f347a5d5d8fd58d6073b0a0f745362f1a9e9772488076128c3b6ace0902",
+        "spokenText": "对照自己的话和画，看看邀请有没有说出你的意思。",
+        "transcripts": {
+          "base": "对照自己的话和话看看压情有没有说出你的意思",
+          "small": "对照自己的话和话,看看丫情有没有说出你的意思啊。"
+        },
+        "status": "近音转写，未做人耳试听",
+        "interpretation": "Invitation-word near-syllable spelling remains in ASR. Whole instruction clauses are represented. No additional seed/text retries or claim of actual pronunciation acceptance.",
+        "path": "assets/ai/recordings/xueya-ai-16-stage-4-expression-v2-ff962f347a5d5d8fd58d.mp3"
+      }
+    ],
+    "assessment": "All 32 final new clips have both local transcripts. No complete instruction clause omission or repeated sentence was established. Both sketch-help instructions are recovered in full. The two directed complete-sentence repairs retain the source meaning and pass raw/encoded ending checks."
   }
 }

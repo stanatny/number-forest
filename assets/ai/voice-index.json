@@ -422,7 +422,23 @@
     "label:积木小活动": "assets/ai/recordings/xiaobei-label-50654efc03d49a846db5.mp3",
     "label:纸卡和积木": "assets/ai/recordings/xiaobei-label-fb15759b6d27cea6b7f4.mp3",
     "label:还想一起看看": "assets/ai/recordings/xiaobei-label-573991b09658a7b40c45.mp3",
-    "label:需要另找线索": "assets/ai/recordings/xiaobei-label-ae53ccbefe7854e5816c.mp3"
+    "label:需要另找线索": "assets/ai/recordings/xiaobei-label-ae53ccbefe7854e5816c.mp3",
+    "sketch-help": "assets/ai/recordings/xiaobei-sketch-help-7613fcf0c1af431207f6.mp3",
+    "ai-16-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-16-stage-1-expression-v2-cd617a7e02c86ab146d4.mp3",
+    "ai-16-stage-2:expression-v2": "assets/ai/recordings/xiaobei-ai-16-stage-2-expression-v2-e33882b2d5956b850356.mp3",
+    "ai-16-stage-3:expression-v2": "assets/ai/recordings/xiaobei-ai-16-stage-3-expression-v2-b215b106485fdbc2b697.mp3",
+    "ai-16-stage-4:expression-v2": "assets/ai/recordings/xiaobei-ai-16-stage-4-expression-v2-c2296c3a26e228661924.mp3",
+    "ai-17-stage-3:expression-v2": "assets/ai/recordings/xiaobei-ai-17-stage-3-expression-v2-e40dfc771bc6eecd68f3.mp3",
+    "ai-18-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-18-stage-1-expression-v2-af0255e0bc94892a9d22.mp3",
+    "ai-18-stage-2:expression-v2": "assets/ai/recordings/xiaobei-ai-18-stage-2-expression-v2-7b3482d488ee0f736f6b.mp3",
+    "ai-18-stage-3:expression-v2": "assets/ai/recordings/xiaobei-ai-18-stage-3-expression-v2-26a787609692a1422b99.mp3",
+    "ai-18-stage-4:expression-v2": "assets/ai/recordings/xiaobei-ai-18-stage-4-expression-v2-8a3ec1896f3201321578.mp3",
+    "ai-18-stage-5:expression-v2": "assets/ai/recordings/xiaobei-ai-18-stage-5-expression-v2-8ed2e66a4f55828da621.mp3",
+    "ai-24-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-1-expression-v2-ed7ec7142ae070d433a0.mp3",
+    "ai-24-stage-2:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-2-expression-v2-39345b8f3404deb37e52.mp3",
+    "ai-24-stage-3:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-3-expression-v2-d251e4776d109701c22b.mp3",
+    "ai-24-stage-5:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-5-expression-v2-df68419110e1fb022a0d.mp3",
+    "ai-17-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-17-stage-1-expression-v2-5fe75fca718ed1d5e4fb.mp3"
   },
   "xueya": {
     "welcome": "assets/ai/voice/xueya-welcome-5b080ec7c80a.mp3",
@@ -847,6 +863,22 @@
     "label:我来选，也来动手": "assets/ai/recordings/xueya-label-425f73ebe78a1a0bca6b.mp3",
     "label:积木小活动": "assets/ai/recordings/xueya-label-57bc5a485e56b9ccbde0.mp3",
     "label:纸卡和积木": "assets/ai/recordings/xueya-label-01e967a430458e6c3bc8.mp3",
-    "label:设计一个小玩法": "assets/ai/recordings/xueya-label-a358b310156342c09d61.mp3"
+    "label:设计一个小玩法": "assets/ai/recordings/xueya-label-a358b310156342c09d61.mp3",
+    "sketch-help": "assets/ai/recordings/xueya-sketch-help-d4f0688df0f8073d93ce.mp3",
+    "ai-16-stage-1:expression-v2": "assets/ai/recordings/xueya-ai-16-stage-1-expression-v2-52959db587a4cf84218d.mp3",
+    "ai-16-stage-2:expression-v2": "assets/ai/recordings/xueya-ai-16-stage-2-expression-v2-d1b5d8e6ed2456437c8a.mp3",
+    "ai-16-stage-3:expression-v2": "assets/ai/recordings/xueya-ai-16-stage-3-expression-v2-7a8935d967f322b0da9c.mp3",
+    "ai-16-stage-4:expression-v2": "assets/ai/recordings/xueya-ai-16-stage-4-expression-v2-ff962f347a5d5d8fd58d.mp3",
+    "ai-17-stage-1:expression-v2": "assets/ai/recordings/xueya-ai-17-stage-1-expression-v2-841fd43426ed863cafbd.mp3",
+    "ai-17-stage-3:expression-v2": "assets/ai/recordings/xueya-ai-17-stage-3-expression-v2-72842a8204912d6ff453.mp3",
+    "ai-18-stage-1:expression-v2": "assets/ai/recordings/xueya-ai-18-stage-1-expression-v2-2054855803b739e5f144.mp3",
+    "ai-18-stage-2:expression-v2": "assets/ai/recordings/xueya-ai-18-stage-2-expression-v2-41068fb1b0ed8823dd08.mp3",
+    "ai-18-stage-3:expression-v2": "assets/ai/recordings/xueya-ai-18-stage-3-expression-v2-87f94b2c0466b4a19a7e.mp3",
+    "ai-18-stage-4:expression-v2": "assets/ai/recordings/xueya-ai-18-stage-4-expression-v2-8049003f33221cdc7907.mp3",
+    "ai-18-stage-5:expression-v2": "assets/ai/recordings/xueya-ai-18-stage-5-expression-v2-a7f362e42f64c64d81b3.mp3",
+    "ai-24-stage-1:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-1-expression-v2-285c64c57fbb7442a544.mp3",
+    "ai-24-stage-2:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-2-expression-v2-c04bd9ae44bd37dd88a1.mp3",
+    "ai-24-stage-3:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-3-expression-v2-54bcfbc380eec442a41b.mp3",
+    "ai-24-stage-5:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-5-expression-v2-267d729cf5200763df10.mp3"
   }
 }

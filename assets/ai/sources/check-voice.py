@@ -89,6 +89,13 @@ def main():
     for key, name in [('directedRepairReview','voice-repair-audit.json'),('labelSampleReview','voice-label-audit.json'),('labelRepairReview','voice-label-repair-audit.json'),('glovePartLabelReview','voice-glove-label-audit.json')]:
         p=ROOT/'.local/ai-assets'/name
         extra_reviews[key]=json.loads(p.read_text()) if p.exists() else {'status':'not yet available'}
+    # Keep previously published file-record order stable while recomputing every
+    # measurement. Incremental voice additions should not reorder old evidence.
+    prior_path = args.output if args.output.exists() else ROOT/'assets/ai/voice-quality.json'
+    if prior_path.exists():
+        prior_files = json.loads(prior_path.read_text()).get('files',{})
+        files = {**{key:files[key] for key in prior_files if key in files},
+                 **{key:value for key,value in files.items() if key not in prior_files}}
     quality = {'schemaVersion':1,'checkedOn':date.today().isoformat(),'expectedKeysPerCompanion':len(expected),
                'actualKeysPerCompanion':{cid:len(v) for cid,v in index.items()},'uniqueFiles':len(files),
                'missingKeys':missing,'mappingOrHashMismatches':mismatched,'invalidFiles':invalid,'silenceFlags':flagged,
@@ -121,6 +128,18 @@ def main():
             'remainingListeningPoints':update['contentReview'].get('remainingListeningPoints',[])
         }
         quality['pronunciationReviewLimits'] = 'Every new ai-13 to ai-24 cue has two local ASR transcripts reviewed for substantive omissions. Homophone/near-syllable recognition differences remain. Consult current signal flags separately; no human listening or age/accent/naturalness acceptance is claimed.'
+    expression_review = ROOT/'assets/ai/sources/expression-v2-voice-update.json'
+    if expression_review.exists():
+        update = json.loads(expression_review.read_text())
+        quality['expressionVoiceReview'] = {
+            'source':'assets/ai/sources/expression-v2-voice-update.json',
+            'newMappedKeys':update['newMappedKeys'],'newPhysicalClips':update['newPhysicalClips'],
+            'fullNewScopeTechnicalAndDoubleAsr':True,
+            'allPreviousMappingsAndBytesProtected':update['allPreviousIndexMappingsGenerationRecordsAndAudioBytesUnchanged'],
+            'humanListeningPerformed':False,
+            'remainingListeningPoints':update['contentReview'].get('remainingListeningPoints',[])
+        }
+        quality['pronunciationReviewLimits'] = 'Every new expression-v2 and sketch-help cue has two local ASR transcripts screened for substantive omissions. Previous ai-13 to ai-24 near-phoneme points remain explicitly recorded in curriculumVoiceReview. Consult current signal flags separately; no human listening or age/accent/naturalness acceptance is claimed.'
     dest=args.output
     dest.parent.mkdir(parents=True,exist_ok=True)
     temporary=dest.with_name(dest.name+'.tmp')

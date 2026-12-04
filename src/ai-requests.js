@@ -1,10 +1,10 @@
 /* Pure preparation of a confirmed classroom request. No storage, network or credentials. */
 (function(root,factory){
   'use strict';
-  const api=factory();
+  const api=factory(typeof module==='object'&&module.exports?require('./ai-sketch.js'):root.AiSketch);
   if(typeof module==='object' && module.exports)module.exports=api;
   else root.AiRequests=api;
-})(globalThis,function(){
+})(globalThis,function(sketch){
   'use strict';
   const continuationCourses=new Set(['ai-06','ai-07','ai-11','ai-12']);
   const retryable=new Set(['pending','failed','cancelled']);
@@ -44,7 +44,7 @@
       if(avoidObjectiveAnswers && prior.answer!==undefined)continue;
       const materials=[...(prior.items || []),...(prior.choices || []),...(prior.responseOptions||[])];
       const labels=new Map(materials.map(item=>[item.id,prior.brief||['plan','reflect'].includes(prior.type)?item.requestText||item.label:item.label]));
-      const selected=[...(draft.selectedIds || []),...(prior.type==='reflect'&&draft.choiceId?[draft.choiceId]:[])].map(id=>labels.get(id)).filter(Boolean);
+      const selected=prior.requireOwnWords?[]:[...(draft.selectedIds || []),...(prior.type==='reflect'&&draft.choiceId?[draft.choiceId]:[])].map(id=>labels.get(id)).filter(Boolean);
       if(selected.length)lines.push(prior.title+'：'+selected.join('、'));
       if(!avoidObjectiveAnswers){
         const order=(draft.order || draft.sequence || []).map(id=>labels.get(id)).filter(Boolean);
@@ -80,6 +80,7 @@
           const chosen=saved.selectedIds||[],known=source.choices||[];
           if(!Array.isArray(chosen)||new Set(chosen).size!==chosen.length||chosen.length>(source.maxSelections||1)||chosen.some(key=>!known.some(c=>c.id===key))||
              (!chosen.length&&!(source.allowCustom&&string(saved.text).trim())))return stop('请先选好自己的任务，或写下一条自己的想法。');
+          if(source.requireOwnWords&&!string(saved.text).trim())return stop('请先用自己的话说一说。可以分几句说，也可以请家人原样代输入。');
         }
         if(source.type==='reflect'&&!string(saved.text).trim()&&!(source.responseOptions||[]).some(option=>option.id===saved.choiceId))return stop('先留下一条可发送的实际发现，再请 AI 帮忙。口头完成标记不会替你编出试验结果。');
       }
@@ -93,8 +94,14 @@
       if(!Array.isArray(chosen)||chosen.length>brief.brief.maxSelections||new Set(chosen).size!==chosen.length||chosen.some(id=>items.get(id)?.goalId!==goal))
         return stop('要求卡与这次作品不一致，请回到作品要求重新选择一两张。');
     }
-    const base=draft.text ?? stage.prompt;
+    const childText=string(draft.text).trim();
+    if(stage.requestOwnWords&&!childText)return stop('请自己说清这次想改什么，再核对发送。已经够用也可以跳过这次额外帮助。');
+    const drawingAttached=stage.sketch?.enabled===true&&draft.drawingAttached===true;
+    if(drawingAttached&&(!sketch?.hasInk(draft.drawing)||!/^[a-f0-9]{64}$/.test(draft.drawingHash||'')))return stop('先画一点，再把这张草图加入请求并核对预览。');
+    if(drawingAttached&&config.capabilities?.image!==true)return stop('这张草图需要支持看图并通过测试的模型。请先由家长选择合适型号，尚未发送或消耗次数。');
+    let base=stage.expressionInput?stage.prompt+(childText?'\n\n孩子这次补充的原话：\n'+childText:''):draft.text ?? stage.prompt;
     if(typeof base!=='string' || !base.trim())return stop('先准备并确认要提交的话。');
+    if(drawingAttached)base+='\n\n附图是孩子的黑白简笔画。请结合孩子的说明理解，不替孩子决定画的含义；看不清时只问一个简短问题。没有说明的颜色或虚构本领不要猜，不给绘画能力打分。';
     // Lesson eight asks for counting methods without supplying the child's
     // already counted cards, even though those method requests have no image.
     const conditions=confirmedConditions(stages,index,active,!!stage.requiresImage || course.id==='ai-08',explicit);
@@ -127,7 +134,7 @@
     }
     result.context=candidates.slice(-2).map(({reply})=>({input:reply.confirmedText,output:reply.text}));
     if(result.context.some(pair=>chars(pair.input)>1200 || chars(pair.output)>600))return stop('已确认的前文超出接口长度限制，不能静默截断后冒充原对话。请由家长重新探索本课，使用更简短的请求；示例只帮助理解。');
-    result.contextStamp=fingerprint({provider:config.provider,model:config.model,input:result.input,context:result.context,scene:stage.scene || ''});
+    result.contextStamp=fingerprint({provider:config.provider,model:config.model,input:result.input,context:result.context,scene:stage.scene || '',...(drawingAttached?{drawingHash:draft.drawingHash}:{})});
 
     const requestId=string(draft.requestId);
     const previous=(active.results?.[stage.id]?.live || []).find(reply=>reply.requestId===requestId && isLive(reply) && (!reply.sessionId || reply.sessionId===active.sessionId));

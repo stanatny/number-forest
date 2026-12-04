@@ -618,7 +618,7 @@
       "category": "表达与协作",
       "topic": "表达与协作",
       "duration": "15–20分钟",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "coverArt": "assets/ai/covers/ai-05.webp",
       "keywords": [
         "AI",
@@ -645,7 +645,7 @@
         {
           "type": "plan",
           "title": "我想邀请谁",
-          "instruction": "选一个虚构伙伴，或者说说你自己画出来的故事角色。",
+          "instruction": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
           "scene": "story",
           "choices": [
             {
@@ -671,12 +671,18 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-16-stage-1"
+          "id": "ai-16-stage-1",
+          "voiceInstruction": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+          "voiceKey": "ai-16-stage-1:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "用自己的话说想邀请谁。可以先看图卡，不必照读图卡的名字。",
+          "reflectionPrompt": "想邀请谁？请家人原样记下你的话。"
         },
         {
           "type": "plan",
           "title": "一起做哪件事",
-          "instruction": "选一项你真想一起做的活动，或者说出自己的活动。",
+          "instruction": "想一起做什么？自己说一句，也可以分两句说。",
           "scene": "cooperate",
           "choices": [
             {
@@ -702,14 +708,20 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-16-stage-2"
+          "id": "ai-16-stage-2",
+          "voiceInstruction": "想一起做什么？自己说一句，也可以分两句说。",
+          "voiceKey": "ai-16-stage-2:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "自己说清想一起做的事，也可以说请工具帮你写怎样的邀请。",
+          "reflectionPrompt": "想一起做什么？也可以分两句说。"
         },
         {
           "type": "live",
           "title": "把目的说清楚再提交",
-          "instruction": "核对邀请谁、做什么，再请工具给一句邀请短话。",
+          "instruction": "可以画一画，再核对自己的话，请工具帮你写邀请。",
           "scene": "cooperate",
-          "prompt": "按孩子确认的邀请对象和活动，写一句简短友好的邀请，不加真实姓名、地址或约定，不替孩子评分。",
+          "prompt": "根据孩子自己说明的邀请对象和活动，给一句简短友好的邀请。图卡只帮助构思，不代替孩子的原话；不加真实姓名、地址或约定。如果本次附有孩子确认的黑白草图，只把实际线条当观察材料，不从黑白图猜真实颜色；颜色只用孩子明确说明的信息。图中意图以孩子自己的解释为准，看不清或信息不足时只问一个简短开放问题，不强迫先猜，也不为了练习制造误解。不按画得像不像、是否识别成功给孩子评分，不声称生成了图片。",
           "conditionStageIds": [
             "ai-16-stage-1",
             "ai-16-stage-2"
@@ -719,16 +731,24 @@
           "optional": false,
           "parentReviewRequired": true,
           "assessmentMode": "unscored",
-          "reviewQuestion": "这句话邀请的是你选的伙伴吗？活动有没有说出来？",
-          "observationPrompt": "核对两个来自孩子的真实条件，不预设原回应一定不完整。",
+          "reviewQuestion": "邀请说出你要请谁、一起做什么了吗？如果工具理解的画不对，可以怎样解释？",
+          "observationPrompt": "观察孩子能否用自己的话说明目的、解释一处图意，并核对实际回应；原样代输入与成人代想分开记录，不按识图成功评分。",
           "rehearsal": "案例演练，非本次实时结果：小海豹，一起来画画吧！",
           "suggestedMinutes": 2,
-          "id": "ai-16-stage-3"
+          "id": "ai-16-stage-3",
+          "expressionInput": true,
+          "voiceInstruction": "可以画一画，再核对自己的话，请工具帮你写邀请。",
+          "voiceKey": "ai-16-stage-3:expression-v2",
+          "sketch": {
+            "enabled": true
+          },
+          "requestHelp": "前面确认过的原话会带上，可以再补一句；画不画由你决定。只发送本步预览并确认的草图。",
+          "requestPlaceholder": "还有要补充给工具的话吗？（选填）"
         },
         {
           "type": "review",
           "title": "邀请说出了我的意思吗",
-          "instruction": "对照刚才选的两张卡，看看真实回应里有没有你的目的。",
+          "instruction": "对照自己的话和画，看看邀请有没有说出你的意思。",
           "scene": "cooperate",
           "sourceStageIds": [
             "ai-16-stage-3"
@@ -759,8 +779,10 @@
             "ai-16-stage-1",
             "ai-16-stage-2"
           ],
-          "reflectionPrompt": "想自己换一个说法，也可以请家人记下来。",
-          "id": "ai-16-stage-4"
+          "reflectionPrompt": "这份想法先留本机；可以说明哪里表达对了、哪里还要解释。",
+          "id": "ai-16-stage-4",
+          "voiceInstruction": "对照自己的话和画，看看邀请有没有说出你的意思。",
+          "voiceKey": "ai-16-stage-4:expression-v2"
         },
         {
           "type": "reflect",
@@ -781,9 +803,9 @@
       "mission": "给一个故事伙伴做张邀请卡。",
       "artifact": "一张说清邀请谁、做什么的小邀请卡。",
       "childOutcomes": [
-        "能指向请求里的对象与活动",
-        "能检查实际回应是否符合自己的目的",
-        "完成一张口头或纸面的邀请卡"
+        "用自己的话提出邀请对象或活动，不要求一次说成完整长句",
+        "需要时解释一处自己的画意，或补一句重要信息",
+        "对照真实回应指出符合原意或还需澄清的一处"
       ]
     },
     {
@@ -803,7 +825,7 @@
       "category": "表达与协作",
       "topic": "表达与协作",
       "duration": "15–20分钟",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "coverArt": "assets/ai/covers/ai-11.webp",
       "keywords": [
         "AI",
@@ -830,7 +852,7 @@
         {
           "type": "plan",
           "title": "先选活动的方向",
-          "instruction": "选一种想做的桌边活动，先请工具给一个简单点子。",
+          "instruction": "先说你想做的活动，图卡只帮你想，不替你说。",
           "scene": "cooperate",
           "choices": [
             {
@@ -856,14 +878,20 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-17-stage-1"
+          "id": "ai-17-stage-1",
+          "voiceInstruction": "先说你想做的活动，图卡只帮你想，不替你说。",
+          "voiceKey": "ai-17-stage-1:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "先说你想做的桌边活动。需要时看图卡，最后留下自己的说法。",
+          "reflectionPrompt": "这次想做什么活动？请家人只记原话。"
         },
         {
           "type": "live",
           "title": "先听一个候选",
           "instruction": "这次目的已经说清楚，先听听工具会怎样建议。",
           "scene": "cooperate",
-          "prompt": "按孩子选择的方向，给两个虚构伙伴一个容易试玩的桌边活动，只用纸笔或木积木，两句以内，不替孩子决定。",
+          "prompt": "按孩子自己提出的活动方向，给两个虚构伙伴一个容易试玩的桌边点子，只用纸笔或木积木，两句以内。只采用孩子确认的原话，不用系统图卡替孩子补出未表达的意图，不替孩子决定或评分。",
           "conditionStageIds": [
             "ai-17-stage-1"
           ],
@@ -876,14 +904,17 @@
           "observationPrompt": "第一次回应可能已经好用，不把它安排成必错样例。",
           "rehearsal": "案例演练，非本次实时结果：两个人轮流在纸上添一笔，一起画出小冰屋。",
           "suggestedMinutes": 2,
-          "id": "ai-17-stage-2"
+          "id": "ai-17-stage-2",
+          "expressionInput": true
         },
         {
           "type": "plan",
           "title": "补一条自己的需要",
-          "contextPlanIds": ["ai-17-stage-1"],
-          "selectionHelp": "看看原来想做的事，再补一条需要。两条做不到一起时，由你决定改哪条。",
-          "instruction": "想一想什么对这次活动重要，补上一条真实的需要。",
+          "contextPlanIds": [
+            "ai-17-stage-1"
+          ],
+          "selectionHelp": "看看原来想做的事，自己补一句重要需要；原来已经合适也可以说明想保留什么。两条要求冲突时，由你决定改哪条。",
+          "instruction": "自己补一句重要的需要，想不出来时可以看看图卡。",
           "scene": "roles",
           "choices": [
             {
@@ -909,14 +940,19 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-17-stage-3"
+          "id": "ai-17-stage-3",
+          "voiceInstruction": "自己补一句重要的需要，想不出来时可以看看图卡。",
+          "voiceKey": "ai-17-stage-3:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "reflectionPrompt": "还有什么要告诉工具？用自己的说法补一句。"
         },
         {
           "type": "live",
           "title": "带着新条件继续问",
           "instruction": "保留原来的活动目的，再把新需要一起交给工具。",
           "scene": "cooperate",
-          "prompt": "沿用本轮真实前文的活动目的，按孩子新增的一条条件调整建议；原建议若已符合，就说明可以保留。如果新条件与原目的不能同时满足（例如积木活动却只有纸笔），明确指出这两条的冲突，只问孩子要保留或改哪条，不默默换活动或增加材料。给两句以内的具体做法或澄清问题，不评价哪个孩子更好。",
+          "prompt": "沿用本轮真实前文和孩子自己提出的原目的，按孩子本次补充的原话调整建议；原建议若已符合，就说明可以保留。图卡不代替孩子表达。若新条件与原目的不能同时满足，明确指出两条的冲突，只问孩子想保留或改哪条，不默默换活动或增加材料。给两句以内的具体做法或简短澄清问题，不评价孩子高低。",
           "conditionStageIds": [
             "ai-17-stage-1",
             "ai-17-stage-3"
@@ -932,7 +968,8 @@
           "observationPrompt": "允许第二次建议与第一次相近，不把变化多少当作成绩。",
           "rehearsal": "案例演练，非本次实时结果：如果只有纸和铅笔，就轮流在同一张纸上添画。",
           "suggestedMinutes": 2,
-          "id": "ai-17-stage-4"
+          "id": "ai-17-stage-4",
+          "expressionInput": true
         },
         {
           "type": "review",
@@ -990,9 +1027,9 @@
       "mission": "给桌边小游戏补一条真正需要的条件。",
       "artifact": "一个照顾到我的需要、亲手试过的活动方案。",
       "childOutcomes": [
-        "提出一条自己在意的实际条件",
-        "检查新增条件与原目的",
-        "试玩并表达取舍"
+        "用自己的话说出活动目的和一条实际需要，允许分开表达",
+        "指出新回应有没有照顾自己的需要，并检查原目的是否保留",
+        "试玩后表达采用、调整或保留的理由，成人提供内容时记录共同完成"
       ]
     },
     {
@@ -1012,7 +1049,7 @@
       "category": "表达与协作",
       "topic": "表达与协作",
       "duration": "15–20分钟",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "coverArt": "assets/ai/foundations/cooperate.webp",
       "keywords": [
         "AI",
@@ -1049,7 +1086,7 @@
         {
           "type": "plan",
           "title": "展览里放什么",
-          "instruction": "选一件课程物品，为它做张小展览卡。",
+          "instruction": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
           "scene": "workshop",
           "choices": [
             {
@@ -1075,14 +1112,20 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-18-stage-1"
+          "id": "ai-18-stage-1",
+          "voiceInstruction": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+          "voiceKey": "ai-18-stage-1:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "可以介绍课程物品，也可以介绍自己画的小物。先说它是什么，想请工具帮哪一步。",
+          "reflectionPrompt": "想介绍什么？原样记下你的意思，不要求句子完整。"
         },
         {
           "type": "live",
           "title": "先请它想一个标题",
-          "instruction": "把要展示的物品说清楚，只请工具先想一个短标题。",
+          "instruction": "可以画出小物，再核对自己的说明，请工具想一个标题。",
           "scene": "workshop",
-          "prompt": "为孩子选的课程物品写一个不超过八个汉字的展览标题，只给标题，不编造物品的真实来源。",
+          "prompt": "为孩子自己说明的课程物品或自画小物想一个不超过八个汉字的展览标题。以孩子的原话和本次明确附上的草图为依据，不编造真实来源；意图已清楚就给标题，仍不清楚则只问一个简短问题。如果本次附有孩子确认的黑白草图，只把实际线条当观察材料，不从黑白图猜真实颜色；颜色只用孩子明确说明的信息。图中意图以孩子自己的解释为准，看不清或信息不足时只问一个简短开放问题，不强迫先猜，也不为了练习制造误解。不按画得像不像、是否识别成功给孩子评分，不声称生成了图片。",
           "conditionStageIds": [
             "ai-18-stage-1"
           ],
@@ -1092,17 +1135,27 @@
           "parentReviewRequired": true,
           "assessmentMode": "unscored",
           "reviewQuestion": "这个标题适合你要展示的物品吗？",
-          "observationPrompt": "家长核对内容可展示即可，标题喜不喜欢由孩子判断。",
+          "observationPrompt": "保留孩子第一次说明与本轮实际回应，观察他能否指出标题是否符合自己的意思；不把模型猜中名称当掌握证据。",
           "rehearsal": "案例演练，非本次实时结果：红帽子的冰川旅行",
           "suggestedMinutes": 2,
-          "id": "ai-18-stage-2"
+          "id": "ai-18-stage-2",
+          "expressionInput": true,
+          "voiceInstruction": "可以画出小物，再核对自己的说明，请工具想一个标题。",
+          "voiceKey": "ai-18-stage-2:expression-v2",
+          "sketch": {
+            "enabled": true
+          },
+          "requestHelp": "前面确认过的原话会带上，可以再补一句；画不画由你决定。只发送本步预览并确认的草图。",
+          "requestPlaceholder": "还有要补充给工具的话吗？（选填）"
         },
         {
           "type": "plan",
           "title": "介绍要突出什么",
-          "contextPlanIds": ["ai-18-stage-1"],
-          "selectionHelp": "工具没有收到页面里的图。选“介绍它的样子”时，请在自己的想法里补上你看到的颜色或外形；没说清的，可以请工具先问一句。",
-          "instruction": "接着这张展览卡，选你希望介绍的一件事。",
+          "contextPlanIds": [
+            "ai-18-stage-1"
+          ],
+          "selectionHelp": "接着真实回应，说出要保留什么、还想介绍或澄清什么。黑白画不说明颜色；需要颜色时请自己补一句。",
+          "instruction": "接着刚才的回应，说说要保留什么，还想补充什么。",
           "scene": "cooperate",
           "choices": [
             {
@@ -1115,7 +1168,7 @@
               "id": "look",
               "label": "介绍它的样子",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "接下来介绍物品的样子。你没有收到图片，只能用本轮文字中明确提供的颜色或外形；如果这些信息不够，先向我问一个简短问题，不猜测或假装看到了图片"
+              "requestText": "想介绍物品的样子；只有本次实际附图或孩子明确说明的颜色外形才可使用，信息不足时问一句，不假装看见未附的图"
             },
             {
               "id": "story",
@@ -1128,14 +1181,19 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-18-stage-3"
+          "id": "ai-18-stage-3",
+          "voiceInstruction": "接着刚才的回应，说说要保留什么，还想补充什么。",
+          "voiceKey": "ai-18-stage-3:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "reflectionPrompt": "我想保留……，还想说明……；只说这次需要的部分。"
         },
         {
           "type": "live",
           "title": "接着标题写一句介绍",
-          "instruction": "带上本轮刚才的标题，再告诉工具介绍要突出什么。",
+          "instruction": "核对补充的话和这次的画，再接着做一句介绍。",
           "scene": "cooperate",
-          "prompt": "承接本轮已审核前文的物品和标题，按孩子选择的介绍方向接一句简短说明。此请求没有图片，不假装看见课程插画；若要求介绍颜色外形而本轮文字未提供，先只问一个简短问题，不编造。如果在编故事要明确是想象；不要换成别的物品，不声称记得其它轮次。",
+          "prompt": "承接本轮已审核的真实前文，按孩子这次亲自补充的原话，保留他指定保留的部分，澄清或调整他指出的一处，完成一句简短展览介绍。若前次只是澄清问题，按本次说明补一个短标题和一句介绍，不把问题冒充标题。若编故事要说明是想象，不声称记得其它轮次。只有本次实际附图才可据图观察，不能假定仍看得到上一张图；未附图时只用确认文字。如果本次附有孩子确认的黑白草图，只把实际线条当观察材料，不从黑白图猜真实颜色；颜色只用孩子明确说明的信息。图中意图以孩子自己的解释为准，看不清或信息不足时只问一个简短开放问题，不强迫先猜，也不为了练习制造误解。不按画得像不像、是否识别成功给孩子评分，不声称生成了图片。",
           "conditionStageIds": [
             "ai-18-stage-1",
             "ai-18-stage-3"
@@ -1147,16 +1205,25 @@
           "optional": false,
           "parentReviewRequired": true,
           "assessmentMode": "unscored",
-          "reviewQuestion": "后一句接的是刚才那件物品吗？有没有换了对象？",
-          "observationPrompt": "检查实际前文关联，不考“上下文”术语。",
+          "reviewQuestion": "工具接上的是你刚才的意思吗？你要求保留或补充的部分有没有体现？",
+          "observationPrompt": "以孩子本次原话、实际前文和本次确认的图为准核对；程序带入前文不是孩子已经学会接话的证明。",
           "rehearsal": "案例演练，非本次实时结果：在这个想象的故事里，红帽子陪小海豹去找朋友。",
           "suggestedMinutes": 2,
-          "id": "ai-18-stage-4"
+          "id": "ai-18-stage-4",
+          "expressionInput": true,
+          "voiceInstruction": "核对补充的话和这次的画，再接着做一句介绍。",
+          "voiceKey": "ai-18-stage-4:expression-v2",
+          "sketch": {
+            "enabled": true,
+            "fromStageId": "ai-18-stage-2"
+          },
+          "requestHelp": "请自己说明要保留、补充或改哪一处；前一步的原画不会自动发送，想继续用它需要明确沿用并重新核对。",
+          "requestPlaceholder": "还有要补充给工具的话吗？（选填）"
         },
         {
           "type": "review",
           "title": "前后接成一张卡",
-          "instruction": "看着真实标题和介绍，挑要保留的部分，也可以换成自己的说法。",
+          "instruction": "看着两次真实回应，指出接得上或还要说明的一处。",
           "scene": "workshop",
           "sourceStageIds": [
             "ai-18-stage-2",
@@ -1188,7 +1255,9 @@
             "ai-18-stage-1",
             "ai-18-stage-3"
           ],
-          "id": "ai-18-stage-5"
+          "id": "ai-18-stage-5",
+          "voiceInstruction": "看着两次真实回应，指出接得上或还要说明的一处。",
+          "voiceKey": "ai-18-stage-5:expression-v2"
         },
         {
           "type": "reflect",
@@ -1209,9 +1278,9 @@
       "mission": "接着刚才的话，一起完成一张小展览卡。",
       "artifact": "有标题、有一句介绍、由我排好的展览卡。",
       "childOutcomes": [
-        "第二次请求实际带入同轮前文",
-        "指出标题和介绍是否指向同一物品",
-        "完成并介绍一张展览卡"
+        "用自己的话说出要介绍的小物，允许画图辅助",
+        "依据真实回应亲自补充或澄清一处，并说出想保留的内容",
+        "核对前后是否接上自己的意思，完成自己的展览卡"
       ]
     },
     {
@@ -2213,7 +2282,7 @@
       "category": "创造与探索",
       "topic": "创造与探索",
       "duration": "15–20分钟",
-      "contentVersion": 1,
+      "contentVersion": 2,
       "coverArt": "assets/ai/foundations/workshop.webp",
       "keywords": [
         "AI",
@@ -2240,7 +2309,7 @@
         {
           "type": "plan",
           "title": "我的项目目标",
-          "instruction": "选一个想做的小项目，或者请家人原样记下你的新点子。",
+          "instruction": "这次想做什么？先说自己的目标，需要时再看图卡。",
           "scene": "workshop",
           "choices": [
             {
@@ -2266,12 +2335,18 @@
           "maxSelections": 1,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-24-stage-1"
+          "id": "ai-24-stage-1",
+          "voiceInstruction": "这次想做什么？先说自己的目标，需要时再看图卡。",
+          "voiceKey": "ai-24-stage-1:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "先想自己的小目标。图卡只是起点，也可以做不同的小项目，不要求把几种细节一次说齐。",
+          "reflectionPrompt": "我想做……；请家人原样记下，不替你补想法。"
         },
         {
           "type": "plan",
           "title": "这一步想借什么帮助",
-          "instruction": "选一两条真正需要的帮助，也可以说一句更具体的要求。",
+          "instruction": "哪一步想借帮助？用自己的话说，多少由你决定。",
           "scene": "cooperate",
           "choices": [
             {
@@ -2297,14 +2372,20 @@
           "maxSelections": 2,
           "localOnly": false,
           "suggestedMinutes": 2,
-          "id": "ai-24-stage-2"
+          "id": "ai-24-stage-2",
+          "voiceInstruction": "哪一步想借帮助？用自己的话说，多少由你决定。",
+          "voiceKey": "ai-24-stage-2:expression-v2",
+          "requireOwnWords": true,
+          "customPrompt": "留下我自己的话",
+          "selectionHelp": "说清这一步想借什么帮助。可以只要一点提示，也可以说明要保留自己的哪部分。",
+          "reflectionPrompt": "这一步请帮我……；我想自己做……。"
         },
         {
           "type": "live",
           "title": "只让工具帮我这一小步",
-          "instruction": "核对自己的目标和帮助要求，再收一份真实的候选。",
+          "instruction": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
           "scene": "workshop",
-          "prompt": "按孩子确认的项目目标和帮助范围，给一到两句候选或提示。不替孩子把整件事做完，不评价作品高低，不询问真实个人信息；目标仍不明确时，只问一个简短澄清问题。",
+          "prompt": "按孩子亲自确认的项目目标和帮助范围，给一到两句候选、理解复述或方法提示。图卡只供构思，不替孩子补主题或评价作品。若目标是准备画图，帮助说明孩子想要的画面或下一小步，不声称已经生成图片。不替孩子把整件事做完；目标不明确时只问一个简短开放问题。如果本次附有孩子确认的黑白草图，只把实际线条当观察材料，不从黑白图猜真实颜色；颜色只用孩子明确说明的信息。图中意图以孩子自己的解释为准，看不清或信息不足时只问一个简短开放问题，不强迫先猜，也不为了练习制造误解。不按画得像不像、是否识别成功给孩子评分，不声称生成了图片。",
           "conditionStageIds": [
             "ai-24-stage-1",
             "ai-24-stage-2"
@@ -2315,10 +2396,18 @@
           "parentReviewRequired": true,
           "assessmentMode": "unscored",
           "reviewQuestion": "这份帮助做的是你指定的那一步吗？",
-          "observationPrompt": "不把系统范例当唯一可选目标；开放文字必须原意确认后发送。",
+          "observationPrompt": "记录目标和关键意思由谁提出；孩子可用图和短话表达，不要求固定三项齐全，也不把模型复述成功当独立掌握。",
           "rehearsal": "案例演练，非本次实时结果：如果要做邀请卡，可以先自己画喜欢的活动，再选一句邀请的话。",
           "suggestedMinutes": 2,
-          "id": "ai-24-stage-3"
+          "id": "ai-24-stage-3",
+          "expressionInput": true,
+          "voiceInstruction": "可以画草图，核对自己的目标和要求，再请工具帮这一小步。",
+          "voiceKey": "ai-24-stage-3:expression-v2",
+          "sketch": {
+            "enabled": true
+          },
+          "requestHelp": "前面确认过的原话会带上，可以再补一句；画不画由你决定。只发送本步预览并确认的草图。",
+          "requestPlaceholder": "还有要补充给工具的话吗？（选填）"
         },
         {
           "type": "review",
@@ -2354,15 +2443,15 @@
             "ai-24-stage-1",
             "ai-24-stage-2"
           ],
-          "reflectionPrompt": "想具体改一处，可以请家人把这条修改要求写下来。",
+          "reflectionPrompt": "这份取舍先留本机；下一步想交给工具的修改，需要在那里重新说明并确认。",
           "id": "ai-24-stage-4"
         },
         {
           "type": "live",
-          "title": "可选：再听一种不同办法",
-          "instruction": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
+          "title": "可选：按我的话补充或修改",
+          "instruction": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
           "scene": "cooperate",
-          "prompt": "保留孩子确认的项目目标与帮助范围，结合本轮真实前文再给一种不同的简短候选或提示，一到两句，不替孩子把整件事做完，不比较作品高低。",
+          "prompt": "保留孩子已确认的项目目标与帮助范围，承接本轮已审核的真实前文，只按孩子在本步明确确认的修改原话补充或调整。孩子说保留时可确认保留，不为凑变化另换方案；孩子只要求改一处时，不擅自重做整个作品。未说明本次修改时不编造要求。给一到两句候选、理解复述或提示，不索取私人比较记录。只有本次实际附图才可据图观察，不假定仍看到上次的图。如果本次附有孩子确认的黑白草图，只把实际线条当观察材料，不从黑白图猜真实颜色；颜色只用孩子明确说明的信息。图中意图以孩子自己的解释为准，看不清或信息不足时只问一个简短开放问题，不强迫先猜，也不为了练习制造误解。不按画得像不像、是否识别成功给孩子评分，不声称生成了图片。",
           "conditionStageIds": [
             "ai-24-stage-1",
             "ai-24-stage-2"
@@ -2374,11 +2463,21 @@
           "optional": true,
           "parentReviewRequired": true,
           "assessmentMode": "unscored",
-          "reviewQuestion": "这个新候选有没有可用的部分？最终决定仍由谁作？",
-          "observationPrompt": "额外帮助由孩子选择，不提交私人的取舍记录，也不作为完成课程的必要调用。",
+          "reviewQuestion": "回应有没有照你这次亲自说的去改？你想保留的部分还在吗？",
+          "observationPrompt": "只有本步明确确认的原话和草图进入追加请求，私人review不外发；无需修改时允许跳过，不以追加调用次数或图片漂亮程度评分。",
           "rehearsal": "案例演练，非本次实时结果：如果想先自己动手，也可以只借一句起头的话，再画自己的内容。",
           "suggestedMinutes": 1,
-          "id": "ai-24-stage-5"
+          "id": "ai-24-stage-5",
+          "expressionInput": true,
+          "voiceInstruction": "需要时自己说清想改什么，已经够用就跳过，继续做作品。",
+          "voiceKey": "ai-24-stage-5:expression-v2",
+          "sketch": {
+            "enabled": true,
+            "fromStageId": "ai-24-stage-3"
+          },
+          "requestHelp": "想继续请自己说明这次要补充、修改或保留什么。这里确认的话才会发送；上一项私人取舍不会自动带过去。已经够用可以直接跳过。要看原画请明确沿用，再核对。",
+          "requestPlaceholder": "我想保留……；这次请改……（用自己的话，也可以只说需要的部分）",
+          "requestOwnWords": true
         },
         {
           "type": "reflect",
@@ -2399,9 +2498,9 @@
       "mission": "提一个自己的小目标，挑需要的帮助，把它做出来。",
       "artifact": "一个自己选目标、自己作取舍的小成果。",
       "childOutcomes": [
-        "提出自己的目标而非只照选范例",
-        "明确AI只帮哪一步",
-        "介绍自己的成果与至少一次自主取舍"
+        "亲自提出一个小目标，可借助图卡或草图，记录成人有没有替想内容",
+        "说明这一小步想借什么帮助，不要求固定句式或细节数量",
+        "核对真实回应，提出一处有针对性的修改或说明保留的理由"
       ]
     }
   ]
