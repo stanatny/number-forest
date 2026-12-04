@@ -60,9 +60,9 @@
       (covered?'<span class="ai-paper-cover" aria-label="图的一部分被纸片遮住"></span>':'')+'</div>';
   }
   function messages(){return (error?'<p class="ai-error" role="alert">'+esc(error)+'</p>':'')+(info?'<p class="ai-notice" role="status">'+esc(info)+'</p>':'');}
-  function top(title,eyebrow='冰川 AI 探索'){
+  function top(title,eyebrow='冰川 AI 探索',{showParent=true}={}){
     return '<div class="ai-top"><div><p class="ai-eyebrow">'+esc(eyebrow)+'</p><h1>'+esc(title)+'</h1></div><div class="ai-top-actions">'+
-      action('home','选一节课','ai-secondary')+action('parent','家长连接 AI','ai-secondary')+'</div></div>'+
+      action('home','选一节课','ai-secondary')+(showParent?action('parent','家长连接 AI','ai-secondary'):'')+'</div></div>'+
       (course?.contentVersion>record?.active?.contentVersion&&course.stages.some(s=>s.expressionInput)?'<aside class="ai-notice">正在继续原来的轮次，原题和记录会保留。想使用新画板和表达练习，可以'+action('restart','保留原轮次，重新探索','ai-secondary')+'</aside>':'');
   }
   function companionMarkup(){
@@ -73,7 +73,7 @@
     if(startingVoice||recorder||voiceInputOwner)return;
     const epoch=++speechEpoch,b=lessons.companions.find(b=>b.id===speakerId)||buddy(),s=stage();
     const name=key || (pane==='finished'?'finish':pane==='teaching'?course.teaching[teachingIndex].voiceKey || course.id+':teach:'+teachingIndex:s?.voiceKey || s?.evidence?.voiceKey || s?.brief?.voiceKey || s?.id || course?.id || 'welcome');
-    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.49'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
+    if(!voiceMap){try{voiceMap=await (await fetch('assets/ai/voice-index.json?v='+(root.NumberForestCache?.version || '0.14.0-preview.50'),{cache:'no-cache'})).json();}catch(_){if(epoch===speechEpoch&&pane){announce('暂时没能准备好声音，可以重听，或请家长读一读。');render();}return;}}
     if(epoch!==speechEpoch||!pane)return;
     const clips=voiceMap[b.id] || {};
     const path=clips[name] || (!key&&name===s?.id?clips[course.id+':'+s.id]:undefined);
@@ -96,14 +96,27 @@
   }
   const connected=status=>!!(status.available&&status.config?.provider&&status.config?.model&&status.config?.capabilities?.text);
   const needsVision=()=>!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage)||((!pendingLessonId||pendingLessonId===course?.id)&&hasSketch(stage()));
+  const officialPages=()=>root.location?.protocol==='https:'&&root.location?.hostname==='stanatny.github.io'&&/^\/number-forest(?:\/|$)/.test(root.location?.pathname||'');
+  const experienceEntry=()=>'<a class="ai-primary" href="https://ai-preview.stanatbj.cn/" target="_blank" rel="noopener noreferrer">打开可连接的 AI 体验站</a>';
+  function unavailableHelp(){
+    if(officialPages())return '<h2>请到 AI 体验站继续</h2><p>这个 GitHub Pages 地址提供课程目录，暂时没有可连接的家庭 AI 服务。</p>'+experienceEntry()+
+      '<p>体验站目前是一个独立站点，请先选择或创建学习者，再在体验站填写自己的 API Key。</p><p class="ai-small">两个网址的学习记录分别保存，不会自动转移；这个链接不会携带 Key 或课程草稿。</p>';
+    return '<h2>家庭 AI 服务暂不可用</h2><p>当前地址暂时无法连接 AI。请家长联系管理员确认家庭 AI 服务已启动，或稍后重新检查；当前网址的学习记录会保留。</p>';
+  }
+  function homeEntryActions(status){
+    if(!status.available)return officialPages()?experienceEntry():action('parent','查看连接说明','ai-secondary');
+    return action('start-first',connected(status)?'开始探索 →':'连接 AI 后开始 →','ai-primary')+action('parent','家长设置','ai-secondary');
+  }
   function connectionGate(){
-    if(connected(connection.snapshot()))return '';
+    const status=connection.snapshot();if(connected(status))return '';
+    if(!status.available)return '<section class="ai-connection-gate" aria-label="选择可用的 AI 入口"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北陪家长选择可用入口"></div><div class="ai-connection-copy">'+unavailableHelp()+'</div></section>';
     return '<section class="ai-connection-gate" aria-label="开始课程前的家长准备"><div class="ai-connection-art"><img src="'+artPath('assets/ai/xiaobei.webp')+'" alt="小北邀请家长一起准备 AI 连接"></div><div class="ai-connection-copy"><p class="ai-eyebrow">开始前 · 家长准备</p><h2>先连接 AI，再一起探索</h2><p>这些课程会实际请 AI 看图、接话和一起创作。请家长先填写自己的 API Key，选好模型并测试，之后就能开始上课。</p><ol class="ai-connection-steps"><li>选择服务</li><li>填写 Key</li><li>选模型并测试</li></ol>'+action('parent','家长连接 AI →','ai-primary')+'</div></section>';
   }
   function updateConnectionLabel(){
-    const node=main.querySelector('[data-ai-connection-label]');if(!node)return;
-    const status=connection.snapshot();node.textContent=entryPending?'正在检查 AI 连接…':connected(status)?'已连接 '+(status.config.provider==='deepseek'?'DeepSeek':'OpenRouter')+' · '+status.config.model:
-      '开始课程前，需要家长完成 AI 连接。';
+    const node=main.querySelector('[data-ai-connection-label]'),status=connection.snapshot();
+    if(node)node.textContent=entryPending?'正在检查 AI 连接…':connected(status)?'已连接 '+(status.config.provider==='deepseek'?'DeepSeek':'OpenRouter')+' · '+status.config.model:
+      status.available?'开始课程前，需要家长完成 AI 连接。':'此地址暂时无法连接家庭 AI 服务，请查看下方入口。';
+    const entries=main.querySelector('[data-ai-entry-actions]');if(entries)entries.innerHTML=homeEntryActions(status);
     const start=main.querySelector('[data-ai-action="start-first"]');if(start){start.textContent=entryPending?'正在检查连接…':connected(status)?'开始探索 →':'连接 AI 后开始 →';start.disabled=entryPending;}
     const gate=main.querySelector('[data-ai-connection-region]');if(gate)gate.innerHTML=connectionGate();
   }
@@ -111,7 +124,7 @@
     const b=buddy();
     const cards=lessons.companions.map(v=>({...v,portrait:artPath('assets/ai/'+v.id+'.webp'),fallback:artPath('assets/ai/'+v.id+'.webp')}));
     main.innerHTML='<section class="ai-world">'+root.ParkAtlas.hero({subject:'AI 通识 · 幼小衔接',title:'冰川 AI 探索',description:'先自己试一试，再请工具帮忙。看见结果后，一起找依据、改想法。',
-      actions:action('start-first',connected(connection.snapshot())?'开始探索 →':'连接 AI 后开始 →','ai-primary')+action('parent','家长设置','ai-secondary')+'<p data-ai-connection-label></p>',
+      actions:'<div data-ai-entry-actions>'+homeEntryActions(connection.snapshot())+'</div><p data-ai-connection-label></p>',
       scene:'<img class="ai-world-scene" src="'+artPath('assets/ai/scene.webp')+'" alt="冰川上的学习营地和图卡工作站。">',
       companion:'<img class="ai-hero-buddy" src="'+artPath('assets/ai/'+b.id+'.webp')+'" alt="">'})+
       '<div data-ai-connection-region>'+connectionGate()+'</div>'+root.ParkAtlas.buddyShelf(root.ParkAtlas.buddyCards(cards,b.id,false),false)+'<section class="ai-course-section"><h2>选一节课</h2><p>认识 AI、人来做主、学会协作，再创造自己的作品。每节约 15–20 分钟，教学可以跳过。开课前请家长连接 AI。</p><div id="ai-directory"></div></section>'+legacyRecords()+'</section>';
@@ -139,7 +152,7 @@
       // return to the task and explicitly remove the attachment instead.
       if(connected(status)&&(!mandatoryVision||status.config.capabilities.image))return true;
       const vision=connected(status)&&mandatoryVision;
-      openParent();announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
+      openParent();if(status.available)announce(vision?'这节课需要请 AI 看图。请选择并测试支持图片的模型，再开始课程。':'请家长完成 Key、模型选择和连接测试，再开始这节课。');render();return false;
     }finally{if(check===connectionCheck){entryPending=false;if(pane==='home')updateConnectionLabel();}}
   }
   async function openLesson(id){
@@ -546,14 +559,18 @@
   }
   function renderParent(){
     const status=connection.snapshot(),config=status.config,visionRequired=!!lessons.get(pendingLessonId||course?.id)?.stages.some(s=>s.requiresImage),optionalDrawing=needsVision()&&!visionRequired;
-    main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选')+
+    if(!status.available){
+      main.innerHTML='<section class="ai-world ai-parent">'+top(officialPages()?'打开可连接的 AI 课堂':'检查家庭 AI 服务','家长准备 · 选择可用入口',{showParent:false})+
+        '<section class="ai-setup-unavailable">'+unavailableHelp()+action('refresh-status','重新检查连接','ai-secondary')+'</section>'+messages()+'</section>';return;
+    }
+    main.innerHTML='<section class="ai-world ai-parent">'+top('由家长选择 AI 服务','家长配置 · 两家均可选',{showParent:false})+
       '<ol class="ai-parent-steps" aria-label="连接步骤"><li data-current="'+!parent.draftId+'" data-completed="'+!!parent.draftId+'">1 · 连接 Key</li><li data-current="'+(!!parent.draftId&&!parent.tested)+'" data-completed="'+parent.tested+'">2 · 选模型并测试</li><li data-current="'+parent.tested+'">3 · 开始探索</li></ol>'+
       '<p><strong>AI 连接是本课程的必要准备。</strong>小北和雪芽会带孩子看真实回应。'+(pendingLessonId?'连接后将继续「'+esc(lessons.get(pendingLessonId).title)+'」。':'完成连接后再选择课程。')+'</p>'+
       '<p>服务商与型号都不会预选。先连接对应 Key、读取列表，再选择和测试。Key 只在家庭连接器的本次会话中保留，重启或断开后需要重新连接。</p>'+
       (visionRequired?'<p class="ai-notice">这节课包含看图实验，请选择支持图片并通过看图测试的模型。</p>':'')+
       (optionalDrawing?'<p class="ai-notice">刚才附了自己的草图，发送它需要看图能力。也可以回到课堂，选择这次不附草图，只用文字继续。</p>':'')+
       (config?'<p class="ai-current-config">当前生效：'+esc(config.provider+' · '+config.model)+action('disconnect','断开并清除 Key','ai-secondary')+'</p>':'')+
-      (!status.available?'<section class="ai-setup-unavailable"><h2>此地址尚未连接家庭 AI 服务</h2><p>AI 课程需要可用的接口和家长自己的 Key，暂时不能开课。请使用已提供的家庭版预览地址，再完成连接；学习进度会保留。</p>'+action('refresh-status','重新检查连接','ai-secondary')+'</section>':
+      (
       '<form data-ai-form="connect"><fieldset class="ai-provider-options" '+(job?'disabled':'')+'><legend>1. 选择服务商</legend>'+['openrouter','deepseek'].map(id=>'<label><input type="radio" name="ai-provider" value="'+id+'" '+(parent.provider===id?'checked':'')+'><span>'+({openrouter:'OpenRouter',deepseek:'DeepSeek'}[id])+'</span></label>').join('')+'</fieldset>'+
       '<label for="ai-api-key">2. 填写该服务的 Key</label><input id="ai-api-key" type="password" autocomplete="new-password" spellcheck="false" placeholder="在所选官方平台创建自己的 Key">'+
       '<p class="ai-small">两家的 Key 不通用。Key 由家庭连接器在本次会话中保管，不写入学习档案、浏览器存储或备份。</p><button class="ai-primary" type="submit" '+(!parent.provider||job?'disabled':'')+'>连接并读取模型列表</button></form>'+
