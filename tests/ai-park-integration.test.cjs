@@ -41,6 +41,16 @@ function complete(app,id,{requireLive=!app.lessons.get(id).legacy}={}){
     }
     record=app.progress.advance(id);
   }
+  if(record.active.learningCheck){
+    app.progress.advance(id);app.progress.beginCheck(id);
+    for(const q of record.active.learningCheck.questions){
+      app.progress.answerCheck(id,q.id,q.answer);app.progress.nextCheck(id,q.id);
+    }
+    const taskId=record.active.learningCheck.application.id,answer='集成测试的孩子原话';
+    app.progress.saveApplicationDraft(id,taskId,answer);
+    app.progress.recordApplicationReview(id,{sessionId:record.active.sessionId,taskId,answer,
+      result:{verdict:'met',feedback:'说明清楚。',nextStep:''}});
+  }
   return app.progress.finish(id,{observation:'与成人一起核对',note:'本轮完成探索，未作知识评分'});
 }
 function earned(app){return ids(Array.from(app.badges.collection()).filter(b=>b.subject==='ai'&&b.earned));}

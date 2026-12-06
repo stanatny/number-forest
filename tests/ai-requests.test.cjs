@@ -240,3 +240,24 @@ test('invalid stage/config and duplicate or invalid new IDs fail closed without 
   assert.equal(typeof context.AiRequests.prepare,'function');
   assert.equal(context.AiRequests.prepare(f).canSend,true);
 });
+
+test('application review sends only the authored task and the submitted words and accepts distinct child feedback states',()=>{
+  const {activityMessages,activityResponseFormat,parseActivityReview}=require('../src/ai-requests.js');
+  const registered={get:id=>id==='course'?{learningCheck:{goal:'表达自己的请求',application:{
+    id:'application',prompt:'请说出你想让 AI 帮的一步。',stimulus:'你准备做一张小卡片。',criteria:['自己选择一步具体帮助。']
+  }}}:null};
+  const body={courseId:'course',taskId:'application',answer:'  我想请 AI 想三个卡片标题。  '};
+  const messages=activityMessages(registered,body);
+  assert.deepEqual(messages.map(m=>m.role),['system','user']);
+  assert.deepEqual(JSON.parse(messages[1].content),{answer:body.answer.trim()});
+  assert.deepEqual(JSON.parse(messages[0].content.split('\n').at(-1)),{goal:'表达自己的请求',task:'请说出你想让 AI 帮的一步。',stimulus:'你准备做一张小卡片。',criteria:['自己选择一步具体帮助。']});
+  for(const extra of [{taskId:'obsolete'},{courseId:'wrong'},{answer:'   '},{answer:'字'.repeat(401)},{criteria:['anything']},{sessionId:'private'},{context:[]}]){
+    assert.throws(()=>activityMessages(registered,{...body,...extra}));
+  }
+  assert.equal(activityResponseFormat().json_schema.strict,true);
+  for(const verdict of ['met','revise','unclear']){
+    const result={verdict,feedback:'你提到了卡片。',nextStep:verdict==='met'?'':'想让 AI 帮哪一步？'};
+    assert.deepEqual(parseActivityReview(JSON.stringify(result)),result);
+  }
+  for(const raw of ['true','很好！',JSON.stringify({verdict:true,feedback:'好',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好'}),JSON.stringify({verdict:'unclear',feedback:'还需想想',nextStep:''}),JSON.stringify({verdict:'met',feedback:'<img>',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好',nextStep:'',answer:'private'})])assert.throws(()=>parseActivityReview(raw));
+});

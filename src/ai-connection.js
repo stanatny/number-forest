@@ -110,6 +110,7 @@
       try{if(remembered.forget()!==true)throw Error();}catch(_){notice='当前使用自己的 Key；浏览器未能清除旧邀请码，请在设置里清除。';}
       return result;
     },clear,
+    assessActivity(payload,signal){return mode==='invite'?browser.assessActivity(payload,signal):server.assessActivity(payload,signal);},
     englishPhoto(payload,signal){return mode==='invite'?browser.englishPhoto(payload,signal):server.englishPhoto(payload,signal);},
     englishReview({lessonId,stepIndex,draft},messages,format,signal){
       return mode==='invite'?browser.englishReview(messages,signal,format):server.englishReview({lessonId,stepIndex,draft},signal);

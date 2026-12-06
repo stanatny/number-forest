@@ -218,3 +218,32 @@ test('reading a photo uses the tested invite and returns a transcript without gr
   await h.client.clear();late.resolve(completion('{"status":"readable","text":"Old."}'));
   await assert.rejects(pending,{code:'CONFIG_CHANGED'});
 });
+
+test('application feedback requires an active invitation, uses the verified free router and rejects incomplete verdicts',async()=>{
+  const submitted={courseId:'ai-13',taskId:'application',answer:'我自己决定哪一个适合。'};
+  let content,upstreamBody;
+  const h=fixture({fetch:async(url,_request,body)=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(Array.isArray(body.messages.at(-1).content))return completion('{"count":2,"colors":["red","blue"]}');
+    upstreamBody=body;
+    return completion(content);
+  }});
+  await assert.rejects(h.client.assessActivity(submitted),{code:'CONFIG_REQUIRED'});
+  await h.activate();
+  const before=h.calls.length;
+  await assert.rejects(h.client.assessActivity({...submitted,model:'paid-model'}),{code:'INVALID_ACTIVITY'});
+  assert.equal(h.calls.length,before);
+  const verdict={verdict:'revise',feedback:'你已经说了谁来选。',nextStep:'你想请 AI 先帮哪一步？'};
+  content=JSON.stringify(verdict);
+  assert.deepEqual(await h.client.assessActivity(submitted),verdict);
+  assert.equal(upstreamBody.model,'openrouter/free');
+  assert.equal(upstreamBody.response_format.json_schema.strict,true);
+  assert.deepEqual(upstreamBody.provider.max_price,{prompt:0,completion:0,request:0,image:0});
+  assert.deepEqual(JSON.parse(upstreamBody.messages[1].content),{answer:submitted.answer});
+  assert.ok(upstreamBody.messages[0].content.includes('criteria'));
+  content='{"verdict":"met"}';
+  await assert.rejects(h.client.assessActivity(submitted),{code:'UNUSABLE_REVIEW'});
+  content=JSON.stringify({...verdict,feedback:KEY}).replace(KEY,'\\u0066'+KEY.slice(1));
+  await assert.rejects(h.client.assessActivity(submitted),{code:'UNUSABLE_REVIEW'});
+  assert.equal(h.client.snapshot().usage.requests,4);
+});

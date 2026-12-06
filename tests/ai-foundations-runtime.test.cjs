@@ -17,6 +17,11 @@ function progressFixture(){
   const map=new Map(),storage={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,String(v)),removeItem:k=>map.delete(k),key:i=>[...map.keys()][i]??null,get length(){return map.size;}};
   const learners=createLearners(()=>storage);learners.create('测试孩子','叶');return {learners,progress:create(learners)};
 }
+function meetApplication(progress,id){
+  const a=progress.load(id).active,taskId=a.learningCheck.application.id,answer='测试孩子的独立回答';
+  progress.saveApplicationDraft(id,taskId,answer);
+  progress.recordApplicationReview(id,{sessionId:a.sessionId,taskId,answer,result:{verdict:'met',feedback:'你说明了自己的办法。',nextStep:''}});
+}
 
 test('a new goal can be wholly child-authored, and only explicitly confirmed task material is sent',()=>{
   const f=planned('ai-13');f.active.drafts['ai-13-stage-1']={text:'给故事里的一片叶子起一个名字。'};
@@ -56,6 +61,13 @@ test('skipping optional help survives resume and completes only required interac
   progress.advance(id);progress.advance(id);r=progress.skipOptional(id);
   assert.equal(r.active.stageId,'ai-19-stage-6');assert.equal(r.active.results['ai-19-stage-5'],undefined);
   progress.leave();r=progress.start(id,{requireLive:true});assert.equal(r.active.stageId,'ai-19-stage-6');
+  progress.advance(id);r=progress.beginCheck(id);
+  assert.deepEqual(r.active.bridgeResponse.materials.map(m=>m.quote),['先看看哪张图里有风。']);
+  assert.throws(()=>progress.completeBridge(id,r.active.sessionId),/先指着/);
+  progress.pickBridge(id,r.active.sessionId,0);progress.completeBridge(id,r.active.sessionId);
+  assert.equal(progress.load(id).active.bridgeResponse.draft,'','an oral reply does not invent a written answer');
+  for(const q of r.active.learningCheck.questions){progress.answerCheck(id,q.id,q.answer);progress.nextCheck(id,q.id);}
+  meetApplication(progress,id);
   progress.finish(id);const sum=progress.summary(id);
   assert.equal(sum.completedRounds,1);assert.equal(sum.expectedLive,1);assert.equal(sum.liveCompleted,1);assert.equal(sum.liveAttempts,1);assert.equal(sum.optionalLiveCompleted,0);assert.equal(sum.optionalLiveSkipped,1);
 });
@@ -74,4 +86,182 @@ test('a reviewed optional response cannot also be counted as skipped',()=>{
   progress.recordResult(id,{stageId:'ai-19-stage-5',sessionId:r.active.sessionId,source:'live',requestId:'optional-done',status:'received',reviewed:true,text:'再观察一下帽子周围发生了什么。'});
   assert.throws(()=>progress.skipOptional(id),/已经收到并核对/);
   assert.equal(progress.summary(id).optionalLiveCompleted,1);assert.equal(progress.summary(id).optionalLiveSkipped,0);
+});
+
+
+test('learning checks keep the first answer through retries and resume, and do not permit premature completion',()=>{
+  const {progress}=progressFixture(),id='ai-13';
+  let round=progress.start(id).active;
+  assert.throws(()=>progress.beginCheck(id),/先完成/);
+  for(const _ of round.stageSnapshots)progress.advance(id);
+  assert.throws(()=>progress.finish(id),/随堂小测/);
+  round=progress.beginCheck(id).active;
+  const [first,...rest]=round.learningCheck.questions;
+  const wrong=q=>q.choices.find(c=>c.id!==q.answer).id;
+  assert.throws(()=>progress.nextCheck(id,first.id),/先试着/);
+  assert.throws(()=>progress.answerCheck(id,first.id,'made-up'),/一个回答/);
+  progress.answerCheck(id,first.id,wrong(first));progress.leave();round=progress.start(id).active;
+  assert.equal(round.checkIndex,0);assert.equal(round.checkAnswers[first.id].first,wrong(first));
+  progress.answerCheck(id,first.id,first.answer);progress.answerCheck(id,first.id,wrong(first));
+  assert.deepEqual(progress.load(id).active.checkAnswers[first.id],{first:wrong(first),last:first.answer});
+  progress.nextCheck(id,first.id);assert.throws(()=>progress.nextCheck(id,first.id),/已变化/);
+  for(const q of rest){progress.answerCheck(id,q.id,q.answer);progress.nextCheck(id,q.id);}
+  meetApplication(progress,id);
+  const saved=progress.finish(id).history.at(-1);
+  assert.equal(progress.summary(id).checkOutcome,'corrected');assert.equal(saved.liveAttempts,0);
+  assert.deepEqual(saved.results,{});assert.equal(Object.keys(saved.checkAnswers).length,round.learningCheck.questions.length);
+  assert.equal(progress.finish(id).history.length,1);
+});
+
+test('old rounds retain their original activities and never acquire an invented check result',()=>{
+  const {learners,progress}=progressFixture(),id='ai-13',old=progress.start(id);
+  progress.leave();delete old.active.learningCheck;delete old.active.checkAnswers;
+  learners.set('course.'+id,old);
+  const oldRound=progress.start(id).active;assert.equal(oldRound.learningCheck,undefined);
+  for(const _ of oldRound.stageSnapshots)progress.advance(id);
+  progress.finish(id);assert.equal(progress.summary(id).checkOutcome,'unassessed');
+  const newRound=progress.start(id).active;assert.ok(newRound.learningCheck);
+  for(const _ of newRound.stageSnapshots)progress.advance(id);
+  progress.beginCheck(id);
+  for(const q of newRound.learningCheck.questions){
+    progress.answerCheck(id,q.id,q.choices.find(c=>c.id!==q.answer).id);progress.nextCheck(id,q.id);
+  }
+  meetApplication(progress,id);
+  progress.finish(id);assert.equal(progress.summary(id).checkOutcome,'practice');
+  assert.equal(progress.load(id).history[0].checkAnswers,undefined);
+});
+
+test('application reviews bind to the saved round and draft; unanswered, unclear and revised drafts cannot finish',()=>{
+  const {progress}=progressFixture(),id='ai-13',a=progress.start(id).active,taskId=a.learningCheck.application.id;
+  const answer='让 AI 给小车起名';
+  assert.throws(()=>progress.saveApplicationDraft(id,taskId,answer),/表达题已变化/);
+  for(const _ of a.stageSnapshots)progress.advance(id);
+  progress.beginCheck(id);
+  for(const q of a.learningCheck.questions){progress.answerCheck(id,q.id,q.answer);progress.nextCheck(id,q.id);}
+  assert.throws(()=>progress.finish(id),/交给 AI/);
+  assert.throws(()=>progress.saveApplicationDraft(id,taskId,'x'.repeat(401)),/最多 400/);
+  assert.throws(()=>progress.saveApplicationDraft(id,taskId,'Bearer fixture-credential'),/连接信息/);
+  progress.saveApplicationDraft(id,taskId,answer);
+  const review={sessionId:a.sessionId,taskId,answer,result:{verdict:'unclear',feedback:'还想听听你的办法。',nextStep:'可以说说谁来选吗？'}};
+  assert.throws(()=>progress.recordApplicationReview(id,{...review,sessionId:'different'}),/已经变化/);
+  assert.throws(()=>progress.recordApplicationReview(id,{...review,answer:'另一份回答'}),/已经变化/);
+  assert.throws(()=>progress.recordApplicationReview(id,{...review,result:{verdict:'maybe'}}),/完整反馈/);
+  progress.recordApplicationReview(id,review);
+  assert.throws(()=>progress.finish(id),/交给 AI/);
+  progress.leave();assert.equal(progress.start(id).active.applicationResponse.first.verdict,'unclear');
+  const revised='请给我的小车想个名，我来选。';
+  progress.saveApplicationDraft(id,taskId,revised);
+  progress.recordApplicationReview(id,{...review,answer:revised,result:{verdict:'met',feedback:'你分清了谁来想、谁来选。',nextStep:''}});
+  progress.saveApplicationDraft(id,taskId,answer);
+  assert.throws(()=>progress.finish(id),/交给 AI/);
+  progress.saveApplicationDraft(id,taskId,revised);
+  const saved=progress.finish(id).history.at(-1).applicationResponse;
+  assert.equal(saved.first.answer,answer);assert.equal(saved.last.answer,revised);
+});
+
+test('rounds saved before the open application keep their original last question and can still finish',()=>{
+  const {learners,progress}=progressFixture(),id='ai-13',saved=progress.start(id);
+  progress.leave();delete saved.active.learningCheck.application;
+  learners.set('course.'+id,saved);
+  const a=progress.start(id).active;
+  for(const _ of a.stageSnapshots)progress.advance(id);
+  progress.beginCheck(id);
+  for(const q of a.learningCheck.questions){progress.answerCheck(id,q.id,q.answer);progress.nextCheck(id,q.id);}
+  assert.equal(progress.finish(id).history[0].applicationResponse,undefined);
+});
+
+test('a child may finish with the model’s suggestion on the unchanged answer, even if all choices were correct',()=>{
+  const {progress}=progressFixture(),id='ai-13',a=progress.start(id).active,taskId=a.learningCheck.application.id;
+  for(const _ of a.stageSnapshots)progress.advance(id);
+  progress.beginCheck(id);
+  for(const q of a.learningCheck.questions){progress.answerCheck(id,q.id,q.answer);progress.nextCheck(id,q.id);}
+  const answer='我来选。',result={verdict:'revise',feedback:'你说了谁来选。',nextStep:'你想请 AI 做什么？'};
+  progress.saveApplicationDraft(id,taskId,answer);
+  progress.recordApplicationReview(id,{sessionId:a.sessionId,taskId,answer,result});
+  progress.saveApplicationDraft(id,taskId,'我来选红色的。');
+  assert.throws(()=>progress.finish(id),/现在的回答/);
+  progress.saveApplicationDraft(id,taskId,answer);
+  assert.equal(progress.finish(id).history[0].applicationResponse.last.nextStep,result.nextStep);
+  assert.equal(progress.summary(id).applicationVerdict,'revise');
+  assert.equal(progress.summary(id).checkOutcome,'independent');
+});
+
+test('all twelve reviews use scoped activity evidence, with locally saved work and a separate transfer check',()=>{
+  const courses=registry.list().filter(c=>c.learningCheck?.bridge);
+  assert.equal(courses.length,12);
+  for(const course of courses){
+    const {progress}=progressFixture(),id=course.id;
+    const a=progress.start(id,{requireLive:true}).active;
+    for(const stage of a.stageSnapshots){
+      if(stage.type==='live'){
+        const words='我在这次提交时选择的要求 '+stage.id;
+        progress.saveDraft(id,{text:words});
+        const request={stageId:stage.id,sessionId:a.sessionId,source:'live',requestId:stage.id,
+          confirmedText:'供工具使用的技术说明。'+words};
+        progress.recordResult(id,{...request,status:'pending',reviewed:false});
+        progress.recordResult(id,{...request,status:'received',text:'本次同意展示的建议 '+stage.id,reviewed:true});
+        progress.saveDraft(id,{text:'批准之后未发送的新草稿'});
+      }else{
+        const draft={text:'这一项我留下的话 '+stage.id};
+        if(stage.choices?.length)draft.selectedIds=[stage.choices[0].id];
+        if(stage.decisionLoop)Object.assign(draft,{reason:'我的改法 '+stage.id,independentDecision:true});
+        progress.saveDraft(id,draft);
+      }
+      progress.advance(id);
+    }
+    const round=progress.beginCheck(id).active;
+    const {materials}=round.bridgeResponse,all=materials.map(m=>m.quote).join(' ');
+    assert.doesNotMatch(all,/技术说明|未发送的新草稿/);
+    for(const stageId of round.learningCheck.bridge.sourceStageIds){
+      const stage=a.stageSnapshots.find(s=>s.id===stageId);
+      if(stage.type==='live')assert.ok(all.includes('本次同意展示的建议 '+stageId));
+    }
+    const decision=a.stageSnapshots.find(s=>s.decisionLoop?.revisionStageId);
+    if(decision){
+      assert.ok(all.includes(decision.decisionLoop.revisionStageId),'the optional approved revision is available in '+id);
+      assert.ok(all.includes('我的改法 '+decision.id));
+      assert.ok(all.includes('这一项我留下的话 '+a.stageSnapshots.at(-1).id));
+    }
+    if(id==='ai-20')assert.ok(materials.some(m=>m.scene==='closed-box'));
+    if(id==='ai-13'){
+      progress.pickBridge(id,a.sessionId,materials.findIndex(m=>m.kind==='reply'));
+    }else{
+      assert.throws(()=>progress.saveBridgeDraft(id,'old-round','不要串轮。'),/已经变化/);
+      assert.throws(()=>progress.saveBridgeDraft(id,a.sessionId,'Bearer test-secret'),/连接信息/);
+      progress.saveBridgeDraft(id,a.sessionId,'我准备给这个建议加一个条件。');
+      progress.leave();assert.equal(progress.start(id).active.bridgeResponse.draft,'我准备给这个建议加一个条件。');
+    }
+    progress.completeBridge(id,a.sessionId);
+    assert.equal(Object.keys(progress.load(id).active.checkAnswers).length,0);
+    const first=a.learningCheck.questions[0];progress.answerCheck(id,first.id,first.answer);
+  }
+});
+
+test('a saved pre-bridge quiz continues directly to its original questions',()=>{
+  const {learners,progress}=progressFixture(),id='ai-14',saved=progress.start(id);
+  progress.leave();delete saved.active.learningCheck.bridge;
+  learners.set('course.'+id,saved);
+  const a=progress.start(id).active,live=a.stageSnapshots.find(s=>s.type==='live');
+  progress.recordResult(id,{stageId:live.id,sessionId:a.sessionId,source:'live',text:'过去的回复',reviewed:true});
+  for(const _ of a.stageSnapshots)progress.advance(id);
+  const round=progress.beginCheck(id).active;
+  assert.equal(round.bridgeResponse,undefined);
+  const first=round.learningCheck.questions[0];progress.answerCheck(id,first.id,first.answer);
+});
+
+test('early revisions in the two-part expression lessons preserve the next required turn',()=>{
+  for(const id of ['ai-17','ai-18']){
+    const f=planned(id),first=f.stage,last=f.active.stageSnapshots.filter(s=>s.type==='live').at(-1);
+    for(const stageId of last.conditionStageIds){
+      const plan=f.active.stageSnapshots.find(s=>s.id===stageId);
+      f.active.drafts[stageId]={selectedIds:[plan.choices[0].id],text:'我自己想说的要求'};
+    }
+    reply(f,first.id);f.active.results[first.id].live[0].requestId='original';
+    assert.equal(prepare(f).remaining,1);assert.equal(prepare(f).canSend,true);
+    f.active.results[first.id].live.push({...f.active.results[first.id].live[0],requestId:'revision'});
+    assert.equal(prepare(f).remaining,0);assert.match(prepare(f).reason,/留给后面的必做/);
+    f.stage=last;f.active.stageIndex=f.active.stageSnapshots.indexOf(last);
+    f.active.completedStageIds=f.active.stageSnapshots.slice(0,f.active.stageIndex).map(s=>s.id);
+    assert.equal(prepare(f).canSend,true);assert.equal(prepare(f).remaining,1);
+  }
 });

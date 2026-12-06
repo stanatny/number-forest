@@ -657,3 +657,38 @@ test('the family connector reviews a numbered paper using that paper’s publish
   assert.equal((await request('practice-a2-1')).status, 200);
   assert.match(h.calls.at(-1).body.messages[0].content, /friend Sam left a bag/);
 });
+
+test('manual connections validate the authored activity and return only a complete educational verdict',async t=>{
+  let content,requestBody;
+  const h=await harness(t,({body})=>{
+    if(body?.messages?.[0].content.includes('儿童 AI 通识课的反馈老师')){
+      requestBody=body;
+      return jsonResponse(chatResponse(content));
+    }
+  });
+  const task={courseId:'ai-13',taskId:'application',answer:'我想请 AI 给我两个名字，我挑一个。'};
+  const submit=(payload=task)=>h.request('/activity-review',{method:'POST',body:payload});
+  await h.status();
+  assert.equal((await submit()).body.error.code,'CONFIG_REQUIRED');
+  await h.configure('deepseek');
+  const before=h.calls.length;
+  for(const extra of [{criteria:['替换评分规则']},{taskId:'invented'},{answer:' '},{answer:'画'.repeat(401)}]){
+    assert.equal((await submit({...task,...extra})).status,400);
+  }
+  assert.equal(h.calls.length,before);
+  const result={verdict:'met',feedback:'你让 AI 提两个名字，再自己挑一个。',nextStep:''};
+  content=JSON.stringify(result);
+  const successful=await submit();
+  assert.equal(successful.status,200);assert.deepEqual(successful.body,result);
+  assert.equal(requestBody.response_format.type,'json_object');
+  assert.equal(requestBody.model,'deepseek-flash');
+  assert.equal(JSON.parse(requestBody.messages[1].content).answer,task.answer);
+  content='做得真棒！';
+  const malformed=await submit();
+  assert.equal(malformed.status,502);assert.equal(malformed.body.error.code,'UNUSABLE_REVIEW');
+  assert.equal(malformed.text.includes(content),false);
+  content=JSON.stringify({...result,feedback:KEY}).replace(KEY,'\\u0066'+KEY.slice(1));
+  const echoed=await submit();
+  assert.equal(echoed.body.error.code,'UNUSABLE_REVIEW');
+  assert.equal(echoed.text.includes(KEY),false);
+});

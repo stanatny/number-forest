@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import AiLessons from '../src/ai-lessons.js';
+import aiRequests from '../src/ai-requests.js';
 import englishCourses from '../src/english-roadmap.js';
 import practiceWriting from '../src/english-practice-writing.js';
 import writingReview from '../src/english-writing-review.js';
@@ -274,6 +275,31 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
     if (choice?.finish_reason !== 'stop' || typeof text !== 'string' || !text.trim() || chars(text.trim()) > 600 || text.includes(config.key) || /<think(?:ing)?>|<\/think(?:ing)?>/i.test(text)) throw fail(502, 'UNUSABLE_RESPONSE', '这次没有得到完整、简短的回答，请由家长决定下一步。');
     return { text: text.trim(), model: typeof result.model === 'string' && idPattern.test(result.model) && !result.model.includes(config.key) ? result.model : config.model, usage: safeUsage(result.usage) };
   }
+  async function reviewText(session, req, res, config, messages, { maxTokens, maxChars, responseFormat, photo = false, jsonMode = false }) {
+    return exclusive(session, async () => {
+      reserve(session);
+      const payload = { model: config.model, messages, stream: false, max_tokens: maxTokens };
+      const free = config.provider === 'openrouter' && config.model === 'openrouter/free';
+      if (free) {
+        if (responseFormat) payload.response_format = responseFormat;
+        payload.provider = { require_parameters: true, max_price: { prompt: 0, completion: 0, request: 0, ...(photo ? { image: 0 } : {}) } };
+      }
+      if (config.provider === 'deepseek') {
+        payload.thinking = { type: 'disabled' };
+        if (jsonMode) payload.response_format = { type: 'json_object' };
+      }
+      const response = await upstream(session, req, res, PROVIDERS[config.provider].chat, config.key, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+      });
+      if (session.config !== config) throw fail(409, 'CONFIG_CHANGED', '连接已改变，请重新检查这次作答。');
+      const choice = response?.choices?.[0], text = choice?.message?.content;
+      if (free && response.usage?.cost > 0) throw fail(502, 'UNEXPECTED_COST', '免费服务返回了异常费用信息，请检查连接。');
+      if (choice?.finish_reason !== 'stop' || typeof text !== 'string' || text.length > maxChars || text.includes(config.key)) {
+        throw fail(502, 'UNUSABLE_REVIEW', '模型没有返回完整的反馈，请重试。');
+      }
+      return text;
+    });
+  }
   function getDraft(session, id) {
     const draft = typeof id === 'string' ? session.drafts.get(id) : null;
     if (!draft?.key) throw fail(404, 'DRAFT_EXPIRED', '这次连接设置已失效，请重新输入。');
@@ -333,6 +359,16 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
     }
     const config = session.config;
     if (!config?.key) throw fail(409, 'CONFIG_REQUIRED', '请先由家长完成连接、测试和启用。');
+    if (url.pathname === API + '/activity-review') {
+      let messages;
+      try { messages = aiRequests.activityMessages(AiLessons, body); }
+      catch (error) { throw fail(400, 'INVALID_ACTIVITY', error.message); }
+      const text = await reviewText(session, req, res, config, messages, {
+        maxTokens: 600, maxChars: 2000, responseFormat: aiRequests.activityResponseFormat(), jsonMode: true
+      });
+      try { return send(res, 200, aiRequests.parseActivityReview(text, config.key)); }
+      catch { throw fail(502, 'UNUSABLE_REVIEW', '没有收到完整的挑战反馈。请重试，这次不会记为答错。'); }
+    }
     if (url.pathname === API + '/english-review' || url.pathname === API + '/english-photo') {
       const photo = url.pathname === API + '/english-photo';
       fields(body, ['lessonId', 'stepIndex', photo ? 'image' : 'draft']);
@@ -347,30 +383,17 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
         throw fail(400, 'INVALID_DRAFT', '请输入本题的英文草稿，最多 ' + writingReview.maxDraftLength + ' 个字符。');
       }
       const messages = photo ? writingReview.photoMessages(body.image) : writingReview.messages(course, body.stepIndex, body.draft);
-      return exclusive(session, async () => {
-        reserve(session);
-        const payload = { model: config.model, messages, stream: false, max_tokens: photo ? 2400 : 1600 };
-        if (config.provider === 'openrouter' && config.model === 'openrouter/free') {
-          if (!photo) payload.response_format = writingReview.responseFormat(course, body.stepIndex);
-          payload.provider = { require_parameters: true, max_price: { prompt: 0, completion: 0, request: 0, ...(photo ? {image: 0} : {}) } };
-        }
-        if (config.provider === 'deepseek') payload.thinking = { type: 'disabled' };
-        const response = await upstream(session, req, res, PROVIDERS[config.provider].chat, config.key, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
-        });
-        if (session.config !== config) throw fail(409, 'CONFIG_CHANGED', '连接已改变，请重新检查这份草稿。');
-        const choice = response.choices?.[0], text = choice?.message?.content;
-        if (choice?.finish_reason !== 'stop' || typeof text !== 'string' || text.length > (photo ? 9000 : 8000) || text.includes(config.key)) {
-          throw fail(502, 'UNUSABLE_REVIEW', '模型没有返回完整的点评，请重试。');
-        }
-        if (photo) {
-          let transcript;
-          try { transcript = writingReview.parsePhoto(text); }
-          catch { throw fail(502, 'UNUSABLE_TRANSCRIPT', '没有得到可核对的转写，请重试或手动输入。'); }
-          return send(res, 200, transcript);
-        }
-        return send(res, 200, { text });
+      const text = await reviewText(session, req, res, config, messages, {
+        maxTokens: photo ? 2400 : 1600, maxChars: photo ? 9000 : 8000, photo,
+        responseFormat: photo ? undefined : writingReview.responseFormat(course, body.stepIndex)
       });
+      if (photo) {
+        let transcript;
+        try { transcript = writingReview.parsePhoto(text); }
+        catch { throw fail(502, 'UNUSABLE_TRANSCRIPT', '没有得到可核对的转写，请重试或手动输入。'); }
+        return send(res, 200, transcript);
+      }
+      return send(res, 200, { text });
     }
     if (url.pathname === API + '/chat') {
       fields(body, ['lessonId', 'roundId', 'requestId', 'input', 'image', 'context']);

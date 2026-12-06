@@ -131,6 +131,17 @@
         {role:'user',content:image?[{type:'text',text:input},{type:'image_url',image_url:{url:'data:'+image.mime+';base64,'+image.data}}]:input}];
       return sendCompletion(credential,messages,signal,version);
     }
+    async function assessActivity(payload,signal){
+      if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
+      if(signal?.aborted)throw aborted();
+      const review=typeof module==='object'&&module.exports?require('./ai-requests.js'):root.AiRequests;
+      let messages;
+      try{messages=review.activityMessages(lessons,payload);}
+      catch(error){throw fail('INVALID_ACTIVITY',error.message,400);}
+      const result=await runReview(messages,signal,{maxTokens:600,maxChars:2000,responseFormat:review.activityResponseFormat()});
+      try{return review.parseActivityReview(result.text,key);}
+      catch(error){throw fail('UNUSABLE_REVIEW',error.message,502);}
+    }
     async function englishReview(messages,signal,responseFormat){
       if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
       if(signal?.aborted)throw aborted();
@@ -143,7 +154,7 @@
         if(message.role!==roles[i]||typeof message.content!=='string'||!message.content.trim()||message.content.length>bounds[i])
           throw fail('INVALID_REQUEST','英语点评材料不完整或过长。',400);
       }
-      return runEnglish(messages,signal,{maxTokens:1000,maxChars:10000,responseFormat});
+      return runReview(messages,signal,{maxTokens:1000,maxChars:10000,responseFormat});
     }
     async function englishPhoto(payload,signal){
       if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
@@ -156,11 +167,11 @@
       const course=courses?.find(lesson=>lesson.id===payload.lessonId);
       if(!course||!review?.supports(course,payload.stepIndex))throw fail('WRITING_TASK_REQUIRED','请选择一道英语写作题。',400);
       const image=imageData(payload.image,atob);
-      const result=await runEnglish(review.photoMessages(image),signal,{maxTokens:2400,maxChars:9000});
+      const result=await runReview(review.photoMessages(image),signal,{maxTokens:2400,maxChars:9000});
       try{return review.parsePhoto(result.text);}
       catch{throw fail('UNUSABLE_TRANSCRIPT','没有得到可核对的转写，请重试或手动输入。',502);}
     }
-    async function runEnglish(messages,signal,options){
+    async function runReview(messages,signal,options){
       if(busy)throw fail('REQUEST_BUSY','上一条请求还在处理中。',409);
       if(requests>=LIMITS.requests)throw fail('REQUEST_LIMIT','本次连接的 AI 请求次数已用完。',429);
       const version=epoch,owner={version};busy=owner;requests++;
@@ -215,7 +226,7 @@
         jobs.set(payload.requestId,{signature,promise});promise.catch(()=>{});return promise;
       }catch(error){return Promise.reject(error);}
     }
-    return Object.freeze({activate,chat,englishReview,englishPhoto,status:async()=>snapshot(),snapshot,clear:async()=>{stop();return {config:null};},
+    return Object.freeze({activate,chat,assessActivity,englishReview,englishPhoto,status:async()=>snapshot(),snapshot,clear:async()=>{stop();return {config:null};},
       transcribe:async()=>{throw fail('VOICE_NOT_AVAILABLE','邀请码体验暂不提供网页录音转写，可使用设备语音输入法或请家长代输入。');},ConnectionError});
   }
   return Object.freeze({create,ConnectionError});

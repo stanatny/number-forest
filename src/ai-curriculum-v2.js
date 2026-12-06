@@ -52,6 +52,91 @@
   "courses": [
     {
       "id": "ai-13",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "ask",
+          "title": "给小木车起个名",
+          "stimulus": "你做了一辆小木车，想给它起个名字。",
+          "prompt": "你会怎么请 AI 帮忙？听到它想的名字，最后谁来选？",
+          "criteria": [
+            "能用自己的话请 AI 为小木车想名字，简短的请求就够。",
+            "说明最后可以由自己或做车的人来选。愿意采用 AI 的名字也可以。"
+          ]
+        },
+        "goal": "我能指出哪句是人提的请求，哪句是 AI 回的主意，再自己决定用不用。",
+        "activityPurpose": "帽子、杯子、冰屋都可以选。你选哪样，AI 就给哪样想名字。等名字回来，你来决定用不用。",
+        "questions": [
+          {
+            "id": "ask",
+            "prompt": "你折了一只纸船，想请 AI 帮它想个名字。你会发哪一句？",
+            "choices": [
+              {
+                "id": "observation",
+                "label": "我折好了一只纸船。"
+              },
+              {
+                "id": "request",
+                "label": "帮我的纸船想个名字吧。"
+              },
+              {
+                "id": "choice",
+                "label": "我决定叫它“小水滴”。"
+              }
+            ],
+            "answer": "request",
+            "explanation": "“帮我的纸船想个名字吧”告诉 AI 要帮哪件事。这就是你发出的请求。",
+            "retryHint": "再看三句话，哪一句请对方做一件事？"
+          },
+          {
+            "id": "reply",
+            "prompt": "小北发出“给我的玩具店起个名吧”。屏幕回了一句“布熊小铺”。小北说“我再想想”。哪句是 AI 回的？",
+            "choices": [
+              {
+                "id": "request",
+                "label": "给我的玩具店起个名吧。"
+              },
+              {
+                "id": "choice",
+                "label": "我再想想。"
+              },
+              {
+                "id": "reply",
+                "label": "布熊小铺。"
+              }
+            ],
+            "answer": "reply",
+            "explanation": "小北发出请求后，屏幕回来的“布熊小铺”就是 AI 给的主意。",
+            "retryHint": "从小北发出的话往下找，屏幕上接着出现了什么？"
+          },
+          {
+            "id": "decide",
+            "prompt": "AI 给雪芽的灯取名“亮亮”。雪芽喜欢自己想的“月牙”。做灯牌时，谁决定写哪个名字？",
+            "choices": [
+              {
+                "id": "maker",
+                "label": "做灯牌的雪芽。"
+              },
+              {
+                "id": "tool",
+                "label": "提出“亮亮”的 AI。"
+              }
+            ],
+            "answer": "maker",
+            "explanation": "灯牌是雪芽的作品。她可以用“亮亮”，也可以写自己喜欢的“月牙”。",
+            "retryHint": "想想两个名字是谁提出的，这又是谁要做的灯牌。"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-13-stage-1",
+            "ai-13-stage-2"
+          ],
+          "prompt": "哪一句是这次 AI 给你的起名建议？",
+          "transfer": "换成你折的小纸船，试着把自己的请求说给 AI 听。",
+          "mode": "identify-reply"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -181,7 +266,8 @@
               "id": "together",
               "label": "请家人再带我看一次",
               "image": "assets/ai/foundations/roles.webp",
-              "requestText": "请家人再带我看一次"
+              "requestText": "请家人再带我看一次",
+              "followUpPrompt": "请家人指着你选的东西，再读一遍 AI 回的名字。你能指一指，哪边是你想给它起名，哪边是 AI 想出来的名字吗？"
             }
           ],
           "localOnly": true,
@@ -201,26 +287,32 @@
               "id": "keep",
               "label": "我想采用",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "我想采用"
+              "requestText": "我想采用",
+              "route": "accept"
             },
             {
               "id": "own",
               "label": "我有自己的想法",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我有自己的想法"
+              "requestText": "我有自己的想法",
+              "route": "own"
             },
             {
               "id": "check",
               "label": "还想一起看看",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还想一起看看"
+              "requestText": "还想一起看看",
+              "route": "reflect"
             }
           ],
           "allowCustom": true,
           "maxSelections": 1,
           "localOnly": true,
           "suggestedMinutes": 2,
-          "id": "ai-13-stage-4"
+          "id": "ai-13-stage-4",
+          "decisionLoop": {
+            "sourceStageId": "ai-13-stage-2"
+          }
         },
         {
           "type": "reflect",
@@ -248,6 +340,67 @@
     },
     {
       "id": "ai-14",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "judge",
+          "title": "这句话能贴在门上吗",
+          "stimulus": "小北想提醒大家轻轻关门。AI 建议写“大家真棒，明天见！”",
+          "prompt": "把这句话贴在门上，大家会知道该怎么做吗？说说你的理由。",
+          "criteria": [
+            "看出这句话只在夸人或道别，没提醒大家轻轻关门。把缺少的提醒说出来也能说明理由。"
+          ]
+        },
+        "goal": "我能挑一件 AI 可以帮的小事，再看看它的回答能不能用上。",
+        "questions": [
+          {
+            "id": "suitable-help",
+            "prompt": "雪芽想给外婆录一句生日祝福。哪一步可以先请会写字的 AI 帮忙？",
+            "choices": [
+              {
+                "id": "record",
+                "label": "拿起雪芽桌上的录音笔。"
+              },
+              {
+                "id": "words",
+                "label": "想一句可以说的祝福。"
+              },
+              {
+                "id": "deliver",
+                "label": "把录音笔送到外婆家。"
+              }
+            ],
+            "answer": "words",
+            "explanation": "会写字的 AI 能给雪芽一句祝福作参考。雪芽选好要说的话，再亲自录给外婆。",
+            "retryHint": "哪件事可以用屏幕上回来的几个字帮上忙？"
+          },
+          {
+            "id": "useful",
+            "prompt": "小北请 AI 想一句感谢园丁的话。它回了“祝你生日快乐”。小北想表达的意思说到了吗？",
+            "choices": [
+              {
+                "id": "revise",
+                "label": "还缺一句感谢园丁的话。"
+              },
+              {
+                "id": "ready",
+                "label": "说到了，可以直接当谢词。"
+              }
+            ],
+            "answer": "revise",
+            "explanation": "“生日快乐”说的是生日。小北想感谢园丁，可以请 AI 换一句，再听听合不合适。",
+            "retryHint": "小北为什么要给园丁写这句话？再听听回答里说了什么。"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-14-stage-1",
+            "ai-14-stage-2"
+          ],
+          "prompt": "你本来想让 AI 帮什么忙？挑一句它说的话，说说这句帮到了哪里，或还缺什么。",
+          "transfer": "换成给家人送祝福、写门上的小提醒，也试试这样检查。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -371,19 +524,22 @@
               "id": "useful",
               "label": "有一句可以用",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "有一句可以用"
+              "requestText": "有一句可以用",
+              "route": "accept"
             },
             {
               "id": "not-yet",
               "label": "还没有帮上忙",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还没有帮上忙"
+              "requestText": "还没有帮上忙",
+              "route": "reflect"
             },
             {
               "id": "my-way",
               "label": "我先自己做",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我先自己做"
+              "requestText": "我先自己做",
+              "route": "own"
             }
           ],
           "localOnly": true,
@@ -391,7 +547,10 @@
           "compareDraftStageIds": [
             "ai-14-stage-1"
           ],
-          "id": "ai-14-stage-3"
+          "id": "ai-14-stage-3",
+          "decisionLoop": {
+            "sourceStageId": "ai-14-stage-2"
+          }
         },
         {
           "type": "reflect",
@@ -431,6 +590,47 @@
     },
     {
       "id": "ai-15",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "share-work",
+          "title": "给积木展帮个忙",
+          "stimulus": "你和小北搭好了积木塔，想办一个小小的展览。",
+          "prompt": "办展览时，你可以请 AI 帮哪件事？哪件事需要你亲手做？",
+          "criteria": [
+            "说出一件文字工具做得到的事，如想标题、写介绍、提出摆放建议；其他合理帮助也可以。",
+            "说出一件需要人动手的事，如摆塔、贴展签、带伙伴参观。接受两个短语。"
+          ]
+        },
+        "goal": "我能分出哪一步可以请 AI 出主意，哪一步要人自己动手。",
+        "questions": [
+          {
+            "id": "do-it",
+            "prompt": "AI 给小北出了两个布置玩具书架的点子。小北选好了一个，接下来谁能把书放到架子上？",
+            "choices": [
+              {
+                "id": "tool",
+                "label": "让刚才写点子的 AI 摆书。"
+              },
+              {
+                "id": "maker",
+                "label": "小北和身边的家人摆书。"
+              }
+            ],
+            "answer": "maker",
+            "explanation": "AI 已经把点子写出来了。小北和家人能拿起桌上的书，把选好的点子做出来。",
+            "retryHint": "看看书在哪儿，谁的手能碰到它？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-15-stage-2",
+            "ai-15-stage-4"
+          ],
+          "prompt": "回想刚才的玩具聚会。AI 提了什么点子？哪件事是你或家人动手做的？",
+          "transfer": "接下来帮忙布置书架和积木展，看看每件事该由谁来做。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -556,7 +756,8 @@
               "id": "ask",
               "label": "这一步还需要说明",
               "image": "assets/ai/foundations/tool.webp",
-              "requestText": "这一步还需要说明"
+              "requestText": "这一步还需要说明",
+              "followUpPrompt": "和家人从上面的安排里挑一件事。谁能出主意？谁能伸手拿材料？你也可以把还不明白的那一步指出来。"
             }
           ],
           "localOnly": true,
@@ -603,6 +804,51 @@
     },
     {
       "id": "ai-16",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "ask",
+          "title": "请 AI 帮我写邀请",
+          "stimulus": "周末，你想约一个伙伴一起玩。邀请谁、玩什么，都由你选。",
+          "prompt": "你会怎么请 AI 帮你写邀请？让它听出来，你想邀请谁一起做什么。",
+          "criteria": [
+            "孩子的话能让人知道邀请哪位伙伴。小兔、朋友、同桌等称呼都可以。",
+            "能听出一起做的具体活动。直接对伙伴说的邀请也可以，只要两点都清楚。"
+          ]
+        },
+        "goal": "我能告诉 AI 想请谁来做什么，再检查它有没有听清我的意思。",
+        "questions": [
+          {
+            "id": "ask-clearly",
+            "prompt": "雪芽想请小兔一起做风筝。要 AI 帮写一句邀请，哪句话把她的意思说全了？",
+            "choices": [
+              {
+                "id": "guest",
+                "label": "请帮我邀请小兔。"
+              },
+              {
+                "id": "both",
+                "label": "帮我写句话，邀小兔一起做风筝。"
+              },
+              {
+                "id": "activity",
+                "label": "请帮我写写怎么做风筝。"
+              }
+            ],
+            "answer": "both",
+            "explanation": "这句话告诉 AI 要邀请小兔，也告诉它两个人要一起做风筝。",
+            "retryHint": "点一点谁要收到邀请，再想想他们要一起做什么。"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-16-stage-3",
+            "ai-16-stage-4"
+          ],
+          "prompt": "看一眼刚才的邀请。你想请谁一起做什么？AI 写的邀请把这两件事都说清了吗？",
+          "transfer": "换个伙伴、换件想做的事，试着自己发一次邀请请求。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -758,19 +1004,22 @@
               "id": "keep",
               "label": "我想采用",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "我想采用"
+              "requestText": "我想采用",
+              "route": "accept"
             },
             {
               "id": "own",
               "label": "我有自己的想法",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我有自己的想法"
+              "requestText": "我有自己的想法",
+              "route": "own"
             },
             {
               "id": "check",
               "label": "还想一起看看",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还想一起看看"
+              "requestText": "还想一起看看",
+              "route": "reflect"
             }
           ],
           "localOnly": true,
@@ -782,7 +1031,10 @@
           "reflectionPrompt": "这份想法先留本机；可以说明哪里表达对了、哪里还要解释。",
           "id": "ai-16-stage-4",
           "voiceInstruction": "对照自己的话和画，看看邀请有没有说出你的意思。",
-          "voiceKey": "ai-16-stage-4:expression-v2"
+          "voiceKey": "ai-16-stage-4:expression-v2",
+          "decisionLoop": {
+            "sourceStageId": "ai-16-stage-3"
+          }
         },
         {
           "type": "reflect",
@@ -810,6 +1062,51 @@
     },
     {
       "id": "ai-17",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "revise",
+          "title": "给拍手游戏加个条件",
+          "stimulus": "AI 出了个拍手游戏。你们还想接着玩，可旁边的小熊睡着了。",
+          "prompt": "接着对 AI 说一句，让它帮你改改这个游戏。你多了什么需要？",
+          "criteria": [
+            "仍然想玩或改刚才的拍手游戏；在这段对话里，用“它”“还玩这个”或省略游戏名都可以。",
+            "说出新限制或能满足它的做法，如轻声、安静、手掌停在半空。只说小熊睡了而没说出需要或改法时，可请孩子补一句。"
+          ]
+        },
+        "goal": "我能给原来的主意加一个需要，再检查新办法有没有顾到它。",
+        "questions": [
+          {
+            "id": "add-condition",
+            "prompt": "小北想在屋里寻宝，妹妹正在睡觉。AI 提议边找边敲鼓。小北还想玩寻宝，接下来怎样说？",
+            "choices": [
+              {
+                "id": "louder",
+                "label": "找到了就换个大鼓敲。"
+              },
+              {
+                "id": "different",
+                "label": "给我想一个新的画画游戏。"
+              },
+              {
+                "id": "keep-change",
+                "label": "还想玩寻宝，找到了用手指一指，别出声。"
+              }
+            ],
+            "answer": "keep-change",
+            "explanation": "“还想玩寻宝”留住原来的游戏，“别出声”补上了妹妹睡觉时要照顾的事。",
+            "retryHint": "小北还想玩什么？住在屋里的人又需要什么？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-17-stage-3",
+            "ai-17-stage-4"
+          ],
+          "prompt": "你给活动加了什么条件？从刚才的玩法里找一处，说说它合不合这个条件。",
+          "transfer": "要是旁边有人睡觉，怎么请 AI 改一改原来的游戏？"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -985,19 +1282,22 @@
               "id": "fits",
               "label": "照顾到我的需要了",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "照顾到我的需要了"
+              "requestText": "照顾到我的需要了",
+              "route": "accept"
             },
             {
               "id": "keep",
               "label": "原来的也合适",
               "image": "assets/ai/foundations/tool.webp",
-              "requestText": "原来的也合适"
+              "requestText": "原来的也合适",
+              "route": "accept"
             },
             {
               "id": "not-yet",
               "label": "还要一起想一想",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还要一起想一想"
+              "requestText": "还要一起想一想",
+              "route": "reflect"
             }
           ],
           "localOnly": true,
@@ -1006,7 +1306,10 @@
             "ai-17-stage-1",
             "ai-17-stage-3"
           ],
-          "id": "ai-17-stage-5"
+          "id": "ai-17-stage-5",
+          "decisionLoop": {
+            "sourceStageId": "ai-17-stage-4"
+          }
         },
         {
           "type": "reflect",
@@ -1034,6 +1337,51 @@
     },
     {
       "id": "ai-18",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "revise",
+          "title": "把小鱼的信写下去",
+          "stimulus": "AI 给小鱼的画取名《泡泡来信》。你喜欢这个名字，还想加一句，讲讲信是寄给谁的。",
+          "prompt": "接着对 AI 说一句。告诉它哪部分留着，哪部分请它补上。",
+          "criteria": [
+            "明确保留已有的名字；说“名字留着”等指代即可。",
+            "请求补上收信人或说出想让哪位角色收信。两项能在同一句表达，收信人由孩子自定。"
+          ]
+        },
+        "goal": "我能告诉 AI 刚才哪一部分要留着、哪一部分想接着改。",
+        "questions": [
+          {
+            "id": "continue",
+            "prompt": "AI 写了“小兔踏着月光回家”。雪芽喜欢月光，想让小兔坐船回家。接着怎样说最清楚？",
+            "choices": [
+              {
+                "id": "continue",
+                "label": "留下月光，把回家的办法换成坐船。"
+              },
+              {
+                "id": "restart",
+                "label": "再编一个晴天坐船的新故事。"
+              },
+              {
+                "id": "vague",
+                "label": "把刚才那句变一变。"
+              }
+            ],
+            "answer": "continue",
+            "explanation": "这样一说，AI 知道月光要留下，也知道这次只改小兔回家的办法。",
+            "retryHint": "回到刚才那一句，雪芽喜欢哪里，想改哪里？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-18-stage-2",
+            "ai-18-stage-4"
+          ],
+          "prompt": "再看看展览的标题和介绍。选一小处留下，再说说你想补上什么。",
+          "transfer": "接下来把这个办法用在小兔的故事和小鱼的信上。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -1234,19 +1582,22 @@
               "id": "keep",
               "label": "我想采用",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "我想采用"
+              "requestText": "我想采用",
+              "route": "accept"
             },
             {
               "id": "own",
               "label": "我有自己的想法",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我有自己的想法"
+              "requestText": "我有自己的想法",
+              "route": "own"
             },
             {
               "id": "check",
               "label": "还想一起看看",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还想一起看看"
+              "requestText": "还想一起看看",
+              "route": "reflect"
             }
           ],
           "localOnly": true,
@@ -1257,7 +1608,10 @@
           ],
           "id": "ai-18-stage-5",
           "voiceInstruction": "看着两次真实回应，指出接得上或还要说明的一处。",
-          "voiceKey": "ai-18-stage-5:expression-v2"
+          "voiceKey": "ai-18-stage-5:expression-v2",
+          "decisionLoop": {
+            "sourceStageId": "ai-18-stage-4"
+          }
         },
         {
           "type": "reflect",
@@ -1285,6 +1639,50 @@
     },
     {
       "id": "ai-19",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "ask",
+          "title": "留一点让我自己猜",
+          "stimulus": "雪芽正猜一个谜语，想自己猜出答案。你替她向 AI 要一点帮助。",
+          "prompt": "你会怎么问，让 AI 只帮一点，谜底还留给雪芽？",
+          "criteria": [
+            "请求一种有限的帮助，例如给一个线索、先问我一个问题或只告诉我往哪里想。说“给我一点提示”已足够，无须重复“别说答案”。"
+          ]
+        },
+        "goal": "我能请 AI 给一点线索，把剩下的留给自己想。",
+        "questions": [
+          {
+            "id": "clue",
+            "prompt": "雪芽在猜“什么东西雨天会撑开”。她想自己猜出最后的答案，可以向 AI 要哪种帮助？",
+            "choices": [
+              {
+                "id": "answer",
+                "label": "把东西的名字告诉我。"
+              },
+              {
+                "id": "clue",
+                "label": "给我一条线索，先藏好名字。"
+              },
+              {
+                "id": "new",
+                "label": "换一道新谜语让我猜。"
+              }
+            ],
+            "answer": "clue",
+            "explanation": "AI 给一条线索，雪芽还能用线索想出答案。",
+            "retryHint": "雪芽卡在这道谜语上了，她还想亲自想出什么？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-19-stage-2",
+            "ai-19-stage-3"
+          ],
+          "prompt": "看看你要的提示和 AI 回的话。哪一步它可以帮？哪一步你想自己试？",
+          "transfer": "换成猜谜语，试着让 AI 给你留一点自己猜的机会。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -1411,19 +1809,22 @@
               "id": "try",
               "label": "我用这一点试试",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "我用这一点试试"
+              "requestText": "我用这一点试试",
+              "route": "accept"
             },
             {
               "id": "own",
               "label": "我先自己试",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我先自己试"
+              "requestText": "我先自己试",
+              "route": "own"
             },
             {
               "id": "different",
               "label": "想换个小提示",
               "image": "assets/ai/foundations/tool.webp",
-              "requestText": "想换个小提示"
+              "requestText": "想换个小提示",
+              "route": "reflect"
             }
           ],
           "localOnly": true,
@@ -1431,7 +1832,11 @@
           "compareDraftStageIds": [
             "ai-19-stage-2"
           ],
-          "id": "ai-19-stage-4"
+          "id": "ai-19-stage-4",
+          "decisionLoop": {
+            "sourceStageId": "ai-19-stage-3",
+            "revisionStageId": "ai-19-stage-5"
+          }
         },
         {
           "type": "live",
@@ -1481,6 +1886,72 @@
     },
     {
       "id": "ai-20",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "verify",
+          "title": "袋子里的东西看得见吗",
+          "stimulus": "袋子扎紧了，外面画着一颗星。AI 说：“里面一定装着星星贴纸。”",
+          "prompt": "你现在能肯定什么？还有什么得打开袋子才知道？",
+          "criteria": [
+            "指出题里看得见的一处，例如袋口扎着或袋子外面有星星。",
+            "说出里面装什么还不能确定。可以说也许有贴纸，只要没有把猜测当成已经看见的事实。"
+          ]
+        },
+        "goal": "我能指出看得见的线索，也能说出哪件事还看不出来。",
+        "questions": [
+          {
+            "id": "find-evidence",
+            "prompt": "小北看见窗外有一面旗子在风里飘。AI 说“外面一点风也没有”。哪条线索能帮小北核对这句话？",
+            "choices": [
+              {
+                "id": "colour",
+                "label": "旗子是蓝色的。"
+              },
+              {
+                "id": "height",
+                "label": "旗杆比小北高。"
+              },
+              {
+                "id": "motion",
+                "label": "旗子一直被风吹得飘起来。"
+              }
+            ],
+            "answer": "motion",
+            "explanation": "小北亲眼看到旗子被风吹动。这条线索能用来核对 AI 说的风。",
+            "retryHint": "再看看旗子。它的颜色、高低和动作，哪一样跟风有关？"
+          },
+          {
+            "id": "unknown",
+            "prompt": "照片只照到一只合上的饼干罐。AI 说“里面有两块饼干”。光看这张照片，你能确定什么？",
+            "choices": [
+              {
+                "id": "closed",
+                "label": "罐盖合着，里面有几块还看不见。"
+              },
+              {
+                "id": "two",
+                "label": "里面确实有两块饼干。"
+              },
+              {
+                "id": "empty",
+                "label": "里面一块饼干都没有。"
+              }
+            ],
+            "answer": "closed",
+            "explanation": "照片里看得见罐盖。想知道饼干有几块，还得打开罐子看一看。",
+            "retryHint": "手指沿着照片里拍到的地方走一圈，罐子里面拍到了吗？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-20-stage-4",
+            "ai-20-stage-5"
+          ],
+          "prompt": "回看盒子的图。你能指给家人看什么？关于盒子里面，还有什么是图上看不出来的？",
+          "transfer": "再看看旗子、饼干罐和袋子。每次都找一找，你的判断有什么依据。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -1658,7 +2129,8 @@
               "id": "together",
               "label": "请家人一起核对",
               "image": "assets/ai/foundations/roles.webp",
-              "requestText": "请家人一起核对"
+              "requestText": "请家人一起核对",
+              "followUpPrompt": "和家人一起指一指盒盖。你们有没有从图上看见盒子里面？看不见的地方，可以留下问号。"
             }
           ],
           "localOnly": true,
@@ -1692,6 +2164,51 @@
     },
     {
       "id": "ai-21",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "verify",
+          "title": "纸桥塌了怎么办",
+          "stimulus": "AI 建议把纸条折一下搭成小桥。小北试了，一放上积木，纸桥就塌了。",
+          "prompt": "你会把哪个结果告诉 AI？下一次，你想改哪里再试？",
+          "criteria": [
+            "说出小北这次看到的结果，如桥塌了、积木没托住。",
+            "提出一种可以再试的具体改动，如再折一道、把两端靠近等。不要求专业解释，也不预测一定成功。"
+          ]
+        },
+        "goal": "我能亲手试 AI 的办法，用试出来的结果决定怎么改。",
+        "questions": [
+          {
+            "id": "try",
+            "prompt": "AI 说纸桥能托住小车。小北把玩具车放上去，桥就塌了。现在怎样做能找出可用的办法？",
+            "choices": [
+              {
+                "id": "repeat",
+                "label": "再问一次 AI，把它说的话当结果。"
+              },
+              {
+                "id": "test",
+                "label": "记下桥塌了，改一下再放车试试。"
+              },
+              {
+                "id": "pretend",
+                "label": "在记录上写“桥托住小车了”。"
+              }
+            ],
+            "answer": "test",
+            "explanation": "车压塌纸桥是小北试出来的结果。折一下桥面再放车，就能比较前后有没有变化。",
+            "retryHint": "刚才纸桥发生了什么？怎样才能知道改过以后会怎样？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-21-stage-3",
+            "ai-21-stage-4"
+          ],
+          "prompt": "你把纸卡立起来时，看到了什么？想改哪里再试？要是还没试，你打算先试哪一步？",
+          "transfer": "换成一座被小车压塌的纸桥，再用试出来的结果想办法。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -1820,7 +2337,8 @@
               "id": "not-tried",
               "label": "我还没有试",
               "image": "assets/ai/foundations/roles.webp",
-              "requestText": "我还没有真正试过，不能说办法成功了"
+              "requestText": "我还没有真正试过，不能说办法成功了",
+              "followUpPrompt": "拿起刚才选的材料，试着让纸卡立起来。松开手后看看发生了什么，再回来选一次。"
             }
           ]
         },
@@ -1873,6 +2391,51 @@
     },
     {
       "id": "ai-22",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "author",
+          "title": "蜗牛的小伞归谁",
+          "stimulus": "小蜗牛捡到一把伞。AI 编的结尾是“小蜗牛把伞送给了瓢虫”。",
+          "prompt": "你的故事怎么结束？说说你用了 AI 的哪个主意，或自己换了哪一点。",
+          "criteria": [
+            "讲出一个自己选定的结尾。照用、借一点和完全另想都可以。",
+            "能从孩子的话里分清用了候选的什么或改了什么。自然对照就够，不要求评价理由或结尾好坏。"
+          ]
+        },
+        "goal": "我能挑出 AI 的故事里想借的一点，把自己喜欢的结尾讲出来。",
+        "questions": [
+          {
+            "id": "keep-own-story",
+            "prompt": "小北想让蜗牛回家看星星。AI 的故事里有盏小灯，结尾是蜗牛坐火箭。小北只想借那盏灯，哪种讲法留下了他的主意？",
+            "choices": [
+              {
+                "id": "borrow",
+                "label": "蜗牛提着小灯回家，和家人一起看星星。"
+              },
+              {
+                "id": "replace",
+                "label": "蜗牛提着小灯坐火箭，飞走了。"
+              },
+              {
+                "id": "drop",
+                "label": "蜗牛空着手回家，和家人一起看星星。"
+              }
+            ],
+            "answer": "borrow",
+            "explanation": "这句留下了小北原来的结尾，又借用了他喜欢的小灯。换个孩子，可以自己定另一个结尾。",
+            "retryHint": "找找小北想留的结尾，再看看他想从 AI 那里借什么。"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-22-stage-2",
+            "ai-22-stage-3"
+          ],
+          "prompt": "讲一句你最后选的故事结尾。说说你借了哪个点子，或哪一点用了自己的想法。",
+          "transfer": "接下来替蜗牛讲一个结尾，还是由你做作者。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -1987,19 +2550,22 @@
               "id": "mine",
               "label": "保留我的结尾",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "保留我的结尾"
+              "requestText": "保留我的结尾",
+              "route": "own"
             },
             {
               "id": "borrow",
               "label": "借用一句",
               "image": "assets/preschool/props/book.webp",
-              "requestText": "借用一句"
+              "requestText": "借用一句",
+              "route": "accept"
             },
             {
               "id": "mix",
               "label": "重新组合",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "重新组合"
+              "requestText": "重新组合",
+              "route": "own"
             }
           ],
           "localOnly": true,
@@ -2008,7 +2574,11 @@
             "ai-22-stage-2"
           ],
           "reflectionPrompt": "可以请家人记下最终决定，不需要向工具解释对错。",
-          "id": "ai-22-stage-4"
+          "id": "ai-22-stage-4",
+          "decisionLoop": {
+            "sourceStageId": "ai-22-stage-3",
+            "revisionStageId": "ai-22-stage-5"
+          }
         },
         {
           "type": "live",
@@ -2058,6 +2628,50 @@
     },
     {
       "id": "ai-23",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "revise",
+          "title": "让小海豹也轮得到",
+          "stimulus": "游戏的规则是“谁先喊出来，谁就拿下一块积木”。小海豹想得慢，一直没拿到。",
+          "prompt": "你会怎么改这条规则，让两个伙伴都有机会拿积木？",
+          "criteria": [
+            "给出一个两人都能参与的具体办法，如轮流拿、每人各拿一块、一起合作拿。只鼓励小海豹喊快一点没有改变机会。"
+          ]
+        },
+        "goal": "我能看出一条规则让谁玩不到，再改一下，让伙伴也有机会。",
+        "questions": [
+          {
+            "id": "include",
+            "prompt": "小北和小兔玩抢答。试了一轮，小北总是先说，小兔一次也没轮上。下一轮试哪条规则能让两人都有机会？",
+            "choices": [
+              {
+                "id": "speed",
+                "label": "把抢答的时间再缩短。"
+              },
+              {
+                "id": "score",
+                "label": "先开口的人多得一分。"
+              },
+              {
+                "id": "turns",
+                "label": "一人答一次，轮流开口。"
+              }
+            ],
+            "answer": "turns",
+            "explanation": "轮流开口时，小兔也有自己的机会。再玩一轮，就能看看这条规则有没有帮到她。",
+            "retryHint": "刚才哪位伙伴一直在等？怎样给小兔也留一次开口的机会？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-23-stage-2",
+            "ai-23-stage-4"
+          ],
+          "prompt": "看看开头选的需要。试玩时，哪条规则管用了，或需要改改？要是还没试，你想先试哪条规则？",
+          "transfer": "换成两个人的抢答游戏，看看改哪条规则能让伙伴也玩上。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -2213,7 +2827,8 @@
               "id": "not-tried",
               "label": "我还没有试玩",
               "image": "assets/ai/foundations/roles.webp",
-              "requestText": "我还没有真正试玩，不能说游戏已经可行"
+              "requestText": "我还没有真正试玩，不能说游戏已经可行",
+              "followUpPrompt": "找个伙伴，照刚才的规则各玩一轮。看看两个人有没有机会参与，再回来选这次的发现。"
             }
           ]
         },
@@ -2267,6 +2882,51 @@
     },
     {
       "id": "ai-24",
+      "learningCheck": {
+        "application": {
+          "id": "application",
+          "type": "share-work",
+          "title": "玩具角的新作品",
+          "stimulus": "你要给玩具角添一样自己做的小东西，可以做牌子、编小书，也可以另想一个。",
+          "prompt": "你想做什么？哪一小步请 AI 帮，哪一小步你自己来？",
+          "criteria": [
+            "能听出一个自己的小目标，以及 AI 可帮的一小步。",
+            "为自己留下一件与作品有关的事，如挑选、改写、画、摆或讲出来。谁做什么清楚就够，作品种类由孩子决定。"
+          ]
+        },
+        "goal": "我能选出自己想做的事，只把需要帮忙的一步交给 AI。",
+        "questions": [
+          {
+            "id": "plan-project",
+            "prompt": "雪芽想自己画一张找宝藏的地图，只缺一句起点提示。她该怎样向 AI 求助？",
+            "choices": [
+              {
+                "id": "whole",
+                "label": "帮我定路线，画完地图，再把提示写好。"
+              },
+              {
+                "id": "step",
+                "label": "请想一句起点提示，路怎么走由我来画。"
+              },
+              {
+                "id": "other",
+                "label": "帮我想一个找宝藏以外的新游戏。"
+              }
+            ],
+            "answer": "step",
+            "explanation": "AI 可以提供一句提示。雪芽还能亲自画路线，决定宝藏要藏在哪里。",
+            "retryHint": "雪芽已经决定自己做哪一步？还缺哪一点帮助？"
+          }
+        ],
+        "bridge": {
+          "sourceStageIds": [
+            "ai-24-stage-1",
+            "ai-24-stage-3"
+          ],
+          "prompt": "说说你做了什么作品。AI 具体帮了哪一小步？还有哪一步是你自己做的？",
+          "transfer": "接下来为宝藏地图和玩具角做计划，也由你来分工。"
+        }
+      },
       "curriculumId": "glacier-ai-foundations-v2",
       "subject": "ai",
       "worldId": "glacier",
@@ -2422,19 +3082,22 @@
               "id": "keep",
               "label": "我想采用",
               "image": "assets/ai/foundations/cooperate.webp",
-              "requestText": "我想采用"
+              "requestText": "我想采用",
+              "route": "accept"
             },
             {
               "id": "own",
               "label": "我有自己的想法",
               "image": "assets/ai/materials-friend-a.webp",
-              "requestText": "我有自己的想法"
+              "requestText": "我有自己的想法",
+              "route": "own"
             },
             {
               "id": "check",
               "label": "还想一起看看",
               "image": "assets/ai/materials-evidence.webp",
-              "requestText": "还想一起看看"
+              "requestText": "还想一起看看",
+              "route": "reflect"
             }
           ],
           "localOnly": true,
@@ -2444,7 +3107,11 @@
             "ai-24-stage-2"
           ],
           "reflectionPrompt": "这份取舍先留本机；下一步想交给工具的修改，需要在那里重新说明并确认。",
-          "id": "ai-24-stage-4"
+          "id": "ai-24-stage-4",
+          "decisionLoop": {
+            "sourceStageId": "ai-24-stage-3",
+            "revisionStageId": "ai-24-stage-5"
+          }
         },
         {
           "type": "live",
@@ -2505,6 +3172,14 @@
     }
   ]
 };
+  for (const course of curriculum.courses) {
+    course.learningCheck.goalVoicePath = 'assets/ai/learning-checks/'+course.id+'-goal.mp3';
+    course.learningCheck.bridge.voicePath = 'assets/ai/learning-checks/'+course.id+'-bridge.mp3';
+    course.learningCheck.application.voicePath = 'assets/ai/learning-checks/'+course.id+'-application.mp3';
+    for (const question of course.learningCheck.questions) {
+      question.voicePath = 'assets/ai/learning-checks/'+course.id+'-'+question.id+'.mp3';
+    }
+  }
   // Diagram layout is separate from the recorded teaching text.
   const diagramKinds={'ai-13':['parallel','family','flow'],'ai-14':['parallel','training-use','parallel'],'ai-15':['parallel','parallel'],'ai-18':['parallel','flow'],'ai-20':['flow','parallel']};
   for(const course of curriculum.courses)course.teaching.forEach((page,index)=>{

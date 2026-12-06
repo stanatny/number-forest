@@ -252,8 +252,8 @@ test('audio inventories match deployed recordings while math, letter and AI indi
   const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
   assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(ai)).length>=400);
-  assert.ok(Object.keys(JSON.parse(ai)).every(file=>/^assets\/ai\/(?:voice|retakes|recordings)\//.test(file)));
-  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>/^assets\/ai\/(?:voice|retakes|recordings)\//.test(file)));
+  assert.ok(Object.keys(JSON.parse(ai)).every(file=>/^assets\/ai\/(?:voice|retakes|recordings|learning-checks)\//.test(file)));
+  assert.ok(!Object.keys(manifest.self.NUMBER_FOREST_AUDIO).some(file=>/^assets\/ai\/(?:voice|retakes|recordings|learning-checks)\//.test(file)));
 });
 
 test('letter recordings load their own small index and replay offline with the selected accent', async () => {

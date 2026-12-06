@@ -17,7 +17,7 @@
   function draftOf(input){
     const out={};if(!input || typeof input!=='object')return out;
     for(const key of ['selectedIds','order','sequence','evidenceIds'])if(Array.isArray(input[key]))out[key]=ids(input[key]);
-    for(const key of ['text','confirmedText','confirmedPlanStamp','transcript','requestText','choiceId','reason','prediction','value','requestId','attemptInput','contextStamp']){
+    for(const key of ['text','confirmedText','confirmedPlanStamp','transcript','requestText','choiceId','followUpChoiceId','reason','firstDecisionId','prediction','value','requestId','attemptInput','contextStamp']){
       if(typeof input[key]==='string')out[key]=text(input[key]);
     }
     if(input.assignments && typeof input.assignments==='object' && !Array.isArray(input.assignments)){
@@ -26,7 +26,7 @@
         if(/^[a-z\d_-]{1,100}$/i.test(key) && !/api.?key|authorization|secret|credential|token|config|password|base64/i.test(key) && typeof value==='string')out.assignments[key]=text(value,100);
       }
     }
-    for(const key of ['checked','completed','drawingAttached'])if(typeof input[key]==='boolean')out[key]=input[key];
+    for(const key of ['checked','completed','drawingAttached','independentDecision'])if(typeof input[key]==='boolean')out[key]=input[key];
     // Store bounded strokes, never image/audio Base64 or arbitrary object fields.
     for(const key of ['drawing','drawingUndo']){
       if(input[key]===null)out[key]=null;
@@ -91,6 +91,10 @@
         if(record.active)record.archived.push({...copy(record.active),archivedAt:now()});
         record.active={sessionId:makeId(),courseId:id,contentVersion:course.contentVersion,stageIndex:0,stageId:course.stages[0].id,
           stageSnapshots:copy(course.stages),drafts:{},results:{},completedStageIds:[],skippedStageIds:[],startedAt:now(),updatedAt:now()};
+        if(course.learningCheck){
+          record.active.learningCheck=copy(course.learningCheck);
+          record.active.checkAnswers={};
+        }
         persist();
       }
       if(requireLive){
@@ -154,16 +158,38 @@
         requestId,reviewed:status==='received' && input.reviewed!==false,recordedAt:now()};
       if(entry.status==='received' && !entry.text.trim())entry.status='unusable';
       for(const field of ['requestedModel','errorCode','confirmedText'])if(typeof input[field]==='string')entry[field]=text(input[field],field==='confirmedText'?2000:180);
+      if(source==='live'&&status==='pending'&&prior<0&&a.learningCheck?.bridge){
+        const words=text(a.drafts[stageId]?.text).trim();
+        if(words&&words!==stage.prompt&&entry.confirmedText?.includes(words)){
+          const chars=Array.from(words);
+          entry.childRequestExcerpt=chars.length>220?chars.slice(0,220).join('')+'…':words;
+        }
+      }
       if(typeof input.imageHash==='string'&&/^[a-f0-9]{64}$/.test(input.imageHash))entry.imageHash=input.imageHash;
       if(input.inputDrawing!==undefined){const clean=sketch?.normalize(input.inputDrawing);if(clean)entry.inputDrawing=clean;}
       if(Array.isArray(input.imageIds))entry.imageIds=ids(input.imageIds);
       if(prior>=0)bucket[source][prior]=entry;else bucket[source].push(entry);
     });}
-    function advance(id){return update(id,record=>{
+    function advance(id,{completeDecision=false}={}){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束。');
       if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!(a.stageSnapshots[a.stageIndex].optional&&a.skippedStageIds?.includes(a.stageId))&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
         throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
+      const decision=a.stageSnapshots[a.stageIndex],following=a.stageSnapshots[a.stageIndex+1];
+      if(completeDecision){
+        const saved=a.drafts[decision.id],choice=decision.choices?.find(item=>saved?.selectedIds?.includes(item.id));
+        if(!decision.decisionLoop||!choice||(choice.route!=='accept'&&!saved.independentDecision))
+          throw Error('想好怎么用这份回应，再继续。');
+      }
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      if(completeDecision&&following?.optional&&decision.decisionLoop.revisionStageId===following.id){
+        const attempts=a.results[following.id]?.live||[];
+        if(attempts.some(r=>r.status==='pending'))throw Error('请先取消正在等待的请求，再决定是否跳过。');
+        if(!a.completedStageIds.includes(following.id))a.completedStageIds.push(following.id);
+        if(!attempts.some(r=>r.reviewed&&r.status==='received')){
+          a.skippedStageIds=a.skippedStageIds||[];if(!a.skippedStageIds.includes(following.id))a.skippedStageIds.push(following.id);
+        }
+        a.stageIndex++;a.stageId=following.id;
+      }
       if(a.stageIndex<a.stageSnapshots.length-1){a.stageIndex++;a.stageId=a.stageSnapshots[a.stageIndex].id;}
     });}
     function skipOptional(id){return update(id,record=>{
@@ -182,19 +208,191 @@
       if(id==='ai-12'&&index<2&&Object.values(a.results).some(bucket=>(bucket.live||[]).length))throw Error('这一轮已经向 AI 发过请求。修改作品要求请重新探索本课，旧记录会保留。');
       a.stageIndex=index;a.stageId=stageId;
     });}
+    function beginDecisionRevision(id){return update(id,record=>{
+      const a=record.active,decision=a?.stageSnapshots[a.stageIndex],loop=decision?.decisionLoop;
+      const choice=decision?.choices?.find(item=>a.drafts[decision.id]?.selectedIds?.includes(item.id));
+      if(!loop||!['own','reflect'].includes(choice?.route)||a.decisionRevision)throw Error('请先选想重新考虑的地方。');
+      const targetId=loop.revisionStageId||loop.sourceStageId,index=a.stageSnapshots.findIndex(s=>s.id===targetId&&s.type==='live');
+      if(index<0)throw Error('本轮找不到这次回应的活动。');
+      const sourceIds=[...new Set([targetId,loop.sourceStageId])];
+      const reviewed=stageId=>(a.results[stageId]?.live||[]).filter(r=>r.reviewed&&r.status==='received');
+      const previous=sourceIds.map(stageId=>({stageId,reply:reviewed(stageId).at(-1)})).find(entry=>entry.reply?.requestId);
+      if(!previous)throw Error('请先和家人一起核对这次真实回应。');
+      if(counts(a,getCourse(id)).liveAttempts>=getCourse(id).maxCalls)throw Error('本轮次数已用完，可以留下自己的办法，也可以选原来的回应。');
+      const saved=a.drafts[targetId]||{};
+      a.decisionRevision={decisionStageId:decision.id,targetId,previousStageId:previous.stageId,previousRequestId:previous.reply.requestId,previousDraft:copy(saved)};
+      a.drafts[targetId]={...saved,text:a.drafts[decision.id].reason||'',checked:false,requestId:'',attemptInput:'',contextStamp:'',confirmedPlanStamp:''};
+      a.stageIndex=index;a.stageId=targetId;
+    });}
+    function returnToDecision(id,{useReply=false}={}){return update(id,record=>{
+      const a=record.active,loop=a?.decisionRevision;
+      if(!loop||a.stageId!==loop.targetId)throw Error('当前没有等待比较的改法。');
+      const source=a.drafts[a.stageId]||{},decision=a.drafts[loop.decisionStageId];
+      const approved=source.requestId&&source.requestId!==loop.previousRequestId&&a.results[a.stageId]?.live?.some(r=>r.requestId===source.requestId&&r.status==='received'&&r.reviewed);
+      if(useReply&&!approved)throw Error('请先核对新回应，再带回去比较。');
+      if(approved&&!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
+      decision.reason=source.text||'';
+      if(!approved){
+        const abandoned=a.results[a.stageId]?.live?.find(r=>r.requestId===source.requestId&&r.status==='pending');
+        if(abandoned){abandoned.status='cancelled';abandoned.reviewed=false;abandoned.recordedAt=now();}
+        a.drafts[a.stageId]=loop.previousDraft||{};
+      }
+      decision.independentDecision=false;
+      if(approved)decision.selectedIds=[];
+      a.stageIndex=a.stageSnapshots.findIndex(s=>s.id===loop.decisionStageId);a.stageId=loop.decisionStageId;
+      delete a.decisionRevision;
+    });}
+    function bridgeMaterials(a,bridge){
+      const materials=[];
+      function add(kind,label,value,scene){
+        const full=text(value,8000).trim();
+        if(!full)return;
+        const chars=Array.from(full),excerpt=chars.length>220;
+        materials.push({kind,label,quote:excerpt?chars.slice(0,220).join('')+'…':full,excerpt,...(scene?{scene}:{})});
+      }
+      const ids=new Set(bridge.sourceStageIds);
+      const decision=a.stageSnapshots.find(s=>s.decisionLoop?.revisionStageId);
+      if(decision&&bridge.mode!=='identify-reply'){
+        ids.add(decision.decisionLoop.revisionStageId);
+        ids.add(decision.id);
+        const finish=a.stageSnapshots.at(-1);
+        if(finish?.type==='reflect')ids.add(finish.id);
+      }
+      for(const id of ids){
+        const stage=a.stageSnapshots.find(s=>s.id===id);
+        if(!stage||!a.completedStageIds.includes(id)||a.skippedStageIds?.includes(id))continue;
+        if(stage.type==='live'){
+          const replies=(a.results[id]?.live||[]).filter(r=>r.source==='live'&&r.sessionId===a.sessionId&&r.status==='received'&&r.reviewed===true);
+          const latest=replies.reduce((last,r)=>!last||r.recordedAt>=last.recordedAt?r:last,null);
+          if(latest){
+            if(latest.childRequestExcerpt)add('words','我确认发送的文字 · '+stage.title,latest.childRequestExcerpt);
+            add('reply','AI 的回应 · '+stage.title,latest.text,stage.requiresImage&&!stage.sketch?.enabled?stage.scene:null);
+          }
+          continue;
+        }
+        const saved=a.drafts[id];
+        if(!saved)continue;
+        const choices=[...(stage.choices||[]),...(stage.responseOptions||[]),...(stage.items||[])];
+        const selected=stage.type==='sequence'?saved.order:(saved.choiceId?[saved.choiceId]:saved.selectedIds);
+        const labels=(selected||[]).map(key=>choices.find(item=>item.id===key)?.label).filter(Boolean);
+        if(labels.length)add('choice','我选的卡片 · '+stage.title,labels.join('、'));
+        if(saved.text?.trim())add('words','我留下的话 · '+stage.title,saved.text);
+        if(saved.reason?.trim())add('words',(saved.independentDecision?'我自己的方案 · ':'我想改的地方 · ')+stage.title,saved.reason);
+      }
+      return materials;
+    }
+    function beginCheck(id){return update(id,record=>{
+      const a=record.active;
+      if(!a?.learningCheck || a.stageIndex!==a.stageSnapshots.length-1 ||
+        !a.stageSnapshots.every(s=>a.completedStageIds.includes(s.id)))throw Error('请先完成这轮活动，再开始随堂小测。');
+      if(a.checkIndex!==undefined)return;
+      a.checkIndex=0;
+      const bridge=a.learningCheck.bridge;
+      if(!bridge)return;
+      const materials=bridgeMaterials(a,bridge);
+      if(bridge.mode==='identify-reply'){
+        const reply=materials.find(m=>m.kind==='reply');
+        const own=materials.find(m=>m.kind!=='reply'&&m.quote!==reply?.quote);
+        if(!own||!reply)return;
+        a.bridgeResponse={materials:Math.random()<0.5?[own,reply]:[reply,own],completed:false};
+      }else if(materials.length){
+        a.bridgeResponse={materials,draft:'',completed:false};
+      }
+    });}
+    function bridgeFor(a,sessionId){
+      if(!a||a.sessionId!==sessionId||a.checkIndex!==0||!a.bridgeResponse||a.bridgeResponse.completed)
+        throw Error('作品回看已经变化，请重新打开当前题。');
+      return a.bridgeResponse;
+    }
+    function saveBridgeDraft(id,sessionId,value){return update(id,record=>{
+      const a=record.active,response=bridgeFor(a,sessionId);
+      if(a.learningCheck.bridge.mode==='identify-reply'||typeof value!=='string'||Array.from(value).length>160||text(value)!==value)
+        throw Error('请写下与作品有关的一小句，最多 160 字。连接信息请放在家长设置里。');
+      response.draft=value;
+    });}
+    function pickBridge(id,sessionId,slot){return update(id,record=>{
+      const a=record.active,response=bridgeFor(a,sessionId);
+      if(!Number.isInteger(slot)||!response.materials[slot])throw Error('请从刚才的作品里选一份材料。');
+      if(a.learningCheck.bridge.mode!=='identify-reply'){
+        response.spokenAbout=slot;return;
+      }
+      if(response.materials[response.last]?.kind==='reply')return;
+      response.first??=slot;
+      response.last=slot;
+    });}
+    function completeBridge(id,sessionId){return update(id,record=>{
+      const a=record.active,response=bridgeFor(a,sessionId);
+      if(a.learningCheck.bridge.mode==='identify-reply'){
+        if(response.materials[response.last]?.kind!=='reply')throw Error('看一看是谁给出了这个建议，再选一次。');
+      }else if(!response.draft.trim()&&!response.materials[response.spokenAbout])throw Error('先指着一份材料说给家人听，或写下你的发现。');
+      response.completed=true;
+    });}
+    function currentQuestion(a,questionId){
+      if(a?.bridgeResponse&&!a.bridgeResponse.completed)throw Error('先用刚才的作品试一试，再换个情境。');
+      const question=a?.learningCheck?.questions[a.checkIndex];
+      if(!question || question.id!==questionId)throw Error('小测题目已变化，请重新打开当前题。');
+      return question;
+    }
+    function answerCheck(id,questionId,choiceId){return update(id,record=>{
+      const a=record.active,question=currentQuestion(a,questionId);
+      if(!question.choices.some(choice=>choice.id===choiceId))throw Error('请选择本题的一个回答。');
+      const prior=a.checkAnswers[question.id];
+      if(prior?.last===question.answer)return;
+      a.checkAnswers[question.id]={first:prior?.first??choiceId,last:choiceId};
+    });}
+    function nextCheck(id,questionId){return update(id,record=>{
+      const a=record.active,question=currentQuestion(a,questionId);
+      if(!a.checkAnswers[question.id])throw Error('请先试着回答这一题。');
+      if(a.checkIndex<a.learningCheck.questions.length-1 || a.learningCheck.application)a.checkIndex++;
+    });}
+    function applicationFor(a,taskId){
+      if(!a?.learningCheck?.application || a.learningCheck.application.id!==taskId ||
+        a.checkIndex!==a.learningCheck.questions.length)throw Error('这道表达题已变化，请重新打开当前题。');
+      return a.applicationResponse || (a.applicationResponse={draft:''});
+    }
+    function saveApplicationDraft(id,taskId,value){return update(id,record=>{
+      const response=applicationFor(record.active,taskId);
+      if(typeof value!=='string'||[...value].length>400||text(value)!==value)
+        throw Error('请在这里写下自己的想法，最多 400 字。连接信息请放在家长设置里。');
+      response.draft=value;
+    });}
+    function recordApplicationReview(id,{sessionId,taskId,answer,result}){return update(id,record=>{
+      const a=record.active,response=applicationFor(a,taskId);
+      if(a.sessionId!==sessionId || !answer?.trim() || response.draft.trim()!==answer)
+        throw Error('回答已经变化，请检查现在写下的这句话。');
+      const verdict=result?.verdict,feedback=text(result?.feedback,600).trim(),nextStep=text(result?.nextStep,600).trim();
+      if(!['met','revise','unclear'].includes(verdict)||!feedback||typeof result.nextStep!=='string'||(verdict!=='met'&&!nextStep))
+        throw Error('这次没有收到完整反馈，可以重新请 AI 看一看。');
+      const review={answer,verdict,feedback,nextStep};
+      if(!response.first)response.first=review;
+      response.last=review;
+    });}
     function finish(id,{observation=null,note=''}={}){return update(id,record=>{
       const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
       if(a.stageIndex!==a.stageSnapshots.length-1 || a.completedStageIds.length<a.stageSnapshots.length-1)throw Error('请先走完本轮活动，再完成探索。');
       if(a.requireLive&&counts(a,getCourse(id)).liveCompleted!==counts(a,getCourse(id)).expectedLive)throw Error('还有真实互动没有完成，请先连接 AI 并核对回应。');
+      if(a.learningCheck && (a.checkIndex!==a.learningCheck.questions.length-(a.learningCheck.application?0:1) ||
+        !a.learningCheck.questions.every(q=>q.choices.some(c=>c.id===a.checkAnswers?.[q.id]?.last))))throw Error('请先完成本轮随堂小测。');
+      if(a.learningCheck?.application){
+        const response=a.applicationResponse;
+        if(!['met','revise'].includes(response?.last?.verdict)||response.last.answer!==response.draft.trim())
+          throw Error('请先把现在的回答交给 AI 看一看，收到本题反馈后再完成。');
+      }
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
       record.history.push({...copy(a),...counts(a,getCourse(id)),finishedAt:now(),
         observation:typeof observation==='number' && [0,1,2].includes(observation)?observation:typeof observation==='string'?text(observation,300):null,
         note:text(note,1000),completion:'exploration-complete'});
       record.active=null;
     });}
+    function checkOutcome(round){
+      if(!round?.learningCheck)return 'unassessed';
+      const {questions}=round.learningCheck,answers=round.checkAnswers || {};
+      if(!questions.every(q=>answers[q.id]?.last===q.answer))return 'practice';
+      return questions.every(q=>answers[q.id].first===q.answer)?'independent':'corrected';
+    }
     function summary(id){
       const course=getCourse(id),record=read(id),latest=record.history.at(-1),session=record.active || latest;
-      return {courseId:id,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
+      return {courseId:id,checkOutcome:checkOutcome(latest),applicationVerdict:latest?.applicationResponse?.last?.verdict??null,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
         activeStageId:record.active?.stageId ?? null,...counts(session,course),observation:latest?.observation ?? null,note:latest?.note || '',
         updatedAt:session?.updatedAt || latest?.finishedAt || 0};
     }
@@ -214,7 +412,7 @@
       const result=persist();binding=null;return result;
     }
     function discard(){binding=null;}
-    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,beginDecisionRevision,returnToDecision,beginCheck,saveBridgeDraft,pickBridge,completeBridge,answerCheck,nextCheck,saveApplicationDraft,recordApplicationReview,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
   }
   return Object.freeze({create});
 });

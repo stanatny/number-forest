@@ -10,7 +10,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.61';
+const VERSION = '0.14.0-preview.65';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -303,7 +303,7 @@ function audioIndexFor(path) {
   if (/^assets\/english-roadmap\/(?:voice|questions)\/[a-z0-9-]+\.mp3$/.test(path)) return ENGLISH_INDEX;
   if (/^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path)) return MATH_INDEX;
   if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(path)) return LETTER_INDEX;
-  if (/^assets\/ai\/(?:voice|retakes)\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
+  if (/^assets\/ai\/(?:voice|retakes|learning-checks)\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
   return null;
 }
 function audioIndexRevision(path) {
