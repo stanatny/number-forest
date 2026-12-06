@@ -23,7 +23,7 @@ function fixture(initial={available:true,config:null},modern=false){
     ParkDirectory:{mount(){},courseFinished:()=>false}};
   sandbox.window=sandbox;
   const context=vm.createContext(sandbox);
-  for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
+  for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-requests','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
   return {api:context.AiGlacier,main,context,values,speech,fetches,inputAudio,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     setHidden(value){context.document.hidden=value;documentEvents.get('visibilitychange')?.();},
@@ -517,22 +517,22 @@ test('a fresh example is answered locally, shows a specific clue, and resumes in
   assert.ok(h.main.innerHTML.includes(task.prompt));assert.ok(h.main.innerHTML.includes(task.stimulus));
   assert.ok(!h.main.innerHTML.includes(task.criteria[0]));
   await h.click('read-check');assert.equal(h.speech.at(-1)[0].url,task.voicePath);
-  h.typeAnswer('我想自己选。');
+  h.typeAnswer('我想选月亮号。');
   let calls=0;
   h.context.AiConnection.assessActivity=async payload=>{
     calls++;assert.deepEqual(Object.keys(payload).sort(),['answer','courseId','taskId']);assert.equal(payload.courseId,id);assert.equal(payload.taskId,task.id);
     if(calls===1)throw Error('offline');
-    if(calls===2)return {verdict:'revise',feedback:'你说出了谁来选。',nextStep:'你想请 AI 帮你做哪件事？'};
-    return {verdict:'met',feedback:'你请 AI 想名字，也说明了自己来选。',nextStep:''};
+    if(calls===2)return {verdict:'revise',feedback:'你说出了谁来选。',nextStep:'你想请 AI 帮你做哪件事？',evidence:['','选月亮号']};
+    return {verdict:'met',feedback:'你请 AI 想名字，也说明了自己来选。',nextStep:'',evidence:['请帮我的小车想个名字','我挑月亮号']};
   };
   await h.click('submit-application');assert.match(h.main.innerHTML,/还没有收到评语/);
   assert.equal(h.record(id).active.applicationResponse.first,undefined);
   await h.click('submit-application');assert.match(h.main.innerHTML,/data-verdict="revise"/);
-  assert.match(h.main.innerHTML,/你想请 AI 帮你做哪件事/);
+  assert.ok(h.main.innerHTML.includes(task.followUps[0]));
   assert.match(h.main.innerHTML,/补充后再试/);assert.match(h.main.innerHTML,/带着这条建议完成/);
-  h.api.leave();await h.api.open(id);assert.match(h.main.innerHTML,/我想自己选。/);
+  h.api.leave();await h.api.open(id);assert.match(h.main.innerHTML,/我想选月亮号。/);
   assert.equal(calls,2,'opening and restoring never send the answer');
-  h.typeAnswer('请帮我的小车想个名字，我来选。');
+  h.typeAnswer('请帮我的小车想个名字，我挑月亮号。');
   await h.click('submit-application');assert.match(h.main.innerHTML,/data-verdict="met"/);
   await h.click('finish-application');
   assert.match(h.main.innerHTML,/选择题已订正/);assert.ok(h.main.innerHTML.includes(first.explanation));
@@ -576,16 +576,16 @@ test('unclear can retry the same words, then a child may keep a revise suggestio
   for(const q of a.learningCheck.questions)a.checkAnswers[q.id]={first:q.answer,last:q.answer};
   const live=a.stageSnapshots.find(s=>s.type==='live');
   a.results[live.id]={live:[{status:'received',reviewed:true,text:'课程请求的回应'}]};
-  h.context.ForestLearners.set('course.'+id,saved);await h.api.open(id);h.typeAnswer('我来选。');
+  h.context.ForestLearners.set('course.'+id,saved);await h.api.open(id);h.typeAnswer('我选月亮号。');
   let count=0;
   h.context.AiConnection.assessActivity=async()=>++count===1?
-    {verdict:'unclear',feedback:'还没看明白。',nextStep:'你来选什么呢？'}:
-    {verdict:'revise',feedback:'你说了谁来选。',nextStep:'请 AI 帮你做什么？'};
+    {verdict:'unclear',feedback:'还没看明白。',nextStep:'你来选什么呢？',evidence:['','']}:
+    {verdict:'revise',feedback:'你说了谁来选。',nextStep:'请 AI 帮你做什么？',evidence:['','我选月亮号']};
   await h.click('submit-application');assert.match(h.main.innerHTML,/再请 AI 看看/);
   assert.doesNotMatch(h.main.innerHTML,/data-ai-action="finish-application"/);
   await h.click('submit-application');assert.equal(count,2);await h.click('finish-application');
   assert.match(h.main.innerHTML,/选择题首答全对/);assert.match(h.main.innerHTML,/表达题还可以补充/);
-  assert.match(h.main.innerHTML,/请 AI 帮你做什么/);assert.equal(h.record(id).history.length,1);
+  assert.ok(h.main.innerHTML.includes(a.learningCheck.application.followUps[0]));assert.equal(h.record(id).history.length,1);
 });
 
 async function openDecision(id){

@@ -3,13 +3,33 @@ const assert = require('node:assert/strict');
 const lessons = require('../src/ai-lessons.js');
 const audio = require('../assets/ai/audio-cache.json');
 
+function verifyClip(voicePath, stem) {
+  const path='assets/ai/learning-checks/'+stem;
+  assert.ok([path+'.mp3',path+'-method-v2.mp3'].includes(voicePath), voicePath);
+}
+
+test('each new round teaches a worked example and assesses a different task',()=>{
+  for(const course of lessons.list()){
+    const {method, application}=course.learningCheck;
+    assert.ok([method.example,method.action,method.effect,method.takeaway].every(s=>s.trim()));
+    assert.notEqual(method.example,application.stimulus);
+    assert.match(audio[method.voicePath]||'',/^[a-f0-9]{64}$/);
+    assert.ok(course.contentVersion > 1);
+  }
+  const lesson=lessons.get('ai-19');
+  assert.equal(lesson.stages[1].requireOwnWords,true);
+  assert.equal(lesson.stages.at(-1).revisitSequenceStageId,lesson.stages[0].id);
+  assert.match(lesson.learningCheck.application.stimulus,/纸塔/);
+  assert.doesNotMatch(lesson.learningCheck.application.prompt,/谜底/);
+});
+
 test('each foundations lesson has a child goal and an answerable fresh situation', () => {
   const prompts = new Set();
   const answerPositions = new Set();
   for (const course of lessons.list()) {
     const check = course.learningCheck;
     assert.ok(check.goal.startsWith('我能'), course.id);
-    assert.equal(check.goalVoicePath, 'assets/ai/learning-checks/' + course.id + '-goal.mp3');
+    verifyClip(check.goalVoicePath, course.id + '-goal');
     assert.match(audio[check.goalVoicePath] || '', /^[a-f0-9]{64}$/, 'Missing spoken goal: ' + course.id);
     assert.ok(check.questions.length >= 1, course.id);
     const questionIds = new Set();
@@ -27,7 +47,7 @@ test('each foundations lesson has a child goal and an answerable fresh situation
       assert.ok(ids.includes(q.answer), q.prompt);
       answerPositions.add(ids.indexOf(q.answer));
       assert.ok(q.explanation && q.retryHint && q.retryHint !== q.explanation, q.prompt);
-      assert.equal(q.voicePath, 'assets/ai/learning-checks/' + course.id + '-' + q.id + '.mp3');
+      verifyClip(q.voicePath, course.id + '-' + q.id);
       assert.match(audio[q.voicePath] || '', /^[a-f0-9]{64}$/, 'Missing offline quiz recording: ' + q.id);
     }
   }
@@ -62,12 +82,14 @@ test('each lesson has its own narrated application, with a bounded scenario and 
   }
   for (const course of courses) {
     const task = course.learningCheck.application;
-    assert.equal(task.id, 'application');
+    assert.equal(task.id, 'application-method-v2');
     assert.ok(!course.learningCheck.questions.some(question => question.id === task.id));
     assert.ok(task.stimulus.trim() && task.prompt.trim() && task.title.trim());
-    assert.ok(task.criteria.length >= 1 && task.criteria.length <= 2);
+    assert.ok(task.criteria.length >= 2 && task.criteria.length <= 3);
+    assert.equal(task.followUps.length, task.criteria.length);
+    assert.ok(task.followUps.every(line => line.trim()));
     assert.ok(task.criteria.every(criterion => typeof criterion === 'string' && criterion.trim()));
-    assert.equal(task.voicePath, 'assets/ai/learning-checks/' + course.id + '-application.mp3');
+    verifyClip(task.voicePath, course.id + '-application');
     assert.match(audio[task.voicePath] || '', /^[a-f0-9]{64}$/, 'Missing spoken scenario and question: ' + course.id);
   }
 });
@@ -80,13 +102,14 @@ test('every quiz starts by revisiting evidence from that lesson before transferr
     assert.ok(bridge.prompt.trim() && bridge.transfer.trim());
     prompts.add(bridge.prompt);
     transfers.add(bridge.transfer);
-    assert.equal(bridge.sourceStageIds.length, 2);
-    assert.equal(new Set(bridge.sourceStageIds).size, 2);
+    const sourceCount=bridge.mode==='invitation-card'?1:2;
+    assert.equal(bridge.sourceStageIds.length, sourceCount);
+    assert.equal(new Set(bridge.sourceStageIds).size, sourceCount);
     for (const id of bridge.sourceStageIds) {
       const stage = course.stages.find(candidate => candidate.id === id);
       assert.ok(stage && !stage.optional, 'The evidence must be available on the ordinary path: ' + id);
     }
-    assert.equal(bridge.voicePath, 'assets/ai/learning-checks/' + course.id + '-bridge.mp3');
+    verifyClip(bridge.voicePath, course.id + (bridge.mode==='invitation-card'?'-invitation-bridge-v3':'-bridge'));
     assert.match(audio[bridge.voicePath] || '', /^[a-f0-9]{64}$/, 'Missing spoken work-sample prompt: ' + course.id);
   }
   assert.equal(prompts.size, 12);

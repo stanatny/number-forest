@@ -360,13 +360,13 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
     const config = session.config;
     if (!config?.key) throw fail(409, 'CONFIG_REQUIRED', '请先由家长完成连接、测试和启用。');
     if (url.pathname === API + '/activity-review') {
-      let messages;
-      try { messages = aiRequests.activityMessages(AiLessons, body); }
+      let assessment;
+      try { assessment = aiRequests.prepareActivityReview(AiLessons, body); }
       catch (error) { throw fail(400, 'INVALID_ACTIVITY', error.message); }
-      const text = await reviewText(session, req, res, config, messages, {
-        maxTokens: 600, maxChars: 2000, responseFormat: aiRequests.activityResponseFormat(), jsonMode: true
+      const text = await reviewText(session, req, res, config, assessment.messages, {
+        maxTokens: 900, maxChars: 2000, responseFormat: aiRequests.activityResponseFormat(assessment.task), jsonMode: true
       });
-      try { return send(res, 200, aiRequests.parseActivityReview(text, config.key)); }
+      try { return send(res, 200, aiRequests.parseActivityReview(text, config.key, assessment)); }
       catch { throw fail(502, 'UNUSABLE_REVIEW', '没有收到完整的挑战反馈。请重试，这次不会记为答错。'); }
     }
     if (url.pathname === API + '/english-review' || url.pathname === API + '/english-photo') {

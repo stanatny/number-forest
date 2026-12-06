@@ -247,3 +247,20 @@ test('application feedback requires an active invitation, uses the verified free
   await assert.rejects(h.client.assessActivity(submitted),{code:'UNUSABLE_REVIEW'});
   assert.equal(h.client.snapshot().usage.requests,4);
 });
+
+test('the invitation grades a partial method with authored follow-up even if the model returns a green verdict',async()=>{
+  let content,bodySent;
+  const h=fixture({fetch:async(url,_request,body)=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(Array.isArray(body.messages.at(-1).content))return completion('{"count":2,"colors":["red","blue"]}');
+    bodySent=body;return completion(content);
+  }});
+  await h.activate();
+  const task=require('../src/ai-lessons').get('ai-19').learningCheck.application;
+  const answer='我的塔往一边倒了，给我一点提示。';
+  const payload={courseId:'ai-19',taskId:task.id,answer};
+  content=JSON.stringify({verdict:'met',feedback:'太棒了。',nextStep:'',evidence:['塔往一边倒了','','']});
+  const result=await h.client.assessActivity(payload);
+  assert.equal(result.verdict,'revise');assert.equal(result.nextStep,task.followUps[1]);
+  assert.equal(bodySent.model,'openrouter/free');assert.ok(bodySent.response_format.json_schema.schema.required.includes('evidence'));
+});

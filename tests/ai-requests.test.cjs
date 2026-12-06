@@ -261,3 +261,35 @@ test('application review sends only the authored task and the submitted words an
   }
   for(const raw of ['true','很好！',JSON.stringify({verdict:true,feedback:'好',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好'}),JSON.stringify({verdict:'unclear',feedback:'还需想想',nextStep:''}),JSON.stringify({verdict:'met',feedback:'<img>',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好',nextStep:'',answer:'private'})])assert.throws(()=>parseActivityReview(raw));
 });
+
+test('method reviews require separate evidence from the actual answer before showing success',()=>{
+  const {prepareActivityReview,activityResponseFormat,parseActivityReview}=require('../src/ai-requests.js');
+  const application={id:'method',stimulus:'纸塔总向一边倒。',prompt:'你想问哪个小问题，自己怎么试？',
+    criteria:['说出观察到的困难','要一种明确的帮助','说出自己动手的一步'],
+    followUps:['你的塔怎么了？','想先请 AI 帮你检查哪里？','你自己会先试哪一步？']};
+  const registry={get:id=>id==='tower'?{learningCheck:{goal:'自己完成作品',application}}:null};
+  function grade(answer,result){
+    const assessment=prepareActivityReview(registry,{courseId:'tower',taskId:'method',answer});
+    return parseActivityReview(JSON.stringify(result),'',assessment);
+  }
+  const met={verdict:'met',feedback:'你把想试的步骤说清了。',nextStep:''};
+  assert.equal(activityResponseFormat(application).json_schema.schema.properties.evidence.items.type,'string');
+  assert.throws(()=>grade('   ',met));
+  assert.throws(()=>grade('给我一点提示',met));
+  const vague=grade('给我一点提示',{...met,evidence:['','','']});
+  assert.equal(vague.verdict,'revise');assert.equal(vague.nextStep,application.followUps[0]);
+  assert.notEqual(vague.feedback,met.feedback);
+  const copied=grade(application.prompt,{...met,evidence:['哪个小问题','你想问','自己怎么试']});
+  assert.equal(copied.verdict,'revise');assert.deepEqual(copied.evidence,['','','']);
+  const partial=grade('纸塔老往右歪，请给一点提示',{...met,evidence:['往右歪','','']});
+  assert.equal(partial.verdict,'revise');assert.equal(partial.nextStep,application.followUps[1]);
+  const same=grade('给我一点提示',{...met,evidence:Array(3).fill('给我一点提示')});
+  assert.equal(same.verdict,'revise');
+  assert.throws(()=>grade('纸塔老往右歪',{...met,evidence:['往右歪','底座该怎么摆','我动手']}));
+  assert.throws(()=>grade('试试',{...met,evidence:['试试']}));
+  for(const [answer,evidence] of [
+    ['我的塔总往左歪，帮我看下面哪边没摆齐，我来挪一块。',['总往左歪','帮我看下面哪边没摆齐','我来挪一块']],
+    ['它一放就倒。底下能怎么查呀？我自己把底下排好看看。',['一放就倒','底下能怎么查呀','自己把底下排好看看']]
+  ])assert.deepEqual(grade(answer,{...met,evidence}),{...met,evidence});
+  assert.throws(()=>grade('…',{...met,verdict:'unclear',evidence:['','','']}));
+});

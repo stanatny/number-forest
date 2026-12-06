@@ -1,9 +1,9 @@
 /* Learner-owned glacier exploration records. Credentials never belong in this store. */
 (function(root,factory){
   'use strict';
-  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'));
-  else root.AiProgress=factory(root.AiLessons,root.AiSketch);
-})(globalThis,function(lessons,sketch){
+  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'),()=>require('./ai-requests.js'));
+  else root.AiProgress=factory(root.AiLessons,root.AiSketch,()=>root.AiRequests);
+})(globalThis,function(lessons,sketch,requests){
   'use strict';
   const copy=value=>JSON.parse(JSON.stringify(value));
   const sources=['live','rehearsal','replay'];
@@ -175,6 +175,7 @@
       if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!(a.stageSnapshots[a.stageIndex].optional&&a.skippedStageIds?.includes(a.stageId))&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
         throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
       const decision=a.stageSnapshots[a.stageIndex],following=a.stageSnapshots[a.stageIndex+1];
+      if(decision.invitationCard&&!a.drafts[decision.id]?.text?.trim())throw Error('先在邀请卡上留下一句你想说的话。');
       if(completeDecision){
         const saved=a.drafts[decision.id],choice=decision.choices?.find(item=>saved?.selectedIds?.includes(item.id));
         if(!decision.decisionLoop||!choice||(choice.route!=='accept'&&!saved.independentDecision))
@@ -272,6 +273,16 @@
         }
         const saved=a.drafts[id];
         if(!saved)continue;
+        if(stage.revisitSequenceStageId){
+          const source=a.stageSnapshots.find(step=>step.id===stage.revisitSequenceStageId&&step.type==='sequence');
+          const first=a.drafts[source?.id]?.order;
+          if(source&&first?.length){
+            const labels=new Map(source.items.map(item=>[item.id,item.label]));
+            const describe=order=>order.map(key=>labels.get(key)).filter(Boolean).join(' → ');
+            add('choice','我最初排的故事',describe(first));
+            add('choice','我最后讲的故事',describe(saved.order||first));
+          }
+        }
         const choices=[...(stage.choices||[]),...(stage.responseOptions||[]),...(stage.items||[])];
         const selected=stage.type==='sequence'?saved.order:(saved.choiceId?[saved.choiceId]:saved.selectedIds);
         const labels=(selected||[]).map(key=>choices.find(item=>item.id===key)?.label).filter(Boolean);
@@ -288,7 +299,8 @@
       if(a.checkIndex!==undefined)return;
       a.checkIndex=0;
       const bridge=a.learningCheck.bridge;
-      if(!bridge)return;
+      // The finished card stays in the round. Go straight to the repair task.
+      if(!bridge||bridge.mode==='invitation-card')return;
       const materials=bridgeMaterials(a,bridge);
       if(bridge.mode==='identify-reply'){
         const reply=materials.find(m=>m.kind==='reply');
@@ -360,10 +372,15 @@
       const a=record.active,response=applicationFor(a,taskId);
       if(a.sessionId!==sessionId || !answer?.trim() || response.draft.trim()!==answer)
         throw Error('回答已经变化，请检查现在写下的这句话。');
+      const task=a.learningCheck.application;
+      if(task.followUps){
+        // Old or stale connectors must not mark a new challenge complete without the required evidence.
+        result=requests().parseActivityReview(JSON.stringify(result),'',{task,answer});
+      }
       const verdict=result?.verdict,feedback=text(result?.feedback,600).trim(),nextStep=text(result?.nextStep,600).trim();
       if(!['met','revise','unclear'].includes(verdict)||!feedback||typeof result.nextStep!=='string'||(verdict!=='met'&&!nextStep))
         throw Error('这次没有收到完整反馈，可以重新请 AI 看一看。');
-      const review={answer,verdict,feedback,nextStep};
+      const review={answer,verdict,feedback,nextStep,...(task.followUps?{evidence:result.evidence}: {})};
       if(!response.first)response.first=review;
       response.last=review;
     });}

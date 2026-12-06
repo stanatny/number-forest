@@ -25,6 +25,7 @@ const childWords = {
   'ai-17-stage-3': '只有一盒积木，要你放一块我放一块。',
   'ai-18-stage-1': '我画了一只会飞的小杯子，想给它做展览。',
   'ai-18-stage-3': '我想保留会飞的小杯子这个主意，再说明它能带小纸条。',
+  'ai-19-stage-2': '我摆好三块后总会倒，请提醒我先查一个地方，我自己重新摆。',
   'ai-24-stage-1': '我想画一张有长耳朵小车的邀请卡。',
   'ai-24-stage-2': '只帮我想一句邀请的话，车子和背景我自己画。',
 };
@@ -691,4 +692,28 @@ test('manual connections validate the authored activity and return only a comple
   const echoed=await submit();
   assert.equal(echoed.body.error.code,'UNUSABLE_REVIEW');
   assert.equal(echoed.text.includes(KEY),false);
+});
+
+test('manual review checks the child’s quotations against the correct version of the task',async t=>{
+  let content,upstream;
+  const h=await harness(t,({body})=>{
+    if(body?.messages?.[0].content.includes('儿童 AI 通识课的反馈老师')){
+      upstream=body;return jsonResponse(chatResponse(content));
+    }
+  });
+  await h.status();await h.configure('deepseek');
+  const submit=(taskId,answer)=>h.request('/activity-review',{method:'POST',body:{courseId:'ai-19',taskId,answer}});
+  const current=require('../src/ai-lessons').get('ai-19').learningCheck.application;
+  const model={verdict:'met',feedback:'你说出了办法。',nextStep:''};
+  content=JSON.stringify({...model,evidence:['','','']});
+  const partial=await submit(current.id,'给我一点提示');
+  assert.equal(partial.status,200);assert.equal(partial.body.verdict,'revise');
+  assert.equal(partial.body.nextStep,current.followUps[0]);
+  assert.ok(upstream.messages[0].content.includes(current.prompt));
+  content=JSON.stringify({...model,evidence:['这个问题是模型补出来的','','']});
+  assert.equal((await submit(current.id,'给我一点提示')).body.error.code,'UNUSABLE_REVIEW');
+  content=JSON.stringify(model);
+  const legacy=await submit('application','给我一点提示');
+  assert.equal(legacy.status,200);assert.deepEqual(legacy.body,model);
+  assert.match(upstream.messages[0].content,/谜底/);assert.ok(!upstream.messages[0].content.includes(current.prompt));
 });

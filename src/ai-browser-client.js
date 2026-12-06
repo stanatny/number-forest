@@ -135,11 +135,11 @@
       if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
       if(signal?.aborted)throw aborted();
       const review=typeof module==='object'&&module.exports?require('./ai-requests.js'):root.AiRequests;
-      let messages;
-      try{messages=review.activityMessages(lessons,payload);}
+      let assessment;
+      try{assessment=review.prepareActivityReview(lessons,payload);}
       catch(error){throw fail('INVALID_ACTIVITY',error.message,400);}
-      const result=await runReview(messages,signal,{maxTokens:600,maxChars:2000,responseFormat:review.activityResponseFormat()});
-      try{return review.parseActivityReview(result.text,key);}
+      const result=await runReview(assessment.messages,signal,{maxTokens:900,maxChars:2000,responseFormat:review.activityResponseFormat(assessment.task)});
+      try{return review.parseActivityReview(result.text,key,assessment);}
       catch(error){throw fail('UNUSABLE_REVIEW',error.message,502);}
     }
     async function englishReview(messages,signal,responseFormat){

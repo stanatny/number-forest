@@ -1,19 +1,19 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-04",
-  "expectedKeysPerCompanion": 439,
+  "checkedOn": "2026-12-07",
+  "expectedKeysPerCompanion": 441,
   "actualKeysPerCompanion": {
-    "xiaobei": 439,
-    "xueya": 439
+    "xiaobei": 441,
+    "xueya": 441
   },
-  "uniqueFiles": 836,
+  "uniqueFiles": 840,
   "missingKeys": [],
   "mappingOrHashMismatches": [],
   "invalidFiles": [],
   "silenceFlags": [],
   "coverageComplete": true,
   "allAvailableFilesDecode": true,
-  "planSha256": "e84dd7a285b25f88119532aeca4a3cd3e45febaf510e64284502dfd06df12a89",
+  "planSha256": "16ed00b6f755dbb97cb286543d9aa8ebc477cc4f41c44e3fd8dd71409e82e013",
   "files": {
     "assets/ai/voice/xiaobei-ai-01-68da9ecb14eb.mp3": {
       "sha256": "75a086f104b7183f57ecfb89cb0db5f2a82691aeb9145337433737f9a51b2659",
@@ -17611,6 +17611,90 @@
       "endSample": -0.0,
       "nearFullScaleSamples": 0,
       "longestQuietSeconds": 0.28,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xiaobei-ai-19-stage-2-method-v2-128052c1f8155d679104.mp3": {
+      "sha256": "128052c1f8155d679104de56505dbac8881e01954e7fdf86aa2353f5d6fa0731",
+      "text": "你排故事时，哪两张图有点难决定？说出卡住的地方，请工具帮你看一处。",
+      "characterId": "xiaobei",
+      "keys": [
+        "ai-19-stage-2:method-v2"
+      ],
+      "seconds": 8.198,
+      "spokenCharacterCount": 29,
+      "charactersPerSecond": 3.538,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.603662,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.118,
+      "startSample": 0.0,
+      "endSample": -0.0,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.98,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xueya-ai-19-stage-2-method-v2-3573b8c235968de213ba.mp3": {
+      "sha256": "3573b8c235968de213ba835b69455f70cc5d04e08b93e2b790c024454f4a426c",
+      "text": "你排故事时，哪两张图有点难决定？说出卡住的地方，请工具帮你看一处。",
+      "characterId": "xueya",
+      "keys": [
+        "ai-19-stage-2:method-v2"
+      ],
+      "seconds": 8.022,
+      "spokenCharacterCount": 29,
+      "charactersPerSecond": 3.615,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.638777,
+      "leadingQuietSecondsAtMinus42dB": 0.04,
+      "trailingQuietSecondsAtMinus42dB": 0.122,
+      "startSample": -1e-06,
+      "endSample": -0.0,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.64,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xiaobei-ai-16-stage-5-invitation-v3-edf24321199d7ae543bb.mp3": {
+      "sha256": "edf24321199d7ae543bb6ebd1694241faaf378760d6384c9a511b49ac3d1a016",
+      "text": "看看你想请谁、一起做什么。挑一句或自己说，把邀请卡做出来，再读给收卡的人听。",
+      "characterId": "xiaobei",
+      "keys": [
+        "ai-16-stage-5:invitation-v3"
+      ],
+      "seconds": 10.646,
+      "spokenCharacterCount": 33,
+      "charactersPerSecond": 3.1,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.575212,
+      "leadingQuietSecondsAtMinus42dB": 0.06,
+      "trailingQuietSecondsAtMinus42dB": 0.126,
+      "startSample": 0.0,
+      "endSample": -7e-06,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.58,
+      "completeDecodePassed": true
+    },
+    "assets/ai/recordings/xueya-ai-16-stage-5-invitation-v3-1b5b1b3647ba95c75b50.mp3": {
+      "sha256": "1b5b1b3647ba95c75b50ea72de87879158e7cdc4d9d72317f9e76735bdada0e1",
+      "text": "看看你想请谁、一起做什么。挑一句或自己说，把邀请卡做出来，再读给收卡的人听。",
+      "characterId": "xueya",
+      "keys": [
+        "ai-16-stage-5:invitation-v3"
+      ],
+      "seconds": 8.262,
+      "spokenCharacterCount": 33,
+      "charactersPerSecond": 3.994,
+      "sampleRate": 24000,
+      "channels": 1,
+      "peak": 0.720412,
+      "leadingQuietSecondsAtMinus42dB": 0.04,
+      "trailingQuietSecondsAtMinus42dB": 0.062,
+      "startSample": -0.0,
+      "endSample": -4.9e-05,
+      "nearFullScaleSamples": 0,
+      "longestQuietSeconds": 0.48,
       "completeDecodePassed": true
     }
   },

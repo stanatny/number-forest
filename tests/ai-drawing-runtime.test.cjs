@@ -94,6 +94,6 @@ test('pre-update rounds retain their original snapshots; a fresh exploration ena
   for(const s of saved.active.stageSnapshots){delete s.sketch;delete s.requireOwnWords;delete s.expressionInput;delete s.voiceKey;}
   learners.set('course.ai-18',saved);
   const old=progress.start('ai-18',{requireLive:true});assert.equal(old.active.contentVersion,1);assert.equal(old.active.stageSnapshots[0].instruction,'historical instruction');
-  const fresh=progress.start('ai-18',{restart:true,requireLive:true});assert.equal(fresh.active.contentVersion,2);assert.ok(fresh.active.stageSnapshots.some(s=>s.sketch?.enabled));
+  const fresh=progress.start('ai-18',{restart:true,requireLive:true});assert.equal(fresh.active.contentVersion,3);assert.ok(fresh.active.stageSnapshots.some(s=>s.sketch?.enabled));
   assert.equal(fresh.archived.at(-1).stageSnapshots[0].instruction,'historical instruction');
 });

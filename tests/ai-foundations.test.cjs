@@ -80,7 +80,7 @@ test('expression practice keeps the child’s own words in the next actual reque
   const planned={'ai-16':[1,2],'ai-17':[1,3],'ai-18':[1,3],'ai-24':[1,2]};
   for(const [id,numbers] of Object.entries(planned)){
     const course=curriculum.courses.find(c=>c.id===id);
-    assert.equal(course.contentVersion,2,'new rounds must not silently reuse the published task version');
+    assert.equal(course.contentVersion,id==='ai-16'?4:3,'new rounds must not silently reuse the published task version');
     for(const number of numbers){
       const index=course.stages.findIndex(s=>s.id===`${id}-stage-${number}`),stage=course.stages[index];
       assert.equal(stage.type,'plan');

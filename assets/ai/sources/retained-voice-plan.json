@@ -188,5 +188,17 @@
     "text": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
     "sourceText": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
     "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-19:ai-19-stage-2",
+    "text": "选一种小帮助，不把自己的排序答案告诉工具。",
+    "sourceText": "选一种小帮助，不把自己的排序答案告诉工具。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16:ai-16-stage-5",
+    "text": "把最后决定的一句话说出来，或写在自己画的卡片上。",
+    "sourceText": "把最后决定的一句话说出来，或写在自己画的卡片上。",
+    "kind": "stage-instruction"
   }
 ]

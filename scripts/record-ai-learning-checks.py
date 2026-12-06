@@ -28,6 +28,9 @@ def spoken(text):
 
 def scripts_for(course, section):
     check = course["learningCheck"]
+    if section == "method":
+        method = check["method"]
+        return [(method["voicePath"], [method[k] for k in ("example", "action", "effect", "takeaway")])]
     if section == "goal":
         return [(check["goalVoicePath"], [check["goal"]])]
     if section == "bridge":
@@ -46,13 +49,15 @@ def scripts_for(course, section):
 def main():
     parser = argparse.ArgumentParser()
     sections = parser.add_mutually_exclusive_group()
+    sections.add_argument("--method", dest="section", action="store_const", const="method", help="Record worked examples only")
     sections.add_argument("--bridge", dest="section", action="store_const", const="bridge", help="Record lesson recap questions only")
     sections.add_argument("--goal", dest="section", action="store_const", const="goal", help="Record course goals only")
     sections.add_argument("--application", dest="section", action="store_const", const="application", help="Record open questions only")
     parser.set_defaults(section="questions")
     parser.add_argument("--lesson", help="Limit recording to one lesson ID")
+    parser.add_argument("--missing", action="store_true", help="Record only new voice paths, preserving existing recordings.")
     args = parser.parse_args()
-    folders = {"bridge": "ai-lesson-loop", "goal": "ai-approved-course", "application": "ai-formative-review", "questions": "ai-checkpoints"}
+    folders = {"method": "ai-method-voice", "bridge": "ai-lesson-loop", "goal": "ai-approved-course", "application": "ai-formative-review", "questions": "ai-checkpoints"}
     work = ROOT / ".local" / folders[args.section] / "reader"
     courses = json.loads(subprocess.check_output(
         ["node", "-p", "JSON.stringify(require('./src/ai-curriculum-v2').courses)"], cwd=ROOT))
@@ -60,12 +65,14 @@ def main():
     model = load_model(str(MODEL))
     mx.set_cache_limit(512 * 1024 * 1024)
     manifest = work / "render.json"
-    receipt = json.loads(manifest.read_text()) if args.lesson and manifest.exists() else {}
+    receipt = json.loads(manifest.read_text()) if (args.lesson or args.missing) and manifest.exists() else {}
     for course in courses:
         if args.lesson and args.lesson != course["id"]:
             continue
         for voice_path, script in scripts_for(course, args.section):
             dest = ROOT / voice_path
+            if args.missing and dest.is_file():
+                continue
             texts = [spoken(line) for line in script]
             mx.random.seed(43)
             results = sorted(model.batch_generate(texts=texts, voices=[VOICE]*len(texts),
@@ -77,7 +84,18 @@ def main():
             for i, result in enumerate(results):
                 samples = np.asarray(result.audio).reshape(-1)
                 rate = result.sample_rate
-                if result.sequence_idx != i or result.token_count >= 349 or not np.isfinite(samples).all():
+                if result.token_count >= 349:
+                    # A stream can repeat to the token limit when batched with longer sentences.
+                    # Isolate that sentence and remove unspoken quotation marks before encoding.
+                    line = texts[i].translate(str.maketrans("", "", "“”‘’「」"))
+                    mx.random.seed(43)
+                    solo = list(model.batch_generate(texts=[line], voices=[VOICE], instructs=[DIRECTION],
+                                    lang_code="chinese", temperature=.45, max_tokens=350, stream=False))
+                    if len(solo) != 1 or solo[0].token_count >= 349:
+                        raise ValueError("Incomplete audio for " + texts[i])
+                    samples = np.asarray(solo[0].audio).reshape(-1)
+                    rate = solo[0].sample_rate
+                if result.sequence_idx != i or not np.isfinite(samples).all():
                     raise ValueError("Incomplete audio for " + texts[i])
                 active = np.flatnonzero(np.abs(samples) > .004)
                 if not active.size:

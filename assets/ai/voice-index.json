@@ -438,7 +438,9 @@
     "ai-24-stage-2:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-2-expression-v2-39345b8f3404deb37e52.mp3",
     "ai-24-stage-3:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-3-expression-v2-d251e4776d109701c22b.mp3",
     "ai-24-stage-5:expression-v2": "assets/ai/recordings/xiaobei-ai-24-stage-5-expression-v2-df68419110e1fb022a0d.mp3",
-    "ai-17-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-17-stage-1-expression-v2-5fe75fca718ed1d5e4fb.mp3"
+    "ai-17-stage-1:expression-v2": "assets/ai/recordings/xiaobei-ai-17-stage-1-expression-v2-5fe75fca718ed1d5e4fb.mp3",
+    "ai-19-stage-2:method-v2": "assets/ai/recordings/xiaobei-ai-19-stage-2-method-v2-128052c1f8155d679104.mp3",
+    "ai-16-stage-5:invitation-v3": "assets/ai/recordings/xiaobei-ai-16-stage-5-invitation-v3-edf24321199d7ae543bb.mp3"
   },
   "xueya": {
     "welcome": "assets/ai/voice/xueya-welcome-5b080ec7c80a.mp3",
@@ -879,6 +881,8 @@
     "ai-24-stage-1:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-1-expression-v2-285c64c57fbb7442a544.mp3",
     "ai-24-stage-2:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-2-expression-v2-c04bd9ae44bd37dd88a1.mp3",
     "ai-24-stage-3:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-3-expression-v2-54bcfbc380eec442a41b.mp3",
-    "ai-24-stage-5:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-5-expression-v2-267d729cf5200763df10.mp3"
+    "ai-24-stage-5:expression-v2": "assets/ai/recordings/xueya-ai-24-stage-5-expression-v2-267d729cf5200763df10.mp3",
+    "ai-19-stage-2:method-v2": "assets/ai/recordings/xueya-ai-19-stage-2-method-v2-3573b8c235968de213ba.mp3",
+    "ai-16-stage-5:invitation-v3": "assets/ai/recordings/xueya-ai-16-stage-5-invitation-v3-1b5b1b3647ba95c75b50.mp3"
   }
 }

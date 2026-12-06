@@ -21,7 +21,7 @@ function park(storage=new MemoryStorage()){
   const env=vm.createContext({localStorage:storage,
     NumberForestCore:{chapters:[]},Preschool:{list:()=>[],get:()=>undefined},
     ForestMath:{record:()=>null},ForestLanguages:{summary:()=>({rounds:0})}});
-  for(const script of ['learners','ai-curriculum-v2','ai-lessons','ai-progress','park-catalog','learning-paths','park-badges','subject-directory']){
+  for(const script of ['learners','ai-curriculum-v2','ai-lessons','ai-progress','ai-requests','park-catalog','learning-paths','park-badges','subject-directory']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',script+'.js'),'utf8'),env,{filename:script+'.js'});
   }
   let clock=100,sequence=0;
@@ -46,10 +46,10 @@ function complete(app,id,{requireLive=!app.lessons.get(id).legacy}={}){
     for(const q of record.active.learningCheck.questions){
       app.progress.answerCheck(id,q.id,q.answer);app.progress.nextCheck(id,q.id);
     }
-    const taskId=record.active.learningCheck.application.id,answer='集成测试的孩子原话';
+    const taskId=record.active.learningCheck.application.id,answer='请给小车起名，我挑月亮号。';
     app.progress.saveApplicationDraft(id,taskId,answer);
     app.progress.recordApplicationReview(id,{sessionId:record.active.sessionId,taskId,answer,
-      result:{verdict:'met',feedback:'说明清楚。',nextStep:''}});
+      result:{verdict:'met',feedback:'说明清楚。',nextStep:'',evidence:['给小车起名','我挑月亮号']}});
   }
   return app.progress.finish(id,{observation:'与成人一起核对',note:'本轮完成探索，未作知识评分'});
 }

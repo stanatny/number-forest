@@ -212,6 +212,156 @@
   const all=replacement?.courses?.length?[...legacy,...current]:legacy;
   freeze(all);freeze(companions);freeze(currentCategories);
   const byId=new Map(all.map(course=>[course.id,course]));
-  return Object.freeze({list:()=>current.slice(),all:()=>all.slice(),legacy:()=>legacy.slice(),get:id=>byId.get(id),companions,categories:currentCategories,
+  // A saved round must be assessed against the task it actually showed.
+  const firstApplicationChecks=freeze({
+    "ai-13": {
+      "goal": "我能指出哪句是人提的请求，哪句是 AI 回的主意，再自己决定用不用。",
+      "application": {
+        "id": "application",
+        "stimulus": "你做了一辆小木车，想给它起个名字。",
+        "prompt": "你会怎么请 AI 帮忙？听到它想的名字，最后谁来选？",
+        "criteria": [
+          "能用自己的话请 AI 为小木车想名字，简短的请求就够。",
+          "说明最后可以由自己或做车的人来选。愿意采用 AI 的名字也可以。"
+        ]
+      }
+    },
+    "ai-14": {
+      "goal": "我能挑一件 AI 可以帮的小事，再看看它的回答能不能用上。",
+      "application": {
+        "id": "application",
+        "stimulus": "小北想提醒大家轻轻关门。AI 建议写“大家真棒，明天见！”",
+        "prompt": "把这句话贴在门上，大家会知道该怎么做吗？说说你的理由。",
+        "criteria": [
+          "看出这句话只在夸人或道别，没提醒大家轻轻关门。把缺少的提醒说出来也能说明理由。"
+        ]
+      }
+    },
+    "ai-15": {
+      "goal": "我能分出哪一步可以请 AI 出主意，哪一步要人自己动手。",
+      "application": {
+        "id": "application",
+        "stimulus": "你和小北搭好了积木塔，想办一个小小的展览。",
+        "prompt": "办展览时，你可以请 AI 帮哪件事？哪件事需要你亲手做？",
+        "criteria": [
+          "说出一件文字工具做得到的事，如想标题、写介绍、提出摆放建议；其他合理帮助也可以。",
+          "说出一件需要人动手的事，如摆塔、贴展签、带伙伴参观。接受两个短语。"
+        ]
+      }
+    },
+    "ai-16": {
+      "goal": "我能告诉 AI 想请谁来做什么，再检查它有没有听清我的意思。",
+      "application": {
+        "id": "application",
+        "stimulus": "周末，你想约一个伙伴一起玩。邀请谁、玩什么，都由你选。",
+        "prompt": "你会怎么请 AI 帮你写邀请？让它听出来，你想邀请谁一起做什么。",
+        "criteria": [
+          "孩子的话能让人知道邀请哪位伙伴。小兔、朋友、同桌等称呼都可以。",
+          "能听出一起做的具体活动。直接对伙伴说的邀请也可以，只要两点都清楚。"
+        ]
+      }
+    },
+    "ai-17": {
+      "goal": "我能给原来的主意加一个需要，再检查新办法有没有顾到它。",
+      "application": {
+        "id": "application",
+        "stimulus": "AI 出了个拍手游戏。你们还想接着玩，可旁边的小熊睡着了。",
+        "prompt": "接着对 AI 说一句，让它帮你改改这个游戏。你多了什么需要？",
+        "criteria": [
+          "仍然想玩或改刚才的拍手游戏；在这段对话里，用“它”“还玩这个”或省略游戏名都可以。",
+          "说出新限制或能满足它的做法，如轻声、安静、手掌停在半空。只说小熊睡了而没说出需要或改法时，可请孩子补一句。"
+        ]
+      }
+    },
+    "ai-18": {
+      "goal": "我能告诉 AI 刚才哪一部分要留着、哪一部分想接着改。",
+      "application": {
+        "id": "application",
+        "stimulus": "AI 给小鱼的画取名《泡泡来信》。你喜欢这个名字，还想加一句，讲讲信是寄给谁的。",
+        "prompt": "接着对 AI 说一句。告诉它哪部分留着，哪部分请它补上。",
+        "criteria": [
+          "明确保留已有的名字；说“名字留着”等指代即可。",
+          "请求补上收信人或说出想让哪位角色收信。两项能在同一句表达，收信人由孩子自定。"
+        ]
+      }
+    },
+    "ai-19": {
+      "goal": "我能请 AI 给一点线索，把剩下的留给自己想。",
+      "application": {
+        "id": "application",
+        "stimulus": "雪芽正猜一个谜语，想自己猜出答案。你替她向 AI 要一点帮助。",
+        "prompt": "你会怎么问，让 AI 只帮一点，谜底还留给雪芽？",
+        "criteria": [
+          "请求一种有限的帮助，例如给一个线索、先问我一个问题或只告诉我往哪里想。说“给我一点提示”已足够，无须重复“别说答案”。"
+        ]
+      }
+    },
+    "ai-20": {
+      "goal": "我能指出看得见的线索，也能说出哪件事还看不出来。",
+      "application": {
+        "id": "application",
+        "stimulus": "袋子扎紧了，外面画着一颗星。AI 说：“里面一定装着星星贴纸。”",
+        "prompt": "你现在能肯定什么？还有什么得打开袋子才知道？",
+        "criteria": [
+          "指出题里看得见的一处，例如袋口扎着或袋子外面有星星。",
+          "说出里面装什么还不能确定。可以说也许有贴纸，只要没有把猜测当成已经看见的事实。"
+        ]
+      }
+    },
+    "ai-21": {
+      "goal": "我能亲手试 AI 的办法，用试出来的结果决定怎么改。",
+      "application": {
+        "id": "application",
+        "stimulus": "AI 建议把纸条折一下搭成小桥。小北试了，一放上积木，纸桥就塌了。",
+        "prompt": "你会把哪个结果告诉 AI？下一次，你想改哪里再试？",
+        "criteria": [
+          "说出小北这次看到的结果，如桥塌了、积木没托住。",
+          "提出一种可以再试的具体改动，如再折一道、把两端靠近等。不要求专业解释，也不预测一定成功。"
+        ]
+      }
+    },
+    "ai-22": {
+      "goal": "我能挑出 AI 的故事里想借的一点，把自己喜欢的结尾讲出来。",
+      "application": {
+        "id": "application",
+        "stimulus": "小蜗牛捡到一把伞。AI 编的结尾是“小蜗牛把伞送给了瓢虫”。",
+        "prompt": "你的故事怎么结束？说说你用了 AI 的哪个主意，或自己换了哪一点。",
+        "criteria": [
+          "讲出一个自己选定的结尾。照用、借一点和完全另想都可以。",
+          "能从孩子的话里分清用了候选的什么或改了什么。自然对照就够，不要求评价理由或结尾好坏。"
+        ]
+      }
+    },
+    "ai-23": {
+      "goal": "我能看出一条规则让谁玩不到，再改一下，让伙伴也有机会。",
+      "application": {
+        "id": "application",
+        "stimulus": "游戏的规则是“谁先喊出来，谁就拿下一块积木”。小海豹想得慢，一直没拿到。",
+        "prompt": "你会怎么改这条规则，让两个伙伴都有机会拿积木？",
+        "criteria": [
+          "给出一个两人都能参与的具体办法，如轮流拿、每人各拿一块、一起合作拿。只鼓励小海豹喊快一点没有改变机会。"
+        ]
+      }
+    },
+    "ai-24": {
+      "goal": "我能选出自己想做的事，只把需要帮忙的一步交给 AI。",
+      "application": {
+        "id": "application",
+        "stimulus": "你要给玩具角添一样自己做的小东西，可以做牌子、编小书，也可以另想一个。",
+        "prompt": "你想做什么？哪一小步请 AI 帮，哪一小步你自己来？",
+        "criteria": [
+          "能听出一个自己的小目标，以及 AI 可帮的一小步。",
+          "为自己留下一件与作品有关的事，如挑选、改写、画、摆或讲出来。谁做什么清楚就够，作品种类由孩子决定。"
+        ]
+      }
+    }
+  });
+  function assessmentFor(courseId,taskId){
+    const check=byId.get(courseId)?.learningCheck;
+    if(check?.application?.id===taskId)return check;
+    const earlier=firstApplicationChecks[courseId];
+    return earlier?.application?.id===taskId?earlier:null;
+  }
+  return Object.freeze({assessmentFor,list:()=>current.slice(),all:()=>all.slice(),legacy:()=>legacy.slice(),get:id=>byId.get(id),companions,categories:currentCategories,
     curriculumId:replacement?.courses?.length?replacement.curriculumId:'ai-explorations-legacy'});
 });

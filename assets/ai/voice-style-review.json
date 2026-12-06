@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "checkedOn": "2026-12-04",
+  "checkedOn": "2026-12-07",
   "scope": "Current AI companion files only; existing Chinese companion clips used as process/edge references.",
   "sameMandarinProductionBaseline": {
     "model": true,
@@ -20,13 +20,13 @@
     "sharedPlayer": "NumberForestSpeech"
   },
   "fullCurrentFileScreen": {
-    "mappedKeys": 878,
-    "uniqueFiles": 836,
+    "mappedKeys": 882,
+    "uniqueFiles": 840,
     "mappingMismatches": [],
     "allFullDecodes": true,
     "byCompanion": {
       "xiaobei": {
-        "files": 418,
+        "files": 420,
         "medianCharactersPerSecond": 3.339,
         "maxLeadingQuietSeconds": 0.26,
         "maxTrailingQuietSeconds": 0.436,
@@ -35,8 +35,8 @@
         "maxEndpointAbsoluteSample": 0.004602
       },
       "xueya": {
-        "files": 418,
-        "medianCharactersPerSecond": 3.6035,
+        "files": 420,
+        "medianCharactersPerSecond": 3.6125,
         "maxLeadingQuietSeconds": 0.24,
         "maxTrailingQuietSeconds": 0.328,
         "maxQuietSecondsAtMinus54dB": 1.3,

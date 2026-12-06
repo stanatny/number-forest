@@ -690,3 +690,105 @@
   margin-top: .4rem;
   color: #42564c;
 }
+
+.ai-method-example {
+  margin-block: .75rem;
+  border: 1px solid #c6cfbf;
+  border-radius: 12px;
+  background: #f4f5e9;
+  color: #284e47;
+}
+.ai-method-example > summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: .65rem 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ai-worked-example { padding: 0 1rem 1rem; }
+.ai-world .ai-worked-example p { margin: .45rem 0; line-height: 1.6; }
+.ai-worked-example blockquote {
+  margin: .7rem 0;
+  padding: .6rem .85rem;
+  border-inline-start: 4px solid #78a294;
+  border-radius: 0 10px 10px 0;
+  background: #fffdf3;
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.ai-world .ai-takeaway { padding-block: .45rem; color: #38584c; }
+.ai-method-example button { min-height: 44px; }
+.ai-story-workbench { grid-column: 1 / -1; }
+.ai-story-workbench > h3 { margin: 0; }
+.ai-story-workbench > p { line-height: 1.6; }
+.ai-story-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  padding: 0;
+  list-style: none;
+}
+.ai-story-strip > li {
+  display: flex;
+  flex-direction: column;
+  padding: .4rem;
+  gap: .4rem;
+  border: 1px solid #c9cbb8;
+  border-radius: 12px;
+  background: #fffdf5;
+}
+.ai-story-strip img { width: 100%; aspect-ratio: 4/3; object-fit: contain; }
+.ai-story-strip b { font-size: 1rem; line-height: 1.45; }
+.ai-story-strip button { min-height: 44px; margin-top: auto; padding-inline: .25rem; }
+
+/* The child can compare the original intention with the invitation they made. */
+.ai-invitation-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr);
+  gap: clamp(16px, 2.2vw, 30px);
+  grid-column: 1 / -1;
+  align-items: start;
+}
+.ai-invitation-workbench h3,
+.ai-invitation-workbench p { margin: 0; overflow-wrap: anywhere; }
+.ai-invitation-source, .ai-invitation-editor { min-width: 0; }
+.ai-invitation-source {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid #c8d4bd;
+  border-radius: 16px;
+  background: #f1f5e9;
+}
+.ai-invitation-source h3, .ai-invitation-editor h3 { color: #345c50; font-size: 1.2rem; }
+.ai-invitation-source h3:not(:first-child) { margin-top: 1.1em; }
+.ai-invitation-source p, .ai-invitation-source blockquote { margin: .4rem 0; white-space: pre-wrap; line-height: 1.55; }
+.ai-invitation-source blockquote { max-height: 15rem; overflow: auto; overflow-wrap: anywhere; }
+.ai-invitation-editor { display: grid; gap: .85rem; }
+.ai-invitation-paper {
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  gap: .4rem 1rem;
+  align-items: center;
+  padding: 1rem 1.2rem;
+  border: 1px solid #c8b585;
+  border-radius: 5px 16px 14px 7px;
+  background: #fff7de;
+  box-shadow: 2px 4px 0 #e8dabf;
+}
+.ai-invitation-paper img { grid-row: 1 / 3; width: 60px; height: 64px; object-fit: contain; }
+.ai-invitation-paper p { white-space: pre-wrap; line-height: 1.55; }
+.ai-invitation-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+.ai-invitation-modes button { min-height: 44px; }
+.ai-invitation-modes button[aria-pressed=true], .ai-invitation-pieces button[aria-pressed=true] {
+  background: #ffedbd; border-color: #a47d38; color: #624d24;
+}
+.ai-invitation-editor fieldset { min-width: 0; margin: 0; border: 0; padding: 0; }
+.ai-invitation-editor legend, .ai-invitation-editor label { padding: 0 0 .3rem; color: #365b50; font-weight: 700; }
+.ai-invitation-pieces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.ai-invitation-pieces button { display: grid; place-items: center; align-content: start; gap: .25rem; padding: .35rem; border: 1px solid #bdc9b4; border-radius: 12px; background: #fffdf5; color: #31594f; font-size: 1rem; font-weight: 650; }
+.ai-invitation-pieces img { width: 100%; max-width: 80px; height: 48px; object-fit: contain; }
+@media(max-width:700px) {
+  .ai-invitation-workbench { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .ai-invitation-editor { grid-row: 1; }
+  .ai-invitation-paper { padding: .8rem; grid-template-columns: 42px minmax(0, 1fr); gap: .35rem .6rem; }
+  .ai-invitation-paper img { width: 42px; height: 50px; }
+}
