@@ -261,3 +261,31 @@ test('reading bookmarks stay with the child across backup, reset and switching',
   imported.importBackup(backup);
   assert.equal(imported.get(key).page,2);
 });
+
+test('navigating between English and the park retains the learner selected in that tab', () => {
+  const shared=browser(), tabA=browser(), tabB=browser();
+  const first=createStore(()=>shared,()=>tabA);
+  const a=first.create('A','🐿️');
+  const second=createStore(()=>shared,()=>tabB);
+  const b=second.create('B','🦊');
+  const classroom=createStore(()=>shared,()=>tabA);
+  assert.equal(classroom.current().id,a.id);
+  classroom.set('course.english-roadmap.test',{draft:'my story'});
+  assert.equal(second.get('course.english-roadmap.test'),null);
+  assert.equal(createStore(()=>shared,()=>tabB).current().id,b.id);
+  assert.deepEqual(createStore(()=>shared,()=>tabA).get('course.english-roadmap.test'),{draft:'my story'});
+});
+
+test('a restored classroom checks this tab for a child switch while siblings in other tabs remain independent', () => {
+  const device=browser(), sameTab=browser(), separateTab=browser();
+  const desk=createStore(()=>device,()=>sameTab);
+  const robin=desk.create('Robin','🌱');
+  const other=createStore(()=>device,()=>separateTab);
+  const kai=other.create('Kai','🐬');
+  assert.equal(desk.isTabOwner(robin.id),true);
+  const picker=createStore(()=>device,()=>sameTab);
+  picker.select(kai.id);
+  assert.equal(desk.isTabOwner(robin.id),false);
+  assert.equal(desk.isTabOwner(null),false);
+  assert.equal(other.isTabOwner(kai.id),true);
+});

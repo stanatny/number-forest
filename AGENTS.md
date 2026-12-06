@@ -13,6 +13,12 @@ An offline-capable, extensible Chinese number-sense game for early learners.
 - Remember the companion per learner and world. Open courses immediately with the saved or default companion. Either companion supports all activities. Switching retains the task, draft, first outcome, timing and resume point. Companions can suggest a method before checking, while the child supplies the answer.
 - Preserve the existing runtime rules below until their owning implementation is deliberately migrated and verified. Mathematical formulas, quantity invariants, squirrel identities and math chapter registration apply to the mathematics area; new subjects require their own learning objects, characters and adapters rather than forced formulas or integer-encoded letters. Shared requirements for first answers, accessible controls, local records, narration, finite motion and static hosting continue across subjects.
 
+## 小学园英语课堂
+
+一至六年级共用一座小学园。小学园的手绘校园地图沿用幼小衔接园的暖纸画框和学科路牌，用校舍、图书馆与码头表现小学生活。课程卡、按钮、重听与答后反馈优先复用对应组件。小学园首批计划开放英语，数学、语文和 AI 各自标注「建设中」且没有课程入口。按年级逐步增加每道题的阅读材料、听力信息和表达要求，把材料放在作答区附近。一二年级可用清晰的实物图和三图故事，中高年级在观察、比较和读图表时配图。
+
+海鹦 Finn 和海獭 Piper 在小学阶段以稍长大的学生形象出现。保留身份、配色、标志道具和英美口音，用身形比例、动作及学习用品表现年龄变化。选伙伴时展示完整造型，课堂中只在播放音频或需要伙伴参与时出现紧凑肖像。学前园继续使用学前造型。详见 [小学英语的画面与声音](docs/VISUAL_SYSTEM.md#小学英语的画面与声音)。
+
 ## 角色、课程语言与配音
 
 - 三科的「选一个学习伙伴」共用相同卡片与独立试听、选择操作。数感森林仅展示栗栗与松松。「选一节课」共用森林式目录，搜索与主题可组合。常用知识大类放在首行，更多大类放进可搜索的主题选择器。关键词及别名服务于搜索。新增课程先复用已有大类，保留稳定课程 ID，并绘制有角色参与学习活动的封面。

@@ -149,3 +149,72 @@ test('a payment-required response stops the free request without a paid fallback
     assert.equal(call.body.plugins,undefined);
   }
 });
+test('English writing reviews share the active invitation, free-model limits and connection cancellation',async()=>{
+  const late=deferred();let completions=0;
+  const h=fixture({fetch:async(url,request,body)=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(++completions===1)return completion('{"count":2,"colors":["red","blue"]}');
+    assert.equal(body.model,'openrouter/free');
+    assert.deepEqual(body.provider.max_price,{prompt:0,completion:0,request:0,image:0});
+    assert.deepEqual(Object.keys(body).sort(),['max_tokens','messages','model','provider','reasoning','stream']);
+    return completions===2?completion('x'.repeat(650)):late.promise;
+  }});
+  const messages=[{role:'system',content:'Task and criteria'},{role:'user',content:'{"draft":"Hi Pat!"}'}];
+  await assert.rejects(h.client.englishReview(messages),{code:'CONFIG_REQUIRED'});
+  await h.activate();
+  for(const invalid of [[],[messages[0],{role:'assistant',content:'data'}],
+    [messages[0],{role:'user',content:'x',tools:[]}],[messages[0],{role:'user',content:'x'.repeat(25001)}]])
+    await assert.rejects(h.client.englishReview(invalid),{code:'INVALID_REQUEST'});
+  assert.equal(completions,1);
+  const result=await h.client.englishReview(messages);
+  assert.equal(result.text.length,650);assert.equal(h.client.snapshot().usage.requests,2);
+  const pending=h.client.englishReview(messages);
+  await assert.rejects(h.client.chat(payload()),{code:'REQUEST_BUSY'});
+  await h.client.clear();late.resolve(completion('stale reply'));
+  await assert.rejects(pending,{code:'CONFIG_CHANGED'});
+});
+test('only an English invitation review forwards its strict structured-output schema',async()=>{
+  const h=fixture(),messages=[{role:'system',content:'Review'},{role:'user',content:'Hi Pat'}];
+  const format={type:'json_schema',json_schema:{name:'writing',strict:true,schema:{type:'object',properties:{},additionalProperties:false,required:[]}}};
+  await h.activate();
+  await h.client.chat(payload());
+  await assert.rejects(h.client.englishReview(messages,undefined,{type:'json_object'}),{code:'INVALID_REQUEST'});
+  await h.client.englishReview(messages,undefined,format);
+  const completions=h.calls.filter(call=>call.body).map(call=>call.body);
+  assert.equal(completions.length,3);
+  assert.equal(completions[0].response_format,undefined);
+  assert.equal(completions[1].response_format,undefined);
+  assert.deepEqual(completions[2].response_format,format);
+  assert.deepEqual(completions[2].provider,{require_parameters:true,max_price:{prompt:0,completion:0,request:0,image:0}});
+  assert.equal(completions[2].model,'openrouter/free');
+});
+
+test('reading a photo uses the tested invite and returns a transcript without grading or replacing the draft',async()=>{
+  const late=deferred();let ordinal=0;
+  const h=fixture({fetch:async(url,request,body)=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(++ordinal===1)return completion('{"count":2,"colors":["red","blue"]}');
+    assert.equal(body.model,'openrouter/free');
+    assert.equal(body.provider.max_price.image,0);
+    assert.equal(body.messages.length,2);
+    assert.match(body.messages[0].content,/do not correct, translate or grade/i);
+    assert.equal(body.messages[1].content[1].type,'image_url');
+    return ordinal===2?completion('{"status":"unclear","text":"I [?] a cat."}'):late.promise;
+  }});
+  const item={lessonId:'primary-1-book-club',stepIndex:2};
+  await assert.rejects(h.client.englishPhoto(item),{code:'CONFIG_REQUIRED'});
+  await h.activate();
+  const data=h.calls[1].body.messages[1].content[1].image_url.url.split(',')[1];
+  const valid={...item,image:{mime:'image/png',data}};
+  for(const invalid of [{...valid,stepIndex:0},{...valid,draft:'Earlier draft'}, {...valid,image:{mime:'image/png',data:'broken'}}]){
+    await assert.rejects(h.client.englishPhoto(invalid));
+  }
+  assert.equal(h.client.snapshot().usage.requests,1);
+  const transcript=await h.client.englishPhoto(valid);
+  assert.deepEqual(transcript,{status:'unclear',text:'I [?] a cat.'});
+  assert.ok(!JSON.stringify(h.client.snapshot()).includes(data));
+  const pending=h.client.englishPhoto(valid);
+  await assert.rejects(h.client.englishPhoto(valid),{code:'REQUEST_BUSY'});
+  await h.client.clear();late.resolve(completion('{"status":"readable","text":"Old."}'));
+  await assert.rejects(pending,{code:'CONFIG_CHANGED'});
+});

@@ -6,6 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import AiLessons from '../src/ai-lessons.js';
+import englishCourses from '../src/english-roadmap.js';
+import practiceWriting from '../src/english-practice-writing.js';
+import writingReview from '../src/english-writing-review.js';
 
 // This process is an explicitly started, loopback-only companion to the static
 // application. Nothing here reads environment credentials or writes credentials.
@@ -330,6 +333,45 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
     }
     const config = session.config;
     if (!config?.key) throw fail(409, 'CONFIG_REQUIRED', '请先由家长完成连接、测试和启用。');
+    if (url.pathname === API + '/english-review' || url.pathname === API + '/english-photo') {
+      const photo = url.pathname === API + '/english-photo';
+      fields(body, ['lessonId', 'stepIndex', photo ? 'image' : 'draft']);
+      const course = englishCourses.find(lesson => lesson.id === body.lessonId) || practiceWriting.find(lesson => lesson.id === body.lessonId);
+      if (!course || !Number.isInteger(body.stepIndex) || !writingReview.supports(course, body.stepIndex)) {
+        throw fail(400, 'WRITING_TASK_REQUIRED', '请选择一道英语写作题。');
+      }
+      if (photo) {
+        if (!config.capabilities.image) throw fail(400, 'VISION_NOT_ENABLED', '当前模型没有通过看图测试。');
+        validateImage(body.image);
+      } else if (typeof body.draft !== 'string' || !body.draft.trim() || body.draft.length > writingReview.maxDraftLength) {
+        throw fail(400, 'INVALID_DRAFT', '请输入本题的英文草稿，最多 ' + writingReview.maxDraftLength + ' 个字符。');
+      }
+      const messages = photo ? writingReview.photoMessages(body.image) : writingReview.messages(course, body.stepIndex, body.draft);
+      return exclusive(session, async () => {
+        reserve(session);
+        const payload = { model: config.model, messages, stream: false, max_tokens: photo ? 2400 : 1600 };
+        if (config.provider === 'openrouter' && config.model === 'openrouter/free') {
+          if (!photo) payload.response_format = writingReview.responseFormat(course, body.stepIndex);
+          payload.provider = { require_parameters: true, max_price: { prompt: 0, completion: 0, request: 0, ...(photo ? {image: 0} : {}) } };
+        }
+        if (config.provider === 'deepseek') payload.thinking = { type: 'disabled' };
+        const response = await upstream(session, req, res, PROVIDERS[config.provider].chat, config.key, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload)
+        });
+        if (session.config !== config) throw fail(409, 'CONFIG_CHANGED', '连接已改变，请重新检查这份草稿。');
+        const choice = response.choices?.[0], text = choice?.message?.content;
+        if (choice?.finish_reason !== 'stop' || typeof text !== 'string' || text.length > (photo ? 9000 : 8000) || text.includes(config.key)) {
+          throw fail(502, 'UNUSABLE_REVIEW', '模型没有返回完整的点评，请重试。');
+        }
+        if (photo) {
+          let transcript;
+          try { transcript = writingReview.parsePhoto(text); }
+          catch { throw fail(502, 'UNUSABLE_TRANSCRIPT', '没有得到可核对的转写，请重试或手动输入。'); }
+          return send(res, 200, transcript);
+        }
+        return send(res, 200, { text });
+      });
+    }
     if (url.pathname === API + '/chat') {
       fields(body, ['lessonId', 'roundId', 'requestId', 'input', 'image', 'context']);
       if (![body.lessonId, body.roundId, body.requestId].every(x => typeof x === 'string' && shortId.test(x)) || typeof body.input !== 'string' || !body.input.trim() || chars(body.input) > 1200) throw fail(400, 'INVALID_REQUEST', '请输入不超过1200字的课程请求。');

@@ -588,3 +588,72 @@ test('the server refuses wildcard/LAN binding and the CLI requires an explicit -
   const cli = spawnSync(process.execPath, ['scripts/ai-connector.mjs'], { cwd: PROJECT, encoding: 'utf8' });
   assert.equal(cli.status, 1); assert.match(cli.stderr, /--port/); assert.equal(cli.stdout, '');
 });
+
+test('writing review uses the configured model and the authored lesson, and accepts only a draft for a writing step', async t => {
+  const review = {
+    verdict: 'incorrect',
+    criteria: [{id:'room',status:'met'}, {id:'bring',status:'missing'}, {id:'language',status:'met'}],
+    feedback: 'Your friend knows which room to go to.', nextStep: 'Look at the club card for what to bring.'
+  };
+  const h = await harness(t, ({body}) => {
+    if (body?.messages?.at(-1).content === JSON.stringify({draft: 'Meet in Room 3.'})) {
+      return jsonResponse(chatResponse(JSON.stringify(review)));
+    }
+  });
+  await h.configure('deepseek', false, 'deepseek-v4-pro');
+  const payload = {lessonId: 'primary-1-book-club', stepIndex: 2, draft: 'Meet in Room 3.'};
+  const post = body => h.request('/english-review', {method: 'POST', body});
+  const before = h.calls.length;
+  for (const invalid of [{...payload, stepIndex: 0}, {...payload, draft: ' '}, {...payload, messages: []}, {...payload, draft: 'x'.repeat(4001)}]) {
+    assert.equal((await post(invalid)).status, 400);
+  }
+  assert.equal(h.calls.length, before);
+  const response = await post(payload);
+  assert.equal(response.status, 200);
+  assert.deepEqual(JSON.parse(response.body.text), review);
+  const {body} = h.calls.at(-1);
+  assert.equal(body.model, 'deepseek-v4-pro');
+  assert.match(body.messages[0].content, /room three/i);
+  assert.deepEqual(JSON.parse(body.messages[1].content), {draft: payload.draft});
+});
+
+test('a writing photo is read only on a vision-tested connection and is never graded as an image', async t => {
+  let result = '{"status":"readable","text":"Bring a boook."}';
+  const h = await harness(t, ({body}) => {
+    if (body?.messages?.[0]?.content?.includes('Transcribe only the learner')) return jsonResponse(chatResponse(result));
+  });
+  const payload = {lessonId:'primary-1-book-club', stepIndex:2, image:sketchPNG().image};
+  const post = data => h.request('/english-photo',{method:'POST',body:data});
+  await h.configure('deepseek', false, 'deepseek-v4-pro');
+  const beforeTextOnly = h.calls.length;
+  assert.equal((await post(payload)).body.error.code,'VISION_NOT_ENABLED');
+  assert.equal(h.calls.length,beforeTextOnly);
+  await h.configure('deepseek', false, 'deepseek-flash');
+  const before = h.calls.length;
+  for (const invalid of [{...payload,stepIndex:0},{...payload,draft:'a saved draft'},{...payload,image:{mime:'image/png',data:'x'}}]) {
+    assert.equal((await post(invalid)).status,400);
+  }
+  assert.equal(h.calls.length,before);
+  assert.deepEqual((await post(payload)).body,{status:'readable',text:'Bring a boook.'});
+  const request = h.calls.at(-1).body;
+  assert.equal(request.messages[1].content[1].image_url.url,'data:image/png;base64,'+payload.image.data);
+  assert.ok(!request.messages[0].content.includes('Room 3'));
+  result='{"verdict":"correct"}';
+  assert.equal((await post(payload)).body.error.code,'UNUSABLE_TRANSCRIPT');
+  result='{"status":"unclear","text":""}';
+  assert.deepEqual((await post(payload)).body,{status:'unclear',text:''});
+});
+
+test('the family connector reviews a numbered paper using that paper’s published writing task', async t => {
+  const draft = 'I found a small yellow bag on the steps.';
+  const h = await harness(t, ({body}) => {
+    if (body?.messages?.at(-1).content === JSON.stringify({draft})) {
+      return jsonResponse(chatResponse('{"verdict":"incorrect","criteria":[{"id":"content","status":"partial"},{"id":"organisation","status":"met"},{"id":"language","status":"met"}],"feedback":"Sam knows what the bag looks like.","nextStep":"Tell Sam when to collect it."}'));
+    }
+  });
+  await h.configure('deepseek', false, 'deepseek-v4-pro');
+  const request = lessonId => h.request('/english-review', {method:'POST',body:{lessonId,stepIndex:0,draft}});
+  assert.equal((await request('practice-a2-4')).status, 400);
+  assert.equal((await request('practice-a2-1')).status, 200);
+  assert.match(h.calls.at(-1).body.messages[0].content, /friend Sam left a bag/);
+});

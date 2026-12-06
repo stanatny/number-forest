@@ -31,7 +31,7 @@
     if (image.hasAttribute('srcset')) image.removeAttribute('srcset');
     if (image.getAttribute('src') !== fallback) image.src = fallback;
   }, true);
-  const state = { screen: 'inactive', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: false };
+  const state = { screen: 'inactive', chapter: null, round: 0, task: null, selected: null, hints: false, attempts: 0, solved: false, completed: 0, independent: 0, outcomes: Assessment.create(ROUND_COUNT), timingMode: 'first-answer', manip: 0, bowls: [], changed: false, feedback: '', feedbackSelected: null, sound: globalThis.EnglishNarration?.isEnabled() ?? false };
   function currentOutcome() { return state.outcomes[state.round] || null; }
   let storageAvailable = true;
   let records = {};
@@ -818,8 +818,16 @@
     if (!state.sound && owner) stopVoice();
   }
   function updateSound() {
-    window.dispatchEvent(new Event('numberforest:readaloud'));
+    if (globalThis.EnglishNarration) globalThis.EnglishNarration.setEnabled(state.sound);
+    else window.dispatchEvent(new Event('numberforest:readaloud'));
   }
+  window.addEventListener('numberforest:readaloud', () => {
+    if (!globalThis.EnglishNarration) return;
+    const enabled = globalThis.EnglishNarration.isEnabled();
+    if (state.sound === enabled) return;
+    state.sound = enabled;
+    if (!state.sound && owner) stopVoice();
+  });
   function updateSpeechLabels() {
     const value = lastSpeech.status;
     const isCharacter = lastSpeech.channel === 'character' && (!previewBuddy || previewBuddy === companionId);
@@ -881,7 +889,7 @@
       return readLesson(id, !reset?.skipLegacy && Learners.get('math.legacy', null), reset).record;
     },
     parent() { if (!owner) open(); parent(); },
-    setSound, soundEnabled: () => state.sound
+    setSound, soundEnabled: () => globalThis.EnglishNarration?.isEnabled() ?? state.sound
   });
   document.addEventListener('visibilitychange', () => { if (!owner) return; if (document.hidden) { pauseTime(); persistSession(); stopVoice(); main.querySelector('.badge-reveal')?.classList.add('is-settled'); } else resumeTime(); });
   window.addEventListener('pagehide', () => { if (!owner) return; pauseTime(); persistSession(); });

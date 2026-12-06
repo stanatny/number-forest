@@ -53,7 +53,7 @@ function makeDevice() {
   return device;
 }
 
-function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory, letterRevision, aiRevision) {
+function startWorker(device, revisions, voices = {}, mathRevision, lessonInventory, letterRevision, aiRevision, englishRevision) {
   const events = {};
   const self = {
     registration: { scope, active:{postMessage() {}} },
@@ -70,6 +70,7 @@ function startWorker(device, revisions, voices = {}, mathRevision, lessonInvento
       self.NUMBER_FOREST_MATH_AUDIO_REVISION = mathRevision;
       self.NUMBER_FOREST_LETTER_AUDIO_REVISION = letterRevision;
       self.NUMBER_FOREST_AI_AUDIO_REVISION = aiRevision;
+      self.NUMBER_FOREST_ENGLISH_AUDIO_REVISION = englishRevision;
       self.NUMBER_FOREST_PRESCHOOL_INVENTORY = lessonInventory;
       assert.equal(file, 'assets/image-cache.js');
       self.NUMBER_FOREST_IMAGES = revisions;
@@ -237,6 +238,17 @@ test('audio inventories match deployed recordings while math, letter and AI indi
   assert.equal(digest(letters),manifest.self.NUMBER_FOREST_LETTER_AUDIO_REVISION);
   assert.equal(Object.keys(JSON.parse(letters)).length,44);
   assert.equal(manifest.self.NUMBER_FOREST_AUDIO['assets/languages/voice/fanfan-z.mp3'],undefined);
+  const english = fs.readFileSync(path.resolve(__dirname,'../assets/english-roadmap/audio-cache.json'));
+  assert.equal(digest(english),manifest.self.NUMBER_FOREST_ENGLISH_AUDIO_REVISION);
+  const englishPaths = Object.keys(JSON.parse(english)).sort();
+  const expected = require('../src/english-roadmap.js').flatMap(lesson => lesson.steps.flatMap((step,i) =>
+    ['finn','piper'].flatMap(role => {
+      const name = lesson.id+'-'+i+'-'+role+'.mp3';
+      const question = 'assets/english-roadmap/questions/'+name;
+      return step.audio ? [question, 'assets/english-roadmap/voice/'+name] : [question];
+    })));
+  assert.deepEqual(englishPaths, expected.sort());
+  assert.ok(englishPaths.every(file => !manifest.self.NUMBER_FOREST_AUDIO[file]));
   const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
   assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);
   assert.ok(Object.keys(JSON.parse(ai)).length>=400);
@@ -256,6 +268,27 @@ test('letter recordings load their own small index and replay offline with the s
   device.bytes=()=>{throw Error('offline');};
   assert.equal(await (await worker.fetch(gb)).text(),'zed');
   assert.equal(await (await worker.fetch(us)).text(),'zee');
+});
+
+test('English instructions and listening materials replay as distinct recordings offline', async () => {
+  const device=makeDevice();
+  const prefix='assets/english-roadmap/';
+  const instruction=prefix+'questions/en-garden-shed-2-finn.mp3';
+  const listening=prefix+'voice/en-garden-shed-2-finn.mp3';
+  const clips={[instruction]:'read the question', [listening]:'hear the clue'};
+  const index=JSON.stringify({[instruction]:digest(clips[instruction]),[listening]:digest(clips[listening])});
+  device.bytes=file => file===prefix+'audio-cache.json' ? index : clips[file];
+  const open=()=>startWorker(device,{}, {},undefined,undefined,undefined,undefined,digest(index));
+  const player=open();
+  assert.equal(await (await player.fetch(instruction)).text(), clips[instruction]);
+  assert.ok(!device.requests.includes(listening));
+  assert.equal(await (await player.fetch(listening)).text(), clips[listening]);
+  const downloads=device.requests.slice();
+  device.bytes=()=>{ throw new Error('offline'); };
+  const reopened=open();
+  assert.equal(await (await reopened.fetch(instruction,{Range:'bytes=0-3'})).text(),'read');
+  assert.equal(await (await reopened.fetch(listening)).text(),clips[listening]);
+  assert.deepEqual(device.requests,downloads);
 });
 
 const aiIndex='assets/ai/audio-cache.json';
@@ -442,6 +475,9 @@ test('a slow online navigation keeps waiting for new HTML; offline still opens i
   const nestedEntry = index(edition, '<base href="../">');
   await installed.put(launcher, new Response(nestedEntry));
   assert.equal(await (await worker.fetch('src/open.html?nf-update=next')).text(), nestedEntry);
+  const classroom = new URL('src/english.html', scope).href;
+  await installed.put(classroom, new Response('English Harbour'));
+  assert.equal(await (await worker.fetch('src/english.html?entry=shared')).text(), 'English Harbour');
   // A release probe cannot mistake an offline cache for the server's release.
   for (const probe of ['src/release.json', 'version.json']) {
     await installed.put(new URL(probe, scope).href, new Response('{"version":"stale"}'));

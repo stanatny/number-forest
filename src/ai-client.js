@@ -62,6 +62,8 @@
     apply(draftId,model,voiceEnabled,signal) { return changeConfig('POST','apply',{draftId,model,voiceEnabled:!!voiceEnabled},signal); },
     clear(signal) { return changeConfig('DELETE','config',null,signal); },
     chat(payload,signal) { ensure(); return request('POST','chat',payload,signal); },
+    englishPhoto(payload,signal) { ensure(); return request('POST','english-photo',payload,signal); },
+    englishReview(payload,signal) { ensure(); return request('POST','english-review',payload,signal); },
     transcribe(audio,signal) { ensure(); return request('POST','transcribe',{audio,format:'wav'},signal); },
     ConnectionError
   });

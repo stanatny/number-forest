@@ -36,7 +36,7 @@ test('every playable course has its own illustrated badge, with stable IDs acros
   assert.deepEqual(zh.map(b => b.id), en.map(b => b.id));
   assert.equal(new Set(zh.map(b => b.image)).size, zh.length);
   for (const b of en) {
-    assert.doesNotMatch(b.name + b.criteria, /\p{Script=Han}/u);
+    assert.doesNotMatch(b.name + b.criteria + b.lessonTitle + b.glyph, /\p{Script=Han}/u);
     assert.ok(fs.statSync(path.join(root, b.image)).isFile(), b.image);
     const ceremony = env.ParkBadges.awardStage(b, 'New badge', b.criteria);
     assert.ok(ceremony.includes(b.image) && ceremony.includes('badge-back') && ceremony.includes(b.name));
@@ -419,4 +419,56 @@ test('card reads reuse the subject index and refresh it on events even when stor
   env.localStorage.removeItem('unrelated');
   dir.refreshProgress(changed);
   assert.equal(dir.parentMarkStatus('chinese', 'hanzi-living-words'), 'learned');
+});
+
+test('roadmap course awards follow the learner and keep Letter Bay’s first lesson local to that park', () => {
+  const env = park(), learners = env.ForestLearners, medals = env.ParkBadges;
+  vm.runInContext(fs.readFileSync(path.join(root,'src/english-directory.js'),'utf8'), env);
+  const first = learners.create('甲', '🐻');
+  const preschool = 'en-tiny-table', primary = 'en-garden-shed';
+  const key = id => 'course.english-roadmap.'+id;
+  const items = Array.from(medals.collection('en'));
+  assert.equal(new Set(items.map(item=>item.id)).size, items.length);
+  for (const course of env.EnglishCourseDirectory) {
+    const item = items.find(b=>b.courseId===course.id);
+    assert.ok(item && item.name.includes(course.title) && item.criteria.includes(course.title));
+    assert.equal(item.lessonTitle, course.title);
+    assert.doesNotMatch(item.name + item.criteria, /\p{Script=Han}/u);
+    assert.equal(item.image,'assets/languages/badge-bay.webp');
+    assert.deepEqual(medals.badge('english',course.id,'en').name, item.name);
+  }
+  assert.match(medals.badge('english',primary,'en-GB').name, /Grade 1/);
+  assert.match(medals.badge('english',preschool,'zh').name, /小班/);
+  // The older preschool player's pre-en-* keys are outside the roadmap's award registry.
+  assert.ok(!env.EnglishCourseDirectory.some(course=>course.id.startsWith('pre-en-')));
+  learners.set(key(preschool), {completed:false, last:1});
+  learners.set(key(primary), {completed:true});
+  assert.deepEqual(earnedIds(env), ['english:'+primary]);
+  learners.set(key(preschool), {completed:true});
+  assert.deepEqual(earnedIds(env), ['english:'+primary,'english:'+preschool,'english:first-lesson'].sort());
+  learners.set(key(primary), {completed:false, previouslyCompleted:true});
+  assert.equal(medals.courseCompleted('english',primary), true);
+  learners.create('乙', '🐱');
+  assert.deepEqual(earnedIds(env), []);
+  learners.select(first.id);
+  assert.equal(medals.courseCompleted('english',preschool), true);
+  assert.equal(medals.courseCompleted('english',primary), true);
+});
+
+test('English classroom manual marks follow completions and isolate short partner activities', () => {
+  const env=park(), learners=env.ForestLearners, directory=env.ParkDirectory;
+  vm.runInContext(fs.readFileSync(path.join(root,'src/english-directory.js'),'utf8'),env);
+  learners.create('小读者','🌱');
+  const normal='en-garden-shed', short='partner-pre-en-17';
+  const record=(id,value)=>learners.set('course.english-roadmap.'+id,value);
+  record(normal,{completed:true}); // Existing classroom record from before completion counters.
+  assert.equal(directory.courseFinished('english',normal),true);
+  directory.setParentStatuses('english',[normal,short],'unlearned');
+  assert.equal(directory.courseFinished('english',normal),false);
+  record(normal,{completed:true,completionCount:2});
+  assert.equal(directory.courseFinished('english',normal),true);
+  assert.equal(directory.courseFinished('english',short),false);
+  record('pre-en-17',{completed:true,completionCount:1});
+  assert.equal(directory.courseFinished('english',short),true);
+  assert.equal(learners.parentMark('english','pre-en-17'),null);
 });

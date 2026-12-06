@@ -6,7 +6,7 @@ import path from 'node:path';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const output = path.join(root, '.local', 'site');
 const runtime = ['index.html', 'src', 'styles', 'assets', 'sw.js', 'LICENSE'];
-const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'scripts/image-cache.mjs', 'scripts/ai-art-cache.cjs', 'scripts/preschool-cache.mjs'];
+const releaseInputs = [...runtime, 'package.json', 'scripts/build-site.mjs', 'scripts/image-cache.mjs', 'scripts/english-directory.cjs', 'scripts/ai-art-cache.cjs', 'scripts/preschool-cache.mjs'];
 const { version } = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
 if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(version)) throw new Error('package.json must contain a valid release version.');
 function checkVersion(location, actual) {
@@ -18,11 +18,14 @@ for (const file of ['src/cache.js', 'sw.js']) {
   const script = await readFile(path.join(root, file), 'utf8');
   checkVersion(file, script.match(/^\s*const version\s*=\s*['"]([^'"]+)['"]/im)?.[1]);
 }
-const html = await readFile(path.join(root, 'index.html'), 'utf8');
-for (const [, href] of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
-  const resource = new URL(href, 'https://number-forest.invalid/');
-  if (/\.(js|css)$/.test(resource.pathname)) checkVersion(`index.html (${href})`, resource.searchParams.get('v'));
+for (const entry of ['index.html', 'src/english.html', 'src/family-plans.html']) {
+  const html = await readFile(path.join(root, entry), 'utf8');
+  for (const [, href] of html.matchAll(/\b(?:src|href)=["']([^"']+)["']/g)) {
+    const resource = new URL(href, 'https://number-forest.invalid/');
+    if (/\.(js|css)$/.test(resource.pathname)) checkVersion(entry + ' (' + href + ')', resource.searchParams.get('v'));
+  }
 }
+execFileSync(process.execPath, ['scripts/english-directory.cjs', '--check'], { cwd: root, stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/image-cache.mjs', '--check'], { cwd: root, stdio: 'inherit' });
 execFileSync(process.execPath, ['scripts/image-cache.mjs', '--audio', '--check'], { cwd: root, stdio: 'inherit' });
 const changes = execFileSync('git', ['status', '--porcelain', '--untracked-files=all', '--', ...releaseInputs], { cwd: root, encoding: 'utf8' });

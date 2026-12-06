@@ -12,7 +12,8 @@ test('published courses appear only in the four open preschool areas', () => {
   const directory = catalog.create(courses);
   assert.deepEqual(directory.list().map(c => c.id), ['alphabet', 'hanzi']);
   assert.deepEqual(directory.list({ parkId: 'primary' }), []);
-  assert.equal(directory.parks.find(p => p.id === 'primary').availability, 'building');
+  assert.equal(directory.parks.find(p => p.id === 'primary').availability, 'open');
+  assert.deepEqual(directory.parks[1].areas.filter(a => a.availability === 'open').map(a => a.subject), ['english']);
   assert.deepEqual(directory.parks[0].areas.filter(a => a.availability === 'open').map(a => a.worldId),
     ['number-forest', 'hanzi-oasis', 'letter-bay', 'glacier']);
   assert.deepEqual(directory.list({ parkId: 'preschool', grade: 6 }).map(c => c.id), ['alphabet', 'hanzi']);

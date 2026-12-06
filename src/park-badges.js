@@ -28,7 +28,7 @@
   forest('negative-operations', '雪地加减', 'Snow Trail', '负数加减法', 'Adding and Subtracting Negative Numbers');
   forest('parity', '森林密钥', 'Forest Key', '奇偶数与密码', 'Odd, Even and Secret Codes');
 
-  course('chinese', null, '绿洲书芽章', 'Oasis Book Sprout', '汉字绿洲', 'Hanzi Oasis', 'assets/languages/badge-oasis.webp', '芽');
+  course('chinese', null, '绿洲书芽章', 'Oasis Book Sprout', '汉字绿洲', 'Hanzi Oasis', 'assets/languages/badge-oasis.webp', ['芽', '🌱']);
   language('chinese', 'hanzi-sun-moon', '绿洲识字章', 'Oasis Reader', '认识日月山水', 'Sun, Moon, Mountain and Water', '☀');
   language('chinese', 'hanzi-living-words', '绿洲词语章', 'Oasis Word Finder', '把字读成生活词', 'Everyday Words', '✤');
   language('chinese', 'hanzi-seed-story', '种子故事章', 'Seed Storyteller', '听故事：种子长大了', 'The Growing Seed', '✿');
@@ -53,7 +53,8 @@
       ? (english ? 'Finish “' + lesson + '”.' : '完成「' + lesson + '」。')
       : (english ? 'Finish any lesson in ' + lesson + '.' : '完成' + lesson + '的任意一课。');
     if (english && courseId && !lesson) criteria = 'Finish this maths lesson.';
-    return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, image, glyph,
+    return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, lessonTitle:lesson, image,
+      glyph:Array.isArray(glyph) ? glyph[english ? 1 : 0] : glyph,
       ...(definition.legacy ? {legacy:true} : {})};
   }
   function aiBadge(course) {
@@ -64,6 +65,19 @@
       lessonEn:(course.legacy?'Legacy AI exploration ':'AI exploration ')+course.order,
       image:'assets/ai/badge-glacier.webp',glyph:'✦'};
   }
+  const preschoolStages = {'小班':'Early Years', '中班':'Middle Years', '大班':'Before Grade 1'};
+  function roadmapCourses() {
+    return (park.EnglishCourseDirectory || []).filter(course => !course.id.startsWith('pre-en-'));
+  }
+  function roadmapBadge(course) {
+    const grade = course.gradeLevels?.[0];
+    const stage = course.keywords.find(key => Object.hasOwn(preschoolStages, key));
+    const zh = grade ? '一二三四五六'[grade-1]+'年级' : stage || '学前';
+    const en = grade ? 'Grade '+grade : preschoolStages[stage] || 'Preschool';
+    return {subject:'english', courseId:course.id, zh:zh+' · '+course.title, en:en+' · '+course.title,
+      lessonZh:course.title, lessonEn:course.title, image:'assets/languages/badge-bay.webp', glyph:'★',
+      countsForFirst:course.parkIds.includes('preschool')};
+  }
   function badge(subject, courseId, locale = 'zh') {
     if(subject==='ai' && park.AiLessons?.get(courseId)) {
       return describe(aiBadge(park.AiLessons.get(courseId)),locale);
@@ -72,6 +86,10 @@
     if (definition) return describe(definition, locale);
     const advanced=park.Preschool?.get(courseId);
     if(advanced?.subject===subject) return describe(park.Preschool.award(advanced),locale);
+    if (subject==='english') {
+      const roadmap = roadmapCourses().find(course => course.id === courseId);
+      if (roadmap) return describe(roadmapBadge(roadmap), locale);
+    }
     const chapter = subject === 'math' && park.NumberForestCore?.getChapter(courseId);
     return chapter ? describe(genericForestBadge(chapter), locale) : null;
   }
@@ -80,6 +98,11 @@
     if(subject==='ai') return park.AiGlacier?.summary(courseId).completedRounds || 0;
     const advanced=park.Preschool?.get(courseId);
     if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length;
+    if (subject==='english' && (courseId.startsWith('partner-pre-en-') || park.EnglishCourseDirectory?.some(course => course.id === courseId && !courseId.startsWith('pre-en-')))) {
+      const record = park.ForestLearners.get('course.english-roadmap.'+courseId.replace(/^partner-/,''));
+      if (Number.isSafeInteger(record?.completionCount) && record.completionCount > 0) return record.completionCount;
+      return record?.completed === true || record?.previouslyCompleted === true ? 1 : 0;
+    }
     return subject === 'math' ? park.ForestMath.record(courseId)?.sessions || 0
       : park.ForestLanguages.summary(subject, courseId).rounds;
   }
@@ -96,10 +119,11 @@
     const archivedAi=(park.AiLessons?.all?.() || []).filter(c=>!currentAiIds.has(c.id));
     const archivedAiIds=new Set(archivedAi.map(c=>c.id));
     const ai=[...currentAi,...archivedAi].map(aiBadge);
-    const items = [...catalogue, ...advanced, ...moreMath, ...ai].map(definition => {
+    const english = roadmapCourses().map(roadmapBadge);
+    const items = [...catalogue, ...advanced, ...moreMath, ...ai, ...english].map(definition => {
       const item = describe(definition, locale);
       const earned = Boolean(item.courseId) && courseCompleted(item.subject, item.courseId);
-      if (earned) earnedSubjects.add(item.subject);
+      if (earned && definition.countsForFirst !== false) earnedSubjects.add(item.subject);
       return {...item, earned};
     }).filter(item=>item.subject!=='ai'||!archivedAiIds.has(item.courseId)||item.earned);
     for (const item of items) {

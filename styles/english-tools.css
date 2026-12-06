@@ -1,0 +1,27 @@
+/* The same paper controls and drop-down that children use in Letter Bay. */
+.app-shell .site-header.topbar { position:relative; z-index:5; flex-wrap:nowrap; }
+.park-wayfinding { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:.65rem; padding-top:.4rem; }
+.park-wayfinding .switch-park { min-height:44px; display:inline-flex; align-items:center; }
+.park-wayfinding #toolbar-location { color:#486c5e; }
+#english-park-actions { flex-wrap:wrap; justify-content:flex-end; min-width:0; }
+#english-park-actions .english-profile { color:#30513a; background:#eaf0db; border-color:#a9ba96; max-width:min(36vw,230px); overflow-wrap:anywhere; }
+#english-park-actions .book-trigger-icon { font-size:1rem; }
+#english-tools .park-tools-menu { z-index:12; }
+#english-tools summary:focus-visible, #english-park-actions button:focus-visible,
+.park-wayfinding a:focus-visible { outline:3px solid #25689b; outline-offset:2px; }
+@media (max-width:620px) {
+  .app-shell:has(main[data-screen]) .site-header.topbar { flex-wrap:wrap; justify-content:space-between; gap:.2rem .75rem; padding-block:.45rem; }
+  #english-park-actions { flex:1 1 auto; }
+  .app-shell .site-header #english-park-actions .text-button { font-size:12px; padding:6px 9px; }
+  .park-wayfinding { padding:0; justify-content:space-between; }
+  .park-wayfinding .switch-park { font-size:.75rem; }
+  #english-tools summary { padding-inline:12px; font-size:14px; }
+}
+@media (max-width:465px) {
+  #english-park-actions { justify-content:flex-start; flex-basis:100%; }
+  #english-park-actions .english-profile { max-width:none; min-width:0; flex:1; }
+}
+@media (max-width:340px) {
+  .app-shell .site-header #english-park-actions .text-button { padding-inline:6px; }
+  #english-tools summary { padding-inline:9px; }
+}

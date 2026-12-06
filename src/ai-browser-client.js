@@ -115,17 +115,60 @@
         throw fail('UPSTREAM_FAILED','暂时无法连接免费服务，请稍后再试。',502);
       }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel);controllers.delete(controller);}
     }
-    async function completion(credential,input,image,context,signal,version,json=false){
-      const body={model:MODEL,stream:false,max_tokens:1024,reasoning:{enabled:false,exclude:true},
-        provider:{require_parameters:true,max_price:{prompt:0,completion:0,request:0,image:0}},
-        messages:[{role:'system',content:json?'请只输出要求的 JSON 对象，不要添加解释。':'你帮助家长组织五六岁孩子的学习活动。用自然、具体的普通话回答，最多四个短句，不超过600字。不要泄露思考过程，不要使用Markdown或HTML。不要假装已看见未提供的图片。'},
-          ...context.flatMap(pair=>[{role:'user',content:pair.input},{role:'assistant',content:pair.output}]),
-          {role:'user',content:image?[{type:'text',text:input},{type:'image_url',image_url:{url:'data:'+image.mime+';base64,'+image.data}}]:input}]};
+    async function sendCompletion(credential,messages,signal,version,{maxTokens=1024,maxChars=600,responseFormat}={}){
+      const body={model:MODEL,stream:false,max_tokens:maxTokens,reasoning:{enabled:false,exclude:true},
+        provider:{require_parameters:true,max_price:{prompt:0,completion:0,request:0,image:0}},messages};
+      if(responseFormat)body.response_format=responseFormat;
       const result=await upstream('chat/completions',credential,body,signal,version),choice=result?.choices?.[0],text=choice?.message?.content;
-      if(choice?.finish_reason!=='stop'||typeof text!=='string'||!text.trim()||chars(text.trim())>600||text.includes(credential)||/<\/?think(?:ing)?>/i.test(text))
+      if(choice?.finish_reason!=='stop'||typeof text!=='string'||!text.trim()||chars(text.trim())>maxChars||text.includes(credential)||/<\/?think(?:ing)?>/i.test(text))
         throw fail('UNUSABLE_RESPONSE','这次没有得到完整、简短的回答，请由家长决定下一步。',502);
       if(typeof result.usage?.cost==='number'&&result.usage.cost>0)throw fail('UNEXPECTED_COST','免费服务返回了异常费用信息，请停止使用并联系邀请人。',502);
       return {text:text.trim(),model:typeof result.model==='string'&&modelId.test(result.model)&&!result.model.includes(credential)?result.model:MODEL,usage:safeUsage(result.usage)};
+    }
+    function completion(credential,input,image,context,signal,version,json=false){
+      const messages=[{role:'system',content:json?'请只输出要求的 JSON 对象，不要添加解释。':'你帮助家长组织五六岁孩子的学习活动。用自然、具体的普通话回答，最多四个短句，不超过600字。不要泄露思考过程，不要使用Markdown或HTML。不要假装已看见未提供的图片。'},
+        ...context.flatMap(pair=>[{role:'user',content:pair.input},{role:'assistant',content:pair.output}]),
+        {role:'user',content:image?[{type:'text',text:input},{type:'image_url',image_url:{url:'data:'+image.mime+';base64,'+image.data}}]:input}];
+      return sendCompletion(credential,messages,signal,version);
+    }
+    async function englishReview(messages,signal,responseFormat){
+      if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
+      if(signal?.aborted)throw aborted();
+      if(responseFormat!==undefined&&(responseFormat?.type!=='json_schema'||responseFormat.json_schema?.strict!==true||!responseFormat.json_schema.schema))
+        throw fail('INVALID_REQUEST','英语点评格式无效。',400);
+      if(!Array.isArray(messages)||messages.length!==2)throw fail('INVALID_REQUEST','英语点评材料不完整。',400);
+      const roles=['system','user'],bounds=[8000,25000];
+      for(const [i,message] of messages.entries()){
+        checkFields(message,['role','content']);
+        if(message.role!==roles[i]||typeof message.content!=='string'||!message.content.trim()||message.content.length>bounds[i])
+          throw fail('INVALID_REQUEST','英语点评材料不完整或过长。',400);
+      }
+      return runEnglish(messages,signal,{maxTokens:1000,maxChars:10000,responseFormat});
+    }
+    async function englishPhoto(payload,signal){
+      if(!key||!config)throw fail('CONFIG_REQUIRED','请先完成家长连接。',409);
+      if(!config.capabilities.image)throw fail('VISION_NOT_ENABLED','当前模型没有通过看图测试。',400);
+      if(signal?.aborted)throw aborted();
+      checkFields(payload,['lessonId','stepIndex','image']);
+      const isNode=typeof module==='object'&&module.exports;
+      const review=isNode?require('./english-writing-review.js'):root.EnglishWritingReview;
+      const courses=isNode?require('./english-roadmap.js'):root.LESSONS;
+      const course=courses?.find(lesson=>lesson.id===payload.lessonId);
+      if(!course||!review?.supports(course,payload.stepIndex))throw fail('WRITING_TASK_REQUIRED','请选择一道英语写作题。',400);
+      const image=imageData(payload.image,atob);
+      const result=await runEnglish(review.photoMessages(image),signal,{maxTokens:2400,maxChars:9000});
+      try{return review.parsePhoto(result.text);}
+      catch{throw fail('UNUSABLE_TRANSCRIPT','没有得到可核对的转写，请重试或手动输入。',502);}
+    }
+    async function runEnglish(messages,signal,options){
+      if(busy)throw fail('REQUEST_BUSY','上一条请求还在处理中。',409);
+      if(requests>=LIMITS.requests)throw fail('REQUEST_LIMIT','本次连接的 AI 请求次数已用完。',429);
+      const version=epoch,owner={version};busy=owner;requests++;
+      try{
+        const result=await sendCompletion(key,messages,signal,version,options);
+        current(version);
+        return {...result,provider:'openrouter',source:'live'};
+      }finally{if(busy===owner)busy=null;}
     }
     async function activate({apiKey,inviteId}={},signal){
       if(typeof apiKey!=='string'||apiKey.length<8||apiKey.length>512||!/^[\x21-\x7e]+$/.test(apiKey))throw fail('INVALID_CONNECTION','邀请码没有解锁有效的专用连接。',400);
@@ -172,7 +215,7 @@
         jobs.set(payload.requestId,{signature,promise});promise.catch(()=>{});return promise;
       }catch(error){return Promise.reject(error);}
     }
-    return Object.freeze({activate,chat,status:async()=>snapshot(),snapshot,clear:async()=>{stop();return {config:null};},
+    return Object.freeze({activate,chat,englishReview,englishPhoto,status:async()=>snapshot(),snapshot,clear:async()=>{stop();return {config:null};},
       transcribe:async()=>{throw fail('VOICE_NOT_AVAILABLE','邀请码体验暂不提供网页录音转写，可使用设备语音输入法或请家长代输入。');},ConnectionError});
   }
   return Object.freeze({create,ConnectionError});

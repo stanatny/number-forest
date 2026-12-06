@@ -1,0 +1,385 @@
+/* The stage, recording, and source pages all belong to the current question. */
+#main:focus:has(> .workbook) { outline: none; }
+.workbook {
+  --sheet: #fffcf1;
+  --paper-rule: #d6cdb2;
+  --pencil-ink: #294852;
+  --sea-ink: #376674;
+  --page-gutter: clamp(18px, 2.65vw, 35px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 20px;
+}
+.workbook .lesson-head { grid-column: 1; grid-row: 1; margin: 0; }
+.workbook .lesson-head .kicker { margin: 0 0 2px; }
+.workbook .lesson-head h1 { font-size: clamp(23px, 2.3vw, 32px); }
+.workbook .crumb { grid-column: 2; grid-row: 1; margin: 0; }
+.workbook .lesson-grid { display: block; grid-column: 1 / -1; }
+.workbook .paper {
+  padding: 0;
+  border: 1px solid var(--paper-rule);
+  border-radius: 22px 22px 18px 18px;
+  background: #fffdf6;
+  box-shadow: 0 3px 0 #e2d7bb, 0 8px 23px #503d1910;
+}
+.workbook-heading {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(176px, 28%);
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: end;
+  gap: 3px 16px;
+  min-height: 145px;
+  padding: 17px var(--page-gutter);
+  border-radius: 21px 21px 0 0;
+  border-bottom: 1px solid var(--paper-rule);
+  background: #fcf6e7;
+}
+.workbook-heading::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: 48%;
+  border-top-right-radius: inherit;
+  background: var(--harbour-scene) right 54% / cover no-repeat;
+  mask-image: linear-gradient(90deg, transparent, #000 43%);
+}
+.workbook .step-no {
+  display: inline-block;
+  margin: 0 0 7px;
+  padding: 0;
+  border-radius: 0;
+  color: var(--sea-ink);
+  background: transparent;
+}
+.workbook-heading h2 { color: var(--pencil-ink); font-size: clamp(25px, 3vw, 40px); }
+.workbook .workbook-heading .instruction {
+  grid-column: 1;
+  align-self: start;
+  margin: 0;
+  max-width: 68ch;
+  font-size: 17px;
+  line-height: 1.48;
+}
+.workbook .guide-switch {
+  position: relative;
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 100px;
+  margin: -11px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  color: #284952;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+.guide-portrait {
+  width: clamp(58px, 6vw, 85px);
+  height: 116px;
+  object-fit: contain;
+  object-position: center bottom;
+  align-self: end;
+  filter: drop-shadow(0 2px 1px #573e2a2b);
+}
+.guide-label {
+  display: grid;
+  align-content: center;
+  margin-inline-start: -2px;
+  padding: 7px 11px;
+  border: 1px solid #cdc29d;
+  border-radius: 10px 10px 10px 2px;
+  background: #fffaf0f5;
+  box-shadow: 0 2px 0 #a58e6555;
+  line-height: 1.25;
+}
+.guide-label strong { font-size: 16px; }
+.guide-label small { font-size: 11px; color: #536364; }
+.guide-label > span { margin-top: 3px; color: #305c64; font-weight: 750; font-size: 12px; }
+.guide-switch:hover .guide-label > span { text-decoration: underline; }
+.workbook-body {
+  padding: clamp(17px, 2vw, 28px) var(--page-gutter) 17px;
+}
+.workbook .question-spread, .workbook .writing-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(17px, 3vw, 42px);
+  margin: 0;
+}
+.workbook .question-spread > *, .workbook .writing-spread > * { min-width: 0; }
+.workbook .answers { margin: 0; gap: 7px; }
+.workbook .answers legend, .workbook .field-label {
+  margin: 0 0 7px;
+  color: var(--pencil-ink);
+  font-size: 16px;
+}
+.workbook .option { background-color: #fffef9; }
+.workbook .option:has(input:checked) { background-color: var(--atlas-tint); }
+.workbook .answers[disabled] .option { color: #526368; }
+.workbook .option input { width: 19px; height: 19px; }
+.workbook .actions { margin-top: 20px; border-top: 1px solid var(--paper-rule); }
+.workbook .answer-sheet .actions { justify-content: flex-end; margin-top: 12px; }
+.workbook .answer-sheet .actions .secondary { margin-inline-end: auto; }
+.workbook .paper-notes { margin-top: 13px; }
+.workbook .paper-notes details { max-width: 77ch; }
+.workbook .material, .workbook .recording {
+  position: relative;
+  margin: 0;
+  padding: clamp(17px, 1.8vw, 25px);
+  border: 1px solid #d7cbb1;
+  border-radius: 7px;
+  color: var(--pencil-ink);
+  background: var(--sheet);
+  box-shadow: 1px 3px 0 #e7dfca;
+}
+.workbook .material small, .recording > div > strong {
+  display: block;
+  margin: 0 0 10px;
+  color: #676047;
+  font-size: 13px;
+  font-weight: 750;
+}
+.workbook .material .excerpt { max-width: 70ch; line-height: 1.56; }
+.workbook .recording {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 109px;
+  border-color: #becdc3;
+  background: #edf2e9;
+}
+.recording > div { min-width: 0; }
+.recording > div > strong { color: #37575c; }
+.recording .play-audio { background-color: #fffdf5; }
+.recording-mark { flex: 0 0 52px; height: 52px; border-radius: 50%; background: #fff9ea var(--harbour-shell) center / cover; border: 1px solid #d4c7ac; }
+.workbook .writing-desk { padding: 0; border: 0; }
+.workbook .source-content { margin-top: 0; }
+.workbook .source-picks { align-items: stretch; gap: 2px; padding-inline: 3px; }
+.workbook .source-picks .tag {
+  min-height: 44px;
+  padding: 5px 10px;
+  flex: 1 1 75px;
+  font-size: 13px;
+  border: 1px solid #cbc3a8;
+  border-radius: 10px 10px 0 0;
+  background: #ece9d9;
+  box-shadow: none;
+}
+.workbook .source-picks .tag[aria-pressed="true"] { color: #244b53; background: #dbeae1; border-top: 3px solid #568578; }
+.workbook .source-content { border-radius: 4px 4px 8px 8px; }
+.workbook textarea { border-radius: 6px; border-color: #94aaa2; }
+.workbook .tool { min-height: 44px; margin-top: 3px; padding-inline: 0; border-color: transparent; background: transparent; box-shadow: none; }
+
+/* Early readers handle a club invitation or a small recording card. */
+.workbook-junior .workbook-heading { min-height: 163px; }
+.workbook-junior .guide-portrait { height: 136px; }
+.workbook-junior .question-spread { grid-template-columns: minmax(0, 1fr) minmax(0, .92fr); }
+.workbook-junior .material {
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: 10px 17px 10px 10px;
+  border-left: 6px solid #ad6f50;
+  background: #fffaf0;
+  box-shadow: 2px 4px 0 #e9dfc7;
+}
+.workbook-junior .material small { color: #895838; }
+.workbook-junior .material .excerpt { font-size: clamp(17px, 1.5vw, 20px); }
+.workbook-junior .material:is(.sheet-book, .sheet-pencil) {
+  min-height: 164px;
+  padding-inline-end: 37%;
+}
+.workbook-junior .material:is(.sheet-book, .sheet-pencil) .excerpt { font-weight: 650; }
+.workbook-junior .material:is(.sheet-book, .sheet-pencil)::after {
+  content: "";
+  position: absolute;
+  inset: 15px 5% 12px auto;
+  width: 31%;
+  background: var(--harbour-book) center / contain no-repeat;
+  mix-blend-mode: multiply;
+}
+.workbook-junior .material.sheet-pencil::after { width: 22%; background-image: var(--harbour-pencil); }
+.workbook-junior .recording { min-height: 148px; border-radius: 11px 20px 11px 11px; }
+.workbook-junior .recording-mark { flex-basis: clamp(55px, 7vw, 82px); height: clamp(55px, 7vw, 82px); }
+.workbook-junior .answers .option { padding: 10px 14px; min-height: 48px; font-size: 17px; }
+
+/* A notebook binding joins a middle-grade source to the answer page. */
+.workbook-middle .paper { border-left: 5px solid #789994; }
+.workbook-middle .workbook-heading { background: #f6f5e9; }
+.workbook-middle .workbook-heading::before { width: 40%; background-position: 64% 55%; }
+.workbook-middle .material { border-top: 3px solid #8fa79a; }
+.workbook-middle .answer-sheet, .workbook-middle .writing-desk {
+  padding-inline-start: clamp(14px, 2vw, 25px);
+  border-inline-start: 1px solid #d9d6bd;
+}
+.workbook-middle .question-spread, .workbook-middle .writing-spread { gap: clamp(15px, 2vw, 26px); }
+.workbook-middle textarea, .workbook-junior textarea {
+  background: repeating-linear-gradient(180deg, #fffef9 0 26px, #d7dfd8 27px, #fffef9 28px);
+  background-position-y: 9px;
+  line-height: 28px;
+}
+
+/* Upper grades use a bound practice paper, with more room for the passage. */
+.workbook-senior .paper { border-radius: 9px; border-top: 4px solid #836142; }
+.workbook-senior .workbook-heading {
+  min-height: 103px;
+  padding-block: 15px;
+  grid-template-columns: minmax(0, 1fr) 165px;
+  border-radius: 5px 5px 0 0;
+  background: #faf5e9;
+}
+.workbook-senior .workbook-heading::before { width: 23%; background-position: 35% 52%; opacity: .55; }
+.workbook-senior .workbook-heading h2 { font-family: Georgia, "Times New Roman", serif; font-size: clamp(25px, 2.5vw, 34px); }
+.workbook-senior .step-no { margin-bottom: 3px; color: #74583f; }
+.workbook-senior .guide-switch { min-height: 70px; margin-block: 0; }
+.workbook-senior .guide-portrait { width: 47px; height: 73px; align-self: center; }
+.workbook-senior .guide-label { padding: 5px 8px; }
+.workbook-senior .question-spread, .workbook-senior .writing-spread { grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 43px); }
+.workbook-senior .material {
+  padding: 0 0 0 17px;
+  border: 0;
+  border-left: 3px solid #bea277;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.workbook-senior .material .excerpt { font: 17px/1.62 Georgia, "Times New Roman", serif; }
+.workbook-senior .recording { min-height: 88px; border-radius: 4px; }
+.workbook-senior .recording-mark { flex-basis: 40px; height: 40px; }
+.workbook-senior .answers { gap: 0; }
+.workbook-senior .answers .option {
+  min-height: 46px;
+  padding: 9px 7px;
+  border: 0;
+  border-bottom: 1px solid var(--paper-rule);
+  border-radius: 0;
+  color: #293f45;
+  background: transparent;
+  box-shadow: none;
+}
+.workbook-senior .answers .option:has(input:checked) { background: var(--atlas-tint); }
+.workbook-senior .answers .option:has(input:enabled):hover { background: #f0f2e7; }
+.workbook-senior .source-content { margin-top: 13px; }
+
+@media (min-width: 781px) {
+  .workbook :is(.answer-sheet, .writing-desk) { position: sticky; top: 16px; }
+}
+@media (max-width: 780px) {
+  .workbook { --page-gutter: 18px; }
+  .workbook-heading { grid-template-columns: minmax(0, 1fr) 170px; }
+  .workbook-heading::before { width: 40%; }
+  .workbook .question-spread, .workbook .writing-spread { column-gap: 18px; }
+}
+@media (max-width: 620px) {
+  #main[data-screen="primary-lesson"] > .workbook {
+    --page-gutter: 14px;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: 5px 12px;
+  }
+  .workbook .crumb { grid-column: 1; }
+  .workbook .lesson-head { grid-column: 2; }
+  .workbook .lesson-head h1 { font-size: 17px; }
+  .workbook .lesson-grid .paper { padding: 0; border-radius: 14px; }
+  .workbook .workbook-heading {
+    grid-template-columns: minmax(0, 1fr) 93px;
+    gap: 6px 9px;
+    min-height: 0;
+    padding: 11px var(--page-gutter) 12px;
+    border-radius: 13px 13px 0 0;
+  }
+  .workbook .workbook-heading::before { width: 36%; height: 87px; mask-image: linear-gradient(90deg, transparent, #000 45%), linear-gradient(0deg, transparent, #000 25%); mask-composite: intersect; }
+  .workbook .task-title { align-self: center; }
+  .workbook .step-no { font-size: 12px; margin-bottom: 3px; }
+  .workbook .workbook-heading h2 { font-size: clamp(21px, 5.8vw, 29px); line-height: 1.14; text-wrap: initial; }
+  .workbook .workbook-heading .instruction { grid-column: 1 / -1; font-size: 16px; line-height: 1.4; }
+  .workbook .guide-switch { grid-row: 1; align-self: center; min-height: 62px; margin: -4px -5px -2px 0; }
+  .workbook .guide-portrait { width: 38px; height: 63px; }
+  .workbook .guide-label { padding: 3px 4px; margin-inline-start: -2px; border-radius: 6px 6px 6px 0; }
+  .workbook .guide-label strong { font-size: 13px; }
+  .workbook .guide-label small { display: none; }
+  .workbook .guide-label > span { margin-top: 1px; max-width: 48px; line-height: 1.1; font-size: 11px; }
+  .workbook .workbook-body { padding: 12px var(--page-gutter) 13px; }
+  .workbook .question-spread, .workbook .writing-spread { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .workbook .answer-sheet, .workbook .writing-desk { padding-inline-start: 0; border-inline-start: 0; }
+  .workbook .material { padding: 12px 14px; }
+  .workbook .material small, .recording > div > strong { margin-bottom: 3px; }
+  .workbook .material .excerpt { line-height: 1.45; }
+  .workbook-junior .material:is(.sheet-book, .sheet-pencil) { min-height: 108px; padding-inline-end: 32%; }
+  .workbook-junior .material:is(.sheet-book, .sheet-pencil)::after { inset-inline-end: 4%; width: 24%; }
+  .workbook .recording { min-height: 76px; gap: 11px; padding: 8px 12px; }
+  .workbook .recording-mark { flex-basis: 45px; height: 45px; }
+  .workbook .recording .play-audio { min-height: 44px; }
+  .workbook .answers { gap: 5px; }
+  .workbook .answers legend, .workbook .field-label { margin-bottom: 4px; }
+  .workbook .answers .option { min-height: 44px; padding: 7px 10px; font-size: 16px; }
+  .workbook .actions { margin-top: 13px; }
+  .workbook-senior .material { padding: 0 0 0 12px; }
+  .workbook-senior .material .excerpt { font-size: 17px; line-height: 1.52; }
+  .workbook-senior .answers { gap: 0; }
+}
+
+.workbook-heading .question-prompt { grid-column: 1; min-width: 0; }
+.question-prompt .question-reader {
+  display: inline-flex;
+  align-items: center;
+  gap: .45em;
+  min-height: 44px;
+  margin-top: 6px;
+  padding: 6px 13px;
+  color: #204e55;
+}
+.question-reader[aria-pressed="true"] { background: #dcece2; }
+.question-audio-status:not(:empty) { display: block; margin: 5px 0; color: #6e4326; }
+
+@media (max-width: 620px) {
+  .workbook-heading .question-prompt { grid-column: 1 / -1; }
+}
+
+/* A child may type or hand a page to a grown-up at the same writing desk. */
+.workbook .writing-methods {
+  display:inline-flex; flex-wrap:wrap; gap:2px; margin:7px 0 10px;
+  border:1px solid #bbc7b7; border-radius:13px; padding:3px; background:#f1f2e8;
+}
+.workbook .writing-method {
+  min-height:44px; padding:7px 14px; border:1px solid transparent; border-radius:9px;
+  background:transparent; color:#3a5249; box-shadow:none; font:inherit; font-weight:650; cursor:pointer;
+}
+.workbook .writing-method[aria-pressed="true"] {
+  background:#fffdf5; border-color:#abbda9; color:#224c46;
+}
+.workbook .writing-photo {
+  border:1px dashed #98afa0; border-radius:12px; background:#f7f6eb; padding:12px 14px;
+}
+.workbook .writing-photo p, .workbook .writing-parent p, .workbook .writing-transcript p {
+  margin:0 0 9px; font-size:.93rem; line-height:1.5;
+}
+.workbook .writing-photo-controls, .workbook .parent-verdict-actions {
+  display:flex; flex-wrap:wrap; gap:6px; align-items:center;
+}
+.workbook .writing-photo-preview { display:block; width:100%; padding:0; margin:0 0 9px; background:#ececdd; }
+.workbook .writing-photo-preview img { display:block; width:100%; max-height:180px; object-fit:contain; }
+.workbook .writing-photo .option { margin-bottom:0; }
+.workbook .writing-transcript { border-top:1px solid #d7dece; margin-top:10px; padding-top:8px; }
+.workbook .writing-transcript textarea { margin-bottom:8px; }
+.workbook .writing-parent {
+  padding:14px; margin:8px 0 12px; border:1px solid #b7c8b3; border-radius:12px; background:#f1f5ea;
+}
+.workbook .writing-parent h3 { margin:0 0 5px; color:#294d40; }
+.workbook .writing-parent .option { margin:5px 0; background:#fffdf4; }
+.workbook .parent-verdict-actions { margin-top:10px; }
+.workbook .family-verdict ul { margin-bottom:0; padding-left:20px; }
+@media (pointer:fine) {
+  .workbook .photo-camera { display:none; }
+}
+.workbook .writing-photo .photo-retention { margin:6px 0 0; color:#4f635a; font-size:.83rem; }

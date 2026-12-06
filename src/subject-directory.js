@@ -17,6 +17,9 @@
       (english ? 'Hide learned lessons' : '隐藏已学课程') + '</span></label>';
   }
   function practiceFinished(subject,id) {
+    if (subject==='english' && /^(?:en-|primary-[1-6]-|partner-pre-en-)/.test(id)) {
+      return Boolean(root.ForestLearners.get('course.english-roadmap.'+id.replace(/^partner-/,''))?.completed);
+    }
     if (subject==='english' && id==='alphabet-a-d' && root.ForestLanguages?.letterGroupProgress) {
       const {completed,total}=root.ForestLanguages.letterGroupProgress();
       return completed===total;
@@ -57,7 +60,7 @@
     const status = parentMarkStatus(subject, id);
     return status ? status === 'learned' : practiceFinished(subject, id);
   }
-  function bindProgressFilter(host, onChange, {subject, courses, onProgressChange} = {}) {
+  function bindProgressFilter(host, onChange, {subject, courses, onProgressChange, readProgress = courseFinished} = {}) {
     const control = host.querySelector('[data-unfinished-only]');
     const learnerId = root.ForestLearners.current()?.id ?? null;
     control.checked = unfinishedByLearner.has(learnerId);
@@ -74,7 +77,7 @@
     const include = (subject, id) => !control.checked || !include.finished(subject, id);
     include.finished = (subject, id) => {
       const key = subject + ':' + id;
-      if (!completed.has(key)) completed.set(key, {subject, id, done:courseFinished(subject, id)});
+      if (!completed.has(key)) completed.set(key, {subject, id, done:readProgress(subject, id)});
       return completed.get(key).done;
     };
     return include;
@@ -105,7 +108,11 @@
       prefix = learners.storageKey('math.lesson.' + (generation ? generation + '.' : ''));
     }
     if (!storageKey.startsWith(prefix)) return;
-    const id = storageKey.slice(prefix.length);
+    let id = storageKey.slice(prefix.length);
+    if (id.startsWith('english-roadmap.')) {
+      id = id.slice('english-roadmap.'.length);
+      if (id.startsWith('pre-en-')) id = 'partner-'+id;
+    }
     if (filter.courseIds && !filter.courseIds.has(id)) return;
 
     // A draft can change the suggested lesson without changing any listing.
@@ -121,7 +128,7 @@
     filter.onProgressChange?.();
   }
 
-  function mount(host, {groups, state, subject, renderCard, english = false, placeholder, onProgressChange}) {
+  function mount(host, {groups, state, subject, renderCard, english = false, placeholder, onProgressChange, externalGroups = false, allowParentMarks = true, readProgress, afterGroup}) {
     const say = (zh, en) => english ? en : zh;
     const countLabel = n => english ? n + (n === 1 ? ' lesson' : ' lessons') : n + ' 节课';
     const full = groups({categoryId:'all', query:''});
@@ -151,7 +158,7 @@
       '<button type="button" class="sd-parent-toggle" data-directory-action="parent-marks" aria-expanded="false" aria-controls="directory-parent-help directory-batch directory-results">' +
       say('家长标记','Parent marks') + '</button></div>' +
       '<p id="directory-parent-help" class="sd-parent-help" hidden></p><div class="sr-only" role="status" data-mark-status></div>' +
-      '<div class="sd-filters" role="group" aria-label="' + say('按知识主题筛选','Filter by topic') + '">' +
+      '<div class="sd-filters" '+(externalGroups?'hidden ':'')+'role="group" aria-label="' + say('按知识主题筛选','Filter by topic') + '">' +
       buttons(quick) + overflow + '</div><div class="sd-batch" id="directory-batch" role="group" aria-label="' +
       say('批量标记', 'Mark selected lessons') + '" hidden><strong data-selection-count role="status" tabindex="-1"></strong>' +
       '<button type="button" data-batch-state="learned">' + say('设为已学','Mark as learned') + '</button>' +
@@ -164,9 +171,10 @@
     const topicSearch = more?.querySelector('input');
     const progress = host.querySelector('[data-unfinished-only]');
     const parentToggle = host.querySelector('[data-directory-action="parent-marks"]');
+    parentToggle.hidden = !allowParentMarks;
     const parentHelp = host.querySelector('#directory-parent-help');
     const markStatus = host.querySelector('[data-mark-status]');
-    const include = bindProgressFilter(host, progressChanged, {subject, courses:full, onProgressChange});
+    const include = bindProgressFilter(host, progressChanged, {subject, courses:full, onProgressChange, readProgress});
     const batch = host.querySelector('.sd-batch');
     const picked = new Set();
     const learnerId = root.ForestLearners.current()?.id;
@@ -208,7 +216,7 @@
         '<span class="sd-symbol" aria-hidden="true">' + escape(category.mark || '✦') + '</span><div><h3>' +
         escape(category.title) + '</h3>' + (category.description ? '<p>' + escape(category.description) + '</p>' : '') +
         '</div><span class="sd-group-count">' + countLabel(chapters.length) + '</span></div>' +
-        '<div class="sd-grid">' + chapters.map(lessonCard).join('') + '</div></section>';
+        '<div class="sd-grid">' + chapters.map(lessonCard).join('') + '</div>' + (afterGroup && !managing ? afterGroup(category) : '') + '</section>';
     }
     function update() {
       parentToggle.setAttribute('aria-expanded', String(managing));
@@ -251,7 +259,7 @@
             say('查看全部主题','Show all topics') + '</button>') +
           (state.query ? '<button type="button" data-directory-action="clear">' + say('清空搜索','Clear search') + '</button>' : '') + '</div>';
       } else {
-        const lessons = state.categoryId === 'all' ? path.stages(subject,selected) :
+        const lessons = externalGroups ? selected : state.categoryId === 'all' ? path.stages(subject,selected) :
           selected.map(group => ({category:group.category, chapters:path.sort(subject,group.chapters)}));
         results.innerHTML = lessons.map(group => renderGroup(group.category, group.chapters)).join('');
       }
