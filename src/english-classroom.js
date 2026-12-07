@@ -93,6 +93,9 @@
                 while(shared<submitted.length && shared<incoming.length && submitted[shared]===incoming[shared])shared++;
                 current.choiceAttempts=submitted.concat(incoming.slice(shared));
               }
+              if (typeof stored.observedFirst==='boolean') {
+                current.observedFirst=stored.observedFirst; current.firstCorrect=stored.observedFirst; current.done=true;
+              }
               if(stored.firstVerdict){current.firstVerdict=stored.firstVerdict;current.firstCorrect=stored.firstVerdict.correct;}
             }
             steps[changedStep]=current;
@@ -345,8 +348,7 @@
       answers.disabled=false;
       answers.querySelector('legend').textContent='Choose your answer';
     }
-    const check=main.querySelector('[data-act="check"]');
-    if(check)check.disabled=false;
+    for (const control of main.querySelectorAll('[data-act="check"], .family-observation button')) control.disabled=false;
   }
   for(const event of ['playing','timeupdate','pause','ended']){
     audio.addEventListener(event,()=>{
@@ -477,7 +479,7 @@
     const practiceStatus = work?.done ? 'Reviewed' : work?.draft ? 'Continue writing' : '';
     const result = lesson.classOrder && scores.latest(record);
     const best = Math.max(0,...(record?.rounds || []).map(round=>round.stars || 0));
-    const status = practice ? practiceStatus : result ? (result.passed?'Passed':'Try again')+(best?' · '+best+'★ best':'') : best ? 'Continue · '+best+'★ best' : record?.completed ? 'Revisit' : record ? 'Continue' : parentStatus === 'learned' ? 'Review' : '';
+    const status = practice ? practiceStatus : result ? (result.stars==null?'Unrated':result.passed?'Passed':'Try again')+(result.stars==null?'':' · '+window.LessonStars.marks(result.stars))+(best>result.stars?' · '+best+'★ best':'') : best ? 'Continue · '+best+'★ best' : record?.completed ? 'Revisit' : record ? 'Continue' : parentStatus === 'learned' ? 'Review' : '';
     return window.ParkAtlas.course({
       classes: 'course-row english-course-card',
       attributes: 'data-act="'+(practice?'open-writing':'open')+'" data-id="'+safe(lesson.id)+'" data-course-id="'+safe(lesson.id)+'"',
@@ -885,7 +887,12 @@
       : (examTask || l.checkpoint || step.writingPractice) && isWriting && material ? '<div class="writing-spread"><div class="writing-stimulus">'+material+'</div><div class="writing-desk">'+response+'</div></div>'
       : material+(hasAudio(step)?listenButton(index):'')+options+response;
     const skill=step.kind==='speaking'?'Speaking':usesListeningStimulus(step)?'Listening':step.material&&!isWriting?'Reading':isWriting?'Writing':'';
-    const actions=(eligible?'<div class="actions" id="writing-actions">'+writingActions(l,r):'<div class="actions">'+(index && !examTask?action('prev','Back','secondary'):'')+action(r.done?'next':'check',r.done?nextText:options?'Check answer':isWriting?'Review my work':'I tried it','primary',gated?'disabled':''))+'</div>';
+    const observe=Boolean(l.familyChecks && index>0);
+    const observationTools=observe && !r.done ? '<fieldset class="family-observation"><legend>Grown-up check</legend><p>Did your child do this task independently on the first try?</p>'+
+      action('observe-independent','Yes, independently','secondary',gated?'disabled':'')+
+      action('observe-help','With help or still practising','secondary',gated?'disabled':'')+'</fieldset>' : '';
+    const observed=observe && typeof r.observedFirst==='boolean' ? '<p class="feedback">'+(r.observedFirst?'First try: independently.':'First try: with help or still practising.')+'</p>' : '';
+    const actions=observationTools+observed+(eligible?'<div class="actions" id="writing-actions">'+writingActions(l,r):'<div class="actions">'+(index && !examTask?action('prev','Back','secondary'):'')+action(r.done?'next':'check',r.done?nextText:options?'Check answer':isWriting?'Review my work':observe?'Continue without a rating':'I tried it','primary',gated?'disabled':''))+'</div>';
     const correctionActions=wrong && !r.done && !reviewingMiss && !parentPanel && !reviewJob ? action('next',nextText,'secondary') : '';
     const returnResult=reviewingMiss?action('round-result','Back to my result','secondary'):'';
     const firstWriting=wrong && eligible?'<p class="first-miss">First review: revision needed.'+(r.done?' Corrected.':'')+'</p>':'';
@@ -909,7 +916,7 @@
     const positionText=questionOrder ? (position>=0 ? 'Question '+(position+1)+' of '+questionOrder.length : 'Guided activity') :
       'Step '+(classSteps(l).indexOf(index)+1)+' of '+classSteps(l).length;
     const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:
-      selfCheck ? (reflection?'Reflection':'Speaking practice')+' · Ungraded' : step.warmup ? 'Optional warm-up' : (skill?skill+' · ':'')+positionText;
+      l.familyChecks ? (index===0?'Warm-up · Ungraded':'Family task '+index+' of '+(l.steps.length-1)) : selfCheck ? (reflection?'Reflection':'Speaking practice')+' · Ungraded' : step.warmup ? 'Optional warm-up' : (skill?skill+' · ':'')+positionText;
     const promptLabel=step.warmup || selfCheck ? 'Read instructions' : 'Read question';
     const readQuestion='<button class="question-reader secondary" type="button" data-act="read-question" data-prompt-label="'+promptLabel+'" aria-pressed="false">'+
       '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span>'+promptLabel+'</span></button>';
@@ -924,32 +931,35 @@
       '<div class="lesson-grid"><section class="paper"><header class="workbook-heading"><div class="task-title"><div class="step-no">'+stepNumber+'</div><h2>'+safe(directQuestion || step.title)+'</h2></div>'+guide+instruction+'</header>'+
       '<div class="workbook-body">'+(index===0?lessonMilestone(entry):'')+practice+sidebar(l,step,r,hasSourceTabs)+'</div></section></div></div>';
   }
-  function resultCard(result) {
+  function resultCard(result, family=false) {
     const stars=result.stars;
     const marks=stars===null?'':'<span class="result-stars" aria-label="'+stars+' of 3 stars">'+('★'.repeat(stars)+'☆'.repeat(3-stars))+'</span>';
     const misses=result.missed.map(answer=>'<li><button class="link" type="button" data-act="review-miss" data-index="'+answer.index+'">Question '+answer.number+' · '+safe(answer.title)+'</button>'+
-      (answer.corrected?' · Corrected':' · Review')+(answer.firstAnswer?'<p>First answer: '+safe(answer.firstAnswer)+'</p>':'')+'</li>').join('');
-    const count=stars===null ? result.correct+' correct among '+result.known+' recorded first answers' : result.correct+' / '+result.total+' correct on the first try';
+      (family?' · Practise again':answer.corrected?' · Corrected':' · Review')+(answer.firstAnswer?'<p>First answer: '+safe(answer.firstAnswer)+'</p>':'')+'</li>').join('');
+    const count=stars===null
+      ? (family ? 'Grown-up observations saved for '+result.known+' of '+result.total+' tasks' : result.correct+' correct among '+result.known+' recorded first answers')
+      : result.correct+' / '+result.total+(family?' tasks done independently on the first try':' correct on the first try');
     const earlier=(lessonRecord().rounds || []).filter(round=>round.number<result.number);
     const history=earlier.length?'<details><summary>Earlier rounds</summary><ul>'+earlier.map(round=>'<li>Round '+round.number+' · '+
       (round.stars===null?'No star score':round.correct+' / '+round.total+' · '+round.stars+' / 3 stars')+'</li>').join('')+'</ul></details>':'';
     return '<section class="lesson-result" data-lesson-result data-stars="'+(stars??'ungraded')+'">'+marks+
       '<p><strong>'+count+'</strong></p>'+
-      (stars===null?'<p>First answers were saved for '+result.known+' of these questions. Start a new round to earn stars.</p>':
-      '<p>6 out of 10 earns one star, 8 earns two, and all 10 earns three.</p>')+
+      (stars===null?(family?'<p>To earn stars, start a new round and record each task with a grown-up.</p>':'<p>First answers were saved for '+result.known+' of these questions. Start a new round to earn stars.</p>'):
+      (family ? '<p>Grown-up observations. '+(result.total===2?'One independent task earns one star. Both earn three.':'Two independent tasks earn two stars. All three earn three.')+'</p>' : '<p>6 out of 10 earns one star, 8 earns two, and all 10 earns three.</p>'))+
       (misses?'<details open class="lesson-misses"><summary>Review missed questions ('+result.missed.length+')</summary><ul>'+misses+'</ul></details>':'')+history+'</section>';
   }
   function complete() {
     const lesson = getLesson();
     const record=lessonRecord();
     const result=lesson.classOrder ? scores.latest(record) || (record.completed ? {...scores.summary(lesson,record),legacy:true} : null) : null;
-    const status = result && !result.passed ? result.legacy || result.stars===null ? 'Earlier practice' : 'More practice needed' :
+    const status = result && !result.passed ? result.legacy ? 'Earlier practice' : result.stars===null ? 'Practice recorded without a star rating' : 'More practice needed' :
       lesson.checkpoint ? 'Practice complete' : 'Lesson complete';
     let badge;
     if (profile && !saveFailed && (!result || result.passed)) {
       try {
-        const award = window.ParkBadges.badge('english', lesson.id, 'en');
-        if (award && window.ParkBadges.courseCompleted('english', lesson.id)) badge = award;
+        const courseId=lesson.id.startsWith('pre-en-')?'partner-'+lesson.id:lesson.id;
+        const award = window.ParkBadges.badge('english', courseId, 'en');
+        if (award && window.ParkBadges.courseCompleted('english', courseId)) badge = award;
       } catch { saveFailed = true; }
     }
     const heading = badge ? window.ParkBadges.awardStage(badge, status+' · Course badge collected', lesson.goal)
@@ -960,7 +970,7 @@
     const next=entry && entry.role!=='prepare' ? lessonMilestone(entry,true) : following
       ? '<p>Next lesson · <a href="src/english.html#lesson/'+safe(following.id)+'">'+safe(following.title)+'</a></p>'
       : lesson.checkpoint ? '<p>Ask a reader to review your writing for content, organisation and language.</p>' : '';
-    return '<div class="wrap ll-english"><section class="end-card'+(badge?' badge-result':'')+'">'+heading+(result?resultCard(result):'')+(!result || result.passed?next:'')+
+    return '<div class="wrap ll-english"><section class="end-card'+(badge?' badge-result':'')+'">'+heading+(result?resultCard(result,lesson.familyChecks):'')+(!result || result.passed?next:'')+
       '<div class="actions">'+action('back','Back to lessons','primary')+action('review','Look at my work','secondary')+(result?action('retry-lesson','Start a new round','primary'):'')+'</div></section></div>';
   }
   const shelfState = {categoryId:'all', query:''};
@@ -989,7 +999,7 @@
     }
     window.ParkDirectory.mount(host, {subject:'english',state:shelfState,english:true,externalGroups:true,
       allowParentMarks:Boolean(profile), groups, placeholder:'Search lessons and skills',
-      readProgress:profile ? window.ParkDirectory.courseFinished : (_,key) => Boolean(state.records[lookup.get(key)?.lesson.id]?.completed),
+      readProgress:profile ? window.ParkDirectory.courseFinished : (_,key) => Boolean(state.records[lookup.get(key)?.lesson.id]?.completed || state.records[lookup.get(key)?.lesson.id]?.previouslyCompleted),
       renderCard:(item,mark) => courseCard(lookup.get(item.id).lesson,mark),
       afterGroup:category=>category.examStage&&!shelfState.query.trim()?mockLink(category.examStage):''});
   }
@@ -1264,6 +1274,13 @@
         const path=classSteps(l);
         index=path[Math.max(0,Math.min(path.length-1,path.indexOf(index)+(btn.dataset.act==='prev'?-1:1)))];
         lessonRecord().last=index;save(id,null);go('lesson');break;
+      }
+      case 'observe-independent':case 'observe-help':{
+        const lesson=getLesson(), work=getStep();
+        if(!lesson.familyChecks || index===0 || work.done || scores.latest(lessonRecord()) || needsListening(lesson.steps[index],work))break;
+        work.observedFirst=btn.dataset.act==='observe-independent';
+        work.firstCorrect=work.observedFirst;work.done=true;
+        save();render();break;
       }
       case 'check':{
         cancelReview();

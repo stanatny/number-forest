@@ -23,7 +23,7 @@ function fixture(initial={available:true,config:null},modern=false){
     ParkDirectory:{mount(){},courseFinished:()=>false}};
   sandbox.window=sandbox;
   const context=vm.createContext(sandbox);
-  for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','ai-progress','ai-requests','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
+  for(const file of ['learners','ai-sketch',...(modern?['ai-curriculum-v2']:[]),'ai-lessons','lesson-stars','ai-progress','ai-requests','ai-glacier'])vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',file+'.js'),'utf8'),context,{filename:file+'.js'});
   context.ForestLearners.create('测试孩子','叶');
   return {api:context.AiGlacier,main,context,values,speech,fetches,inputAudio,setStatus:s=>{status=s;},setRead:fn=>{read=fn;},
     setHidden(value){context.document.hidden=value;documentEvents.get('visibilitychange')?.();},
@@ -534,7 +534,7 @@ test('an earlier identify-the-reply snapshot resumes with its own questions and 
   await h.click('begin');assert.ok(h.main.innerHTML.includes(a.learningCheck.activityPurpose));
   h.api.leave();
   // Real saved rounds carry their own question and bridge, even after a new syllabus is installed.
-  delete a.learningCheck.guide;delete a.stageSnapshots.at(-1).trial;
+  delete a.assessmentMode;delete a.learningCheck.guide;delete a.stageSnapshots.at(-1).trial;
   a.stageSnapshots.at(-1).completionLabel='我已经做过或说给家人听了';
   a.learningCheck.bridge={mode:'identify-reply',sourceStageIds:['ai-13-stage-1','ai-13-stage-2'],
     prompt:'哪一句是这次 AI 给你的起名建议？',transfer:'换个情境自己试一试。',voicePath:'assets/ai/learning-checks/ai-13-bridge.mp3'};
@@ -601,6 +601,7 @@ test('an earlier identify-the-reply snapshot resumes with its own questions and 
   await h.click('submit-application');assert.match(h.main.innerHTML,/data-verdict="met"/);
   await h.click('finish-application');
   assert.match(h.main.innerHTML,/选择题已订正/);assert.ok(h.main.innerHTML.includes(first.explanation));
+  assert.equal(h.record(id).history.at(-1).starResult,undefined,'an earlier snapshot retains its original completion agreement');
   assert.match(h.main.innerHTML,/你最先说/);assert.match(h.main.innerHTML,/你请 AI 想名字/);
   assert.equal(h.record(id).history.length,1);assert.deepEqual(h.fetches,[]);
   assert.ok(h.main.innerHTML.indexOf('ai-application-summary')<h.main.innerHTML.indexOf('<details class="ai-check-details">'));
@@ -648,7 +649,21 @@ test('unclear can retry the same words, then a child may keep a revise suggestio
     {verdict:'revise',feedback:'你说了谁来选。',nextStep:'请 AI 帮你做什么？',evidence:['','我选月亮号']};
   await h.click('submit-application');assert.match(h.main.innerHTML,/再请 AI 看看/);
   assert.doesNotMatch(h.main.innerHTML,/data-ai-action="finish-application"/);
-  await h.click('submit-application');assert.equal(count,2);await h.click('finish-application');
+  await h.click('submit-application');assert.equal(count,2);
+  assert.equal(h.record(id).active.applicationResponse.firstAssessedVerdict,'revise');
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="finish-application"/);
+  let previous=a.learningCheck.application;
+  for(const task of a.learningCheck.extraApplications){
+    await h.click('next-application',{aiRound:a.sessionId,aiTask:previous.id});
+    assert.ok(h.main.innerHTML.includes(task.title));
+    const evidence=task.followUps.map((_,i)=>'我的新发现'+i);
+    h.typeAnswer(evidence.join('，'));
+    h.context.AiConnection.assessActivity=async()=>({verdict:'met',feedback:'你说明了自己的想法。',nextStep:'',evidence});
+    await h.click('submit-application');previous=task;
+  }
+  await h.click('finish-application');
+  assert.match(h.main.innerHTML,/本轮首答达标 3 \/ 4 题/);assert.match(h.main.innerHTML,/★★☆/);
+  assert.match(h.main.innerHTML,/首次明确反馈：需要补充/);
   assert.match(h.main.innerHTML,/选择题首答全对/);assert.match(h.main.innerHTML,/表达题还可以补充/);
   assert.ok(h.main.innerHTML.includes(a.learningCheck.application.followUps[0]));assert.equal(h.record(id).history.length,1);
 });

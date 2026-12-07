@@ -18,7 +18,8 @@
   }
   function practiceFinished(subject,id) {
     if (subject==='english' && /^(?:en-|primary-[1-6]-|partner-pre-en-)/.test(id)) {
-      return Boolean(root.ForestLearners.get('course.english-roadmap.'+id.replace(/^partner-/,''))?.completed);
+      const record=root.ForestLearners.get('course.english-roadmap.'+id.replace(/^partner-/,''));
+      return Boolean(record?.completed || record?.previouslyCompleted || record?.completionCount);
     }
     if (subject==='english' && id==='alphabet-a-d' && root.ForestLanguages?.letterGroupProgress) {
       const {completed,total}=root.ForestLanguages.letterGroupProgress();

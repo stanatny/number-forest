@@ -159,7 +159,7 @@
     root.ParkDirectory.mount(main.querySelector('#ai-directory'),{subject:'ai',groups,state:directoryState,placeholder:'试试「看图」「分类」或「故事」',
       renderCard:l=>{const summary=progress.summary(l.id);return root.ParkAtlas.course({classes:'ai-course',attributes:'data-ai-course="'+l.id+'"',
         art:'<img src="'+artPath(l.coverArt||'assets/ai/covers/'+l.id+'.webp')+'" alt="" loading="lazy">',title:l.order+'. '+l.title,description:l.subtitle,
-        detail:l.duration+' · '+l.stages.filter(s=>s.type==='live'&&!s.optional).length+' 次必要互动',status:summary.completedRounds?'已完成探索 · '+checkLabels[summary.checkOutcome]+(summary.applicationVerdict==='revise'?' · 表达题可再补充':'')+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
+        detail:l.duration+' · '+l.stages.filter(s=>s.type==='live'&&!s.optional).length+' 次必要互动',status:summary.completedRounds?(summary.lastStarResult?(summary.lastStarResult.passed?'本轮通过':'本轮待练')+' · 最佳 '+summary.bestStars+' 星':'已完成探索 · '+checkLabels[summary.checkOutcome])+(summary.applicationVerdict==='revise'?' · 表达题可再补充':'')+(summary.liveCompleted<summary.expectedLive?' · 可再做真实实验':''):''});}});
     updateConnectionLabel();
   }
   function legacyRecords(){
@@ -216,10 +216,10 @@
   function renderIntro(){
     const check=record.active.learningCheck;
     const previous=record.history.at(-1);
-    const review=previous?'<details class="ai-parent-goal"><summary>上次探索的回顾</summary>'+checkReview(previous,progress.summary(course.id).checkOutcome)+'</details>':'';
+    const review=previous?'<details class="ai-parent-goal"><summary>上次探索的回顾</summary>'+roundStars(previous.starResult)+checkReview(previous,progress.summary(course.id).checkOutcome)+'</details>':'';
     const goal=check?'<section class="ai-learning-goal"><h2>这节课学什么？</h2><p>'+esc(check.goal)+'</p>'+goalReader(record.active,'听今天的目标')+'<small>动手以后，换个例子自己试一试。</small></section>':'';
     main.innerHTML='<section class="ai-world">'+top(course.title,'第 '+course.order+' 课 · '+course.duration)+
-      '<div class="ai-spread">'+art(course.stages[0].scene,course.subtitle)+'<div class="ai-story-panel">'+goal+(course.mission?'<h2>这次的小任务</h2><div class="ai-mission-intro"><p>'+esc(typeof course.mission==='string'?course.mission:course.mission.title)+'</p>'+(course.artifact?'<small>完成后：'+esc(course.artifact)+'</small>':'')+'</div><details class="ai-parent-goal"><summary>给家长的学习目标</summary><p>'+esc(course.goal)+'</p></details>':'<h2>这次要发现什么？</h2><p>'+esc(course.goal)+'</p><p>先看一小段教学，再用图卡和手边物品试一试。模型的回答需要一起核对。</p>')+practiceGuide(check)+action('teach','看看教学','ai-primary')+
+      '<div class="ai-spread">'+art(course.stages[0].scene,course.subtitle)+'<div class="ai-story-panel">'+goal+(course.mission?'<h2>这次的小任务</h2><div class="ai-mission-intro"><p>'+esc(typeof course.mission==='string'?course.mission:course.mission.title)+'</p>'+(course.artifact?'<small>完成后：'+esc(course.artifact)+'</small>':'')+'</div><details class="ai-parent-goal"><summary>给家长的学习目标</summary><p>'+esc(course.goal)+'</p></details>':'<h2>这次要发现什么？</h2><p>'+esc(course.goal)+'</p><p>先看一小段教学，再用图卡和手边物品试一试。模型的回答需要一起核对。</p>')+practiceGuide(check)+(record.active.assessmentMode==='first-submissions'?'<p class="ai-small">课末有 1 道选择题和 3 道表达题。首答达标 2 题得一星、3 题得两星、4 题得三星。表达题以 AI 第一次明确的反馈为准。</p>':'')+action('teach','看看教学','ai-primary')+
       action('begin','跳过教学，直接动手','ai-secondary')+review+'</div></div>'+historyTrail()+messages()+'</section>';
   }
   function pageMethod(){
@@ -902,11 +902,16 @@
     const answer=(response.draft||'').trim(),verdict=response.last?.answer===answer?response.last.verdict:null;
     const a=record.active,more=a.learningCheck.extraApplications?.[a.applicationIndex||0];
     const another=more?action('next-application','再练一道：'+esc(more.title),'ai-secondary','data-ai-round="'+esc(a.sessionId)+'" data-ai-task="'+esc(currentApplication().id)+'"'):'';
+    if(a.assessmentMode==='first-submissions' && more){
+      const next=action('next-application','下一道表达题 →','ai-primary','data-ai-round="'+esc(a.sessionId)+'" data-ai-task="'+esc(currentApplication().id)+'"');
+      if(verdict==='met')return next;
+      if(verdict==='revise')return action('revise-application','补充后再试','ai-secondary')+next;
+    }
     if(verdict==='met')return action('finish-application','看本课回顾 →','ai-primary')+another;
     if(verdict==='revise')return action('revise-application','补充后再试','ai-primary')+another+
       action('finish-application','带着这条建议完成','ai-secondary');
     return action('submit-application',verdict==='unclear'?'再请 AI 看看':'请 AI 看看我的回答','ai-primary',answer?'':'disabled')+
-      (a.applicationIndex?action('finish-application','结束加练，看本课回顾','ai-secondary'):'');
+      (a.applicationIndex&&a.assessmentMode!=='first-submissions'?action('finish-application','结束加练，看本课回顾','ai-secondary'):'');
   }
   function applicationEvidence(review){
     const quotes=[...new Set(review.evidence?.filter(Boolean))];
@@ -986,7 +991,8 @@
       goalReader(round,'听本课目标')+(check.method?'<p class="ai-takeaway"><strong>下次我可以这样做</strong><br>'+esc(check.method.takeaway)+'</p>':'')+bridgeReview(round)+applicationReview(round)+
       '<details class="ai-check-details"><summary>查看选择题 · '+checkLabels[outcome]+'</summary><ol>'+
       check.questions.map(q=>{
-        const answer=round.checkAnswers[q.id],label=id=>esc(q.choices.find(c=>c.id===id)?.label || '');
+        const answer=round.checkAnswers?.[q.id],label=id=>esc(q.choices.find(c=>c.id===id)?.label || '');
+        if(!label(answer?.first))return '<li><strong>'+esc(q.prompt)+'</strong><p>首答未记录。</p><p>'+esc(q.explanation)+'</p></li>';
         const firstRight=answer.first===q.answer,correct=answer.last===q.answer;
         return '<li><strong>'+esc(q.prompt)+'</strong><p>'+(firstRight?'首答正确':correct?'已订正':'可再练')+' · 第一次选了「'+label(answer.first)+'」'+
           (!firstRight&&answer.first!==answer.last?'，后来选了「'+label(answer.last)+'」':'')+'。</p><p>'+esc(q.explanation)+'</p></li>';
@@ -1002,19 +1008,28 @@
       return '<section class="ai-application-summary"><h3>'+esc(task.title)+' · 待评草稿</h3><p>'+esc(response.draft)+'</p>'+
         (response.last?applicationFeedback(response.last,false):'')+'</section>';
     if(!task||!response?.last)return '';
-    const {first,last}=response;
+    const {first,last,firstAssessedVerdict}=response;
     return '<section class="ai-application-summary"><h3>'+esc(task.title)+' · '+(last.verdict==='met'?'表达题已说清楚':'表达题还可以补充')+'</h3><p>'+esc(task.prompt)+'</p>'+
+      (firstAssessedVerdict?'<p>首次明确反馈：'+(firstAssessedVerdict==='met'?'达标':'需要补充')+'。</p>':'')+
       (first&&first.answer!==last.answer?'<p>你最先说：「'+esc(first.answer)+'」</p>':'')+
       '<p>你说：「'+esc(last.answer)+'」</p><p>AI 的反馈：'+esc(last.feedback)+'</p>'+(last.nextStep?'<p>'+esc(last.nextStep)+'</p>':'')+applicationEvidence(last)+'</section>';
+  }
+  function roundStars(result){
+    if(!result)return '';
+    return '<div class="ai-star-result" data-stars="'+result.stars+'"><strong role="img" aria-label="'+result.stars+' 颗星，满分三颗">'+
+      '★'.repeat(result.stars)+'☆'.repeat(3-result.stars)+'</strong><p>本轮首答达标 '+result.correct+' / '+result.total+' 题 · '+(result.passed?'已通过':'再练一轮')+'</p></div>';
   }
   function renderFinished(){
     const sum=finishSummary;
     const award=root.ParkBadges.badge('ai',course.id);
     const modern=!course.legacy;
-    main.innerHTML='<section class="ai-world">'+top('把发现带回家','本次基础探索已完成')+'<div class="ai-finish">'+root.ParkBadges.awardStage(award,'本轮探索留念','完成了这轮动手与观察。奖章不表示所有真实实验已做完，也不表示知识全会了。')+
-      '<div><h2>'+esc(course.title)+'</h2>'+checkReview(record.history.at(-1),sum.checkOutcome)+(modern&&course.artifact?'<p class="ai-mission-intro">这次完成的小作品：'+esc(course.artifact)+'</p>':'')+'<div class="ai-counts"><p>'+(modern?'必要真实互动':'本次真实实验')+' <strong>'+sum.liveCompleted+' / '+sum.expectedLive+'</strong></p>'+(modern?(sum.optionalLiveTotal?'<p>额外求助 <strong>'+sum.optionalLiveCompleted+' 次</strong> · 选择跳过 <strong>'+sum.optionalLiveSkipped+' 次</strong></p>':''):'<p>案例演练 <strong>'+sum.rehearsalCompleted+'</strong></p>')+'</div>'+
-      '<p>'+(sum.liveCompleted<sum.expectedLive?'还有真实实验没有进行，可以以后连接后再来探索。':'真实回应已经一起核对过，仍可以换材料试一试。')+'</p><p>探索徽章记录的是参与和完成，不代表知识全会了。</p>'+companionMarkup()+action('home','回到课程','ai-primary')+'</div></div>'+messages()+'</section>';
-    root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
+    const result=sum.lastStarResult;
+    const showBadge=result?result.passed:record.history.at(-1)?.assessmentMode!=='practice';
+    const awardView=showBadge?root.ParkBadges.awardStage(award,result?'本轮通过':'本轮探索留念',result?'完成了真实互动和随堂练习。':'完成了这轮动手与观察。'):'';
+    main.innerHTML='<section class="ai-world">'+top('把发现带回家',result&&!result.passed?'本轮回顾':'本次基础探索已完成')+'<div class="ai-finish">'+awardView+
+      '<div><h2>'+esc(course.title)+'</h2>'+roundStars(result)+checkReview(record.history.at(-1),sum.checkOutcome)+(modern&&course.artifact?'<p class="ai-mission-intro">这次完成的小作品：'+esc(course.artifact)+'</p>':'')+'<div class="ai-counts"><p>'+(modern?'必要真实互动':'本次真实实验')+' <strong>'+sum.liveCompleted+' / '+sum.expectedLive+'</strong></p>'+(modern?(sum.optionalLiveTotal?'<p>额外求助 <strong>'+sum.optionalLiveCompleted+' 次</strong> · 选择跳过 <strong>'+sum.optionalLiveSkipped+' 次</strong></p>':''):'<p>案例演练 <strong>'+sum.rehearsalCompleted+'</strong></p>')+'</div>'+
+      '<p>'+(sum.liveCompleted<sum.expectedLive?'还有真实实验没有进行，可以以后连接后再来探索。':'真实回应已经一起核对过，仍可以换材料试一试。')+'</p>'+companionMarkup()+(result?action('restart','再练一轮','ai-primary'):'')+action('home','回到课程',result?'ai-secondary':'ai-primary')+'</div></div>'+messages()+'</section>';
+    if(showBadge)root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
   }
   function openParent(){if(pane!=='parent')parentReturn=pane;if(course)save();cancelWork();entryPending=false;clear();pane='parent';parent={provider:'',models:[],model:'',draftId:null,tested:false,query:'',filter:'all',voiceEnabled:false};render();connection.status().then(()=>{if(pane==='parent')render();});}
   function modelRows(){

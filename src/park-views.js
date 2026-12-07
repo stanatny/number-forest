@@ -124,6 +124,9 @@
     return '<span class="book-medal-art">' + art + '<span aria-hidden="true">' + esc(badge.glyph) + '</span></span>';
   }
 
+  function starLabel(badge,en) {
+    return Number.isInteger(badge.bestStars) ? (en?'Best: ':'最高 ')+badge.bestStars+(en?' / 3 stars':' / 3 星') : '';
+  }
   function badgeBook(badges, profile, filter, en) {
     const title = en ? 'My badge book' : '我的徽章册';
     const total = badges.filter(badge => badge.earned).length;
@@ -133,10 +136,11 @@
     const sections = groups.filter(([key]) => filter === 'all' || filter === key).map(([key, labels]) => {
       const items = badges.filter(badge => badge.subject === key);
       const cards = items.map(badge => {
-        const status = badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'Locked' : '待点亮');
+        const stars=starLabel(badge,en);
+        const status = (badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'Locked' : '待点亮'))+(stars?' · '+stars:'');
         return '<li><button type="button" class="book-stamp" data-badge-id="' + esc(badge.id) + '" data-earned="' + badge.earned +
           '" aria-label="' + esc(badge.name) + ' · ' + status + '">' + medalPicture(badge) +
-          '<span class="book-stamp-state" aria-hidden="true">' + icon(badge.earned ? 'check' : 'lock') + '</span><strong>' + esc(badge.name) + '</strong></button></li>';
+          '<span class="book-stamp-state" aria-hidden="true">' + icon(badge.earned ? 'check' : 'lock') + '</span><strong>' + esc(badge.name) + '</strong>'+(stars?'<small class="book-stars" aria-hidden="true">'+root.LessonStars.marks(badge.bestStars)+'</small>':'')+'</button></li>';
       }).join('');
       return '<section class="book-section" data-badge-subject="' + key + '"><div class="book-section-heading"><h3>' +
         icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</h3><span>' + items.filter(badge => badge.earned).length +
@@ -161,7 +165,7 @@
       '</div><p class="book-detail-subject">' + icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</p><h2 id="park-dialog-title">' + esc(badge.name) +
       '</h2><strong class="book-detail-status">' + icon(badge.earned ? 'check' : 'lock') +
       (badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'How to unlock' : '怎样点亮')) +
-      '</strong><p class="book-criteria">' + esc(badge.criteria) + '</p></section>';
+      '</strong>'+(starLabel(badge,en)?'<p class="book-stars">'+root.LessonStars.marks(badge.bestStars)+' · '+starLabel(badge,en)+'</p>':'')+'<p class="book-criteria">' + esc(badge.criteria) + '</p></section>';
   }
 
   root.ParkViews = { overview, map, picker, creator, avatarEditor, resetConfirmation, badgeBook, badgeDetail };

@@ -52,7 +52,7 @@ test('classroom loads its curriculum before the reviewer; directory agrees with 
   }
   vm.runInContext(fs.readFileSync(path.join(root,'src/english-directory.js'),'utf8'),scope);
   assert.deepEqual(Array.from(scope.LESSONS,l=>l.id),lessons.map(l=>l.id));
-  assert.deepEqual(Array.from(scope.EnglishCourseDirectory,l=>l.id),lessons.filter(l=>!l.id.startsWith('pre-en-')).map(l=>l.id));
+  assert.deepEqual(Array.from(scope.EnglishCourseDirectory,l=>l.id),lessons.map(l=>l.id.startsWith('pre-en-')?'partner-'+l.id:l.id));
   assert.ok(scope.EnglishWritingReview);
   for (const l of scope.LESSONS) for (const [i,s] of l.steps.entries()) {
     if (s.review) assert.ok(scope.EnglishWritingReview.supports(l,i), l.id);

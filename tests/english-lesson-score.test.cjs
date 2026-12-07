@@ -122,3 +122,21 @@ test('existing answers and awards keep their question edition until the next rou
   const first=score.summary(lesson,next).answers[0];
   assert.equal(first.title,lesson.steps[first.index].readQuestion || lesson.steps[first.index].instruction);
 });
+
+test('partner-based preschool English rates only observed tasks and preserves unrated old practice', () => {
+  for (const course of lessons.filter(l=>!l.grade)) {
+    const record={steps:course.steps.map(()=>({done:true}))};
+    const unknown=score.summary(course,record);
+    assert.equal(unknown.total,course.steps.length-1);
+    assert.equal(unknown.stars,null);assert.equal(unknown.known,0);
+    for(const i of course.classOrder.slice(1))record.steps[i].observedFirst=true;
+    record.steps[1].observedFirst=false;
+    const result=score.finish(course,record);
+    assert.equal(result.stars,result.total===2?1:2);
+    assert.equal(result.missed[0].corrected,false);
+    assert.equal(result.missed[0].source,'family');
+    const next=score.nextRound(course,record);
+    assert.equal(score.summary(course,next).known,0);
+    assert.equal(next.rounds[0].stars,result.stars);
+  }
+});

@@ -1,9 +1,9 @@
 /* Learner-owned glacier exploration records. Credentials never belong in this store. */
 (function(root,factory){
   'use strict';
-  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'),()=>require('./ai-requests.js'));
-  else root.AiProgress=factory(root.AiLessons,root.AiSketch,()=>root.AiRequests);
-})(globalThis,function(lessons,sketch,requests){
+  if(typeof module==='object' && module.exports)module.exports=factory(require('./ai-lessons.js'),require('./ai-sketch.js'),()=>require('./ai-requests.js'),require('./lesson-stars.js'));
+  else root.AiProgress=factory(root.AiLessons,root.AiSketch,()=>root.AiRequests,root.LessonStars);
+})(globalThis,function(lessons,sketch,requests,stars){
   'use strict';
   const copy=value=>JSON.parse(JSON.stringify(value));
   const sources=['live','rehearsal','replay'];
@@ -95,6 +95,8 @@
         if(course.learningCheck){
           record.active.learningCheck=copy(course.learningCheck);
           record.active.checkAnswers={};
+          // Existing snapshots keep their original completion agreement.
+          record.active.assessmentMode=requireLive?'first-submissions':'practice';
         }
         persist();
       }
@@ -389,7 +391,7 @@
       return task.id===a.learningCheck.application.id?a.applicationResponse:a.extraResponses?.[task.id];
     }
     function reviewed(response){
-      return ['met','revise'].includes(response?.last?.verdict)&&response.last.answer===response.draft.trim();
+      return typeof response?.draft==='string' && ['met','revise'].includes(response.last?.verdict) && response.last.answer===response.draft.trim();
     }
     function applicationFor(a,taskId){
       const task=applicationTask(a);
@@ -425,12 +427,31 @@
         throw Error('这次没有收到完整反馈，可以重新请 AI 看一看。');
       const review={answer,verdict,feedback,nextStep,...(task.followUps?{evidence:result.evidence}: {})};
       if(!response.first)response.first=review;
+      if(a.assessmentMode==='first-submissions' && verdict!=='unclear' && !response.firstAssessedVerdict)
+        response.firstAssessedVerdict=verdict;
       response.last=review;
     });}
+    function assessRound(a){
+      const check=a.learningCheck,applications=[check.application,...(check.extraApplications || [])];
+      const choices=check.questions.map(q=>{
+        const first=a.checkAnswers?.[q.id]?.first;
+        if(!q.choices.some(option=>option.id===first))throw Error('先完成每道小测题，再查看本轮星级。');
+        return first===q.answer;
+      });
+      const expressed=applications.map(task=>{
+        const response=applicationState(a,task);
+        if(!reviewed(response) || !['met','revise'].includes(response.firstAssessedVerdict))
+          throw Error('请把每道表达题现在的回答交给 AI，收到明确反馈后再查看星级。');
+        return response.firstAssessedVerdict==='met';
+      });
+      const total=choices.length+expressed.length,correct=choices.concat(expressed).filter(Boolean).length;
+      const rating=stars.evaluate(correct,total);
+      return {correct,total,stars:rating,passed:rating>0};
+    }
     function finish(id,{observation=null,note=''}={}){return update(id,record=>{
       const a=record.active;if(!a){if(record.history.length)return;throw Error('还没有开始这一轮。');}
       if(a.stageIndex!==a.stageSnapshots.length-1 || a.completedStageIds.length<a.stageSnapshots.length-1)throw Error('请先走完本轮活动，再完成探索。');
-      if(a.requireLive&&counts(a,getCourse(id)).liveCompleted!==counts(a,getCourse(id)).expectedLive)throw Error('还有真实互动没有完成，请先连接 AI 并核对回应。');
+      if((a.requireLive || a.assessmentMode==='first-submissions')&&counts(a,getCourse(id)).liveCompleted!==counts(a,getCourse(id)).expectedLive)throw Error('还有真实互动没有完成，请先连接 AI 并核对回应。');
       if(a.learningCheck && (a.checkIndex!==a.learningCheck.questions.length-(a.learningCheck.application?0:1) ||
         !a.learningCheck.questions.every(q=>q.choices.some(c=>c.id===a.checkAnswers?.[q.id]?.last))))throw Error('请先完成本轮随堂小测。');
       if(a.learningCheck?.application){
@@ -439,7 +460,8 @@
           throw Error('请先把现在的回答交给 AI 看一看，收到本题反馈后再完成。');
       }
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
-      record.history.push({...copy(a),...counts(a,getCourse(id)),finishedAt:now(),
+      const starResult=a.assessmentMode==='first-submissions'?assessRound(a):null;
+      record.history.push({...copy(a),...(starResult?{starResult}:{}),...counts(a,getCourse(id)),finishedAt:now(),
         observation:typeof observation==='number' && [0,1,2].includes(observation)?observation:typeof observation==='string'?text(observation,300):null,
         note:text(note,1000),completion:'exploration-complete'});
       record.active=null;
@@ -447,12 +469,16 @@
     function checkOutcome(round){
       if(!round?.learningCheck)return 'unassessed';
       const {questions}=round.learningCheck,answers=round.checkAnswers || {};
+      if(!questions.every(q=>q.choices.some(c=>c.id===answers[q.id]?.first)))return 'unassessed';
       if(!questions.every(q=>answers[q.id]?.last===q.answer))return 'practice';
       return questions.every(q=>answers[q.id].first===q.answer)?'independent':'corrected';
     }
     function summary(id){
       const course=getCourse(id),record=read(id),latest=record.history.at(-1),session=record.active || latest;
-      return {courseId:id,checkOutcome:checkOutcome(latest),applicationVerdict:latest?.applicationResponse?.last?.verdict??null,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
+      const awardedRounds=record.history.filter(r=>r.starResult?.passed || !r.assessmentMode).length;
+      const ratings=record.history.flatMap(r=>Number.isInteger(r.starResult?.stars)?[r.starResult.stars]:[]);
+      return {courseId:id,awardedRounds,bestStars:ratings.length?Math.max(...ratings):null,lastStarResult:latest?.starResult || null,
+        checkOutcome:checkOutcome(latest),applicationVerdict:latest?.applicationResponse?.last?.verdict??null,completedRounds:record.history.length,activeStageIndex:record.active?.stageIndex ?? null,
         activeStageId:record.active?.stageId ?? null,...counts(session,course),observation:latest?.observation ?? null,note:latest?.note || '',
         updatedAt:session?.updatedAt || latest?.finishedAt || 0};
     }

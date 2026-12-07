@@ -14,7 +14,6 @@
   const ROUND_COUNT = 10;
   const Badges = globalThis.ParkBadges;
   const practiceChapters = new Set(['decimal', 'negative', 'parity', 'negative-operations', 'remainder']);
-  function badgeName(id) { return Badges.badge('math', id)?.name || '森林发现'; }
   function chapterImageAttrs(id) {
     const full = globalThis.NumberForestChapterArt?.sources?.[id];
     const small = full || Object.hasOwn(icons, id) || practiceChapters.has(id)
@@ -69,6 +68,12 @@
   function normalizeRecord(row) {
     if (!row || typeof row !== 'object') return null;
     const result = Object.fromEntries(counts.map(k => [k, Number.isSafeInteger(row[k]) && row[k] >= 0 ? row[k] : 0]));
+    // Earlier sessions already earned badges, but their cumulative accuracy cannot identify an individual round.
+    result.passedRounds = Number.isSafeInteger(row.passedRounds) && row.passedRounds >= 0 && row.passedRounds <= result.sessions
+      ? row.passedRounds : result.sessions;
+    for (const key of ['lastStars','bestStars']) {
+      result[key] = Number.isInteger(row[key]) && row[key] >= 0 && row[key] <= 3 ? row[key] : null;
+    }
     for (const k of ['bestMs', 'lastMs', 'legacyBestMs', 'legacyLastMs', 'legacyTenBestMs', 'legacyTenLastMs']) {
       result[k] = Number.isFinite(row[k]) && row[k] > 0 ? row[k] : null;
     }
@@ -86,6 +91,9 @@
     if (!old || !current) return current || old;
     const result = { ...current };
     for (const k of counts) result[k] += old[k];
+    result.passedRounds += old.passedRounds;
+    if (old.bestStars !== null) result.bestStars = Math.max(result.bestStars ?? 0, old.bestStars);
+    if (!current.sessions) result.lastStars = old.lastStars;
     for (const k of ['bestMs', 'legacyBestMs', 'legacyTenBestMs']) {
       result[k] = current[k] && old[k] ? Math.min(current[k], old[k]) : current[k] || old[k];
     }
@@ -126,7 +134,7 @@
     storageAvailable = true;
   }
   function chapterRecord() {
-    return records[state.chapter.id] ||= { completed: 0, independent: 0, assisted: 0, retries: 0, sessions: 0, firstCorrect: 0, incorrect: 0, corrected: 0, timingMode: 'first-answer', timingRounds: ROUND_COUNT };
+    return records[state.chapter.id] ||= normalizeRecord({});
   }
   function announce(message) { document.getElementById('announcer').textContent = message; }
   const voiceHints = {
@@ -300,10 +308,12 @@
   function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
   function chapterCardHtml(c, parentStatus) {
     const position = globalThis.ParkLearningPaths.position('math',c.id);
+    const record = globalThis.ForestMath.record(c.id);
+    const marks = globalThis.LessonStars.marks(record?.bestStars);
     return globalThis.ParkAtlas.course({
       classes: 'chapter-card', attributes: 'data-chapter="' + esc(c.id) + '"',
       art: '<img class="chapter-picture" ' + chapterImageAttrs(c.id) + ' width="400" height="260" loading="lazy" decoding="async" alt="">',
-      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: parentStatus !== 'unlearned' && globalThis.ForestMath.record(c.id)?.sessions ? '✓ 来过这里' : ''
+      title: c.title, description: c.subtitle, detail: [position && '第 '+position+' 课', c.level].filter(Boolean).join(' · '), status: parentStatus === 'unlearned' ? '' : marks ? '最高 '+marks : record?.sessions ? '已完成 · 未评星' : ''
     });
   }
   function renderHome() {
@@ -725,8 +735,9 @@
     if (assessment.outcome === 'incorrect') r.corrected++;
     state.feedback = state.task.success || '你发现了这些数之间的关系！';
     if (state.round === ROUND_COUNT - 1) {
-      finish(); focusMain(); announce('完成十个任务，首次作答结果已经保留，获得' + badgeName(state.chapter.id) + '徽章。');
-      speak(characterText('complete') || (state.task.practice ? feedbackSpeech() : '答对啦！这趟探索完成了。看看你的' + badgeName(state.chapter.id) + '徽章！')); return;
+      finish(); focusMain();
+      if (r.lastStars > 0) speak(characterText('complete') || '答对啦！这趟探索通过了。');
+      return;
     }
     renderGame(); revealFeedback(); globalThis.NumberForestEffects?.celebrate(main.querySelector('.answer-feedback.success')); announce((assessment.outcome === 'incorrect' ? '订正好啦，首次错误记录保留。' : '答对啦！') + state.feedback); speakFeedback();
   }
@@ -738,7 +749,11 @@
     stopVoice(); pauseTime(); state.screen = 'result'; main.dataset.screen = 'result'; main.dataset.motion = 'enter';
     const r = chapterRecord();
     const score = Assessment.summarize(state.outcomes);
-    const firstBadge = !r.sessions;
+    const firstBadge = !r.passedRounds;
+    const stars = score.legacy ? null : globalThis.LessonStars.evaluate(score.correct, ROUND_COUNT);
+    r.lastStars = stars;
+    if (stars !== null) r.bestStars = Math.max(r.bestStars ?? 0, stars);
+    if (stars > 0) r.passedRounds++;
     r.sessions++; r.timingRounds = ROUND_COUNT; r.timingMode = 'first-answer';
     if (state.timingMode === 'first-answer') { r.lastMs = elapsedMs; r.bestMs = r.bestMs ? Math.min(r.bestMs, elapsedMs) : elapsedMs; }
     else { r.legacyTenLastMs = elapsedMs; r.legacyTenBestMs = r.legacyTenBestMs ? Math.min(r.legacyTenBestMs, elapsedMs) : elapsedMs; }
@@ -746,16 +761,22 @@
     persistSession();
     const id = state.chapter.id;
     const award = Badges.badge('math', id);
-    const ceremony = Badges.awardStage(award,
+    const ceremony = stars > 0 ? Badges.awardStage(award,
       firstBadge ? '探索完成 · 点亮专属徽章' : '再次完成 · 你的徽章闪闪发光',
-      state.chapter.title + '的 10 个任务，全部完成！');
-    main.innerHTML = '<section class="result-panel badge-result">' + ceremony + '<div class="result-actions"><button class="primary-button" data-park-action="badges">我的徽章册 →</button><button class="secondary-button" id="result-home">回到课程目录</button><button class="secondary-button" id="replay">再探索一次</button></div>' + resultScoreHtml(score) + formulaHtml(state.task, true, true, !state.solved) + '<div class="stat-row"><div class="stat-item"><strong>10</strong><span>次小发现</span></div><div class="stat-item"><strong>' + Object.values(records).filter(row => row.sessions > 0).length + '</strong><span>枚森林徽章</span></div><div class="stat-item"><strong class="time-stat">' + formatTime(elapsedMs) + '</strong><span>' + (state.timingMode === 'first-answer' ? '这趟首答用时' : '含旧进度的练习用时') + '</span></div></div><details class="last-discovery"><summary>再看看最后一题的发现</summary><p>' + esc(state.feedback) + '</p><div class="equation-strip">' + state.task.relations.map(rel => '<span class="equation">' + esc(rel) + '</span>').join('') + '</div></details><div class="offline-idea"><strong>离开屏幕，也能玩</strong><p>' + offlineIdea(id) + '</p></div><p class="result-note">今天也可以到这里，明天再来。</p></section>';
+      state.chapter.title + '的 10 个任务，全部完成！') :
+      '<h1>' + (stars === null ? '本轮首答记录不全' : '再练一轮') + '</h1>';
+    const album='<button class="'+(stars>0?'primary-button':'secondary-button')+'" data-park-action="badges">我的徽章册 →</button>';
+    const replay='<button class="'+(stars>0?'secondary-button':'primary-button')+'" id="replay">再探索一次</button>';
+    main.innerHTML = '<section class="result-panel badge-result">' + ceremony + '<div class="result-actions">'+(stars>0?album+replay:replay+album)+'<button class="secondary-button" id="result-home">回到课程目录</button></div>' + resultScoreHtml(score, stars) + formulaHtml(state.task, true, true, !state.solved) + '<div class="stat-row"><div class="stat-item"><strong>10</strong><span>次小发现</span></div><div class="stat-item"><strong>' + Object.values(records).filter(row => row.passedRounds > 0).length + '</strong><span>枚森林徽章</span></div><div class="stat-item"><strong class="time-stat">' + formatTime(elapsedMs) + '</strong><span>' + (state.timingMode === 'first-answer' ? '这趟首答用时' : '含旧进度的练习用时') + '</span></div></div><details class="last-discovery"><summary>再看看最后一题的发现</summary><p>' + esc(state.feedback) + '</p><div class="equation-strip">' + state.task.relations.map(rel => '<span class="equation">' + esc(rel) + '</span>').join('') + '</div></details><div class="offline-idea"><strong>离开屏幕，也能玩</strong><p>' + offlineIdea(id) + '</p></div><p class="result-note">今天也可以到这里，明天再来。</p></section>';
     document.getElementById('result-home').onclick = home;
     document.getElementById('replay').onclick = () => start(id);
-    Badges.reveal(main.querySelector('.badge-reveal'));
+    if (stars > 0) Badges.reveal(main.querySelector('.badge-reveal'));
+    announce(stars === null ? '本轮首答记录不全，未评星。' : '本轮 '+stars+' 星，'+(stars > 0 ? '已通过。' : '再练一轮吧。'));
   }
-  function resultScoreHtml(score) {
-    return '<section class="result-score" aria-label="这趟首次作答结果"><h2>这趟首次作答</h2><div class="score-correct"><strong>' + score.correct + '</strong><span>题首答正确</span></div><div class="score-incorrect"><strong>' + score.incorrect + '</strong><span>题首答错误</span></div>' + (score.legacy ? '<p class="score-legacy">另有 ' + score.legacy + ' 题为旧版已完成，首答结果未知，不计入本次评分。</p>' : '') + '<p>按每题第一次检查的结果记录，订正不会把错题变成首答正确。</p></section>';
+  function resultScoreHtml(score, stars) {
+    return '<section class="result-score" aria-label="这趟首次作答结果"><h2>这趟首次作答</h2><p class="round-star-result" data-round-stars="'+(stars ?? 'ungraded')+'">'+
+      (stars === null ? '未评星' : '<strong aria-label="'+stars+' 星">'+globalThis.LessonStars.marks(stars)+'</strong> · '+(stars ? '已通过' : '待练习'))+
+      '</p><div class="score-correct"><strong>' + score.correct + '</strong><span>题首答正确</span></div><div class="score-incorrect"><strong>' + score.incorrect + '</strong><span>题首答错误</span></div>' + (score.legacy ? '<p class="score-legacy">另有 ' + score.legacy + ' 题为旧版已完成，首答结果未知，不计入本次评分。</p>' : '') + '<p>按首答评星，答对 6 题得一星，8 题得两星，10 题得三星。</p></section>';
   }
   function offlineIdea(id) {
     return ({ remainder: '拿出一些积木，每盒放三块。装满几盒以后，还剩几块？试着再添一块，看看能不能再装满一盒。', bonds: '拿出 7 块积木，藏起一部分。看看外面的，猜猜里面有多少。', arithmetic: '用餐时摆好几只勺子，再拿走两只，一起想想还剩几只。', groups: '摆 3 排积木，每排 3 块。再添一排，多了几块？总共呢？', sharing: '把 6 块积木平均分给 3 个玩偶，再把它们合起来。', clock: '找一面家里的钟，看看现在的时针在两个数字之间的哪里。', decimal: '画一条分成 10 格的纸带，涂几格，再说说涂了零点几。', negative: '在纸上标出 0，左右各走几步，给每一个位置写上数。', parity: '摆两排纽扣，先看看能不能配成对。再给家人出一道逐位变数字的密码。', 'negative-operations': '用两种颜色的纸片写 +1 和 −1，一正一负配成零对，再试试添入或拿走负卡。' })[id] || '找一些身边的物品，把今天发现的数量关系再摆一遍。';
@@ -765,7 +786,7 @@
     globalThis.NumberForestCompanion?.stop();
     globalThis.NumberForestEffects?.clear();
     stopVoice(); pauseTime(); persistSession(true); state.screen = 'parent'; main.dataset.screen = 'parent'; main.dataset.motion = 'enter';
-    main.innerHTML = '<section class="parent-panel"><div class="parent-head"><div><div class="eyebrow">观察，比排名更有帮助</div><h1>家长小记</h1><p>这些记录描述练习经历，不代表已经掌握。可以在生活中换个情境，再观察一次。</p></div><button class="back-button" id="parent-back">← 回到森林</button></div><div class="record-grid">' + Core.chapters.map(c => { const r = records[c.id] || { completed: 0, firstCorrect: 0, incorrect: 0, corrected: 0, sessions: 0 }; const graded = r.firstCorrect + r.incorrect; const legacy = Math.max(0, r.completed - graded); return '<article class="record-card"><div class="chapter-icon"><img ' + chapterImageAttrs(c.id) + ' width="64" height="52" alt=""></div><h2>' + esc(c.title) + '</h2><p>' + esc(c.subtitle) + '</p><dl><div><dt>首答正确</dt><dd data-record="correct">' + r.firstCorrect + '</dd></div><div><dt>首答错误</dt><dd data-record="incorrect">' + r.incorrect + '</dd></div><div><dt>错题中已订正</dt><dd data-record="corrected">' + r.corrected + '</dd></div><div><dt>首次正确率</dt><dd>' + (graded ? Math.round(r.firstCorrect / graded * 100) + '%' : '—') + '</dd></div>' + (legacy ? '<div><dt>旧版已完成 · 未评分</dt><dd>' + legacy + '</dd></div>' : '') + '<div><dt>完整探索</dt><dd>' + r.sessions + ' 次</dd></div></dl></article>'; }).join('') + '</div><div class="parent-explainer"><strong>怎么看这些数字？</strong><p>第一次点击“检查答案”后就保留结果，订正不会抹掉错题；点过提示但首次提交正确，仍记为首答正确。平均分时，开始摆放后尚未分完或不均分也计为未通过，画面会说明是操作还未完成。旧版记录无法推算首答对错，因此单独保留，不计入正确率。这些数字不等于脱离实物的口算能力。</p><p>所有记录只保存在当前浏览器，换设备不会同步。' + (storageAvailable ? '清除浏览器数据也会清除记录。' : '当前浏览器无法保存记录，这次浏览结束后记录可能丢失。') + '</p></div><div class="settings-row"><button class="text-button" id="reset-records">重置通关记录</button><span>不影响任何章节的使用</span></div></section>';
+    main.innerHTML = '<section class="parent-panel"><div class="parent-head"><div><div class="eyebrow">观察，比排名更有帮助</div><h1>家长小记</h1><p>这些记录描述练习经历，不代表已经掌握。可以在生活中换个情境，再观察一次。</p></div><button class="back-button" id="parent-back">← 回到森林</button></div><div class="record-grid">' + Core.chapters.map(c => { const r = records[c.id] || { completed: 0, firstCorrect: 0, incorrect: 0, corrected: 0, sessions: 0 }; const graded = r.firstCorrect + r.incorrect; const legacy = Math.max(0, r.completed - graded); return '<article class="record-card"><div class="chapter-icon"><img ' + chapterImageAttrs(c.id) + ' width="64" height="52" alt=""></div><h2>' + esc(c.title) + '</h2><p>' + esc(c.subtitle) + '</p><dl><div><dt>首答正确</dt><dd data-record="correct">' + r.firstCorrect + '</dd></div><div><dt>首答错误</dt><dd data-record="incorrect">' + r.incorrect + '</dd></div><div><dt>错题中已订正</dt><dd data-record="corrected">' + r.corrected + '</dd></div><div><dt>首次正确率</dt><dd>' + (graded ? Math.round(r.firstCorrect / graded * 100) + '%' : '—') + '</dd></div>' + (legacy ? '<div><dt>旧版已完成 · 未评分</dt><dd>' + legacy + '</dd></div>' : '') + '<div><dt>完整探索</dt><dd>' + r.sessions + ' 次</dd></div>' + (r.sessions ? '<div><dt>最近一轮</dt><dd>' + (r.lastStars == null ? '未评星' : r.lastStars+' 星') + '</dd></div><div><dt>最高星级</dt><dd>'+ (r.bestStars == null ? '未评星' : r.bestStars+' 星') + '</dd></div>' : '') + '</dl></article>'; }).join('') + '</div><div class="parent-explainer"><strong>怎么看这些数字？</strong><p>第一次点击“检查答案”后就保留结果，订正不会抹掉错题；点过提示但首次提交正确，仍记为首答正确。平均分时，开始摆放后尚未分完或不均分也计为未通过，画面会说明是操作还未完成。旧版记录无法推算首答对错，因此单独保留，不计入正确率。这些数字不等于脱离实物的口算能力。</p><p>所有记录只保存在当前浏览器，换设备不会同步。' + (storageAvailable ? '清除浏览器数据也会清除记录。' : '当前浏览器无法保存记录，这次浏览结束后记录可能丢失。') + '</p></div><div class="settings-row"><button class="text-button" id="reset-records">重置通关记录</button><span>不影响任何章节的使用</span></div></section>';
     document.getElementById('parent-back').onclick = home;
     main.querySelectorAll('.record-card').forEach((card, i) => {
       const r = records[Core.chapters[i].id];
@@ -778,8 +799,10 @@
       const entry=globalThis.Preschool.record(c);
       if(!entry.active && !entry.history.length)return [];
       const last=entry.history.at(-1);
+      const {latestStars,bestStars}=globalThis.Preschool.scoreSummary(c,entry);
       return '<article class="record-card"><h2>'+esc(c.title)+'</h2><p>'+ (entry.active?'学习中 · ':'')+
-        '已完成 '+entry.history.length+' 轮'+(last?' · 最近首答正确 '+last.firstCorrect+' / 10':'')+'</p></article>';
+        '已完成 '+entry.history.length+' 轮'+(last?' · 最近首答正确 '+last.firstCorrect+' / '+c.questions.length+
+          ' · 最近一轮 '+(latestStars===null?'未评星':latestStars+' 星')+' · 最高星级 '+(bestStars===null?'未评星':bestStars+' 星'):'')+'</p></article>';
     });
     if(mainCourseRows.length)main.querySelector('.parent-explainer').insertAdjacentHTML('beforebegin',
       '<h2>幼小衔接主线</h2><div class="record-grid">'+mainCourseRows.join('')+'</div>');

@@ -1,8 +1,8 @@
 /* Primary classroom rounds. Keep first submissions separate from later corrections. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.EnglishLessonScore = factory();
-})(globalThis, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./lesson-stars.js'));
+  else root.EnglishLessonScore = factory(root.LessonStars);
+})(globalThis, function (rating) {
   'use strict';
 
   const roundNumber = record => record?.roundNumber || 1;
@@ -10,7 +10,6 @@
     const round = record?.rounds?.at(-1);
     return round?.number === roundNumber(record) ? round : null;
   }
-  const starCount = (correct, total) => correct === total ? 3 : correct * 5 >= total * 4 ? 2 : correct * 5 >= total * 3 ? 1 : 0;
 
   function submitChoice(step, work) {
     if (work.done || !Number.isInteger(work.choice) || work.choice < 0 || work.choice >= step.options.length) return;
@@ -39,15 +38,19 @@
     const answers = [];
     for (const index of lesson.classOrder) {
       const step = lesson.steps[index], work = record.steps[index] || {};
-      if (!step.options && !step.response) continue;
+      const observation = lesson.familyChecks && index > 0;
+      if (!step.options && !step.response && !observation) continue;
       const chosen = Number.isInteger(work.firstChoice) && step.options?.[work.firstChoice] !== undefined;
       const firstCorrect = step.options
         ? chosen ? work.firstChoice === step.answer : null
-        : work.firstVerdict?.correct ?? null;
-      const corrected = firstCorrect === false && work.done === true;
+        : observation ? work.observedFirst ?? null : work.firstVerdict?.correct ?? null;
+      const corrected = firstCorrect === false && work.done === true && !observation;
       const title = record.classroomEdition === 2 && step.options ? step.readQuestion || step.instruction : step.title;
       const answer = {index, number:answers.length+1, title, firstCorrect, corrected};
-      if (chosen) {
+      if (observation && typeof firstCorrect === 'boolean') {
+        answer.firstAnswer = firstCorrect ? 'Independently' : 'With help or still practising';
+        answer.source = 'family';
+      } else if (chosen) {
         answer.firstAnswer = step.options[work.firstChoice];
         answer.correctAnswer = step.options[step.answer];
         answer.choices = (work.choiceAttempts || [work.firstChoice]).slice();
@@ -59,7 +62,7 @@
     }
     const known = answers.filter(answer => typeof answer.firstCorrect === 'boolean').length;
     const correct = answers.filter(answer => answer.firstCorrect).length;
-    const stars = known === answers.length && known > 0 ? starCount(correct, known) : null;
+    const stars = known === answers.length && known > 0 ? rating.evaluate(correct, known) : null;
     return {number:roundNumber(record), total:answers.length, known, correct, stars, passed:stars > 0,
       answers, missed:answers.filter(answer => answer.firstCorrect === false)};
   }
@@ -69,7 +72,7 @@
     const match = result.answers.find(answer=>answer.index===index);
     if (!match) return;
     if (Array.isArray(work.choiceAttempts)) match.choices = work.choiceAttempts.slice();
-    if (match.firstCorrect === false && work.done) match.corrected = true;
+    if (match.firstCorrect === false && work.done && !Object.hasOwn(work,'observedFirst')) match.corrected = true;
     // JSON storage gives the missed item its own object after reload.
     const at = result.missed.findIndex(answer=>answer.index===index);
     if (at >= 0) result.missed[at] = match;

@@ -3,11 +3,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const courses = require('../src/english-roadmap.js');
 const sequence = require('../src/english-exam-sequence.js');
-const directory = courses.filter(l => !l.id.startsWith('pre-en-')).map(l => {
+const directory = courses.map(l => {
   const area = l.grade ? 'English Harbour' : 'Letter Bay';
   const stage = l.grade ? '一二三四五六'[l.grade-1]+'年级' : l.stage;
   const entry=sequence.forLesson(l.id);
-  return {id:l.id, title:entry?'Lesson '+entry.number+' · '+entry.title:l.title, subject:'english', area, parkIds:[l.grade?'primary':'preschool'],
+  return {id:l.id.startsWith('pre-en-') ? 'partner-'+l.id : l.id, title:entry?'Lesson '+entry.number+' · '+entry.title:l.title, subject:'english', area, parkIds:[l.grade?'primary':'preschool'],
     ...(l.grade ? {gradeLevels:[l.grade]} : {}), description:entry?entry.task:l.summary,
     keywords:[stage, l.term===1?'上学期':'下学期', 'Term '+l.term, l.grade?'Grade '+l.grade:({'小班':'Early years','中班':'Middle years','大班':'Before Grade 1'}[l.stage]), l.checkpoint || '', ...(entry?[entry.stage.heading, entry.familyTitle, l.title]:[]), 'English']};
 });

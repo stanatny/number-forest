@@ -37,7 +37,7 @@
   }
 
   return lessons.map(lesson => {
-    if (!lesson.grade) return lesson;
+    if (!lesson.grade) return {...lesson, familyChecks:true, classOrder:lesson.steps.map((_,i)=>i)};
     const start = lesson.steps.length, bank = exercises[lesson.id];
     const added = bank.map(({previousStep, ...step},i) => withVoice(step, lesson.id+'-'+(start+i)+'-v2'));
     const steps = [...lesson.steps, ...added];

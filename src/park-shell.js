@@ -97,7 +97,7 @@
   }
   function roadmapRecords() {
     return (root.EnglishCourseDirectory || []).map(course => ({
-      course, record:learners.get('course.english-roadmap.'+course.id)
+      course, record:learners.get('course.english-roadmap.'+course.id.replace(/^partner-/,''))
     })).filter(item => item.record?.steps?.length);
   }
   function latest() {
@@ -244,7 +244,7 @@
   }
   function openCourse(subject, chapterId, resume = false) {
     clearClassroomTool();
-    if (subject==='english' && /^(?:en-|primary-[1-6]-)/.test(chapterId || '')) return enterEnglish('#lesson/'+chapterId);
+    if (subject==='english' && /^(?:en-|primary-[1-6]-|partner-pre-en-)/.test(chapterId || '')) return enterEnglish('#lesson/'+chapterId.replace(/^partner-/,''));
     if (!requireProfile()) return;
     leave();
     screen = subject;
@@ -347,14 +347,19 @@
     update();
     query.focus();
   }
-  function englishRoundNotes(round) {
+  function starNote(stars, best) {
+    if (!Number.isInteger(stars) && !Number.isInteger(best)) return '';
+    return (Number.isInteger(stars)?' · 本轮 '+stars+' 星':' · 本轮未评星')+
+      (Number.isInteger(best) && best!==stars?' · 最高 '+best+' 星':'');
+  }
+  function englishRoundNotes(round, family=false) {
     const title = '第 '+round.number+' 轮';
     const outcome = round.stars == null ? '首答记录不全，未评星' : round.passed ? '通过 · '+round.stars+' 颗星' : '未通过';
     const missed = round.missed.map(item => '<li>第 '+esc(String(item.number))+' 题 · '+esc(item.title)+' · '+
-      (item.corrected ? '已订正' : '待订正')+'</li>').join('');
-    return '<details><summary>'+esc(title+' · '+outcome+' · 首答正确 '+round.correct+' / '+round.known)+'</summary>'+
+      (family ? '可再练习' : item.corrected ? '已订正' : '待订正')+'</li>').join('');
+    return '<details><summary>'+esc(title+' · '+outcome+(family?' · 首次独立完成 ':' · 首答正确 ')+round.correct+' / '+round.known)+'</summary>'+
       (round.known<round.total ? '<p>本轮 '+esc(String(round.total))+' 道题中，有 '+esc(String(round.known))+' 道保留了首答记录。</p>' : '')+
-      (missed ? '<ul>'+missed+'</ul>' : round.known ? '<p>有记录的首答全部正确。</p>' : '')+'</details>';
+      (missed ? '<ul>'+missed+'</ul>' : round.known ? (family?'<p>观察到的活动均独立完成。</p>':'<p>有记录的首答全部正确。</p>') : '')+'</details>';
   }
   function parent() {
     const planLink='<section class="family-plan-entry"><h2>家庭学习计划</h2><p>从幼儿园到小学六年级的学习路线、考试节点与家庭观察。</p><a class="text-button" href="src/family-plans.html#english">查看英语学习计划</a></section>';
@@ -367,11 +372,12 @@
     const p = learners.current();
     const reviews = languages.courses().map(c => {
       const s = languages.summary(c.subject,c.id);
-      return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题</div></section>';
+      return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题'+starNote(s.lastStars,s.bestStars)+'</div></section>';
     }).join('');
     const advancedReviews = (root.Preschool?.list() || []).flatMap(c => {
       const rec = root.Preschool.record(c), last = rec.history.at(-1);
       if (!last && !rec.active) return [];
+      const score=root.Preschool.scoreSummary(c,rec);
       const note = last && ['独立完成','在帮助下完成','下次再试'][last.observation];
       const details=last ? root.Preschool.evidenceGroups(c,last).map(g=>'<li>'+esc(g.name)+' · 首答正确 '+g.firstCorrect+'/'+g.total+
         (g.hinted?' · 回看示范 '+g.hinted+' 题':'')+(g.corrected?' · 订正 '+g.corrected+' 题':'')+'</li>').join('') : '';
@@ -380,7 +386,8 @@
         return attempts.length?['<li>'+label+' · 教学小卡首次答对 '+attempts.filter(Boolean).length+'/'+attempts.length+'</li>']:[];
       }).join('');
       return '<section><h2>'+esc(c.title)+'</h2><div>'+ (rec.active ? '学习中 · ' : '')+'已完成 '+rec.history.length+' 轮'+
-        (last ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
+        (last ? (Number.isInteger(last.firstCorrect) ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+
+          (Number.isInteger(score.latestStars) || Number.isInteger(score.bestStars) ? starNote(score.latestStars,score.bestStars) : ' · 首答记录不足，未评星') : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
         (note ? ' · 家庭观察：'+note : '')+'</div>'+(details||practice?'<details><summary>分项表现</summary><ul>'+details+practice+'</ul></details>':'')+(last?.note?'<blockquote>'+esc(last.note)+'</blockquote>':'')+'</section>';
     }).join('');
     const englishReviews=roadmapRecords().map(({course,record}) => {
@@ -395,15 +402,15 @@
       const drafts=steps.some(step=>step.firstDraft);
       return '<section><h2>'+esc(course.area+' · '+course.title)+'</h2>'+
         (current?'<p>'+current+'</p>':'')+(drafts?'<p>已留存表达草稿</p>':'')+
-        rounds.slice().reverse().map(englishRoundNotes).join('')+'</section>';
+        rounds.slice().reverse().map(round=>englishRoundNotes(round,course.parkIds.includes('preschool'))).join('')+'</section>';
     }).join('');
     const aiReviews=(root.AiLessons?.all?.() || root.AiLessons?.list() || []).map(c=>({course:c,
       summary:root.AiGlacier.summary(c.id),mark:root.ParkDirectory.parentMarkStatus('ai',c.id)}))
       .filter(v=>v.summary.completedRounds||v.summary.activeStageIndex!==null||v.mark)
       .map(({course:c,summary:s,mark})=>'<section><h2>冰川 AI · '+(c.legacy?'旧版 · ':'')+esc(c.title)+'</h2>'+
         (mark?'<p>家长标记：'+(mark==='learned'?'已学':'未学')+'</p>':'')+
-        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+'</p>'+
-        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+'记录参与、观察与真实调用，不作为知识掌握分数。</small>'+
+        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+starNote(s.lastStarResult?.stars,s.bestStars)+'</p>'+
+        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+(s.lastStarResult?'本轮四道练习首次达标 '+s.lastStarResult.correct+' / '+s.lastStarResult.total+'。订正另行保留。':'探索与观察记录仅供家庭回顾。')+'</small>'+
         (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
     showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+planLink+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+

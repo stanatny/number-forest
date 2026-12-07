@@ -28,6 +28,16 @@ function meetApplication(progress,id){
   const answer=evidence.join('，')+'。';
   progress.saveApplicationDraft(id,taskId,answer);
   progress.recordApplicationReview(id,{sessionId:a.sessionId,taskId,answer,result:{verdict:'met',feedback:'你说明了自己的办法。',nextStep:'',evidence}});
+  if(a.assessmentMode==='first-submissions'){
+    let previous=taskId;
+    for(const task of a.learningCheck.extraApplications){
+      progress.nextApplication(id,a.sessionId,previous);
+      const quotes=task.followUps.map((_,i)=>'我的新发现'+i),words=quotes.join('，');
+      progress.saveApplicationDraft(id,task.id,words);
+      progress.recordApplicationReview(id,{sessionId:a.sessionId,taskId:task.id,answer:words,result:{verdict:'met',feedback:'说清楚了。',nextStep:'',evidence:quotes}});
+      previous=task.id;
+    }
+  }
 }
 
 test('a new goal can be wholly child-authored, and only explicitly confirmed task material is sent',()=>{

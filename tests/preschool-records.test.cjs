@@ -8,7 +8,7 @@ function library(){
   const storage=new Map(), context=vm.createContext({
     ForestLearners:{get:(key,fallback=null)=>storage.has(key)?storage.get(key):fallback},
   });
-  for(const file of ['preschool-math','preschool-chinese','preschool-english','preschool']){
+  for(const file of ['lesson-stars','preschool-math','preschool-chinese','preschool-english','preschool']){
     const filename=path.join(__dirname,'..','src',file+'.js');
     vm.runInContext(readFileSync(filename,'utf8'),context,{filename});
   }
@@ -139,4 +139,25 @@ test('independent print and listening tasks keep distinct plans on replay and au
   assert.deepEqual([...lib.questionSpeech(story).lines],[story.prompt,story.listen]);
   assert.deepEqual([...lib.questionSpeech(story,true).lines],[story.prompt]);
   assert.equal(lib.questionSpeech({prompt:'Read MAP.',silentPrompt:true}),null);
+});
+
+test('preschool stars use first submissions and keep previously earned badges across retries',()=>{
+  const {lib,storage}=library();
+  for(const subject of ['math','chinese','english']){
+    const course=lib.list(subject)[0];
+    const evidence=n=>Array.from({length:10},(_,i)=>({first:i<n,corrected:i>=n,hinted:true}));
+    for(const [n,stars] of [[0,0],[5,0],[6,1],[7,1],[8,2],[9,2],[10,3]]){
+      const result=lib.roundScore(course,{evidence:evidence(n)});
+      assert.equal(result.correct,n);assert.equal(result.known,10);assert.equal(result.stars,stars);
+    }
+    const legacy={firstCorrect:10,evidence:[{first:true},{corrected:true}]};
+    assert.equal(lib.roundScore(course,legacy).stars,null);
+    const history=[legacy,{passed:false,evidence:evidence(5)}];
+    storage.set(lib.recordKey(course),{version:1,active:null,history});
+    let summary=lib.scoreSummary(course);
+    assert.equal(summary.passedRounds,1);assert.equal(summary.latestStars,0);
+    history.push({passed:true,evidence:evidence(9)},{passed:false,evidence:evidence(4)});
+    summary=lib.scoreSummary(course);
+    assert.equal(summary.passedRounds,2);assert.equal(summary.bestStars,2);assert.equal(summary.latestStars,0);
+  }
 });

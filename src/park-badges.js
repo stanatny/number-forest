@@ -53,6 +53,7 @@
       ? (english ? 'Finish “' + lesson + '”.' : '完成「' + lesson + '」。')
       : (english ? 'Finish any lesson in ' + lesson + '.' : '完成' + lesson + '的任意一课。');
     if (english && courseId && !lesson) criteria = 'Finish this maths lesson.';
+    if (courseId && !definition.legacy) criteria += english ? ' Earn at least one star in a new round.' : '新一轮至少获得一颗星。';
     return {id: subject + ':' + (courseId || 'first-lesson'), subject, courseId, name, criteria, lessonTitle:lesson, image,
       glyph:Array.isArray(glyph) ? glyph[english ? 1 : 0] : glyph,
       ...(definition.legacy ? {legacy:true} : {})};
@@ -93,19 +94,31 @@
     const chapter = subject === 'math' && park.NumberForestCore?.getChapter(courseId);
     return chapter ? describe(genericForestBadge(chapter), locale) : null;
   }
-  function courseRounds(subject, courseId) {
-    if (!park.ForestLearners.current()) return 0;
-    if(subject==='ai') return park.AiGlacier?.summary(courseId).completedRounds || 0;
-    const advanced=park.Preschool?.get(courseId);
-    if(advanced?.subject===subject) return park.Preschool.record(advanced).history.length;
-    if (subject==='english' && (courseId.startsWith('partner-pre-en-') || park.EnglishCourseDirectory?.some(course => course.id === courseId && !courseId.startsWith('pre-en-')))) {
-      const record = park.ForestLearners.get('course.english-roadmap.'+courseId.replace(/^partner-/,''));
-      if (Number.isSafeInteger(record?.completionCount) && record.completionCount > 0) return record.completionCount;
-      return record?.completed === true || record?.previouslyCompleted === true ? 1 : 0;
+  function courseScore(subject, courseId) {
+    if (!courseId || !park.ForestLearners.current()) return {rounds:0, bestStars:null};
+    if (subject==='ai') {
+      const progress=park.AiGlacier?.summary(courseId);
+      return {rounds:progress?.awardedRounds ?? progress?.completedRounds ?? 0, bestStars:progress?.bestStars ?? null};
     }
-    return subject === 'math' ? park.ForestMath.record(courseId)?.sessions || 0
-      : park.ForestLanguages.summary(subject, courseId).rounds;
+    const advanced=park.Preschool?.get(courseId);
+    if (advanced?.subject===subject) {
+      const summary=park.Preschool.scoreSummary(advanced);
+      return {rounds:summary.passedRounds, bestStars:summary.bestStars};
+    }
+    if (subject==='english' && (courseId.startsWith('partner-pre-en-') || park.EnglishCourseDirectory?.some(course => course.id === courseId))) {
+      const record = park.ForestLearners.get('course.english-roadmap.'+courseId.replace(/^partner-/,''));
+      const rated=(record?.rounds || []).map(round=>round.stars).filter(Number.isInteger);
+      const rounds=record?.completionCount || (record?.completed || record?.previouslyCompleted ? 1 : 0);
+      return {rounds,bestStars:rated.length?Math.max(...rated):null};
+    }
+    if (subject==='math') {
+      const record=park.ForestMath.record(courseId);
+      return {rounds:record?.passedRounds ?? record?.sessions ?? 0, bestStars:record?.bestStars ?? null};
+    }
+    const progress=park.ForestLanguages.summary(subject,courseId);
+    return {rounds:progress.passedRounds ?? progress.rounds, bestStars:progress.bestStars ?? null};
   }
+  function courseRounds(subject, courseId) { return courseScore(subject,courseId).rounds; }
   function courseCompleted(subject, courseId) { return courseRounds(subject, courseId) > 0; }
   function collection(locale = 'zh') {
     const earnedSubjects = new Set();
@@ -122,9 +135,10 @@
     const english = roadmapCourses().map(roadmapBadge);
     const items = [...catalogue, ...advanced, ...moreMath, ...ai, ...english].map(definition => {
       const item = describe(definition, locale);
-      const earned = Boolean(item.courseId) && courseCompleted(item.subject, item.courseId);
+      const score = courseScore(item.subject, item.courseId);
+      const earned = score.rounds>0;
       if (earned && definition.countsForFirst !== false) earnedSubjects.add(item.subject);
-      return {...item, earned};
+      return {...item, earned, bestStars:score.bestStars};
     }).filter(item=>item.subject!=='ai'||!archivedAiIds.has(item.courseId)||item.earned);
     for (const item of items) {
       if (!item.courseId) item.earned = earnedSubjects.has(item.subject);

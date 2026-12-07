@@ -205,8 +205,18 @@
       (ans.first!==null?button('next',i===9?tr('完成课程 →','Finish lesson →'):tr('下一题 →','Next question →'),'ll-primary'):'')+'</div></footer></article>';
   }
   function result(){
-    const h=data.history.at(-1), b=root.ParkBadges.badge(course.subject,course.id,en()?'en':'zh');
-    return root.ParkBadges.awardStage(b,tr('完成课程','Lesson complete'),tr('首次答对 '+h.firstCorrect+' / 10 题',h.firstCorrect+' of 10 right on your first try'))+
+    const h=data.history.at(-1),score=library.roundScore(course,h);
+    const passed=h.passed!==false;
+    const badge=passed ? root.ParkBadges.awardStage(root.ParkBadges.badge(course.subject,course.id,en()?'en':'zh'),
+      tr('本轮通过','Lesson passed'),tr('获得课程徽章','You earned the lesson badge.')) : '';
+    const title=score.stars===null?tr('首答记录不全，本轮未评星','Some first answers are missing. This round has no star score.'):
+      score.stars===0?tr('本轮 0 颗星，尚未通过','0 stars this round. Try again.'):tr('本轮 '+score.stars+' 颗星',score.stars+(score.stars===1?' star':' stars')+' this round');
+    const marks=score.stars===null?'':'<span class="pre-star-marks" aria-hidden="true">'+root.LessonStars.marks(score.stars)+'</span>';
+    const summary=score.stars===null ? tr('留有首答记录 '+score.known+' / '+score.total+' 题','First answers recorded for '+score.known+' of '+score.total+' questions.') :
+      tr('首次答对 '+score.correct+' / '+score.total+' 题',score.correct+' of '+score.total+' right on your first try.');
+    return '<section class="pre-paper pre-result" data-pre-stars="'+(score.stars??'ungraded')+'"><h2>'+marks+esc(title)+'</h2><p>'+esc(summary)+'</p>'+
+      '<p>'+tr('首答全对得三星，答对 8 题得两星，答对 6 题得一星并通过。','Get all 10 right on your first try for three stars, 8 for two, or 6 for one star and a pass.')+'</p>'+
+      button('retry',tr('再练一轮','Try a new round'),passed?'text-button':'ll-primary')+'</section>'+badge+
       '<article class="pre-paper pre-transfer"><h2>'+tr('带回家试一试','Try it at home')+'</h2><p>'+esc(course.transfer)+'</p>'+readBtn('hear-transfer',tr('听一听','Listen'))+
       '<fieldset><legend>'+tr('家长观察','Family observation')+'</legend>'+[tr('独立完成','Independently'),tr('在帮助下完成','With help'),tr('下次再试','Try another day')].map((label,i)=>button('observe',label,'text-button','data-i="'+i+'" aria-pressed="'+(h.observation===i)+'"')).join('')+'</fieldset>'+
       '<label>'+tr('记下孩子的说法（选填）','A note in your child’s words (optional)')+'<textarea class="pre-note" maxlength="300">'+esc(h.note || '')+'</textarea></label>'+
@@ -218,7 +228,8 @@
     main.innerHTML='<section class="pre-lesson pre-'+course.subject+(pane==='quiz'?' pre-workshop':'')+'"><div class="pre-toolbar">'+button('directory',tr('← 课程目录','← Lessons'),'pre-link')+
       '<span>'+esc(course.area)+'</span></div>'+(pane==='quiz'?'':'<header class="pre-header"><div><small>'+esc(course.topic)+' · '+tr('第 '+displayOrder+' 课','Lesson '+displayOrder)+'</small><h1>'+esc(course.title)+'</h1></div>'+guide()+'</header>')+
       (pane==='teach'?teaching():pane==='book'?book():pane==='quiz'?quiz():result())+'<p data-pre-notice role="status" hidden></p></section>';
-    if(pane==='result')root.ParkBadges.reveal(main.querySelector('.badge-reveal'));
+    const badgeStage=pane==='result' && main.querySelector('.badge-reveal');
+    if(badgeStage)root.ParkBadges.reveal(badgeStage);
     main.querySelector('.pre-lesson').onclick=handle;
     const field=main.querySelector('.pm-answer input');
     if(field&&!field.disabled)field.oninput=()=>{
@@ -259,6 +270,9 @@
     const oldPane=pane;
     try{
       if(action==='directory'){root.ParkShell.openCourse(course.subject);return;}
+      if(action==='retry' && pane==='result'){
+        data.active=fresh();lastAutoStory=null;move('teach');return;
+      }
       if(action==='buddy'){stop();lastAutoStory=null;if(pals[course.subject].some(([id])=>id===b.dataset.id))root.ForestLearners.set(buddyKey(),b.dataset.id);paint();return;}
       if(action==='talk'){talk();return;}
       if(action==='hear-z'){play(['z']);return;}
@@ -334,8 +348,10 @@
       if(action==='next' && ans.first!==null){
         stop();stopClock();
         if(a.index===course.questions.length-1){
-          data.history.push({finishedAt:Date.now(),firstCorrect:a.answers.filter(v=>v.first).length,assistedBook:a.assistedBook,wordCards:a.wordDock?.first?.slice(),
-            evidence:a.answers.map((v,i)=>({skill:library.skill(course,questionAt(i)),first:v.first,corrected:v.corrected,hinted:v.hinted,elapsedMs:v.elapsedMs})),observation:null});
+          const evidence=a.answers.map((v,i)=>({skill:library.skill(course,questionAt(i)),first:v.first,corrected:v.corrected,hinted:v.hinted,elapsedMs:v.elapsedMs}));
+          const score=library.roundScore(course,{evidence});
+          data.history.push({finishedAt:Date.now(),firstCorrect:score.correct,stars:score.stars,passed:score.stars>0,assistedBook:a.assistedBook,
+            wordCards:a.wordDock?.first?.slice(),evidence,observation:null});
           data.active=null;move('result');
         }else{a.index++;move('quiz');auto();}
       }

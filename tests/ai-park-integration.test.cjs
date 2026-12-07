@@ -21,7 +21,7 @@ function park(storage=new MemoryStorage()){
   const env=vm.createContext({localStorage:storage,
     NumberForestCore:{chapters:[]},Preschool:{list:()=>[],get:()=>undefined},
     ForestMath:{record:()=>null},ForestLanguages:{summary:()=>({rounds:0})}});
-  for(const script of ['learners','ai-curriculum-v2','ai-lessons','ai-progress','ai-requests','park-catalog','learning-paths','park-badges','subject-directory']){
+  for(const script of ['learners','ai-curriculum-v2','ai-lessons','lesson-stars','ai-progress','ai-requests','park-catalog','learning-paths','park-badges','subject-directory']){
     vm.runInContext(fs.readFileSync(path.join(__dirname,'../src',script+'.js'),'utf8'),env,{filename:script+'.js'});
   }
   let clock=100,sequence=0;
@@ -30,10 +30,11 @@ function park(storage=new MemoryStorage()){
   return {env,storage,learners:env.ForestLearners,progress,dir:env.ParkDirectory,badges:env.ParkBadges,
     lessons:env.AiLessons,paths:env.ParkLearningPaths,catalog:env.ParkCatalog.create(env.AiLessons.list())};
 }
-function complete(app,id,{requireLive=!app.lessons.get(id).legacy}={}){
+function complete(app,id,{requireLive=!app.lessons.get(id).legacy,firstCorrect=4}={}){
   let record=app.progress.start(id,{requireLive});
   while(record.active.stageIndex<record.active.stageSnapshots.length-1){
     const stage=record.active.stageSnapshots[record.active.stageIndex];
+    if(stage.invitationCard)app.progress.saveDraft(id,{text:'请来图书角听故事。'});
     if(requireLive&&stage.type==='live'){
       if(stage.optional){record=app.progress.skipOptional(id);continue;}
       app.progress.recordResult(id,{stageId:stage.id,sessionId:record.active.sessionId,source:'live',
@@ -42,16 +43,34 @@ function complete(app,id,{requireLive=!app.lessons.get(id).legacy}={}){
     record=app.progress.advance(id);
   }
   if(record.active.learningCheck){
-    app.progress.advance(id);app.progress.beginCheck(id);
-    app.progress.confirmPractice(id,record.active.sessionId,true);
-    app.progress.completeBridge(id,record.active.sessionId);
+    const stage=record.active.stageSnapshots.at(-1);
+    if(stage.invitationCard)app.progress.saveDraft(id,{text:'请来图书角听故事。'});
+    if(stage.trial)app.progress.saveDraft(id,{choiceId:stage.trial.options[0].id,text:'我试过并记下了结果。'});
+    app.progress.advance(id);const check=app.progress.beginCheck(id).active;
+    if(check.bridgeResponse&&!check.bridgeResponse.completed){
+      app.progress.confirmPractice(id,check.sessionId,true);
+      app.progress.completeBridge(id,check.sessionId);
+    }
+    let index=0;
     for(const q of record.active.learningCheck.questions){
+      if(index++>=firstCorrect)app.progress.answerCheck(id,q.id,q.choices.find(c=>c.id!==q.answer).id);
       app.progress.answerCheck(id,q.id,q.answer);app.progress.nextCheck(id,q.id);
     }
-    const taskId=record.active.learningCheck.application.id,answer='请给小车起名，我挑月亮号。';
-    app.progress.saveApplicationDraft(id,taskId,answer);
-    app.progress.recordApplicationReview(id,{sessionId:record.active.sessionId,taskId,answer,
-      result:{verdict:'met',feedback:'说明清楚。',nextStep:'',evidence:['给小车起名','我挑月亮号']}});
+    const {application,extraApplications=[]}=record.active.learningCheck;
+    let previous;
+    for(const task of [application,...extraApplications]){
+      if(previous)app.progress.nextApplication(id,record.active.sessionId,previous.id);
+      const evidence=task.followUps.map((_,i)=>'我的新发现'+i),answer=evidence.join('，');
+      app.progress.saveApplicationDraft(id,task.id,answer);
+      if(index++>=firstCorrect){
+        const partial=evidence.map((q,i)=>i===0?q:'');
+        app.progress.recordApplicationReview(id,{sessionId:record.active.sessionId,taskId:task.id,answer,
+          result:{verdict:'revise',feedback:'再说说你是怎么想的。',nextStep:task.followUps.at(-1),evidence:partial}});
+      }
+      app.progress.recordApplicationReview(id,{sessionId:record.active.sessionId,taskId:task.id,answer,
+        result:{verdict:'met',feedback:'说明清楚。',nextStep:'',evidence}});
+      previous=task;
+    }
   }
   return app.progress.finish(id,{observation:'与成人一起核对',note:'本轮完成探索，未作知识评分'});
 }
@@ -124,7 +143,7 @@ test('AI parent marks change directory status without changing drafts or awardin
   assert.equal(dir.courseFinished('ai',id),false);
   assert.throws(()=>dir.setParentMarked('ai',id,true),/用户/);
   assert.equal(app.storage.length,0);
-  learners.create('甲','叶');progress.start(id);progress.saveDraft(id,{selectedIds:['glove']});
+  learners.create('甲','叶');progress.start(id,{requireLive:true});progress.saveDraft(id,{selectedIds:['glove']});
   const before=plain(progress.load(id));
   dir.setParentMarked('ai',id,true);
   assert.equal(dir.parentMarked('ai',id),true);assert.equal(dir.parentMarkStatus('ai',id),'learned');
@@ -219,7 +238,7 @@ test('AI recent activity, marks, earned badges and drafts stay isolated when the
 
 test('the shared unfinished filter follows AI marks and actual exploration completion without confusing drafts with completion',()=>{
   const app=park();app.learners.create('甲','叶');const view=filter(app);view.enable();
-  app.progress.start('ai-13');app.progress.saveDraft('ai-13',{selectedIds:['glove']});
+  app.progress.start('ai-13',{requireLive:true});app.progress.saveDraft('ai-13',{selectedIds:['glove']});
   const key=app.learners.storageKey('course.ai-13');
   assert.equal(view.include('ai','ai-13'),true);app.dir.refreshProgress(key);
   assert.equal(view.renders(),1,'a saved draft does not count as a completion');
@@ -288,4 +307,24 @@ test('the production park shell exposes labelled legacy records but global searc
   assert.match(results,/data-course="ai-13"/);assert.match(results,/data-course="ai-24"/);
   assert.doesNotMatch(results,/data-course="ai-0[1-9]"|data-course="ai-1[0-2]"/);
   assert.equal(app.storage.writes,writes);assert.deepEqual(plain(app.learners.exportBackup()),before);
+});
+
+test('four first submissions set the result and badges for every open AI lesson',()=>{
+  const app=park();app.learners.create('小鱼','叶');
+  const expected=[0,0,1,2,3];
+  for(const [i,lesson] of app.lessons.list().entries()){
+    const id=lesson.id,correct=i%5,stars=expected[correct];
+    complete(app,id,{firstCorrect:correct});
+    const sum=app.progress.summary(id);
+    assert.deepEqual(plain(sum.lastStarResult),{correct,total:4,stars,passed:stars>0},id);
+    assert.equal(sum.awardedRounds,Number(stars>0));assert.equal(sum.bestStars,stars);
+    assert.equal(app.dir.courseFinished('ai',id),stars>0);
+    assert.equal(earned(app).includes('ai:'+id),stars>0);
+  }
+  const id='ai-13';
+  complete(app,id,{firstCorrect:4});complete(app,id,{firstCorrect:0});
+  const summary=app.progress.summary(id);
+  assert.equal(summary.awardedRounds,1);assert.equal(summary.completedRounds,3);
+  assert.equal(summary.lastStarResult.stars,0);assert.equal(summary.bestStars,3);
+  assert.ok(earned(app).includes('ai:'+id));
 });

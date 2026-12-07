@@ -19,7 +19,7 @@ function park(sharedStorage) {
   const env = vm.createContext({localStorage: storage, document: {getElementById: () => main, addEventListener() {}},
     setInterval() {}, addEventListener() {}});
   env.window = env;
-  for (const script of ['learners', 'core', 'assessment', 'chapters/remainder', 'chapters/decimal', 'chapters/negative',
+  for (const script of ['learners', 'core', 'lesson-stars', 'assessment', 'chapters/remainder', 'chapters/decimal', 'chapters/negative',
     'chapters/negative-operations', 'chapters/parity', 'park-badges', 'subject-directory', 'app', 'language-lessons']) {
     vm.runInContext(fs.readFileSync(path.join(root, 'src', script + '.js'), 'utf8'), env, {filename: script + '.js'});
   }
@@ -471,4 +471,39 @@ test('English classroom manual marks follow completions and isolate short partne
   record('pre-en-17',{completed:true,completionCount:1});
   assert.equal(directory.courseFinished('english',short),true);
   assert.equal(learners.parentMark('english','pre-en-17'),null);
+});
+
+test('original chapter and language awards survive a failed replay, with legacy scores shown only when known', () => {
+  const env=park(), store=env.ForestLearners;
+  store.create('星星','🌱');
+  store.set('math.lesson.bonds',{record:{sessions:2}});
+  let math=env.ForestMath.record('bonds');
+  assert.equal(math.passedRounds,2);
+  assert.equal(math.bestStars,null);
+  assert.equal(math.lastStars,null);
+  store.set('math.lesson.bonds',{record:{sessions:4,passedRounds:1,lastStars:0,bestStars:2}});
+  math=env.ForestMath.record('bonds');
+  assert.equal(math.sessions,4);
+  assert.equal(math.passedRounds,1);
+  assert.equal(math.lastStars,0);
+  assert.equal(math.bestStars,2);
+  assert.equal(env.ParkBadges.courseRounds('math','bonds'),1);
+  const id='alphabet-a-d';
+  function grade(firstCorrect,finishedAt) {return {firstCorrect,corrected:0,hinted:0,finishedAt};}
+  function history(rows) {store.set('course.'+id,{version:1,active:null,history:rows});}
+  const failed={...grade(4,2),stars:0};
+  history([failed]);
+  assert.equal(env.ParkBadges.courseCompleted('english',id),false);
+  history([grade(1,1),{...grade(8,2),stars:2},{...failed,finishedAt:3}]);
+  let summary=env.ForestLanguages.summary('english',id);
+  assert.equal(summary.rounds,3);
+  assert.equal(summary.passedRounds,2);
+  assert.equal(summary.bestStars,2);
+  assert.equal(summary.lastStars,0);
+  assert.equal(env.ParkBadges.courseRounds('english',id),2);
+  history([{...grade(3,1),evidence:[{first:true}]}]);
+  summary=env.ForestLanguages.summary('english',id);
+  assert.equal(summary.bestStars,null);
+  assert.equal(summary.lastStars,null);
+  assert.equal(summary.passedRounds,1);
 });

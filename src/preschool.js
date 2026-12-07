@@ -93,12 +93,34 @@
   function cover(c) {return 'assets/preschool/covers/'+c.id+'.webp';}
   function coverThumbnail(c){return 'assets/preschool/covers/thumbnails/'+c.id+'.webp';}
   const scenery={math:'assets/storybook/forest-world.webp',chinese:'assets/languages/oasis-scene.webp',english:'assets/languages/bay-scene.webp'};
+  function roundScore(c, historyEntry) {
+    const total=c.questions.length;
+    const evidence=Array.isArray(historyEntry?.evidence)?historyEntry.evidence:[];
+    const known=evidence.filter(answer=>typeof answer?.first==='boolean').length;
+    const correct=evidence.filter(answer=>answer?.first===true).length;
+    const stars=known===total && evidence.length===total ? root.LessonStars.evaluate(correct,total) : null;
+    return {correct,known,total,stars};
+  }
+  function scoreSummary(c, saved=record(c)) {
+    let bestStars=null, latestStars=null, passedRounds=0;
+    for(const entry of saved.history) {
+      latestStars=roundScore(c,entry).stars;
+      if(latestStars!==null)bestStars=Math.max(bestStars ?? 0,latestStars);
+      // Earlier editions awarded a badge for completing the round.
+      if(entry.passed!==false)passedRounds++;
+    }
+    return {bestStars,latestStars,passedRounds};
+  }
   function card(c, parentStatus) {
-    const en=c.subject==='english',s=record(c);
+    const en=c.subject==='english',s=record(c),scores=scoreSummary(c,s);
+    const status=s.active?(en?'Continue':'继续学习'):scores.passedRounds && parentStatus !== 'unlearned' ? (en?'✓ Finished':'✓ 学过') :
+      scores.latestStars===0?(en?'Try again':'再试一轮'):'';
+    const marks=scores.bestStars===null?'':root.LessonStars.marks(scores.bestStars);
+
     return root.ParkAtlas.course({classes:'pre-card',attributes:'data-course-subject="'+c.subject+'" data-course="'+c.id+'"',
       art:'<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
       title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+(root.ParkLearningPaths?.position(c.subject,c.id) ?? c.order)+(en?'':' 课')+' · '+c.topic,
-      status:s.active?(en?'Continue':'继续学习'):s.history.length && parentStatus !== 'unlearned' ? (en?'✓ Finished':'✓ 学过') : ''});
+      status:[status,marks].filter(Boolean).join(' · ')});
   }
   function skill(c,q) {
     if(q.skill)return q.skill;
@@ -130,5 +152,5 @@
     const lessonEn = c.subject==='english' ? c.title : (c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+position;
     return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn,zh:zh+' · '+position,en:en+' '+position,image,glyph};
   }
-  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,questionSpeech,operationCues,recent,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
+  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,questionSpeech,operationCues,recent,roundScore,scoreSummary,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
 })(globalThis);

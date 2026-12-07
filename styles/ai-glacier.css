@@ -822,3 +822,8 @@
 
 .ai-world .ai-source-match .ai-check-choice { display: block; overflow-wrap: anywhere; }
 .ai-source-match .ai-check-choice b { display: block; margin-bottom: .2rem; }
+
+.ai-finish:has(> :only-child) { max-width: 48rem; grid-template-columns: minmax(0,1fr); }
+.ai-star-result { padding: .6rem 1rem; border-inline-start: 3px solid #917036; background: #fff5db; border-radius: .45rem; }
+.ai-star-result strong { color: #805a12; letter-spacing: .12em; font-size: 1.5rem; }
+.ai-star-result p { margin: .2rem 0 0; }
