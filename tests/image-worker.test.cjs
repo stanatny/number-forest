@@ -241,13 +241,14 @@ test('audio inventories match deployed recordings while math, letter and AI indi
   const english = fs.readFileSync(path.resolve(__dirname,'../assets/english-roadmap/audio-cache.json'));
   assert.equal(digest(english),manifest.self.NUMBER_FOREST_ENGLISH_AUDIO_REVISION);
   const englishPaths = Object.keys(JSON.parse(english)).sort();
-  const expected = require('../src/english-roadmap.js').flatMap(lesson => lesson.steps.flatMap((step,i) =>
+  const editions = require('../src/english-roadmap.js').flatMap(lesson => lesson.previousEdition ? [lesson,lesson.previousEdition] : [lesson]);
+  const expected = editions.flatMap(lesson => lesson.steps.flatMap((step,i) =>
     ['finn','piper'].flatMap(role => {
       const name = lesson.id+'-'+i+'-'+role+'.mp3';
-      const question = 'assets/english-roadmap/questions/'+name;
+      const question = 'assets/english-roadmap/questions/'+(step.questionStem || lesson.id+'-'+i)+'-'+role+'.mp3';
       return step.audio ? [question, 'assets/english-roadmap/voice/'+name] : [question];
     })));
-  assert.deepEqual(englishPaths, expected.sort());
+  assert.deepEqual(englishPaths, [...new Set(expected)].sort());
   assert.ok(englishPaths.every(file => !manifest.self.NUMBER_FOREST_AUDIO[file]));
   const ai = fs.readFileSync(path.resolve(__dirname,'../assets/ai/audio-cache.json'));
   assert.equal(digest(ai),manifest.self.NUMBER_FOREST_AI_AUDIO_REVISION);

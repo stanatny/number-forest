@@ -347,6 +347,15 @@
     update();
     query.focus();
   }
+  function englishRoundNotes(round) {
+    const title = '第 '+round.number+' 轮';
+    const outcome = round.stars == null ? '首答记录不全，未评星' : round.passed ? '通过 · '+round.stars+' 颗星' : '未通过';
+    const missed = round.missed.map(item => '<li>第 '+esc(String(item.number))+' 题 · '+esc(item.title)+' · '+
+      (item.corrected ? '已订正' : '待订正')+'</li>').join('');
+    return '<details><summary>'+esc(title+' · '+outcome+' · 首答正确 '+round.correct+' / '+round.known)+'</summary>'+
+      (round.known<round.total ? '<p>本轮 '+esc(String(round.total))+' 道题中，有 '+esc(String(round.known))+' 道保留了首答记录。</p>' : '')+
+      (missed ? '<ul>'+missed+'</ul>' : round.known ? '<p>有记录的首答全部正确。</p>' : '')+'</details>';
+  }
   function parent() {
     const planLink='<section class="family-plan-entry"><h2>家庭学习计划</h2><p>从幼儿园到小学六年级的学习路线、考试节点与家庭观察。</p><a class="text-button" href="src/family-plans.html#english">查看英语学习计划</a></section>';
     if (!learners.current()) {
@@ -376,12 +385,17 @@
     }).join('');
     const englishReviews=roadmapRecords().map(({course,record}) => {
       const steps=record.steps.filter(Boolean);
+      const rounds=Array.isArray(record.rounds) ? record.rounds.filter(round=>Number.isSafeInteger(round?.number) && Array.isArray(round.missed)) : [];
+      const finished=rounds.at(-1)?.number===(record.roundNumber || 1);
       const checked=steps.filter(step=>typeof step.firstCorrect==='boolean');
-      const first=checked.filter(step=>step.firstCorrect).length;
-      return '<section><h2>'+esc(course.area+' · '+course.title)+'</h2><p>'+(record.completed?'已完成':'进行中')+
-        ' · 完成活动 '+steps.filter(step=>step.done).length+
-        (checked.length?' · 选择题首答正确 '+first+' / '+checked.length:'')+
-        (steps.some(step=>step.firstDraft)?' · 已留存表达草稿':'')+'</p></section>';
+      const wrong=checked.filter(step=>!step.firstCorrect);
+      const current=finished ? '' : (record.completed?'已完成':'进行中')+' · 完成活动 '+steps.filter(step=>step.done).length+
+        (checked.length?' · 首答正确 '+(checked.length-wrong.length)+' / '+checked.length:'')+
+        (wrong.length?' · 首答需订正 '+wrong.length+' 题，已订正 '+wrong.filter(step=>step.done).length+' 题':'');
+      const drafts=steps.some(step=>step.firstDraft);
+      return '<section><h2>'+esc(course.area+' · '+course.title)+'</h2>'+
+        (current?'<p>'+current+'</p>':'')+(drafts?'<p>已留存表达草稿</p>':'')+
+        rounds.slice().reverse().map(englishRoundNotes).join('')+'</section>';
     }).join('');
     const aiReviews=(root.AiLessons?.all?.() || root.AiLessons?.list() || []).map(c=>({course:c,
       summary:root.AiGlacier.summary(c.id),mark:root.ParkDirectory.parentMarkStatus('ai',c.id)}))

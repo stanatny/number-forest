@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 
@@ -16,6 +17,7 @@ WORK.mkdir(parents=True, exist_ok=True)
 VOICE.mkdir(parents=True, exist_ok=True)
 os.environ.update(HF_HUB_OFFLINE='1', TRANSFORMERS_OFFLINE='1', MPLCONFIGDIR=str(WORK))
 sys.dont_write_bytecode = True
+from english_primary_takes import TAKES, prepare_takes
 import numpy as np
 import soundfile as sf
 
@@ -43,6 +45,10 @@ def main():
     options = parser.parse_args()
     lessons = json.loads(options.input.read_text()) if options.input else json.loads(subprocess.check_output(
         ['node', '-e', "process.stdout.write(JSON.stringify(require('./src/english-roadmap.js')))"], cwd=ROOT))
+    prompts = {f"{lesson['id']}-{i}-{buddy}": step['audio']
+               for lesson in lessons for i, step in enumerate(lesson['steps']) if step.get('audio')
+               for buddy in ('finn', 'piper')}
+    paced = prepare_takes(VOICE, prompts)
     observe, render, profile = cast.english_engine(ROOT / '.local/tts-research/models/qwen3-1.7b-base-8bit')
     with observe:
         for lesson in lessons:
@@ -55,11 +61,20 @@ def main():
                     if not lesson['id'].startswith('en-') and target.is_file():
                         continue  # Existing reference recordings ship with their original lessons.
                     text = step['audio']
-                    recipe = hashlib.sha256(json.dumps([text, role, lesson['grade'], profile, list(phrases(text)), 1],
-                        sort_keys=True).encode()).hexdigest()
+                    if key in paced:
+                        if paced[key] != target:
+                            shutil.copyfile(paced[key], WORK / target.name)
+                            (WORK / target.name).replace(target)
+                        receipt.write_text(json.dumps(dict(recipe='single-decode-paced-guide-0.60', sha256=cast.sha(target),
+                            text=text, role=role, locale=roles[role]['locale'], reference=roles[role]['reference']['sha256'],
+                            seed=TAKES[("voice", key)][1], engine=profile)))
+                        continue
+                    recipe_inputs = [text, role, lesson['grade'], profile, list(phrases(text))]
+                    recipe = hashlib.sha256(json.dumps(recipe_inputs + [2], sort_keys=True).encode()).hexdigest()
+                    old_recipe = hashlib.sha256(json.dumps(recipe_inputs + [1], sort_keys=True).encode()).hexdigest()
                     if target.is_file() and receipt.is_file():
                         prior = json.loads(receipt.read_text())
-                        if prior['recipe'] == recipe and prior['sha256'] == cast.sha(target):
+                        if prior['recipe'] in (recipe, old_recipe) and prior['sha256'] == cast.sha(target):
                             continue
                     parts = []
                     for phrase in phrases(text):
@@ -73,7 +88,9 @@ def main():
                         parts.append(samples[max(0, edges[0]-int(rate*.05)):edges[-1]+int(rate*.1)+1])
                     wave = np.concatenate(parts)
                     wpm = [110, 126, 128, 137, 145, 150, 153][lesson['grade']]
-                    tempo = max(.68, min(1., len(wave)*wpm/(rate*60*max(1,len(text.split())))))
+                    # Large stretches smear consonants. Keep existing signed files
+                    # and only apply a gentle tempo correction to new recordings.
+                    tempo = max(.90, min(1., len(wave)*wpm/(rate*60*max(1,len(text.split())))))
                     wav, tmp = WORK / (key+'.wav'), WORK / (key+'.mp3')
                     sf.write(wav, wave, rate, subtype='PCM_16')
                     subprocess.run(['ffmpeg','-nostdin','-v','error','-y','-i',str(wav),'-af',

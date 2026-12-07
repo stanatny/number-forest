@@ -3,6 +3,9 @@
   const lessons = window.LESSONS;
   const paperWriting = window.EnglishPracticeWriting || [];
   const paperDesk = window.EnglishPracticeSets;
+  const scores = window.EnglishLessonScore;
+  const gradedClass = () => !writingOnly && !examTask && Boolean(getLesson()?.classOrder);
+  let reviewingMiss = false;
   let paperNumber=1, paperSection='';
   const main = document.getElementById('main');
   const audio = document.getElementById('voice');
@@ -25,6 +28,19 @@
   if (!state || typeof state !== 'object' || Array.isArray(state)) state = {};
   if (!state.records || typeof state.records !== 'object') state.records = {};
   if (!['finn','piper'].includes(state.buddy)) state.buddy = 'finn';
+  const paceKey = 'audio-pace.english-roadmap';
+  const guestPaceKey = guestKey + '-audio-pace';
+  let paceStorageKey = guestPaceKey;
+  if (profile) {
+    try { paceStorageKey=learners.storageKey(paceKey); } catch { paceStorageKey=null; }
+  }
+  let slowerAudio = false;
+  function loadAudioPace() {
+    try {
+      slowerAudio = (profile ? learners.get(paceKey) : localStorage.getItem(guestPaceKey)) === 'slower';
+    } catch { /* Keep the current in-memory preference when storage is unavailable. */ }
+  }
+  loadAudioPace();
   const stageNames = {'小班':'Early years', '中班':'Middle years', '大班':'Before Grade 1'};
   let view = 'campus', grade = 'all', term = 'all', stage = 'all', id = '', index = 0, school = 'primary', notice = '';
   let writingOnly = false, examTask = false, examLevel = 'a2';
@@ -40,8 +56,11 @@
   const buddyName = () => state.buddy === 'piper' ? 'Piper' : 'Finn';
   const loc = () => state.buddy === 'piper' ? 'American English' : 'British English';
   const titleGrade = n => n ? 'Grade '+n : 'Preschool';
-  const getLesson = () => lessons.find(l => l.id === id) || paperWriting.find(l => l.id === id);
-  function save(recordId=id, changedStep=index){
+  function editionFor(lesson) {
+    return lesson?.previousEdition && scores.classroomEdition(state.records[lesson.id])===1 ? lesson.previousEdition : lesson;
+  }
+  const getLesson = () => editionFor(lessons.find(l => l.id === id)) || paperWriting.find(l => l.id === id);
+  function save(recordId=id, changedStep=index, replacingRound=false){
     try {
       let guest=null;
       if (!profile) {
@@ -49,15 +68,45 @@
         if(snapshot) { try { guest=JSON.parse(snapshot); } catch {} }
       }
       const record=state.records[recordId];
-      if (record && view==='lesson' && recordId===id) {
+      const latest=recordId && (profile ? learners.get('course.english-roadmap.'+recordId) : guest?.records?.[recordId]);
+      if (record && latest && (replacingRound
+        ? scores.roundNumber(latest)+1!==scores.roundNumber(record)
+        : scores.roundNumber(latest)>scores.roundNumber(record) ||
+          (scores.roundNumber(latest)===scores.roundNumber(record) && scores.classroomEdition(latest)!==scores.classroomEdition(record)))) {
+        state.records[recordId]=latest;
+        if (recordId===id) location.reload();
+        return false;
+      }
+      if (record && view==='lesson' && recordId===id && !replacingRound) {
         record.updatedAt=Date.now();
-        const latest=profile ? learners.get('course.english-roadmap.'+recordId) : guest?.records?.[recordId];
         if(Array.isArray(latest?.steps)) {
-          // A standalone answer shares its draft with the course, but leaves its resume point and awards alone.
+          // An independent writing task shares its draft, but cannot replace the classroom round.
           const steps=latest.steps.slice();
-          if(changedStep!==null && record.steps[changedStep]) steps[changedStep]=record.steps[changedStep];
+          const current=record.steps[changedStep], stored=latest.steps[changedStep];
+          if(changedStep!==null && current) {
+            if (stored && stored.revision===current.revision && getLesson()?.classOrder) {
+              if (Number.isInteger(stored.firstChoice)) {
+                current.firstChoice=stored.firstChoice;current.firstCorrect=stored.firstCorrect;
+                if (stored.done) {current.done=true;current.choice=stored.choice;}
+                const submitted=stored.choiceAttempts || [stored.firstChoice], incoming=current.choiceAttempts || [];
+                let shared=0;
+                while(shared<submitted.length && shared<incoming.length && submitted[shared]===incoming[shared])shared++;
+                current.choiceAttempts=submitted.concat(incoming.slice(shared));
+              }
+              if(stored.firstVerdict){current.firstVerdict=stored.firstVerdict;current.firstCorrect=stored.firstVerdict.correct;}
+            }
+            steps[changedStep]=current;
+          }
+          if(scores.latest(latest)){
+            record.rounds=latest.rounds;record.completed=latest.completed;
+            record.completionCount=latest.completionCount;record.previouslyCompleted=latest.previouslyCompleted;
+          }
           state.records[recordId]={...(writingOnly?latest:record),steps,updatedAt:record.updatedAt};
         }
+      }
+      const storedRound=state.records[recordId], result=scores.latest(storedRound);
+      if(result && changedStep!==null && !writingOnly && !examTask && view==='lesson'){
+        scores.updateAnsweredItem(result,changedStep,storedRound.steps[changedStep]);
       }
       if (profile) {
         if (recordId && state.records[recordId]) learners.set('course.english-roadmap.'+recordId,state.records[recordId]);
@@ -71,20 +120,34 @@
     }
     catch {saveFailed=true;}
     document.getElementById('save-warn').hidden=!saveFailed;
+    return !saveFailed;
   }
   function lessonRecord(){
     const rec = state.records[id];
     if (!rec || typeof rec!=='object' || !Array.isArray(rec.steps)) state.records[id]={steps:[],last:0,completed:false};
-    return state.records[id];
+    const current=state.records[id];
+    if (!current.classroomEdition) current.classroomEdition=scores.classroomEdition(current);
+    return current;
   }
   function getStep(){
     const rec=lessonRecord(), step=getLesson().steps[index];
     return rec.steps[index] ||= {revision:step.revision || 1};
   }
   function updateRevisedQuestions(){
-    for(const lesson of lessons){
+    for(const current of lessons){
+      const lesson=editionFor(current);
       const record=state.records[lesson.id];
       if(!Array.isArray(record?.steps))continue;
+      // Families who finished the shorter edition keep their badge and start at the new practice.
+      if (lesson.classOrder && record.completed) {
+        const missing=lesson.classOrder.find(i=>i>=lesson.exerciseStart && !record.steps[i]?.done);
+        if (missing!==undefined) {
+          record.previouslyCompleted=true;
+          record.completed=false;
+          record.last=missing;
+          save(lesson.id,null);
+        }
+      }
       for(const [i,step] of lesson.steps.entries()){
         const old=record.steps[i];
         if(!old || !step.revision || old.revision===step.revision)continue;
@@ -108,12 +171,14 @@
   }
   // Records and audio files use the original step indices, including the separate writing workshop.
   function classSteps(lesson) {
+    if (lesson.classOrder) return lesson.classOrder;
     return lesson.steps.map((step, i) => step.writingPractice ? -1 : i).filter(i => i !== -1);
   }
   function finalClassStep(lesson) { return index === classSteps(lesson).at(-1); }
-  function isListeningChoice(step){return Boolean(step.audio && step.options);}
+  function hasAudio(step){return Boolean(step.audio || Number.isInteger(step.listenFrom));}
+  function isListeningChoice(step){return Boolean(hasAudio(step) && step.options);}
   function usesListeningStimulus(step) {
-    return Boolean(step.audio && (step.options || step.kind==='listening' || (!step.material && !step.response)));
+    return Boolean(hasAudio(step) && (step.options || step.kind==='listening' || (!step.material && !step.response)));
   }
   function needsListening(step,record){return usesListeningStimulus(step) && !record.heard && !record.done;}
   let voiceActive = false;
@@ -131,6 +196,10 @@
     if(audio.hasAttribute('src')){audio.removeAttribute('src');audio.load();}
   }
   function updatePlay(){
+    for (const btn of main.querySelectorAll('[data-act="hear-word"]')) {
+      const playing=activeAudio?.kind==='word' && activeAudio.wordIndex===Number(btn.dataset.word) && !audio.paused && !audio.ended;
+      btn.classList.toggle('is-playing',playing);
+    }
     for (const btn of main.querySelectorAll('[data-act="listen"]')){
       const current=activeAudio?.kind==='material' && activeAudio.id===id && activeAudio.i===Number(btn.dataset.index);
       const isPlaying=!!(current && !audio.paused && !audio.ended);
@@ -156,7 +225,7 @@
     const button=main.querySelector('[data-act="read-question"]');
     if (!button) return;
     const playing=activeAudio?.kind==='question' && !audio.paused && !audio.ended;
-    const label=playing?'Stop reading':'Read question';
+    const label=playing?'Stop reading':button.dataset.promptLabel;
     if (button.querySelector('span').textContent !== label) button.querySelector('span').textContent=label;
     button.setAttribute('aria-pressed',String(playing));
     const message=main.querySelector('[data-question-audio-status]');
@@ -171,6 +240,9 @@
         request.trigger.textContent='Audio unavailable · retry';
         request.trigger.setAttribute('aria-pressed','false');
       }
+    } else if (request.kind==='word') {
+      const message=main.querySelector('[data-word-status]');
+      if (message) message.textContent='The word could not play. Tap its picture to try again.';
     } else if (request.kind==='question') {
       const blocked=error?.name==='NotAllowedError';
       audioIssue={i:request.i, kind:'question',message:blocked?'Tap Read question to start.':'Question audio could not play. Tap Read question to try again.'};
@@ -179,6 +251,32 @@
       audioIssue={i:request.i,kind:'material',message:'Audio could not play. Tap Listen to try again.'};
       render();
     }
+  }
+  function usesGradePace(lesson) {
+    return Boolean(lesson?.grade && !examTask && !lesson.practiceLevel);
+  }
+  function prepareVoice(rate) {
+    audio.defaultPlaybackRate=rate;
+    if ('preservesPitch' in audio) audio.preservesPitch=true;
+    if ('webkitPreservesPitch' in audio) audio.webkitPreservesPitch=true;
+  }
+  function initialCourseRate(lesson) {
+    if (!lesson.grade) return state.buddy === 'piper' ? .75 : .84;
+    return usesGradePace(lesson) ? window.EnglishNarration.courseRate(lesson.grade, 0, 0, slowerAudio) : 1;
+  }
+  function applyAudioPace() {
+    const lesson=getLesson();
+    if (!activeAudio || activeAudio.kind==='exam' || !usesGradePace(lesson) || activeAudio.id!==lesson.id) return;
+    const step=lesson.steps[activeAudio.i];
+    const spoken=activeAudio.kind==='question' ? (step.readQuestion || step.instruction)
+      : activeAudio.kind==='material' ? lesson.steps[step.listenFrom ?? activeAudio.i].audio : activeAudio.word;
+    audio.playbackRate=window.EnglishNarration.courseRate(lesson.grade, countWords(spoken), audio.duration, slowerAudio);
+  }
+  function paceControl(lesson) {
+    if (!usesGradePace(lesson)) return '';
+    return '<label class="course-audio-pace">Audio speed <select data-course-audio-pace>'+
+      '<option value="grade"'+(slowerAudio?'':' selected')+'>Grade pace</option>'+
+      '<option value="slower"'+(slowerAudio?' selected':'')+'>Slower</option></select></label>';
   }
   function play(i,fromStart=false,kind='material'){
     const sameClip=activeAudio?.id===id && activeAudio.i===i && activeAudio.buddy===state.buddy && activeAudio.kind===kind;
@@ -190,9 +288,10 @@
       pauseAudio();
       const folder=kind==='question'?'questions':'voice';
       activeAudio={id,i,buddy:state.buddy,kind};
-      audio.defaultPlaybackRate = getLesson().grade ? 1 : (state.buddy === 'piper' ? 0.75 : 0.84);
-      audio.preservesPitch=true;
-      audio.src=getLesson().practiceLevel && kind==='question' ? 'assets/english-roadmap/mock-listening/writing-instructions-'+state.buddy+'.mp3' : 'assets/english-roadmap/'+folder+'/'+id+'-'+i+'-'+state.buddy+'.mp3';
+      prepareVoice(initialCourseRate(getLesson()));
+      const part=getLesson().steps[i];
+      const stem=kind==='question' ? (part.questionStem || id+'-'+i) : id+'-'+(part.listenFrom ?? i);
+      audio.src=getLesson().practiceLevel && kind==='question' ? 'assets/english-roadmap/mock-listening/writing-instructions-'+state.buddy+'.mp3' : 'assets/english-roadmap/'+folder+'/'+stem+'-'+state.buddy+'.mp3';
       audio.playbackRate=audio.defaultPlaybackRate;
     }
     if(fromStart || audio.ended)audio.currentTime=0;
@@ -201,13 +300,26 @@
     audio.play().catch(error=>audioUnavailable(request,error));
     updatePlay(); updateReadQuestion();
   }
+  function playWord(wordIndex) {
+    const card=getLesson()?.steps[index]?.wordCards?.[wordIndex];
+    if (!card || view!=='lesson') return;
+    pauseAudio();
+    const request={id,i:index,buddy:state.buddy,kind:'word',word:card.label,wordIndex};
+    activeAudio=request;
+    prepareVoice(initialCourseRate(getLesson()));
+    audio.src=card[state.buddy];
+    audio.playbackRate=audio.defaultPlaybackRate;
+    main.querySelector('[data-word-status]').textContent='';
+    audio.play().catch(error=>audioUnavailable(request,error));
+    updatePlay();updateReadQuestion();
+  }
   function readExamPrompt(part,trigger){
     const wasPlaying=activeAudio?.kind==='exam' && activeAudio.part===part && !audio.paused && !audio.ended;
     pauseAudio();
     if(wasPlaying){updateReadQuestion();return;}
     activeAudio={kind:'exam',part,trigger};
     const request=activeAudio;
-    audio.defaultPlaybackRate=1;audio.preservesPitch=true;
+    prepareVoice(1);
     audio.src='assets/english-roadmap/exam-directions/'+part+'-'+state.buddy+'.mp3';
     audio.playbackRate=1;
     audio.play().catch(error=>audioUnavailable(request,error));
@@ -242,16 +354,7 @@
       if(event!=='timeupdate') updateVoiceActivity(!!activeAudio && !audio.paused && !audio.ended);
     });
   }
-  audio.addEventListener('loadedmetadata',()=>{
-    const lesson=getLesson();
-    if(!activeAudio || activeAudio.kind==='exam' || !lesson || !Number.isFinite(audio.duration)) return;
-    if(lesson.grade && activeAudio.kind==='material') return;
-    const step=lesson.steps[activeAudio.i];
-    const words=countWords(activeAudio.kind==='question'?step.instruction:step.audio);
-    // Use the course listening pace when a recorded instruction is spoken more quickly.
-    const pace=[120,126,128,137,145,150,153][lesson.grade];
-    if(words && pace) audio.playbackRate=Math.min(audio.defaultPlaybackRate, Math.max(.55, pace*audio.duration/(60*words)));
-  });
+  audio.addEventListener('loadedmetadata',applyAudioPace);
   audio.addEventListener('error',()=>{if(activeAudio && audio.error)audioUnavailable(activeAudio,audio.error);});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.pause();});
   const action=(act,label,style='secondary',data='')=>'<button class="'+style+'" data-act="'+act+'" '+data+'>'+safe(label)+'</button>';
@@ -372,7 +475,9 @@
     const entry=practice?null:examSequence.forLesson(lesson.id);
     const work = record?.steps?.[practiceIndex];
     const practiceStatus = work?.done ? 'Reviewed' : work?.draft ? 'Continue writing' : '';
-    const status = practice ? practiceStatus : record?.completed ? 'Revisit' : record ? 'Continue' : parentStatus === 'learned' ? 'Review' : '';
+    const result = lesson.classOrder && scores.latest(record);
+    const best = Math.max(0,...(record?.rounds || []).map(round=>round.stars || 0));
+    const status = practice ? practiceStatus : result ? (result.passed?'Passed':'Try again')+(best?' · '+best+'★ best':'') : best ? 'Continue · '+best+'★ best' : record?.completed ? 'Revisit' : record ? 'Continue' : parentStatus === 'learned' ? 'Review' : '';
     return window.ParkAtlas.course({
       classes: 'course-row english-course-card',
       attributes: 'data-act="'+(practice?'open-writing':'open')+'" data-id="'+safe(lesson.id)+'" data-course-id="'+safe(lesson.id)+'"',
@@ -416,9 +521,10 @@
   }
   function switchBuddy(){return action('buddy','Switch to '+(state.buddy==='finn'?'Piper':'Finn'),'link');}
   function sidebar(l,step,r,hasSourceTabs){
-    const prior=l.steps.slice(0,index).map((part,i)=>'<section>'+(part.material?'<small>'+safe(part.materialLabel||'Reading')+'</small><p class="excerpt">'+safe(part.material)+'</p>':'')+
-      (part.audio?'<p>'+safe(part.title)+'</p>'+listenButton(i):'')+'</section>').join('');
-    const notes=(index>0&&!l.checkpoint&&!step.writingPractice&&!hasSourceTabs&&(!isListeningChoice(step)||r.done)?'<details class="sources"><summary>Earlier materials</summary>'+prior+'</details>':'');
+    const route=classSteps(l), previous=route.slice(0,Math.max(0,route.indexOf(index)));
+    const prior=previous.map(i=>{const part=l.steps[i]; return '<section>'+(part.material?'<small>'+safe(part.materialLabel||'Reading')+'</small><p class="excerpt">'+safe(part.material)+'</p>':'')+
+      (hasAudio(part)?'<p>'+safe(part.title)+'</p>'+listenButton(i):'')+'</section>';}).join('');
+    const notes=(previous.length>0&&!l.checkpoint&&!step.writingPractice&&!hasSourceTabs&&(!isListeningChoice(step)||r.done)?'<details class="sources"><summary>Earlier materials</summary>'+prior+'</details>':'');
     if(l.grade)return notes?'<aside class="paper-notes">'+notes+'</aside>':'';
     return '<aside class="side"><div class="companion"><img class="portrait" src="'+art['pre-'+state.buddy]+'" alt=""><strong>'+buddyName()+'</strong><small>'+loc()+'</small>'+switchBuddy()+'</div>'+notes+'</aside>';
   }
@@ -427,6 +533,12 @@
       safe('Enlarge picture: '+alt)+'"><img src="'+safe(src)+'" alt="'+safe(alt)+'"></button>';
   }
   function pictures(step) {
+    if (step.wordCards) {
+      return '<div class="word-warmup">'+step.wordCards.map((card,i)=>
+        '<button type="button" class="word-card" data-act="hear-word" data-word="'+i+'" aria-label="'+safe('Hear '+card.label.toLowerCase())+'">'+
+        '<img src="'+safe(card.image)+'" alt=""><span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9h4l5-4v14l-5-4H3zM16 8a5 5 0 010 8m3-11a9 9 0 010 14"/></svg>'+safe(card.label)+'</span></button>'
+      ).join('')+'</div><span class="question-audio-status" role="status" data-word-status></span>';
+    }
     if (step.image) return zoomableImage(step.image,step.imageAlt,'task-illustration');
     if (!step.pictures) return '';
     return '<ol class="picture-sequence">'+step.pictures.map(frame=>'<li>'+(frame.src?zoomableImage(frame.src,frame.alt):
@@ -491,6 +603,8 @@
   }
   function reviewed(record) {
     if(!record.done || photoPreparing)return false;
+    // Standalone writing may already have a final review but has no first review for this classroom round.
+    if(gradedClass() && !record.firstVerdict && !lessonRecord().completed && !scores.latest(lessonRecord()))return false;
     if(record.aiReview)return writingMethod==='type' && savedReview(record)?.verdict==='correct';
     if(record.familyReview)return record.familyReview.verdict==='approved' && familyMethod(record)===writingMethod;
     return true; // Previously completed exercises keep their historical, ungraded completion.
@@ -693,6 +807,7 @@
       revisit:approved?[]:points.filter((_,i)=>!parentPanel.has(i))};
     delete record.aiReview;delete record.completedByAI;delete record.showSelfCheck;
     if(writingMethod==='type' && !record.firstDraft)record.firstDraft=record.draft;
+    if(gradedClass())scores.assessWriting(record,approved,'family');
     record.done=approved;
     parentPanel=null;save();render();
     const result=main.querySelector('#writing-ai-result');
@@ -727,6 +842,7 @@
       delete record.showSelfCheck;
       if(!record.firstDraft)record.firstDraft=draft;
       record.done=result.verdict==='correct';
+      if(gradedClass())scores.assessWriting(record,record.done,'ai');
       record.completedByAI=record.done;
       reviewNotice='';
       notice='';
@@ -753,46 +869,84 @@
       (l.grade>=2?'<p class="draft-count" id="draft-count">'+countWords(r.draft)+' words</p>':'')+
       (!eligible?'<label class="option tool"><input type="checkbox" id="offscreen" '+(r.offscreen?'checked':'')+'> '+(l.checkpoint?'I wrote my answer independently on paper.':'I did this on paper or with a partner.')+'</label>':'');
     const response=!isWriting?'':eligible?methodPicker()+(writingMethod==='paper'?photoDesk(r):typedAnswer):typedAnswer;
-    const feedback=!eligible && r.done?'<div class="feedback" role="status"><strong>'+(options?'That’s right.':eligible?'Self-check':l.checkpoint?'Review your draft':'Reflect')+'</strong><p>'+safe(step.feedback)+'</p></div>':note(notice);
+    const primary=gradedClass(), wrong=primary && r.firstCorrect===false;
+    const selfCheck=primary && !step.options && !step.response && ['speaking','reflection'].includes(step.kind);
+    const reflection=step.kind==='reflection';
+    const choiceFeedback=wrong && step.options ? '<div class="feedback first-miss" role="status"><strong>'+
+      (r.done?'Corrected':'Missed on the first try')+'</strong><p>First answer: '+safe(step.options[r.firstChoice])+'</p><p>'+safe(step.feedback)+'</p></div>' : '';
+    const feedback=choiceFeedback || (step.warmup ? '' : !eligible && r.done?'<div class="feedback" role="status"><strong>'+(options?'That’s right.':eligible?'Self-check':l.checkpoint?'Review your draft':'Reflect')+'</strong><p>'+safe(step.feedback)+'</p></div>':note(notice));
     const nextText=examTask?'Back to exam practice':finalClassStep(l)?'Finish lesson':'Next step';
     const picture=l.grade===1 && index===0
       ? (l.id==='primary-1-book-club'?' sheet-book':l.id==='primary-1-lost-and-found'?' sheet-pencil':'') : '';
     const material=pictures(step)+(step.material?'<article class="material'+picture+'"><small>'+safe(step.materialLabel||'Read')+'</small><p class="excerpt">'+safe(step.material)+'</p></article>':'');
-    const hasSourceTabs=Boolean(!examTask && !l.checkpoint && l.grade>=3 && isWriting && !step.writingPractice && l.steps.slice(index+1).every(s=>s.writingPractice) && step.material);
-    const recording=step.audio && l.grade?'<div class="recording"><span class="recording-mark" aria-hidden="true"></span><div><strong>'+safe(step.audioLabel||'Voice message')+'</strong>'+listenButton(index)+'</div></div>':'';
+    const hasSourceTabs=Boolean(!examTask && !l.checkpoint && l.grade>=3 && isWriting && !step.writingPractice && l.steps.slice(index+1,l.exerciseStart).every(s=>s.writingPractice) && step.material);
+    const recording=hasAudio(step) && l.grade?'<div class="recording"><span class="recording-mark" aria-hidden="true"></span><div><strong>'+safe(step.audioLabel||'Voice message')+'</strong>'+listenButton(index)+'</div></div>':'';
     const activity=hasSourceTabs ? '<div class="writing-spread">'+sourceStack(l)+'<div class="writing-desk">'+response+'</div></div>'
       : (examTask || l.checkpoint || step.writingPractice) && isWriting && material ? '<div class="writing-spread"><div class="writing-stimulus">'+material+'</div><div class="writing-desk">'+response+'</div></div>'
-      : material+(step.audio?listenButton(index):'')+options+response;
+      : material+(hasAudio(step)?listenButton(index):'')+options+response;
     const skill=step.kind==='speaking'?'Speaking':usesListeningStimulus(step)?'Listening':step.material&&!isWriting?'Reading':isWriting?'Writing':'';
     const actions=(eligible?'<div class="actions" id="writing-actions">'+writingActions(l,r):'<div class="actions">'+(index && !examTask?action('prev','Back','secondary'):'')+action(r.done?'next':'check',r.done?nextText:options?'Check answer':isWriting?'Review my work':'I tried it','primary',gated?'disabled':''))+'</div>';
+    const correctionActions=wrong && !r.done && !reviewingMiss && !parentPanel && !reviewJob ? action('next',nextText,'secondary') : '';
+    const returnResult=reviewingMiss?action('round-result','Back to my result','secondary'):'';
+    const firstWriting=wrong && eligible?'<p class="first-miss">First review: revision needed.'+(r.done?' Corrected.':'')+'</p>':'';
     const previousDraft=isWriting && r.previousAttempts?.at(-1);
     const previousWriting=previousDraft ? '<details><summary>Work from the earlier task</summary><p class="excerpt">'+
       safe(previousDraft.draft || previousDraft.firstDraft || 'Your previous attempt was recorded.')+'</p></details>' : '';
     const review=previousWriting+(eligible?'<section id="writing-ai" lang="en" aria-label="Writing feedback">'+writingTools(r)+'</section>':'')+feedback+
       (r.done&&r.firstDraft&&r.firstDraft!==r.draft?'<details><summary>First draft</summary><p class="excerpt">'+safe(r.firstDraft)+'</p></details>':'')+
-      actions;
-    const work=l.grade && options?'<div class="question-spread">'+material+recording+'<div class="answer-sheet">'+options+review+'</div></div>':activity+review;
+      firstWriting+actions+correctionActions+returnResult;
+    const example=step.warmup && !step.wordCards
+      ? '<details class="warmup-example"><summary>Show a hint</summary><p>'+safe(step.feedback)+'</p></details>' : '';
+    const work=step.warmup ? material+example+'<div class="actions">'+action('start-questions','Start questions','primary')+'</div>' : l.grade && options?'<div class="question-spread">'+material+recording+'<div class="answer-sheet">'+options+review+'</div></div>':activity+review;
+    const practice=selfCheck ? activity+
+      '<section class="class-self-check"><h3>'+(reflection?'Check your thinking':'After you speak')+'</h3><p>'+safe(step.feedback)+'</p></section>'+
+      '<div class="actions">'+action('prev','Back','secondary')+action('next',r.done?nextText:reflection?'Finish reflection':'I finished speaking','primary','data-finish-practice')+'</div>' : work;
     const band=l.grade<=2?'junior':l.grade<=4?'middle':'senior';
     const entry=writingOnly?null:examSequence.forLesson(l.id);
     const head='<div class="crumb">'+(l.practiceLevel?'<a href="'+paperDesk.href(l.practiceLevel,l.practiceNumber)+'">← Back to this paper</a>':examTask?'<a href="src/english.html#exams/'+examLevel+'">← Exam practice</a>':action(writingOnly?'writing':'back',writingOnly?'← Writing practice':'← Lessons','link'))+'</div><section class="lesson-head"><div class="kicker">'+(entry?safe(entry.stage.heading)+(entry.title===l.title?'':' · '+safe(l.title)):gradeText+' · '+(l.checkpoint?safe(l.checkpoint):l.grade?'English Harbour':'Letter Bay'))+'</div><h1>'+safe(entry?sequenceTitle(entry):l.title)+'</h1>'+(l.grade && !writingOnly && index===0 ? '<p class="lesson-goal">'+safe(l.goal)+'</p>' : '')+'</section>';
-    const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:(skill?skill+' · ':'')+'Step '+(classSteps(l).indexOf(index)+1)+' of '+classSteps(l).length;
-    const readQuestion='<button class="question-reader secondary" type="button" data-act="read-question" aria-pressed="false">'+
-      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span>Read question</span></button>';
-    const instruction='<div class="question-prompt"><p class="instruction">'+safe(step.instruction)+'</p>'+readQuestion+
+    const questionOrder=l.classOrder?.filter(i=>l.steps[i].options || l.steps[i].response);
+    const position=questionOrder ? questionOrder.indexOf(index) : -1;
+    const positionText=questionOrder ? (position>=0 ? 'Question '+(position+1)+' of '+questionOrder.length : 'Guided activity') :
+      'Step '+(classSteps(l).indexOf(index)+1)+' of '+classSteps(l).length;
+    const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:
+      selfCheck ? (reflection?'Reflection':'Speaking practice')+' · Ungraded' : step.warmup ? 'Optional warm-up' : (skill?skill+' · ':'')+positionText;
+    const promptLabel=step.warmup || selfCheck ? 'Read instructions' : 'Read question';
+    const readQuestion='<button class="question-reader secondary" type="button" data-act="read-question" data-prompt-label="'+promptLabel+'" aria-pressed="false">'+
+      '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span>'+promptLabel+'</span></button>';
+    const directQuestion=primary && step.options && lessonRecord().classroomEdition===2 ? step.readQuestion || step.instruction : '';
+    const instruction='<div class="question-prompt">'+(directQuestion?'':'<p class="instruction">'+safe(step.instruction)+'</p>')+readQuestion+paceControl(l)+
       '<span class="question-audio-status" role="status" data-question-audio-status></span></div>';
     if(!l.grade)return '<div class="wrap ll-english preschool">'+head+'<div class="lesson-grid"><section class="paper"><div class="step-no">'+stepNumber+'</div><h2>'+safe(step.title)+'</h2>'+instruction+work+'</section>'+sidebar(l,step,r,hasSourceTabs)+'</div></div>';
     const switchText='Switch to '+(state.buddy==='finn'?'Piper':'Finn');
     const paperSections=l.practiceLevel?paperDesk.sectionNav(l.practiceLevel,l.practiceNumber,'writing')+paperDesk.writingNav(l,index):'';
     const guide='<button class="guide-switch" data-act="buddy" aria-label="'+buddyName()+', '+loc()+'. '+switchText+'"><img class="guide-portrait" src="'+art[state.buddy]+'" alt=""><span class="guide-label"><strong>'+buddyName()+'</strong><small>'+loc()+'</small><span>'+switchText+'</span></span></button>';
     return '<div class="wrap ll-english workbook workbook-' +band+'">'+head+paperSections+
-      '<div class="lesson-grid"><section class="paper"><header class="workbook-heading"><div class="task-title"><div class="step-no">'+stepNumber+'</div><h2>'+safe(step.title)+'</h2></div>'+guide+instruction+'</header>'+
-      '<div class="workbook-body">'+(index===0?lessonMilestone(entry):'')+work+sidebar(l,step,r,hasSourceTabs)+'</div></section></div></div>';
+      '<div class="lesson-grid"><section class="paper"><header class="workbook-heading"><div class="task-title"><div class="step-no">'+stepNumber+'</div><h2>'+safe(directQuestion || step.title)+'</h2></div>'+guide+instruction+'</header>'+
+      '<div class="workbook-body">'+(index===0?lessonMilestone(entry):'')+practice+sidebar(l,step,r,hasSourceTabs)+'</div></section></div></div>';
+  }
+  function resultCard(result) {
+    const stars=result.stars;
+    const marks=stars===null?'':'<span class="result-stars" aria-label="'+stars+' of 3 stars">'+('★'.repeat(stars)+'☆'.repeat(3-stars))+'</span>';
+    const misses=result.missed.map(answer=>'<li><button class="link" type="button" data-act="review-miss" data-index="'+answer.index+'">Question '+answer.number+' · '+safe(answer.title)+'</button>'+
+      (answer.corrected?' · Corrected':' · Review')+(answer.firstAnswer?'<p>First answer: '+safe(answer.firstAnswer)+'</p>':'')+'</li>').join('');
+    const count=stars===null ? result.correct+' correct among '+result.known+' recorded first answers' : result.correct+' / '+result.total+' correct on the first try';
+    const earlier=(lessonRecord().rounds || []).filter(round=>round.number<result.number);
+    const history=earlier.length?'<details><summary>Earlier rounds</summary><ul>'+earlier.map(round=>'<li>Round '+round.number+' · '+
+      (round.stars===null?'No star score':round.correct+' / '+round.total+' · '+round.stars+' / 3 stars')+'</li>').join('')+'</ul></details>':'';
+    return '<section class="lesson-result" data-lesson-result data-stars="'+(stars??'ungraded')+'">'+marks+
+      '<p><strong>'+count+'</strong></p>'+
+      (stars===null?'<p>First answers were saved for '+result.known+' of these questions. Start a new round to earn stars.</p>':
+      '<p>6 out of 10 earns one star, 8 earns two, and all 10 earns three.</p>')+
+      (misses?'<details open class="lesson-misses"><summary>Review missed questions ('+result.missed.length+')</summary><ul>'+misses+'</ul></details>':'')+history+'</section>';
   }
   function complete() {
     const lesson = getLesson();
-    const status = lesson.checkpoint ? 'Practice complete' : 'Lesson complete';
+    const record=lessonRecord();
+    const result=lesson.classOrder ? scores.latest(record) || (record.completed ? {...scores.summary(lesson,record),legacy:true} : null) : null;
+    const status = result && !result.passed ? result.legacy || result.stars===null ? 'Earlier practice' : 'More practice needed' :
+      lesson.checkpoint ? 'Practice complete' : 'Lesson complete';
     let badge;
-    if (profile && !saveFailed) {
+    if (profile && !saveFailed && (!result || result.passed)) {
       try {
         const award = window.ParkBadges.badge('english', lesson.id, 'en');
         if (award && window.ParkBadges.courseCompleted('english', lesson.id)) badge = award;
@@ -806,8 +960,8 @@
     const next=entry && entry.role!=='prepare' ? lessonMilestone(entry,true) : following
       ? '<p>Next lesson · <a href="src/english.html#lesson/'+safe(following.id)+'">'+safe(following.title)+'</a></p>'
       : lesson.checkpoint ? '<p>Ask a reader to review your writing for content, organisation and language.</p>' : '';
-    return '<div class="wrap ll-english"><section class="end-card'+(badge?' badge-result':'')+'">'+heading+next+
-      '<div class="actions">'+action('back','Back to lessons','primary')+action('review','Look at my work','secondary')+'</div></section></div>';
+    return '<div class="wrap ll-english"><section class="end-card'+(badge?' badge-result':'')+'">'+heading+(result?resultCard(result):'')+(!result || result.passed?next:'')+
+      '<div class="actions">'+action('back','Back to lessons','primary')+action('review','Look at my work','secondary')+(result?action('retry-lesson','Start a new round','primary'):'')+'</div></section></div>';
   }
   const shelfState = {categoryId:'all', query:''};
   function mountEnglishDirectory() {
@@ -888,6 +1042,7 @@
     return school==='primary' && grade!=='all' && term!=='all'?'#term/'+grade+'/'+term:'#'+school;
   }
   function go(v){
+    if(v!=='lesson')reviewingMiss=false;
     if (view==='complete') window.NumberForestEffects.clear();
     resetWritingDesk();inspection++;writingConnection='checking';pauseAudio();notice='';sourceIndex=null;view=v;
     if (v==='lesson' && (familyMethod(getStep())==='paper' || (getStep().offscreen && !getStep().draft?.trim()))) writingMethod='paper';
@@ -904,10 +1059,11 @@
     if(!lesson)return;
     const taskIndex=fromExam || (lesson.practiceLevel && Number.isInteger(returnStep)) ? returnStep : practice ? lesson.steps.findIndex(step=>step.writingPractice) : -1;
     if(practice && taskIndex<0)return;
-    writingOnly=practice;examTask=fromExam;
+    writingOnly=practice;examTask=fromExam;reviewingMiss=false;
     id=lesson.id;
     school=lesson.grade?'primary':'preschool';
     const rec=lessonRecord();
+    if (!practice && lesson.classOrder && (scores.latest(rec) || rec.completed) && !Number.isInteger(returnStep)) {go('complete');return;}
     index=rec.completed?0:Math.max(0,Math.min(lesson.steps.length-1,Math.trunc(Number(rec.last))||0));
     if (Number.isInteger(returnStep)) index=Math.max(0,Math.min(lesson.steps.length-1,returnStep));
     if(practice) index=taskIndex;
@@ -946,6 +1102,10 @@
       school='primary';({grade='all',term='all'}=history.state || {});go('writing');
     } else if (route==='lesson' && target) {
       grade=String(target.grade);stage=target.stage||'all';if(examSequence.forLesson(target.id))term=String(target.term);openLesson(target,state.records[target.id] ? desk?.step : undefined);
+    } else if (route==='complete' && target?.classOrder && scores.latest(state.records[target.id])) {
+      id=target.id;school='primary';go('complete');
+    } else if (route==='complete' && target?.classOrder && state.records[target.id]?.previouslyCompleted && !state.records[target.id].completed) {
+      openLesson(target);
     } else if (route==='complete' && target && state.records[target.id]?.completed) {
       id=target.id; school=target.grade?'primary':'preschool';go('complete');
     } else if (route==='guide' && ['primary','preschool'].includes(param)) {
@@ -1005,6 +1165,13 @@
   window.addEventListener('hashchange',visitLink);
   document.addEventListener('click',e=>{
     const btn=e.target.closest('button[data-act]');if(!btn)return;
+    if (btn.hasAttribute('data-finish-practice') && view==='lesson' && gradedClass()) {
+      const step=getLesson().steps[index];
+      if (step.options || step.response || !['speaking','reflection'].includes(step.kind)) return;
+      getStep().done=true;
+      save();
+      if (saveFailed) return;
+    }
     switch(btn.dataset.act){
       case 'ai-settings':openConnection();break;
       case 'ai-review':checkWriting();break;
@@ -1044,15 +1211,54 @@
         main.querySelector('[data-source="'+sourceIndex+'"]')?.focus({preventScroll:true});
         break;
       }
+      case 'hear-word':playWord(Number(btn.dataset.word));break;
+      case 'start-questions':{
+        const lesson=getLesson(),opening=index;
+        if (view!=='lesson' || !lesson.steps[opening].warmup) break;
+        getStep().done=true;
+        index=classSteps(lesson).find(i=>lesson.steps[i].options || lesson.steps[i].response);
+        lessonRecord().last=index;save(id,opening);go('lesson');break;
+      }
       case 'read-question':play(index,false,'question');break;
       case 'listen':case 'rewind':play(Number(btn.dataset.index),btn.dataset.act==='rewind');break;
       case 'buddy':pauseAudio();state.buddy=state.buddy==='finn'?'piper':'finn';save();render();autoReadQuestion();break;
-      case 'review':index=0;go('lesson');break;
+      case 'review':reviewingMiss=false;index=0;go('lesson');break;
+      case 'review-miss':{
+        const l=getLesson(), pos=Number(btn.dataset.index);
+        if(view!=='complete'||!l?.classOrder?.includes(pos))break;
+        reviewingMiss=true;index=pos;go('lesson');break;
+      }
+      case 'round-result':reviewingMiss=false;go('complete');break;
+      case 'retry-lesson':{
+        if(view!=='complete' || !getLesson()?.classOrder)break;
+        const fresh=scores.nextRound(getLesson(),lessonRecord());
+        if(!fresh)break;
+        state.records[id]=fresh;
+        if(!save(id,null,true))break;
+        reviewingMiss=false;index=fresh.last;go('lesson');break;
+      }
       case 'prev':case 'next':{
         const l=getLesson();
-        if(btn.dataset.act==='next' && window.EnglishWritingReview.supports(l,index) && !reviewed(getStep()))break;
+        if(btn.dataset.act==='next' && window.EnglishWritingReview.supports(l,index) && !reviewed(getStep()) && !(gradedClass() && getStep().firstVerdict?.correct===false))break;
         if(writingOnly){if(l.practiceLevel){paperSection='';go('paper');}else go(examTask?'exams':'writing');break;}
-        if(btn.dataset.act==='next'&&finalClassStep(l)){const rec=lessonRecord();
+        if(reviewingMiss && btn.dataset.act==='next'){reviewingMiss=false;go('complete');break;}
+        if(btn.dataset.act==='next'&&finalClassStep(l)){
+          if(!save(id,null))break;
+          const rec=lessonRecord();
+          const continuing=l.classOrder && !rec.completed && !scores.latest(rec);
+          const unfinished=l.classOrder?.find(i=>{
+            const step=l.steps[i], work=rec.steps[i];
+            if(continuing && step.response && !work?.firstVerdict)return true;
+            return !work?.done && !(step.options && Number.isInteger(work?.firstChoice)) && !work?.firstVerdict;
+          });
+          if(unfinished!==undefined) {
+            index=unfinished;rec.last=index;save(id,null);go('lesson');return;
+          }
+          if(l.classOrder){
+            if(!rec.completed || scores.latest(rec))scores.finish(l,rec);
+            if(save(id,null))go('complete');
+            return;
+          }
           rec.completionCount=(rec.completionCount || (rec.completed || rec.previouslyCompleted ? 1 : 0))+1;
           rec.completed=true;save();go('complete');return;}
         const path=classSteps(l);
@@ -1063,7 +1269,8 @@
         cancelReview();
         const step=getLesson().steps[index],r=getStep();
         if(needsListening(step,r) || window.EnglishWritingReview.supports(getLesson(),index))break;
-        if(step.options && r.choice!==undefined && r.firstChoice===undefined){
+        if(gradedClass() && step.options)scores.submitChoice(step,r);
+        else if(step.options && r.choice!==undefined && r.firstChoice===undefined){
           r.firstChoice=r.choice;r.firstCorrect=r.choice===step.answer;
         }
         if(step.options && r.choice!==step.answer) notice=r.choice===undefined?'Choose an answer first.':isListeningChoice(step)?'Try again. Listen for the details.':'Try again. Read the details once more.';
@@ -1109,12 +1316,28 @@
     else return;save();
   });
   main.addEventListener('change',event=>{
+    if (event.target.matches('[data-course-audio-pace]')) {
+      slowerAudio=event.target.value==='slower';
+      const value=slowerAudio?'slower':'grade';
+      try {
+        if (profile) learners.set(paceKey,value);
+        else localStorage.setItem(guestPaceKey,value);
+      } catch { /* The selection still applies for the current session. */ }
+      applyAudioPace();
+      return;
+    }
     if(!['writing-file','writing-camera'].includes(event.target.id))return;
     const file=event.target.files?.[0];
     event.target.value='';
     if(file)selectPhoto(file);
   });
   window.addEventListener('storage',event=>{
+    if (event.key===null || event.key===paceStorageKey) {
+      loadAudioPace();
+      const control=main.querySelector('[data-course-audio-pace]');
+      if (control) control.value=slowerAudio?'slower':'grade';
+      applyAudioPace();
+    }
     if ((view==='catalogue'||view==='writing') && profile && event.key) {
       const prefix=learners.storageKey('course.english-roadmap.');
       if (event.key.startsWith(prefix)) {

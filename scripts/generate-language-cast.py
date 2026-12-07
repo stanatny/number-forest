@@ -90,7 +90,7 @@ def english_engine(folder):
             calls.append(tokens)
         return decode(receiver, codes, chunk_size=chunk_size, left_context_size=left_context_size)
 
-    def render(pal, key, text):
+    def render(pal, key, text, *, seed=43):
         if pal['locale'] not in {'en-GB', 'en-US'}:
             raise ValueError('Expected a regional English voice')
         ref = pal['reference']
@@ -98,7 +98,7 @@ def english_engine(folder):
         if sha(source) != ref['sha256']:
             raise ValueError('Unexpected synthetic reference for ' + pal['name'])
         calls.clear()
-        mx.random.seed(43)
+        mx.random.seed(seed)
         results = list(model.generate(text=text, ref_audio=str(source), ref_text=ref['text'],
                                       lang_code='English', stream=False, temperature=.7, max_tokens=180))
         if len(results) != 1 or results[0].is_streaming_chunk or not 0 < results[0].token_count < 179:

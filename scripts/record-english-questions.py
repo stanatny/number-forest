@@ -14,6 +14,8 @@ WORK = ROOT / '.local/english-roadmap/question-recordings'
 DEST = ROOT / 'assets/english-roadmap/questions'
 MODEL = ROOT / '.local/tts-research/models/qwen3-1.7b-base-8bit'
 sys.dont_write_bytecode = True
+from english_primary_takes import TAKES, prepare_takes
+
 spec = importlib.util.spec_from_file_location('preschool_voice', ROOT / 'scripts/generate-preschool-voice.py')
 voice = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(voice)
@@ -58,14 +60,27 @@ def main():
     role = {'finn':'fanfan','piper':'paopao'}[args.buddy]
     lessons = json.loads(subprocess.check_output(
         ['node','-p',"JSON.stringify(require('./src/english-roadmap.js'))"], cwd=ROOT))
-    rows = [(lesson['id'], i, step['instruction']) for lesson in lessons for i,step in enumerate(lesson['steps'])]
+    rows = [(lesson['id'], i, step.get('readQuestion', step['instruction']), step.get('questionStem', f"{lesson['id']}-{i}"))
+            for lesson in lessons for i,step in enumerate(lesson['steps'])]
+    # Replaying a saved round still uses the original prompt at its original URL.
+    earlier = json.loads(subprocess.check_output(
+        ['node', '-p', "JSON.stringify(require('./src/english-roadmap.js').flatMap(l => l.previousEdition ? [l.previousEdition] : []))"], cwd=ROOT))
+    instructions = {step.get('questionStem', f"{lesson['id']}-{i}"): step.get('readQuestion', step['instruction'])
+                    for lesson in earlier for i, step in enumerate(lesson['steps'])}
+    instructions.update({stem: instruction for _, _, instruction, stem in rows})
     manifest = WORK / (args.buddy + '-questions.json')
     previous = json.loads(manifest.read_text()) if manifest.is_file() else {}
+    audio_prompts = {stem+'-'+args.buddy: text for stem, text in instructions.items()}
+    paced = prepare_takes(DEST, audio_prompts, generate=not (args.available or args.assemble_only))
+    retakes = {stem: spec for (kind, stem), spec in TAKES.items()
+               if kind == 'questions' and audio_prompts.get(stem) == spec[0]}
     retained = {}
     pending = []
-    for lesson_id, i, instruction in rows:
-        name = f'{lesson_id}-{i}-{args.buddy}.mp3'
+    for stem, instruction in instructions.items():
+        name = f'{stem}-{args.buddy}.mp3'
         target = DEST / name
+        if name[:-4] in retakes:
+            continue
         old = previous.get(name, {})
         if old.get('instruction') == instruction and target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == old.get('sha256'):
             retained[name] = old
@@ -85,12 +100,25 @@ def main():
     db = voice.load_receipts(role, cache, published=False)
     details = {}
     signature = hashlib.sha256()
+    WORK.mkdir(parents=True, exist_ok=True)
     DEST.mkdir(parents=True,exist_ok=True)
-    for lesson_id, i, instruction in rows:
-        name = f'{lesson_id}-{i}-{args.buddy}.mp3'
+    for stem, instruction in instructions.items():
+        name = f'{stem}-{args.buddy}.mp3'
         if name in retained:
             details[name] = retained[name]
-            signature.update(f'{lesson_id}\t{i}\t{instruction}\t{details[name]["sha256"]}\n'.encode())
+            continue
+        key = name[:-4]
+        if key in retakes:
+            if key not in paced:
+                if args.available:
+                    continue
+                raise FileNotFoundError('Prepare the checked recording for '+name)
+            target = DEST / name
+            if paced[key] != target:
+                shutil.copyfile(paced[key], WORK / name)
+                (WORK / name).replace(target)
+            digest = retakes[key][2]
+            details[name] = dict(instruction=instruction, parts=[digest], sha256=digest)
             continue
         chunks = voice.chunks(spoken(instruction), role)
         if args.available and any(part not in db for part in chunks):
@@ -119,8 +147,10 @@ def main():
         temp.replace(target)
         details[name] = dict(instruction=instruction, parts=[r['sha256'] for r in parts],
                              sha256=hashlib.sha256(target.read_bytes()).hexdigest())
-        signature.update(f'{lesson_id}\t{i}\t{instruction}\t{details[name]["sha256"]}\n'.encode())
     if not args.available:
+        for lesson_id, i, instruction, stem in rows:
+            digest = details[f'{stem}-{args.buddy}.mp3']['sha256']
+            signature.update(f'{lesson_id}\t{i}\t{instruction}\t{digest}\n'.encode())
         voice.atomic_json(WORK/(args.buddy+'-questions.json'), details)
         (ROOT/'scripts'/('english-questions-'+args.buddy+'.sha256')).write_text(signature.hexdigest()+'\n')
     print(f'Assembled {len(details)} {args.buddy} prompts',flush=True)

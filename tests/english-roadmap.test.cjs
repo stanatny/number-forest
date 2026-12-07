@@ -47,7 +47,7 @@ test('each preparatory lesson introduces a distinct recording and keeps its answ
 test('classroom loads its curriculum before the reviewer; directory agrees with the actual lessons', () => {
   const html = fs.readFileSync(path.join(root,'src/english.html'),'utf8');
   const scope = vm.createContext({});
-  for (const m of html.matchAll(/<script src="(src\/(?:primary-english-lessons|english-roadmap[^"?]*|english-writing-review)\.js)(?:\?[^"]*)?"/g)) {
+  for (const m of html.matchAll(/<script src="(src\/(?:primary-english-lessons|english-exercises-[a-z]+|english-roadmap[^"?]*|english-writing-review)\.js)(?:\?[^"]*)?"/g)) {
     vm.runInContext(fs.readFileSync(path.join(root,m[1]),'utf8'),scope);
   }
   vm.runInContext(fs.readFileSync(path.join(root,'src/english-directory.js'),'utf8'),scope);
@@ -177,4 +177,86 @@ test('B2 long turn offers two photographs to inspect before the paired decision'
     assert.ok(!speaking.material.includes(picture.alt));
   }
   assert.match(speaking.instruction, /Decide together/);
+});
+
+test('each primary lesson has ten distinct answerable questions on the ordinary classroom route', () => {
+  const normal = text => String(text ?? '').normalize('NFKC').toLowerCase().replace(/[^a-z0-9←→↑↓]+/g,' ').trim();
+  const allNew = new Map();
+  for (const lesson of lessons.filter(lesson=>lesson.grade)) {
+    const order=lesson.classOrder, steps=lesson.steps;
+    assert.deepEqual(order.slice().sort((a,b)=>a-b), steps.flatMap((s,i)=>s.writingPractice?[]:[i]), lesson.id);
+    assert.ok(order.filter(i=>steps[i].options || steps[i].response).length>=10,lesson.id+' needs ten actual responses');
+    const used=new Set();
+    for(const [i,s] of steps.entries()) {
+      if(!s.options)continue;
+      const listening=steps[s.listenFrom ?? i]?.audio;
+      const source=normal(s.material || listening);
+      const options=s.options.map(normal);
+      const key=JSON.stringify([source,...options.slice().sort()]);
+      if(i>=lesson.exerciseStart){
+        assert.ok(source,lesson.id+' needs a written or spoken stimulus');
+        assert.equal(new Set(options).size,options.length,lesson.id+' repeats an alternative');
+        assert.ok(Number.isInteger(s.answer) && s.answer>=0 && s.answer<options.length,lesson.id+' needs a valid key');
+        assert.ok(!used.has(key),lesson.id+' repeats a source and answers');
+        assert.ok(!allNew.has(key),lesson.id+' duplicates an exercise from '+allNew.get(key));
+        allNew.set(key,lesson.id);
+        if(s.listenFrom!==undefined) {
+          assert.ok(Number.isInteger(s.listenFrom) && s.listenFrom>=0 && s.listenFrom<lesson.exerciseStart && listening,lesson.id+' has no recording to replay');
+          assert.ok(!s.material || !normal(s.material).includes(normal(listening)),lesson.id+' prints its listening script');
+        }
+      }
+      used.add(key);
+    }
+    const original=steps.slice(0,lesson.exerciseStart).filter(s=>!s.writingPractice);
+    const capstone=original.at(-1);
+    if(capstone.response || capstone.kind==='speaking')assert.equal(steps[order.at(-1)],capstone,lesson.id);
+  }
+});
+
+test('primary warm-ups and ungraded practice explain their task, and word cards use the two matching recorded labels', () => {
+  const reference = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root,'assets/preschool/voice-map.js'),'utf8'), reference);
+  const inventory = new Set(JSON.parse(fs.readFileSync(path.join(root,'assets/preschool/audio-inventory.json'),'utf8')));
+  for (const lesson of lessons.filter(lesson=>lesson.grade)) {
+    for (const index of lesson.classOrder) {
+      const step = lesson.steps[index];
+      if (step.response || step.options) {
+        assert.ok(!step.warmup && !step.wordCards,lesson.id+' should require an answer here');
+        continue;
+      }
+      assert.ok(step.instruction && step.feedback,lesson.id+' needs a direction and a self-check');
+      if (!step.warmup) {
+        assert.ok(['speaking','reflection'].includes(step.kind),lesson.id+' needs a type for this ungraded activity');
+        continue;
+      }
+      assert.equal(index,lesson.classOrder[0],lesson.id+' optional opening');
+      assert.ok(lesson.classOrder.some(i=>lesson.steps[i].options || lesson.steps[i].response));
+      for (const card of step.wordCards || []) {
+        assert.ok(fs.existsSync(path.join(root,card.image)));
+        for (const [buddy,role] of [['finn','fanfan'],['piper','paopao']]) {
+          assert.equal(card[buddy],reference.PreschoolAudio[role][card.label]);
+          assert.ok(inventory.has(card[buddy]));
+        }
+      }
+    }
+  }
+  const packing = lessons.find(lesson=>lesson.id==='en-cup-or-bag');
+  assert.deepEqual(packing.steps[0].wordCards.map(card=>card.label),['A cup','A bag']);
+});
+
+test('a classroom round asks a separate question at each choice', () => {
+  const seen=new Set();
+  for (const lesson of lessons.filter(l=>l.grade)) {
+    for (const i of lesson.classOrder) {
+      const step=lesson.steps[i];
+      if (!step.options) continue;
+      const source=step.material || step.audio || lesson.steps[step.listenFrom]?.audio;
+      const pair=JSON.stringify([source,step.readQuestion || step.instruction]).toLowerCase();
+      assert.ok(!seen.has(pair),lesson.id+' repeats a source and question even if its options have changed');
+      seen.add(pair);
+    }
+    const prompts=lesson.classOrder.map(i=>lesson.steps[i]).filter(s=>s.options)
+      .map(s=>(s.readQuestion || s.instruction).trim().toLowerCase().replace(/[^a-z0-9]+/g,' ').trim());
+    assert.equal(new Set(prompts).size,prompts.length,lesson.id);
+  }
 });

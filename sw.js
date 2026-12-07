@@ -10,7 +10,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.72';
+const VERSION = '0.14.0-preview.76';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -21,11 +21,12 @@ const CACHES = Object.freeze({
 const SHELL = [
   'src/family-plans.html','src/family-plans.js','styles/family-plans.css',
   'src/english.html','src/english-covers.js','src/english-narration.js','src/english-park-tools.js','styles/english-tools.css','src/english-directory.js','src/primary-english-lessons.js','src/english-roadmap.js',
+  'src/english-exercises-junior.js','src/english-exercises-middle.js','src/english-exercises-senior.js',
   'src/english-roadmap-junior.js','src/english-roadmap-middle.js','src/english-roadmap-senior.js',
   'src/english-practice-production.js','src/english-practice-writing.js','src/english-practice-reading.js','src/english-practice-papers-v1.js','src/english-practice-listening.js','src/english-practice-clock.js','styles/english-practice-clock.css','src/english-practice-sets.js',
   'src/english-mini-mock.js','src/english-mini-mock-papers.js',
   'src/english-exam-sequence.js','src/english-exam-desk.js','styles/english-exam-desk.css','src/english-exam-questions.js','styles/english-exam-questions.css',
-  'src/english-settings.js','src/english-classroom.js','src/english-writing-review.js','src/english-writing-photo.js',
+  'src/english-settings.js','src/english-lesson-score.js','src/english-classroom.js','src/english-writing-review.js','src/english-writing-photo.js',
   'styles/english-classroom.css','styles/english-workbook.css','styles/english-campus.css','styles/english-settings.css',
   'src/ai-invite.js','src/ai-browser-client.js','src/ai-connection.js',
   'src/ai-sketch.js','styles/ai-sketch.css','src/ai-curriculum-v2.js','src/ai-lessons.js','src/ai-progress.js','src/ai-requests.js','src/ai-client.js','src/ai-voice-input.js','src/ai-glacier.js','styles/ai-glacier.css','assets/ai/voice-index.json','assets/ai/art-map.js',
