@@ -30,6 +30,7 @@
   letter-spacing: -.045em;
 }
 .campus-bridge {
+  text-decoration: none;
   min-height: 44px;
   padding: 8px 14px;
   border: 1px solid #b7c1a8;
@@ -128,27 +129,6 @@
 .campus-atlas .campus-chinese { --sign-ink: #78552e; --icon-paper: #f5dfb2; left: 47%; top: 65%; }
 .campus-atlas .campus-ai { --sign-ink: #526875; --icon-paper: #dfe9e8; left: 71%; top: 25%; }
 .campus-atlas .campus-english { --sign-ink: #245e6b; --icon-paper: #c3e3e3; left: 83%; top: 57%; }
-.campus-atlas .campus-friends {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  z-index: 1;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 2%;
-  width: 16%;
-  height: 21%;
-  padding: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-.campus-atlas .campus-friends img {
-  width: auto;
-  max-width: 50%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 1px #51371f40);
-}
 @media (hover: hover) {
   .campus-bridge:hover { background: #edf1dc; }
   .campus-atlas .campus-english:hover {
@@ -172,8 +152,6 @@
   .campus-atlas .campus-english { left: 79%; top: 48%; }
 }
 @media (max-width: 430px) {
-  .campus-map:lang(en) .campus-atlas .campus-math { left: 2%; transform: translateY(-50%); }
-  .campus-map:lang(en) .campus-atlas .campus-english { left: auto; right: 2%; transform: translateY(-50%); }
   .campus-map { padding-top: 16px; }
   .campus-map-head { margin-bottom: 15px; }
   .campus-map .campus-map-crumb { margin-bottom: 3px; }
@@ -186,7 +164,6 @@
   .campus-atlas .campus-chinese { left: 46%; top: 70%; }
   .campus-atlas .campus-ai { left: 74%; top: 23%; }
   .campus-atlas .campus-english { left: 77%; }
-  .campus-atlas .campus-friends { width: 22%; height: 18%; }
 }
 @media (max-width: 650px) and (orientation: portrait) {
   /* Keep the full portrait illustration and its landmarks aligned on short tablets. */
@@ -199,12 +176,8 @@
   .campus-atlas .campus-chinese { left: 47%; top: 70.5%; }
   .campus-atlas .campus-english { left: 77%; top: 42.5%; }
   .campus-atlas .campus-ai { left: 71%; top: 18%; }
-  .campus-atlas .campus-friends { left: 50%; width: 24%; height: 14%; bottom: 3%; }
 }
 
-@media (max-width: 360px) {
-  .campus-map:lang(en) .campus-atlas .campus-english { top: 49%; }
-}
 
 /* A full painted scene echoes the Letter Bay shelf. The small paper cut-out
    picks out an object from this lesson when several units share a setting. */

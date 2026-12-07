@@ -34,9 +34,9 @@ function currentPlan(course, config) {
   const active = { courseId: course.id, sessionId: 'registry-' + course.id, stageIndex: index, stageSnapshots: stages,
     completedStageIds: stages.slice(0, index).map(stage => stage.id), drafts: {}, results: {} };
   for (const prior of stages.slice(0, index)) if (prior.type === 'plan') {
-    if (prior.requireOwnWords) {
+    if (prior.requireOwnWords || childWords[prior.id]) {
       assert.equal(typeof childWords[prior.id], 'string', prior.id + ' needs actual child-authored fixture text');
-      active.drafts[prior.id] = { text: childWords[prior.id], selectedIds: [] };
+      active.drafts[prior.id] = { planMode: 'words', text: childWords[prior.id], selectedIds: [] };
     } else active.drafts[prior.id] = { selectedIds: [prior.choices[0].id] };
   }
   const stage = stages[index];
@@ -311,7 +311,7 @@ test('the local connector recognizes all twelve current registry IDs without inv
   for (const course of current) {
     const fixture = currentPlan(course, applied.body.config), plan = prepare({ ...fixture, makeId: () => 'current-' + course.id });
     assert.equal(plan.canSend, true, course.id + ': ' + plan.reason);
-    for (const id of fixture.stage.conditionStageIds || []) if (fixture.active.stageSnapshots.find(stage => stage.id === id).requireOwnWords) {
+    for (const id of fixture.stage.conditionStageIds || []) if (fixture.active.drafts[id]?.planMode === 'words') {
       assert.ok(plan.input.includes(childWords[id]), id + ' must forward the child’s actual words rather than a selected card');
     }
     const response = await h.chat('current-' + course.id, { lessonId: course.id, roundId: 'registry-' + course.id,
@@ -703,15 +703,22 @@ test('manual review checks the child’s quotations against the correct version 
   });
   await h.status();await h.configure('deepseek');
   const submit=(taskId,answer)=>h.request('/activity-review',{method:'POST',body:{courseId:'ai-19',taskId,answer}});
-  const current=require('../src/ai-lessons').get('ai-19').learningCheck.application;
+  const lessons=require('../src/ai-lessons');
+  const current=lessons.get('ai-19').learningCheck.application;
   const model={verdict:'met',feedback:'你说出了办法。',nextStep:''};
-  content=JSON.stringify({...model,evidence:['','','']});
+  content=JSON.stringify({...model,evidence:current.criteria.map(()=>'')});
   const partial=await submit(current.id,'给我一点提示');
   assert.equal(partial.status,200);assert.equal(partial.body.verdict,'revise');
   assert.equal(partial.body.nextStep,current.followUps[0]);
   assert.ok(upstream.messages[0].content.includes(current.prompt));
-  content=JSON.stringify({...model,evidence:['这个问题是模型补出来的','','']});
+  content=JSON.stringify({...model,evidence:current.criteria.map((_,i)=>i===0?'这个问题是模型补出来的':'')});
   assert.equal((await submit(current.id,'给我一点提示')).body.error.code,'UNUSABLE_REVIEW');
+  assert.ok(upstream.messages[0].content.includes(current.materials[0].text));
+  const previous=lessons.assessmentFor('ai-19','application-method-v2').application;
+  content=JSON.stringify({...model,evidence:previous.criteria.map(()=>'')});
+  assert.equal((await submit(previous.id,'给我一点提示')).body.nextStep,previous.followUps[0]);
+  assert.ok(upstream.messages[0].content.includes(previous.prompt));
+  assert.ok(!upstream.messages[0].content.includes(current.materials[0].text));
   content=JSON.stringify(model);
   const legacy=await submit('application','给我一点提示');
   assert.equal(legacy.status,200);assert.deepEqual(legacy.body,model);

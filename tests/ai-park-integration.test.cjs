@@ -43,6 +43,8 @@ function complete(app,id,{requireLive=!app.lessons.get(id).legacy}={}){
   }
   if(record.active.learningCheck){
     app.progress.advance(id);app.progress.beginCheck(id);
+    app.progress.confirmPractice(id,record.active.sessionId,true);
+    app.progress.completeBridge(id,record.active.sessionId);
     for(const q of record.active.learningCheck.questions){
       app.progress.answerCheck(id,q.id,q.answer);app.progress.nextCheck(id,q.id);
     }

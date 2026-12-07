@@ -20,23 +20,23 @@
     "sharedPlayer": "NumberForestSpeech"
   },
   "fullCurrentFileScreen": {
-    "mappedKeys": 882,
-    "uniqueFiles": 840,
+    "mappedKeys": 1018,
+    "uniqueFiles": 976,
     "mappingMismatches": [],
     "allFullDecodes": true,
     "byCompanion": {
       "xiaobei": {
-        "files": 420,
-        "medianCharactersPerSecond": 3.339,
+        "files": 488,
+        "medianCharactersPerSecond": 3.359,
         "maxLeadingQuietSeconds": 0.26,
         "maxTrailingQuietSeconds": 0.436,
-        "maxQuietSecondsAtMinus54dB": 1.2,
+        "maxQuietSecondsAtMinus54dB": 1.4,
         "clippedSamples": 0,
         "maxEndpointAbsoluteSample": 0.004602
       },
       "xueya": {
-        "files": 420,
-        "medianCharactersPerSecond": 3.6125,
+        "files": 488,
+        "medianCharactersPerSecond": 3.6265,
         "maxLeadingQuietSeconds": 0.24,
         "maxTrailingQuietSeconds": 0.328,
         "maxQuietSecondsAtMinus54dB": 1.3,

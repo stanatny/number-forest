@@ -359,6 +359,10 @@
   function assessmentFor(courseId,taskId){
     const check=byId.get(courseId)?.learningCheck;
     if(check?.application?.id===taskId)return check;
+    const extra=check?.extraApplications?.find(task=>task.id===taskId);
+    if(extra)return {goal:check.goal,application:extra};
+    const previous=replacement?.archivedApplications?.[courseId];
+    if(previous?.application?.id===taskId)return previous;
     const earlier=firstApplicationChecks[courseId];
     return earlier?.application?.id===taskId?earlier:null;
   }

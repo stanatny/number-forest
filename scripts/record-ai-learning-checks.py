@@ -28,6 +28,9 @@ def spoken(text):
 
 def scripts_for(course, section):
     check = course["learningCheck"]
+    if section == "guide":
+        guide = check["guide"]
+        return [(guide["voicePath"], [guide[k] for k in ("method", "tryIt", "check")])]
     if section == "method":
         method = check["method"]
         return [(method["voicePath"], [method[k] for k in ("example", "action", "effect", "takeaway")])]
@@ -37,8 +40,12 @@ def scripts_for(course, section):
         bridge = check["bridge"]
         return [(bridge["voicePath"], [bridge["prompt"]])]
     if section == "application":
-        task = check["application"]
-        return [(task["voicePath"], [line for line in (task.get("stimulus"), task["prompt"]) if line])]
+        records = []
+        for task in [check["application"], *check.get("extraApplications", [])]:
+            materials = [item["label"] + "。" + item["text"] for item in task.get("materials", [])]
+            lines = [line for line in (task.get("stimulus"), *materials, task["prompt"]) if line]
+            records.append((task["voicePath"], lines))
+        return records
     records = []
     for question in check["questions"]:
         labels = [name + "，" + choice["label"] for name, choice in zip(NAMES, question["choices"])]
@@ -49,6 +56,7 @@ def scripts_for(course, section):
 def main():
     parser = argparse.ArgumentParser()
     sections = parser.add_mutually_exclusive_group()
+    sections.add_argument("--guide", dest="section", action="store_const", const="guide", help="Record the practical method and its success check")
     sections.add_argument("--method", dest="section", action="store_const", const="method", help="Record worked examples only")
     sections.add_argument("--bridge", dest="section", action="store_const", const="bridge", help="Record lesson recap questions only")
     sections.add_argument("--goal", dest="section", action="store_const", const="goal", help="Record course goals only")
@@ -57,7 +65,7 @@ def main():
     parser.add_argument("--lesson", help="Limit recording to one lesson ID")
     parser.add_argument("--missing", action="store_true", help="Record only new voice paths, preserving existing recordings.")
     args = parser.parse_args()
-    folders = {"method": "ai-method-voice", "bridge": "ai-lesson-loop", "goal": "ai-approved-course", "application": "ai-formative-review", "questions": "ai-checkpoints"}
+    folders = {"guide": "ai-practice-rework", "method": "ai-method-voice", "bridge": "ai-lesson-loop", "goal": "ai-approved-course", "application": "ai-formative-review", "questions": "ai-checkpoints"}
     work = ROOT / ".local" / folders[args.section] / "reader"
     courses = json.loads(subprocess.check_output(
         ["node", "-p", "JSON.stringify(require('./src/ai-curriculum-v2').courses)"], cwd=ROOT))

@@ -25,7 +25,7 @@
   let classroomTool=root.EnglishParkTools?.incoming() || null;
   let searchInEnglish = false;
   const english = () => screen === 'english' || screen === 'letter-bay-entry' || (screen==='search' && searchInEnglish) ||
-    (classroomTool && ['badges','profiles','search'].includes(classroomTool.name));
+    (classroomTool?.route && ['badges','profiles','search'].includes(classroomTool.name));
   function clearClassroomTool() {
     if (!classroomTool) return;
     classroomTool=null;
@@ -36,7 +36,9 @@
     if (classroomTool) root.EnglishParkTools.finish(classroomTool);
   }
   function classroomReturnLink() {
-    return classroomTool ? '<button class="back-button" type="button" data-park-action="back-classroom">← Back to English</button>' : '';
+    if (!classroomTool) return '';
+    const label=classroomTool.route ? (english()?'Back to English':'返回英语课') : '返回小学园';
+    return '<button class="back-button" type="button" data-park-action="back-classroom">← '+label+'</button>';
   }
 
   function esc(value) {
@@ -405,7 +407,11 @@
     switch (id) {
     case 'back-classroom': returnToClassroom(); break;
     case 'overview': clearClassroomTool(); overview(); break;
-    case 'enter': case 'map': openMap(); break;
+    case 'enter': openMap(); break;
+    case 'map':
+      if (classroomTool?.route==='') returnToClassroom();
+      else openMap();
+      break;
     case 'primary': enterEnglish(); break;
     case 'math': case 'chinese': case 'english': case 'ai': openCourse(id); break;
     case 'badges': showBadgeBook(); break;

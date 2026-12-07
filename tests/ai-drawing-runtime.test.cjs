@@ -21,13 +21,40 @@ function storageFixture(){
   const learners=createLearners(()=>storage);learners.create('草图孩子','叶');return {learners,progress:create(learners),map};
 }
 
-test('new expression conditions require actual child words and do not replace them with authored card sentences',()=>{
-  const f=fixture(),first=f.active.stageSnapshots[0];
-  f.active.drafts[first.id]={selectedIds:[first.choices[0].id]};
-  assert.equal(prepare(f).canSend,false);
-  f.active.drafts[first.id].text='我要邀请我画的长耳朵朋友';
-  const plan=prepare(f);assert.equal(plan.canSend,true);assert.match(plan.input,/长耳朵朋友/);
-  assert.doesNotMatch(plan.input,new RegExp(first.choices[0].requestText));
+test('card and own-word answers are independently complete and only the active answer reaches the model',()=>{
+  const f=fixture('ai-17'),first=f.active.stageSnapshots[0],blocks=first.choices.find(c=>c.id==='blocks');
+  const answer={planMode:'cards',selectedIds:[blocks.id],text:'我自己剪一只小纸狗'};
+  f.active.drafts[first.id]=answer;
+  const cards=prepare(f);
+  assert.equal(cards.canSend,true);
+  assert.ok(cards.input.includes(blocks.label));
+  assert.doesNotMatch(cards.input,/小纸狗/);
+  answer.planMode='words';
+  const words=prepare(f);
+  assert.equal(words.canSend,true);
+  assert.match(words.input,/小纸狗/);
+  assert.ok(!words.input.includes(blocks.label));
+  answer.text='  ';
+  assert.equal(prepare(f).canSend,false,'a parked card cannot validate an empty custom answer');
+  answer.planMode='cards';answer.selectedIds=[];answer.text='我自己剪一只小纸狗';
+  assert.equal(prepare(f).canSend,false,'parked words cannot validate an empty card answer');
+});
+
+test('word-only production tasks and archived mandatory expression still require what the child actually said',()=>{
+  for(const id of ['ai-19','ai-16']){
+    const f=fixture(id),source=f.active.stageSnapshots.find(s=>id==='ai-19'?s.planEntry==='own-words':s.type==='plan');
+    if(id==='ai-16'){
+      delete source.planEntry;
+      source.requireOwnWords=true;
+    }
+    f.active.drafts[source.id]={selectedIds:[source.choices[0].id],text:''};
+    assert.equal(prepare(f).canSend,false);
+    f.active.drafts[source.id].text='我想用三片叶子，请只提醒我第一步';
+    const plan=prepare(f);
+    assert.equal(plan.canSend,true);
+    assert.match(plan.input,/三片叶子/);
+    assert.ok(!plan.input.includes(source.choices[0].requestText));
+  }
 });
 
 test('attached drawings require valid ink, a PNG hash and a tested image model before requests are enabled',()=>{
@@ -94,6 +121,6 @@ test('pre-update rounds retain their original snapshots; a fresh exploration ena
   for(const s of saved.active.stageSnapshots){delete s.sketch;delete s.requireOwnWords;delete s.expressionInput;delete s.voiceKey;}
   learners.set('course.ai-18',saved);
   const old=progress.start('ai-18',{requireLive:true});assert.equal(old.active.contentVersion,1);assert.equal(old.active.stageSnapshots[0].instruction,'historical instruction');
-  const fresh=progress.start('ai-18',{restart:true,requireLive:true});assert.equal(fresh.active.contentVersion,3);assert.ok(fresh.active.stageSnapshots.some(s=>s.sketch?.enabled));
+  const fresh=progress.start('ai-18',{restart:true,requireLive:true});assert.equal(fresh.active.contentVersion,lessons.get('ai-18').contentVersion);assert.ok(fresh.active.stageSnapshots.some(s=>s.sketch?.enabled));
   assert.equal(fresh.archived.at(-1).stageSnapshots[0].instruction,'historical instruction');
 });

@@ -80,11 +80,13 @@ test('expression practice keeps the child’s own words in the next actual reque
   const planned={'ai-16':[1,2],'ai-17':[1,3],'ai-18':[1,3],'ai-24':[1,2]};
   for(const [id,numbers] of Object.entries(planned)){
     const course=curriculum.courses.find(c=>c.id===id);
-    assert.equal(course.contentVersion,id==='ai-16'?4:3,'new rounds must not silently reuse the published task version');
+    assert.ok(course.contentVersion>(id==='ai-16'?4:3),'new rounds must not silently reuse the published task version');
     for(const number of numbers){
       const index=course.stages.findIndex(s=>s.id===`${id}-stage-${number}`),stage=course.stages[index];
       assert.equal(stage.type,'plan');
-      assert.equal(stage.requireOwnWords,true);
+      const originalWords=['ai-18-stage-3','ai-24-stage-2'].includes(stage.id);
+      assert.equal(stage.planEntry,originalWords?'own-words':'card-or-words');
+      assert.equal(!!stage.requireOwnWords,originalWords);
       assert.equal(stage.allowCustom,true,'a child may express a different idea instead of choosing a preset card');
       assert.equal(stage.localOnly,false,'confirmed task words must be eligible for the explicit request');
       const next=course.stages.slice(index+1).find(s=>s.type==='live');
@@ -147,7 +149,7 @@ test('revised spoken instructions use new keys while the stage IDs and call budg
     assert.deepEqual(course.stages.map(s=>s.id),Array.from({length:expected.count},(_,i)=>`${id}-stage-${i+1}`));
     for(const number of expected.changed){
       const stage=course.stages[number-1];
-      assert.equal(stage.voiceKey,stage.id+':expression-v2');
+      assert.equal(stage.voiceKey,stage.id+(stage.planEntry==='card-or-words'?':choose-or-say':':expression-v2'));
       assert.equal(stage.voiceInstruction,stage.instruction);
       assert.ok(!keys.has(stage.voiceKey),'a new instruction cannot overwrite another spoken cue');
       keys.add(stage.voiceKey);

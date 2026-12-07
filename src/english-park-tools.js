@@ -19,7 +19,7 @@
     const saved=stored();
     const same=saved && saved.token===match[2] && saved.owner===owner() && validRoute(saved.route);
     const from=new URLSearchParams(match[3]).get('from');
-    return {name:match[1], saved:same ? saved : null, route:validRoute(from)?from:'#primary'};
+    return {name:match[1], saved:same ? saved : null, route:same?saved.route:validRoute(from)?from:'#primary'};
   }
   function finish(visit) {
     const saved=visit?.saved;
@@ -27,7 +27,7 @@
       history.back();
     } else {
       const back=new URL('src/english.html',document.baseURI);
-      back.hash=saved && saved.owner===owner() ? saved.route : visit?.route || '#primary';
+      back.hash=visit?.route ?? '#primary';
       location.replace(back.href);
     }
   }

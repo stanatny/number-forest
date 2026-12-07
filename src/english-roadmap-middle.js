@@ -30,7 +30,7 @@
   const ribbon = "When Mo found the parcel on the doorstep, he thought his aunt had sent the red boots she had promised. Inside were two small paper boats and a piece of blue ribbon. On the back of the ribbon his aunt had drawn a bridge. Mo put the boats away. He had wanted something he could actually use.\n\nOn Saturday the rain stopped. Mo went down to the bridge with his younger cousin. The water below looked quite still. His cousin threw in a leaf. It stayed near the bank. Then a second leaf, farther out, went racing under the bridge. Mo ran home and brought back the boats and the ribbon. He tied the ribbon around a post where they could stand well back from the edge.\n\nTheir first boat turned round and came back. They cheered louder than if it had finished the race. It could go again. Later, Mo drew a little map of the two bits of water on the back of the parcel paper. When his aunt finally brought the boots, there were boats all over the kitchen table. He asked her to stay until the rain stopped.";
   const drawer = "At our first lunch meeting, the new writing club seemed to have a very simple job. We would fill the empty glass case beside the office with stories. There was space for four sheets of paper. Most visitors would pass it on their way to somewhere else.\n\nI brought in a mystery with a beautiful first page. Jo brought in a story about an umbrella. It ended halfway down the page. My first thought was that Jo hadn't tried very hard. While I was finding smaller letters for my last three paragraphs, Jo took both stories downstairs. A group waiting for the office began to read. A boy finished the umbrella story just as the office door opened. On his way out he looked at the last line again and laughed. My mystery was still on its first sheet when his turn came.\n\nAll afternoon I wondered what the boy had found so funny. I took Jo's sheet home. In the last line, the reader discovers that the person borrowing the umbrella is the same person who lost it years ago. You could go back and find two tiny clues near the beginning. I hadn't seen them in my rush to count the lines.\n\nThe next week we met in an empty classroom. Jo asked whether the mystery could appear in parts. I said I'd rather write another ending, one that would fit the space. We tried both. My new ending sounded as if the detective had caught a train before he had finished his work. We put the first part in the case with a question under it and a drawer for answers. By Friday there were six different guesses in the drawer. I kept the sheet with my hurried ending on it. When I'm tempted to cut a page just to make it short, I like to read it again.";
 
-  return [
+  const projects = [
     {
       id: 'en-g3-t1-ferry', grade: 3, term: 1, unit: 1, title: 'Which Ferry Are We Catching?',
       summary: 'Rebuild a trip after the timetable changes, then explain the plan to a friend.',
@@ -48,11 +48,11 @@
         speaking('Work out a meeting place', 'Invite a partner to meet before the boat leaves. Ask one question, listen to the answer and agree on a place.',
           'Traveller A has a heavy bag and wants to sit down. Traveller B wants to buy breakfast. There is a bench by the ticket desk and a café with seats across the road. You have fifteen minutes.',
           'Can each of you explain where to meet and how that choice helps the other traveller?', '观察是否听取同伴的需求后改变或补充约定；记录需要哪一级提示。'),
-        writing('Send the new plan', 'Reply to Kim in 70–100 words. Explain the changes clearly enough for Kim to join you.',
+        {revision: 2, ...writing('Send the new plan', 'Write a short email to Kim in 40–65 words. Explain the changes clearly enough for Kim to join you.',
           'A message from Kim', 'I put our ferry trip in my Saturday diary. Is that still right? Do I need another ticket? Where shall we meet and what can we do when we arrive?',
           ['Give the new crossing as Sunday at nine.', 'Tell Kim the original ticket will work.', 'Offer a clear meeting place and a plausible activity after arrival.'],
-          'Hi Kim, put the trip under Sunday instead. Our boat leaves at nine, so how about meeting on the bench next to the ticket desk at a quarter to nine? Keep the ticket you already have. We can use it on Sunday. On the island we could get a map from the café and choose somewhere to have lunch after our walk. I’ll look out for you by the desk. See you there!',
-          'Cover the original message and read your reply aloud. If Kim still has to ask which day or which ticket, edit that part first.', [70, 100])
+          'Hi Kim, our ferry leaves on Sunday at nine now. You can use your old ticket. Meet me at the bench by the ticket desk at a quarter to nine. When we get to the island, let’s pick up a map and join the walk together. See you on Sunday!',
+          'Cover the original message and read your reply aloud. If Kim still has to ask which day or which ticket, edit that part first.', [40, 65])}
       ]
     },
     {
@@ -509,12 +509,517 @@
           ['Compare the two arrangements and give a clear recommendation for the available hour.', 'Use an accurate detail as evidence and acknowledge an objection or a limit.', 'Give a practical way to test the recommendation and organise the ideas for an organiser.'],
           'I suggest two shorter library sessions with the same opening story. Pupils could sit near the guest and still have something to discuss together at lunch. In the other school a larger share of library listeners submitted a question, although the speakers were different. The figures give us a reason to try the room, rather than a promise about what will happen here. Two sessions do take time. We could run each for twenty minutes and allow ten minutes for the changeover, leaving a few minutes for delays. After each session, ask two pupils at the back to describe the opening. If they missed important words, we should move the chairs before the next group arrives. The first group can help us choose a better position.',
           'Keep your first draft. Ask someone to challenge your strongest claim. Add one sentence that answers the challenge or narrows the claim.', [120, 155]),
-        writing('Transfer the idea to a new event', 'Another class is hosting a nature talk outdoors. Write a 60–85-word message to the host. Adapt one idea from the visit discussion to this different event and explain how to check whether it works.',
-          'Message from the outdoor host', 'We will stand beside the pond. There are only twelve visitors, but people walking past can be noisy. What should I try? I can move the group or change how I invite questions.',
+        {writingPractice: true, ...writing('Transfer the idea to a new event', 'Another class is hosting a nature talk outdoors. Write a 60–85-word message to the host. Adapt one idea from the visit discussion to this different event and explain how to check whether it works.',
+          'Message from the outdoor host', 'At school you tried checking how well listeners at the back could hear and inviting questions after a story. This time we will stand beside the pond. There are only twelve visitors, but people walking past can be noisy. What should I try? I can move the group or change how I invite questions.',
           ['Suggest a concrete action suitable for twelve listeners outdoors.', 'Explain its connection to the noise or to listener participation.', 'Describe an observable check that could guide a further change.'],
           'Try a half-circle with the host facing the path and the listeners looking away from it. Everyone can stand quite close in a group of twelve. Before the talk starts, ask a person at each end to repeat a short practice sentence. If the sound of people passing covers a word, move a little farther from the path and try again. Leave a gap for anyone who wants to ask a question.',
-          'Compare the two drafts. Circle one idea you reused and underline what you changed to fit the smaller, noisier group.', [60, 85])
+          'Circle the idea you borrowed from the school visit. Underline what you changed for this smaller, noisier group.', [60, 85])}
       ]
     }
   ];
+
+  // Each pair prepares one existing project. The IDs stay independent so a child can resume any lesson.
+  function lesson(key, title, summary, goal, steps) {
+    return {key, title, summary, goal, steps};
+  }
+
+  const preparation = {
+    'en-g3-t1-ferry': [
+      lesson('ticket-note', 'Leave a Ferry Note',
+        'Find a time and a meeting place, then leave a note for a friend.', 'I can tell someone when and where to meet.', [
+        listening('Ticket message', "I have our boat tickets. The boat goes at ten. Meet me at the blue gate.",
+          'Where should the listener meet the speaker?', ['At the blue gate.', 'At the ticket shop.', 'On the boat.'], 0,
+          'The speaker names the blue gate as the meeting place.'),
+        reading('Trip board', 'Boat leaves: 10:00. Meet the class: 9:45, blue gate.',
+          'Which time goes beside Meet on your note?',
+          ['10:00', '9:45'], 1,
+          'At 9:45 the class meets. At ten the boat leaves.'),
+        writing('Leave two details', 'Write one sentence to tell Jo when and where to meet.',
+          'Your trip card', 'Meet: 9:45. Place: blue gate.',
+          ['Give the meeting time as 9:45 or a quarter to ten.', 'Name the blue gate.'],
+          'Meet me at the blue gate at a quarter to ten, Jo.',
+          'Could Jo use your note to find you before the boat leaves?')
+      ]),
+      lesson('three-replies', 'Answer All Three Questions',
+        'Turn a voice message into three short answers.', 'I can find each question in a message and answer it.', [
+        listening('Picnic message', "The picnic on the island is on Friday now. Meet me at the clock. Bring a drink for the trip.",
+          'What should you bring?', ['A clock.', 'A blanket.', 'Something to drink.'], 2,
+          'The speaker asks you to bring a drink for the trip.'),
+        reading('Jo’s message and your draft', 'Jo: Which day? Where shall we meet? What shall I bring?\nDraft: Friday sounds good. Meet me at the clock.',
+          'Which answer is still missing?',
+          ['The meeting place.', 'What to bring.', 'The day.'], 1,
+          'The draft has a day and a place. Jo still needs to know what to pack.'),
+        writing('Finish the message', 'Reply to Jo in two or three short sentences. Answer all three questions.',
+          'Three notes', 'Friday · clock · a drink',
+          ['Give Friday and the clock as the day and meeting place.', 'Tell Jo to bring a drink.'],
+          'Our picnic is on Friday. Meet me at the clock and bring something to drink.',
+          'Point to the words that answer each of Jo’s questions.')
+      ])
+    ],
+    'en-g3-t1-bell': [
+      lesson('stage-order', 'Put the Show in Order',
+        'Follow three actions backstage and tell them to a partner.', 'I can tell what happened first and what happened next.', [
+        listening('A moment on stage', "First, the lights went out. Then a torch came on. At last we could see the little stage again.",
+          'What happened straight after the lights went out?', ['A torch came on.', 'A curtain closed.', 'A song began.'], 0,
+          'The torch came on next, so people could see again.'),
+        reading('Two stage notes', 'The curtain stuck halfway up. Dan fetched a stool. Standing on it, he freed the curtain.',
+          'Which action had to happen before Dan could free the curtain?',
+          ['The show ended.', 'He fetched a stool.', 'Someone opened a window.'], 1,
+          'Dan used the stool to reach the curtain.'),
+        speaking('Tell the stage manager', 'Tell a partner the three things that happened to the curtain. Use first, then and finally. Let them ask one question.',
+          'Curtain stuck · stool · curtain free. Now swap roles and tell the story of the lights.',
+          'Can your partner repeat the actions in order?', 'Check that the order stays clear even if the child chooses different words.')
+      ]),
+      lesson('missing-prop', 'A Different Way to Make the Sound',
+        'Give a character a small problem and a way to solve it.', 'I can connect a problem and a solution in a short story.', [
+        listening('The last two notes', "My drumstick rolled under the stage. I picked up a pencil and played the last two notes with it.",
+          'Why did the speaker pick up a pencil?', ['To draw the drum.', 'To write the tune.', 'To play the drum.'], 2,
+          'The drumstick was out of reach, so the pencil became a tool for playing.'),
+        reading('Tess’s scene', 'Tess had to make a rain sound. The rain stick was at home. She saw a box of dry beans beside a metal plate.',
+          'Which next line solves Tess’s problem?',
+          ['She tipped the beans slowly onto the plate.', 'She looked for someone to carry her coat.', 'She put a name on the empty box.'], 0,
+          'Beans falling on metal could make a sound like rain.'),
+        writing('Make a tiny story', 'Write three or four sentences. Give the actor a problem, let them try something, and end with what the audience hears.',
+          'Choose one sound', 'An actor needs the sound of wind or footsteps. The sound machine has stopped. Pick an ordinary object that could help.',
+          ['Give a clear sound problem.', 'Link an available object to a solution and describe what is heard.'],
+          'We needed footsteps, but the machine stopped. I tapped two shoes on the wooden floor. The audience heard a giant coming closer.',
+          'Read only the first and last lines. Do they belong to the same problem?')
+      ])
+    ],
+    'en-g3-t1-seeds': [
+      lesson('pot-label', 'Give a Plant Clear Instructions',
+        'Spot the order of a planting job and explain one step.', 'I can put instructions in order and tell someone why a step matters.', [
+        listening('Planting a bean', "I put the bean in a pot and watered it. Next, I wrote the date on a stick so I could see how long the bean took to grow.",
+          'Why did the speaker write a date?', ['To name the bean.', 'To track how long it took to grow.', 'To find the price of the pot.'], 1,
+          'The date gives the grower a starting point for counting days.'),
+        reading('Label kit', 'Write the name on the dry label. Put the label in the pot. Water the soil. Wet labels are difficult to write on.',
+          'Which step should come before watering?',
+          ['Write the name.', 'Wait for a leaf.', 'Measure the stem.'], 0,
+          'Writing first keeps the label dry while you mark it.'),
+        speaking('Show a new helper', 'Talk a partner through the label job. Give the three steps in order and explain one reason. Ask them to do it with an imaginary pot.',
+          'Useful words: first, next, finally, because.',
+          'If your partner puts water on the blank label, explain that step again.', 'Listen for a reason that really explains the order.')
+      ]),
+      lesson('friendly-guide', 'Answer a New Grower',
+        'Help a visitor solve one worry before the gardening club closes.', 'I can find a worry in someone’s words and offer a useful answer.', [
+        listening('A grower’s worry', "I knew how to water my plant. What worried me was the weekend. Who would look after it when school was closed?",
+          'What does the grower need to know?', ['Which seeds to buy.', 'How to water a plant today.', 'Who will care for the plant at the weekend.'], 2,
+          'The speaker already knows how to water it. The school will be closed at the weekend.'),
+        reading('Garden club card', 'Away at the weekend? Put your pot on the blue shelf on Friday. Write your name beside it. A club helper waters the pots on that shelf.',
+          'What makes it possible for the helper to care for your pot?',
+          ['Leaving it in any classroom.', 'Putting it on the named shelf.', 'Writing the name of every seed.'], 1,
+          'The helper visits the blue shelf, where the labelled pots are waiting.'),
+        writing('Send the grower a reply', 'Write a welcome and explain the Friday job in three or four sentences.',
+          'Message from Bo', 'What shall I do with my pot on Friday? How will I get the right one back?',
+          ['Explain the blue shelf and the helper’s role.', 'Tell Bo how to identify the pot.'],
+          'Hi Bo! Put your pot on the blue shelf on Friday and leave your name beside it. A helper will water it there. Look for your name when you come back.',
+          'Read it as Bo. Can you find the pot and get it back?')
+      ])
+    ],
+    'en-g3-t1-path': [
+      lesson('two-visits', 'One Path on Two Days',
+        'Compare a place on a dry day and a wet day.', 'I can say what changed and give the detail that shows it.', [
+        listening('Two walks', "On Monday the path was dry. On Tuesday I came back after the rain. This time my shoes sank into the mud.",
+          'What changed on the second walk?', ['There was a new gate.', 'The path became muddy.', 'The walker wore new shoes.'], 1,
+          'The speaker’s shoes sank after the rain.'),
+        reading('A visitor’s notebook', 'Friday: I could sit on the low wall and read.\nSaturday: A long puddle covered the ground in front of the wall. My book stayed in my bag.',
+          'Why was the same reading spot harder to use on Saturday?',
+          ['A puddle blocked the way to it.', 'The visitor had forgotten the book.', 'Someone had taken the wall away.'], 0,
+          'The book and the wall were still there. Reaching the wall was harder.'),
+        writing('Add a useful line', 'Write two connected sentences for a new reader. Explain how the reading spot changed.',
+          'Your field notes', 'Dry Friday: low wall, good seat. Wet Saturday: puddle in front. Try using but or after.',
+          ['Compare how the spot could be used on each day.', 'Use a specific detail about the puddle.'],
+          'On Friday I sat on the low wall to read. After the rain, a puddle kept me from getting to my seat.',
+          'A reader should be able to picture what stopped you.')
+      ]),
+      lesson('visitor-notes', 'Plan a Reply for a Visitor',
+        'Choose details for a visitor and turn notes into a short email.', 'I can use a map note to answer a friend’s practical questions.', [
+        listening('A friend’s question', "I can meet you at the pond on Friday. Is there a dry place to sit? I want to draw there for a while.",
+          'Why does the friend want a dry seat?', ['To paint the seat.', 'To eat a packed meal.', 'To draw by the pond.'], 2,
+          'The friend wants to spend time sketching.'),
+        reading('Walk map', 'Stone bench: beside the pond, no roof.\nBird shelter: beside the pond, dry seats and room for a sketchbook.\nCafé: roof and tables, no view of the pond.',
+          'Which place meets both needs on a rainy day?',
+          ['Stone bench.', 'Bird shelter.', 'Café.'], 1,
+          'The shelter has dry seats and a view of the pond.'),
+        writing('Answer the friend', 'Write a short email. Agree on a time, suggest a seat, give a reason and name one thing to bring.',
+          'Visit card', 'Friday afternoon is free. The bird shelter has a roof and faces the water. Choose one useful drawing item.',
+          ['Give a time on Friday afternoon and a meeting place.', 'Explain why the place suits drawing and suggest something to bring.'],
+          'Hi Ari, Friday at three is good for me. Meet me in the bird shelter by the pond. We can sit under the roof and still see the ducks from there. Bring a pencil so we can draw them. See you soon!',
+          'Touch each of your four answers before sending.')
+      ])
+    ],
+    'en-g3-t2-notebook': [
+      lesson('follow-up', 'Ask One More Question',
+        'Listen for a surprise and ask about it.', 'I can use a detail in an answer to keep an interview going.', [
+        listening('A keepsake', "I keep this old bus ticket because my sister drew a face on the back. Every time I find it, I remember our first ride together.",
+          'Why does the speaker keep the ticket?', ['It shows the cheapest route.', 'It reminds them of a day with their sister.', 'It is for tomorrow’s ride.'], 1,
+          'The drawing brings back the memory of their first ride together.'),
+        reading('An interview', 'Reporter: What did you bring?\nKit: This station key. My grandad kept it after the station closed.',
+          'Which question follows Kit’s detail?',
+          ['Where do you buy your lunch?', 'What is your favourite colour?', 'What did your grandad use the key for?'], 2,
+          'Kit has mentioned the key and the person who kept it. Ask about either.'),
+        speaking('Interview the owner', 'Choose an ordinary thing with an imaginary memory. Your partner asks about the thing, listens and asks about one word in your answer. Swap roles.',
+          'Try an old button, a badge or a ticket. Make up the memory if you like.',
+          'Tell each other which words led to the second question.', 'Listen for a new question linked to the answer the child actually heard.')
+      ]),
+      lesson('headline-clues', 'Choose a Headline That Fits',
+        'Collect two clues and choose a headline your notes support.', 'I can change a headline when I find better evidence.', [
+        listening('A reporter’s correction', "We called it the empty station, but I found three children there yesterday. They were using the long bench as a reading corner.",
+          'Which headline fits what the reporter saw?', ['Children Read at the Old Station', 'No One Ever Uses the Station', 'New Trains Arrive at Noon'], 0,
+          'Three children reading on the bench give the first headline a real detail.'),
+        reading('Reporter’s notes', 'First idea: our school gate needs new paint.\nAt the gate: pupils point to old blue lines. Their names and heights are written beside the lines.',
+          'Which question could change the reporter’s first idea?',
+          ['How big is the paint tin?', 'What do the blue lines mean to the pupils?', 'How many pens did the reporter bring?'], 1,
+          'Learning what the lines mean might change what should happen to the paint.'),
+        writing('Title and opening', 'Write a headline and two opening sentences. Explain what the reporter first thought and what the pupils showed her.',
+          'Your reporting notes', 'Flaking paint. Names beside blue lines. Pupils return to see how much they have grown.',
+          ['Write a headline supported by the notes.', 'Explain how the children use the marks and how that changes the first impression.'],
+          'The Gate That Measures Us\nI went to look at the old paint on our gate. The pupils showed me that the blue lines tell the story of how tall they have grown.',
+          'Can the reader point to a detail that earned your headline?')
+      ])
+    ],
+    'en-g3-t2-sound': [
+      lesson('map-a-sound', 'Follow a Listening Walk',
+        'Follow directions and give a partner a short route.', 'I can use start, pass and stop to guide someone.', [
+        listening('Walk directions', "Start at the taps. Walk past the gate. Stop at the bench and listen for the sound above you.",
+          'Where should you stop and listen?', ['At the gate.', 'At the taps.', 'At the bench.'], 2,
+          'The gate is on the way. The bench is the listening stop.'),
+        reading('Two routes', 'The class wants to hear the chimes beside the hall. Route A ends outside the hall. Route B passes the hall and finishes beside the taps.',
+          'Which route ends beside the chimes?',
+          ['Route A.', 'Route B.'], 0,
+          'Passing the hall is different from stopping there.'),
+        speaking('Guide a visitor', 'Take a partner from the gate past the taps to the hall. Give the three directions without pointing. Ask where your partner will listen.',
+          'Route: gate → taps → hall. At the hall the wind moves the chimes.',
+          'If your listener stops at the taps, change the word that sent them there.', 'Check whether the listener can trace the route from the spoken directions.')
+      ]),
+      lesson('link-a-route', 'Keep the Reason with the Change',
+        'Follow a change of plan and repair a missing link in a route.', 'I can show why a group changes one of its stops.', [
+        listening('The first stop', "I wanted our first stop to be the playground. However, the skipping ropes are locked away until lunch. Let’s begin by the fountain.",
+          'Why does the speaker choose a new starting place?', ['The playground activity starts later.', 'The ropes make too much noise.', 'There is no water in the fountain.'], 0,
+          'The ropes will not be available until lunchtime.'),
+        reading('Notes for a wet day', 'We hoped to hear birds beside the hedge. ___. So we moved to the covered walkway, where we could hear rain on the roof.',
+          'Which sentence explains the move?',
+          ['The path to the hedge was flooded.', 'Our teacher likes birds.', 'We had brought a new notebook.'], 0,
+          'The flooded path gives the group a reason to choose another place.'),
+        writing('Update the group', 'Write a short message. Name the old stop, explain the problem and suggest the new stop and what to listen for.',
+          'A different walk', 'Old stop: steps. Problem: a band is practising there. New idea: school garden; water dripping from leaves.',
+          ['Connect the change of place to the band at the steps.', 'Suggest the garden and name the sound to listen for.'],
+          'We planned to listen at the steps, but the band is practising there. Let’s go to the school garden instead. We might hear water dripping from the leaves.',
+          'Read the reason and the new stop aloud. Would your group know what to do?')
+      ])
+    ],
+    'en-g3-t2-boats': [
+      lesson('boat-test', 'What Changed on the Second Try?',
+        'Find one useful change in a boat test and report the result.', 'I can explain what went wrong, what I changed and what happened next.', [
+        listening('A paper-boat test', "At first, my paper boat kept turning round. When I moved the little flag to the middle, it began to go straight.",
+          'Which change helped the boat go straight?', ['Using a bigger piece of paper.', 'Moving the flag to the middle.', 'Taking the flag off.'], 1,
+          'The speaker moved the flag, then saw a straighter path.'),
+        reading('Test book', 'Try 1: the sail falls over.\nChange: hold the bottom of the sail with folded paper.\nTry 2: the sail stays up, but the boat still moves slowly.',
+          'Which result belongs in the book?',
+          ['The second boat was faster.', 'The sail stayed up on the second try.', 'The sail was perfectly dry.'], 1,
+          'Only the sail’s position improved in these notes.'),
+        speaking('Report the test', 'Tell a partner about the sail. Explain the first try, the change and the second try. Let them ask one question the test cannot yet answer.',
+          'You can start with At first, So we tried, and This time.',
+          'Check whether your description added anything you did not see.', 'Can the child distinguish what was observed from what might happen on another try?')
+      ]),
+      lesson('last-line', 'Let an Action End the Story',
+        'Use a final action to show how a character feels.', 'I can write an ending that lets the reader work out a feeling.', [
+        listening('After the boat race', "I didn’t put the boat away when we got home. I left it on the desk with some paper, ready to make a second one with Ruth.",
+          'What does leaving paper on the desk suggest?', ['The speaker hopes to make another boat.', 'The speaker has lost the desk key.', 'The speaker wants Ruth to tidy up.'], 0,
+          'The paper is ready for the next boat the friends can make together.'),
+        reading('A drawing club story', 'At first Ana hid her drawing whenever the club leader walked past. At the end Ana pinned her drawing beside the door and waited to see which colour people noticed.',
+          'How has Ana changed?',
+          ['She has forgotten her drawing.', 'She wants a different door.', 'She feels ready to share her work.'], 2,
+          'Pinning up the drawing makes it visible to everyone.'),
+        writing('Finish in two ways', 'Write an ending of two or three sentences. Show through an action whether Mel wants to try again or stop.',
+          'Story so far', 'Mel’s first kite has landed in a tree. A friend has helped to get it down. There is more string in Mel’s pocket.',
+          ['Continue from getting the kite back.', 'Give Mel an action that supports either wanting to try again or deciding to stop.'],
+          'Mel ran a finger along the bent wing. Then she took out the string and called her friend back to the field.',
+          'Ask your reader how Mel feels and which action gave them that idea.')
+      ])
+    ],
+    'en-g3-t2-station': [
+      lesson('short-exhibit', 'Describe What Visitors Can Do',
+        'Notice an action at an exhibition and make a small display inviting.', 'I can use a detail to explain how a visitor can join in.', [
+        listening('A box at the exhibition', "I planned to show visitors how I made the box. They kept lifting the lid first. Now I ask them to guess what is inside before I explain it.",
+          'What will the speaker invite visitors to do first?', ['Make another box.', 'Guess what is inside.', 'Paint the lid.'], 1,
+          'Visitors already want to lift the lid, so the speaker starts with a guess.'),
+        reading('Two display signs', 'A: This is my model village.\nB: Slide a house along the blue line. Can you make room for a garden?',
+          'Why might sign B get visitors involved?',
+          ['It tells them how much the model cost.', 'It lists all the buildings.', 'It gives them an action and a question.'], 2,
+          'A visitor can immediately try a move and consider the garden.'),
+        speaking('Show your exhibit', 'Describe an imaginary exhibit for about half a minute. Say what it looks like, what a visitor can do and what they might discover. Your partner tries to picture it.',
+          'Choose a model bridge, a sound box or a folding map. Use one action word a visitor can follow.',
+          'Ask what your visitor would try first. Explain any step that was unclear.', 'Listen for a connected description with a specific action.')
+      ]),
+      lesson('readers-letter', 'Make Each Email Note Count',
+        'Plan four replies and check a finished message from the reader’s side.', 'I can organise a friendly email around four things my reader needs.', [
+        listening('A reader gets in touch', "Thanks for the magazine. The page about the old gate made me look at the marks on our own gate. Could I send you a drawing of them?",
+          'What is the reader offering to do?', ['Send a drawing of marks on a gate.', 'Paint the school gate.', 'Print a second magazine.'], 0,
+          'The reader asks whether the magazine would like a drawing.'),
+        reading('Editor’s draft', 'Reader: Can I send my drawing? How big? Where should I send it? Can you return it?\nEditor: Yes, please! A postcard size would fit. Leave it at the library desk.',
+          'Which question still needs an answer?',
+          ['What size should it be?', 'Can the drawing be returned?', 'Where should it go?'], 1,
+          'The editor gives permission, size and place. The reader still needs to know whether they will get it back.'),
+        writing('Reply as the editor', 'Write a friendly email to Robin. Answer all four notes and add one reason a reader would find useful.',
+          'A new message', 'May I send a photograph? [Say yes.] Would you like a small or a large copy? [Choose.] I can come on Monday. [You are away; give another day.] Can I see it in the magazine? [Explain how.]',
+          ['Welcome the photograph and choose a size with a plausible reason.', 'Offer another day and explain how Robin can see the published photograph.', 'Write a connected email addressed to Robin.'],
+          'Hi Robin, thank you for thinking of us. I would love to see your photograph. Please bring a small copy because it will go beside a letter on the last page. I am away on Monday, but I will be at the library desk on Tuesday after lunch. When the magazine comes out, I can put a copy aside for you. Just ask for me at the desk. See you on Tuesday!',
+          'Cover the notes. Read the email aloud, then check each note in turn.')
+      ])
+    ],
+    'en-g4-t1-courtyard': [
+      lesson('count-one-gate', 'Count at One Gate',
+        'Read one tally and give an accurate account of what it covers.', 'I can say exactly what someone counted.', [
+        listening('A lunch count', "I stood at the garden gate at lunch. Four children went into the courtyard. I wrote four beside the little drawing of the gate.",
+          'What did the speaker count?', ['All the children in the school.', 'Children entering at the garden gate.', 'Games played in the courtyard.'], 1,
+          'The observer stood at one gate and counted children coming in.'),
+        reading('Gate notebook', 'East gate, 12:05 to 12:10. Three children came in. Two went out. The west gate was out of sight.',
+          'Which line can the observer add to a class notice?',
+          ['Three children came in through the east gate in five minutes.', 'Only three children used the courtyard today.', 'Nobody used the west gate.'], 0,
+          'The notebook covers one gate for five minutes and separates people coming in from those leaving.'),
+        writing('Tell a friend what you saw', 'Report the new count in one or two sentences. Give the place, the time and the number arriving.',
+          'Another count', 'Door by the hall · 12:15 to 12:20 · six came in · one went out.',
+          ['Report six children arriving at the hall door.', 'Give the five-minute period or its two times.'],
+          'Six children came in through the hall door between 12:15 and 12:20.',
+          'Would a reader know which door you watched?')
+      ]),
+      lesson('two-voices', 'Listen from Two Seats',
+        'Compare what two people could hear in different places.', 'I can explain how two people can describe the same break differently.', [
+        listening('A musician’s seat', "I was practising the tune at the far bench. I could hear my friend sing each word. From where I sat, it seemed quiet enough.",
+          'What did the musician actually hear?', ['A whistle outside the gate.', 'Every sound in the yard.', 'The words their friend sang.'], 2,
+          'The musician heard a friend near the far bench.'),
+        reading('Two lunch notes', 'Jo, by the far bench: We could hear our tune clearly.\nAl, by the ball court: I missed the whistle when people next to me cheered.',
+          'What explains how both notes can be true?',
+          ['They sat in different places.', 'They both stopped listening.', 'There was no whistle.'], 0,
+          'The notes describe different listening spots during the same break.'),
+        speaking('Speak for both children', 'Tell your partner what Jo heard, then what Al missed. Ask where they would stand to check Al’s problem and why.',
+          'Try From the bench… and Beside the ball court… . Swap roles and explain how you would check Jo’s account.',
+          'Does each explanation put the listener in a particular place?', 'Listen for two distinct accounts linked to their positions.')
+      ])
+    ],
+    'en-g4-t1-shade': [
+      lesson('two-readings', 'Read Two Temperatures',
+        'Compare readings taken in two spots at the same time.', 'I can compare two measurements without guessing a cause.', [
+        listening('A noon measurement', "At noon the thermometer beside the wall showed twenty-six degrees. The one under the tree showed twenty-two. I wrote both numbers down.",
+          'Which spot was cooler at noon?', ['The wall.', 'The tree.', 'They were equally warm.'], 1,
+          'Twenty-two degrees under the tree is lower than twenty-six by the wall.'),
+        reading('Garden log', 'At one o’clock: blue seat, 24°C; yellow seat, 25°C. No other times were recorded.',
+          'Which sentence could you put under the log?',
+          ['The blue seat is cooler all year.', 'Yellow paint always makes seats hot.', 'At one, the blue seat was one degree cooler.'], 2,
+          'Both the difference and the time come from the log.'),
+        writing('Add a caption', 'Write a one-sentence caption comparing the readings. Include when the readings were taken.',
+          'Two o’clock check', 'Wall seat: 27°C. Tree seat: 23°C.',
+          ['Give the time and correct cooler or warmer place.', 'Use the correct temperatures or their four-degree difference.'],
+          'At two, the tree seat was four degrees cooler than the wall seat.',
+          'Check the numbers and the word cooler or warmer before you send it.')
+      ]),
+      lesson('change-one-thing', 'Change One Thing in a Test',
+        'Find an extra change and plan a comparison people can trust.', 'I can say what a comparison leaves uncertain.', [
+        listening('Two growing pots', "We moved both pots into the shade, but Kim also gave hers a whole cup of water. By Friday hers looked much taller.",
+          'Which difference makes it hard to explain the taller plant?', ['One pot got extra water.', 'The pots had different names.', 'The plants were measured months apart.'], 0,
+          'The speaker mentions different amounts of water.'),
+        reading('Seat test', 'Mia checks a stone seat in the shade at nine. She checks a wooden seat in the sun at noon. She wants to learn whether shade makes a difference.',
+          'Which next test makes a clearer comparison?',
+          ['Check the same two seats in different seasons.', 'Check matching seats at the same time, one in sun and one in shade.', 'Ask which seat looks nicer in a picture.'], 1,
+          'Matching seat material and time leaves one main difference to compare.'),
+        speaking('Plan a fair test', 'Choose two places for matching seats. Tell a partner one thing you would change, two things you would keep alike and what you would measure.',
+          'You have two wooden stools, two thermometers and a sunny playground with a shaded corner.',
+          'Ask your partner to spot anything else that might change the readings.', 'Look for a comparison that could actually be repeated.')
+      ])
+    ],
+    'en-g4-t1-library': [
+      lesson('guess-or-see', 'What Did You See? What Did You Guess?',
+        'Follow a mistaken guess about a library visitor.', 'I can tell an observation from an idea about what it means.', [
+        listening('The last book', "When I saw Jo hurry away with the last book, I thought she wanted it for herself. Then she came back pushing a cart full of books for the class.",
+          'What did the speaker learn when Jo returned?', ['Jo had lost the last book.', 'Jo wanted to keep the book at home.', 'Jo was bringing books for the class.'], 2,
+          'The cart full of books changed the speaker’s first guess.'),
+        reading('Window seat', 'Min puts her bag on the window seat. I think she is saving it for a friend. She takes out a cloth and wipes a wet patch from the chair.',
+          'Which is the narrator’s guess?',
+          ['Min put her bag on the seat.', 'Min was saving the seat for a friend.', 'Min wiped the chair.'], 1,
+          'The narrator saw the bag and cloth but did not know why Min put the bag there.'),
+        writing('Tell what changed', 'Use I saw and I thought to retell the start. Add a sentence about what happened next.',
+          'Window seat notes', 'Bag on seat · saving a place? · wet patch and cloth.',
+          ['Distinguish the bag the narrator saw from their guess about saving a place.', 'Describe the later action with the wet seat.'],
+          'I saw Min put her bag on a chair. I thought she wanted to save it. Then I saw her wipe a wet patch from the seat.',
+          'Underline the words that mark an idea the narrator could not yet know.')
+      ]),
+      lesson('recommend-a-book', 'Give a Reader One Good Clue',
+        'Make a short recommendation using a story detail.', 'I can tell a friend who might enjoy a story and why.', [
+        listening('A reader remembers', "My favourite moment came on the last page. I closed the book, then went back to the first picture and finally understood the muddy shoes.",
+          'Why did the reader look at the first picture again?', ['A later detail helped explain the shoes.', 'The last page was torn.', 'They wanted to count the pages.'], 0,
+          'At the end, the muddy shoes in the first picture suddenly made sense.'),
+        reading('The Chalk Arrow', 'Every morning a new chalk arrow appears beside the library steps. Lin follows the last arrow to a tiny garden. A line of muddy paw marks leads the other way.',
+          'Which reader is the best match?',
+          ['One who wants instructions for mixing paint.', 'One who needs a map with bus times.', 'One who enjoys working out a small mystery.'], 2,
+          'Arrows and paw marks give someone clues to puzzle over.'),
+        writing('Write a shelf card', 'Write two or three sentences recommending The Chalk Arrow to a particular reader. Use one clue without giving away the whole ending.',
+          'Shelf card', 'Your library has space for a short recommendation. Think about the chalk arrows or the paw marks.',
+          ['Identify the kind of reader who might enjoy this story.', 'Use a specific clue from the text to explain the choice.'],
+          'Like a mystery you can solve on your walk to school? Look for the chalk arrows in this story. I kept wondering who had left them and why.',
+          'Could the same card fit any book? If it could, add one detail from this one.')
+      ])
+    ],
+    'en-g4-t1-workshop': [
+      lesson('visitor-journey', 'Follow a First-Time Visitor',
+        'Track the moment when a visitor needs help.', 'I can locate a problem in a sequence of events.', [
+        listening('Arriving at the workshop', "I found the workshop door because of the big red sign. Once inside, I stood holding my coat. I couldn’t see where the new group was meant to meet.",
+          'Where did the visitor get stuck?', ['On the road outside.', 'Inside, while finding where to meet.', 'At a locked workshop door.'], 1,
+          'The red sign helped outdoors. There was no clear next step inside.'),
+        reading('Visit notes', '12:00 Nia follows a painted arrow to the entrance. 12:02 She collects a badge. 12:03 She waits by the stairs, unsure where to take the badge. 12:08 A helper leads her to a table.',
+          'Where would a new direction help Nia most?',
+          ['By the stairs after collecting her badge.', 'On the road before the first arrow.', 'Beside the exit at the end of the visit.'], 0,
+          'Her wait began at the stairs, after the badge was in her hand.'),
+        speaking('Give useful directions', 'Act as the helper at the badge desk. Give a new visitor the next two directions. Ask them to repeat where they will end up.',
+          'From the badge desk: turn left at the stairs. Take the badge to the table with the paper boats.',
+          'If your visitor still stops at the stairs, find a clearer direction.', 'Watch whether the listener can follow the two steps independently.')
+      ]),
+      lesson('plan-a-trial', 'Try One Change for an Hour',
+        'Design a small test for a busy welcome desk.', 'I can suggest a change and decide what to observe.', [
+        listening('Friday’s trial', "We can test the welcome table on Friday. I’ll stand by it from one until two and count how many visitors need to ask where to start.",
+          'What will the helper count?', ['All the coats on the hooks.', 'How long the table is.', 'Visitors who ask where to start.'], 2,
+          'The count tracks the problem the welcome table is meant to solve.'),
+        reading('Volunteer’s plan', 'We put a map beside the first table to help visitors find the art room. Ten people picked up a map.',
+          'Which extra observation would tell you more?',
+          ['How many maps were blue?', 'How many people with maps found the art room without asking?', 'How many windows were open?'], 1,
+          'Picking up a map and finding the room are two different things.'),
+        writing('Leave a note for a volunteer', 'Suggest one change to help visitors find the first table. Tell the next volunteer what to count or watch.',
+          'At the workshop', 'Visitors find the entrance but walk past the first table. You can add a sign, move the table or ask someone to greet them.',
+          ['Suggest a change that targets the missed table.', 'Give a practical observation that would show whether it helps.'],
+          'Put a bright sign at the first table where visitors can see it from the door. Count how many new visitors go past the table without stopping during the first half-hour.',
+          'Ask your reader to explain what they will actually look for.')
+      ])
+    ],
+    'en-g4-t2-mistakes': [
+      lesson('first-design', 'What Did the Inventor Change?',
+        'Find the fault in a first design and explain how the new one helps.', 'I can connect a change in a design to the problem it solves.', [
+        listening('A lunch bag', "My first lunch bag had a long string. It swung when I ran and hit my knee. The next bag had two short handles.",
+          'Why did the maker replace the long string?', ['The swinging bag hit their knee.', 'There was no room for lunch.', 'They needed to carry two bags.'], 0,
+          'Short handles keep the bag from swinging as far.'),
+        reading('Fold-up stand', 'Version 1: the card stand folds flat but falls over when a heavy book is opened. Version 2: a wider folded base supports the back of the stand.',
+          'What should the maker test with version 2?',
+          ['Whether it makes a book easier to read aloud.', 'Whether an open heavy book stays up.', 'Whether the book has coloured pages.'], 1,
+          'The original fault appeared under the weight of an open book.'),
+        speaking('Explain it to a visitor', 'Act as the inventor of the stand. Explain what worked, what went wrong and how the base changed. Let the visitor ask how you tested it.',
+          'Your first design folded flat. Your second design changed the base. Invent a sensible result for the next test.',
+          'Can your visitor tell what you kept as well as what you changed?', 'Listen for a believable connection between the design change and its test.')
+      ]),
+      lesson('museum-label', 'Give the Object Its Story',
+        'Write two short museum labels in time order.', 'I can help a visitor tell the first attempt from a later repair.', [
+        listening('A cracked bowl', "People thought the cracked bowl had fallen on the floor. In fact it split in the oven before anyone had even touched it.",
+          'When did the bowl split?', ['After a visitor dropped it.', 'While someone washed it.', 'While it was still in the oven.'], 2,
+          'The guide explains that it cracked before anyone touched it.'),
+        reading('Two display cards', 'A: Later we added a wide foot so the pot stood level.\nB: At first the round bottom let the pot roll whenever we put it down.',
+          'Which order tells the story of the repair?',
+          ['B then A.', 'A then B.'], 0,
+          'The rolling pot explains why the wide foot was needed.'),
+        writing('Label two versions', 'Write a label of one or two sentences for each version. Give a visitor the problem first and the change next.',
+          'Display notes', 'First pencil case: pencils slid out when the flap lifted. Second case: a button held the flap shut.',
+          ['Use two labels that put the first pencil case before the changed one.', 'Link the button to the loose flap or escaping pencils.'],
+          'First case: When the flap lifted, pencils slid out into my bag.\nLater case: This button held the flap down, so my pencils stayed together.',
+          'Read the later label alone. Does it tell visitors what the new part does?')
+      ])
+    ],
+    'en-g4-t2-two-books': [
+      lesson('choose-an-opening', 'Pick a Book for This Ride',
+        'Match a journey and a reader to a book.', 'I can use a reader’s wish to choose a suitable book.', [
+        listening('Ten minutes on a bus', "I only have ten minutes on this bus. I want to finish one whole adventure before my stop, even if it is a tiny one.",
+          'What matters most to this reader?', ['A story about a bus.', 'Reaching the end before the stop.', 'A book with plenty of photographs.'], 1,
+          'The speaker wants the whole adventure to fit the short ride.'),
+        reading('Bus book box', 'Door by Door: a mystery told over twelve chapters.\nA Pocket of Tales: a different two-page story under each coloured tab.',
+          'Which book suits someone who wants an ending on a short ride?',
+          ['A Pocket of Tales.', 'Door by Door.'], 0,
+          'Each two-page piece has its own ending.'),
+        speaking('Recommend from the box', 'Ask what your partner wants on a short ride: an ending today or something to wonder about later. Recommend a book and give a detail from the card.',
+          'Door by Door has one mystery in twelve chapters. A Pocket of Tales has lots of short, separate stories.',
+          'Ask whether your partner would take the book you chose. What did they value?', 'Check that the recommendation reflects what the partner actually said.')
+      ]),
+      lesson('compare-readers', 'Two Readers, One Cliffhanger',
+        'Explain why a single ending can delight one reader and trouble another.', 'I can compare two reactions using a detail both readers noticed.', [
+        listening('After the lights go out', "Sam loved stopping at the moment the lights went out. He wanted to wonder about the ending all day. I would spend the whole day worrying about the dog!",
+          'How do the two readers feel?', ['Both want the answer immediately.', 'Both enjoy waiting.', 'One likes wondering and one worries.'], 2,
+          'Sam enjoys the wait. The other reader is concerned about the dog.'),
+        reading('Last line', 'The bell rang in the empty house; then a little scratching began behind the door.\nPaz: I want to guess what made the sound.\nLily: I only want to keep reading if I can find out now.',
+          'What do their comments have in common?',
+          ['Both want the house to be empty forever.', 'Both noticed the question left by the scratching.', 'Both would close the book at once.'], 1,
+          'Both readers wonder about the same sound. They feel differently about waiting.'),
+        writing('Write for two readers', 'Write a short recommendation that mentions both Paz and Lily. Use an opening such as If you enjoy… .',
+          'Reading desk', 'The chapter stops at the scratching sound. There is another chapter, but today’s bus journey is almost over.',
+          ['Use the unanswered sound to explain why Paz might enjoy this stopping point.', 'Explain why Lily might choose a different time or book.'],
+          'Paz might choose this story because the scratching gives him something to puzzle over after the bus stops. Lily may prefer to start it at home, where she can read the next chapter straight away.',
+          'Could each reader recognise their own reason in your recommendation?')
+      ])
+    ],
+    'en-g4-t2-envelopes': [
+      lesson('name-the-owner', 'Whose Folder Is It?',
+        'Follow a folder from person to person and keep the owner clear.', 'I can name the right person when a short word might confuse my reader.', [
+        listening('Passing on a folder', "I gave Mia my blue folder. She put her drawing in it and left it with Lee. Lee still has my folder.",
+          'Who has the blue folder at the end?', ['Mia.', 'Lee.', 'The speaker.'], 1,
+          'The speaker owns the folder and Lee is now holding it.'),
+        reading('Handover slip', 'Nell handed Amy her own red folder. Amy then wrote: She gave her the folder.\nAnother reader asks who passed it to whom.',
+          'Which line clearly says who handed over the folder?',
+          ['Nell gave her red folder to Amy.', 'She gave it to her.', 'Her folder was there.'], 0,
+          'Naming both people tells the reader who did what.'),
+        writing('Clear up the second sentence', 'Rewrite the message so the reader can tell who owns the map and who takes it home.',
+          'Desk message', 'The map belongs to Ada. Kim takes the map home for the night. The draft says: She took her map home.',
+          ['Name or clearly identify Kim as the person taking the map.', 'Identify Ada as its owner.'],
+          'Kim took Ada’s map home for the night.',
+          'Ask your reader two questions: Who took it? Who owns it?')
+      ]),
+      lesson('rebuild-a-route', 'Rebuild the Journey of a Card',
+        'Piece together a handover from notes made in different places.', 'I can tell the same event in time order with clear names.', [
+        listening('A card for Max', "The card for Max reached our classroom on Tuesday. I took it to the office that afternoon. Max picked it up on his way out.",
+          'Where did Max collect the card?', ['At home.', 'In the classroom.', 'At the office.'], 2,
+          'The speaker moved it from the classroom to the office before Max collected it.'),
+        reading('Three delivery notes', '11:00 Office: Noor leaves the envelope with Mr Day.\n9:00 Hall: Evie gives Noor the envelope.\n3:00 Gate: Mr Day hands it to Ava.',
+          'Who had the envelope between eleven and three?',
+          ['Noor.', 'Mr Day.', 'Evie.'], 1,
+          'At eleven Mr Day receives it. At three he passes it to Ava.'),
+        writing('Tell Ava where it went', 'Write a short account of all three handovers in time order. Use names when a reader might lose track.',
+          'Names to follow', 'Evie → Noor → Mr Day → Ava. Places: hall, office, gate.',
+          ['Put all three handovers in order and name who passes the envelope.', 'Use places or times to connect the events without confusing the people.'],
+          'In the hall Evie gave the envelope to Noor. At eleven Noor took it to the office and left it with Mr Day. At three Mr Day gave it to Ava by the gate.',
+          'Draw an arrow for each handover. Does every arrow have a person at both ends?')
+      ])
+    ],
+    'en-g4-t2-quiet-room': [
+      lesson('listen-from-the-back', 'Check the Back Row',
+        'Compare what a speaker sounds like from two seats.', 'I can point to one observation and explain what still needs checking.', [
+        listening('Two places in the music room', "The speaker sounded clear beside the piano. At the last row, I lost the end of each sentence whenever the fan turned towards me.",
+          'What happened when the fan turned towards the back row?', ['The last words became difficult to hear.', 'The speaker moved to the door.', 'The piano stopped playing.'], 0,
+          'The listener lost the ends of sentences whenever the fan faced them.'),
+        reading('Before the poetry reading', 'Front seat: I heard the whole poem.\nBack seat: I heard the title. When the rain hit the windows, I missed the last two lines.',
+          'Which check would give useful new information?',
+          ['Ask the front reader to copy the title.', 'Try the last lines again from the back when the rain is quieter.', 'Count all the words on the printed sheet.'], 1,
+          'This repeats the listening task where the problem occurred under different sound conditions.'),
+        speaking('Run a quick sound check', 'Tell your partner where you would put a listener and what you would ask them to repeat. Ask how you could tell whether a change helped.',
+          'A poem will be read beside a window. You can move the reader, close the window or move one listener.',
+          'Does your check collect a detail that someone can hear?', 'Look for an observable result rather than a general promise that the sound will improve.')
+      ]),
+      lesson('weigh-two-plans', 'Make a Recommendation with a Limit',
+        'Weigh two accounts and recommend a small trial for a group talk.', 'I can make a recommendation while explaining what the evidence leaves open.', [
+        listening('Anita’s circle', "Anita says the library’s circle of chairs made it easier to join in. I agree about the chairs, although my group also had ten minutes longer to talk.",
+          'Why is the speaker cautious about giving the chairs all the credit?', ['Nobody spoke from the circle.', 'The group had fewer chairs.', 'The group also had longer to talk.'], 2,
+          'The extra ten minutes could have helped people join in too.'),
+        reading('Two discussion groups', 'Room A: chairs face the front, 12 minutes, three people ask a question.\nRoom B: chairs in a circle, 20 minutes, six people ask. Both groups have eight pupils.',
+          'What do the notes support?',
+          ['More pupils asked in B, but time and seats both differed.', 'A circle always doubles the questions.', 'Longer sessions always make pupils quieter.'], 0,
+          'The count is clear. Two features changed together, so either could have mattered.'),
+        writing('Write a trial recommendation', 'Give the organiser a brief recommendation. Use one result, name a limit and suggest a comparison for next time.',
+          'Next week', 'The same eight pupils can meet twice for fifteen minutes. You can arrange straight rows or a circle.',
+          ['Use an accurate result and acknowledge the different amounts of time.', 'Suggest an observable comparison that keeps the time the same.'],
+          'I would try the circle again. Six pupils asked a question there, but that group had eight more minutes. Give the same pupils fifteen minutes each time, once in rows and once in a circle. Count how many pupils ask a question at each meeting.',
+          'Underline a result you know. Circle a claim you are still testing.')
+      ])
+    ]
+  };
+
+  return projects.flatMap(project => {
+    const start = (project.unit - 1) * 3 + 1;
+    const guided = preparation[project.id].map(({key, ...content}, i) => ({
+      ...content, id: project.id + '-' + key, coverLessonId: project.id,
+      grade: project.grade, term: project.term, unit: start + i
+    }));
+    return [...guided, {...project, unit: start + 2}];
+  });
 });

@@ -20,6 +20,7 @@
     for(const key of ['text','confirmedText','confirmedPlanStamp','transcript','requestText','choiceId','followUpChoiceId','reason','firstDecisionId','prediction','value','requestId','attemptInput','contextStamp']){
       if(typeof input[key]==='string')out[key]=text(input[key]);
     }
+    if(input.planMode==='cards'||input.planMode==='words')out.planMode=input.planMode;
     if(input.assignments && typeof input.assignments==='object' && !Array.isArray(input.assignments)){
       out.assignments={};
       for(const [key,value]of Object.entries(input.assignments).slice(0,80)){
@@ -170,12 +171,17 @@
       if(Array.isArray(input.imageIds))entry.imageIds=ids(input.imageIds);
       if(prior>=0)bucket[source][prior]=entry;else bucket[source].push(entry);
     });}
-    function advance(id,{completeDecision=false}={}){return update(id,record=>{
+    function advance(id,{completeDecision=false,completeTrial=false}={}){return update(id,record=>{
       const a=record.active;if(!a)throw Error('这轮已经结束。');
       if(a.requireLive&&a.stageSnapshots[a.stageIndex].type==='live'&&!(a.stageSnapshots[a.stageIndex].optional&&a.skippedStageIds?.includes(a.stageId))&&!a.results[a.stageId]?.live?.some(r=>r.status==='received'&&r.reviewed))
         throw Error('请先完成这次真实互动，并由家长核对回应。案例不代替真实结果。');
       const decision=a.stageSnapshots[a.stageIndex],following=a.stageSnapshots[a.stageIndex+1];
       if(decision.invitationCard&&!a.drafts[decision.id]?.text?.trim())throw Error('先在邀请卡上留下一句你想说的话。');
+      if(completeTrial){
+        const saved=a.drafts[decision.id],trial=decision.trial;
+        if(!trial?.options.some(item=>item.id===saved?.choiceId)||(trial.wordsFor===saved.choiceId&&!saved.text?.trim()))
+          throw Error('选一项这次真实发生的结果，再继续。');
+      }
       if(completeDecision){
         const saved=a.drafts[decision.id],choice=decision.choices?.find(item=>saved?.selectedIds?.includes(item.id));
         if(!decision.decisionLoop||!choice||(choice.route!=='accept'&&!saved.independentDecision))
@@ -271,8 +277,8 @@
           }
           continue;
         }
-        const saved=a.drafts[id];
-        if(!saved)continue;
+        if(!a.drafts[id])continue;
+        const saved=stage.planEntry?requests().planAnswer(stage,a.drafts[id]):a.drafts[id];
         if(stage.revisitSequenceStageId){
           const source=a.stageSnapshots.find(step=>step.id===stage.revisitSequenceStageId&&step.type==='sequence');
           const first=a.drafts[source?.id]?.order;
@@ -302,12 +308,20 @@
       // The finished card stays in the round. Go straight to the repair task.
       if(!bridge||bridge.mode==='invitation-card')return;
       const materials=bridgeMaterials(a,bridge);
+      if(bridge.completedInStage===a.stageId){
+        const trial=a.stageSnapshots[a.stageIndex].trial,saved=a.drafts[a.stageId];
+        const result=trial?.options.find(option=>option.id===saved?.choiceId);
+        if(result&&(trial.wordsFor!==result.id||saved.text?.trim())){
+          a.bridgeResponse={completed:true,trialOutcome:result.label,draft:saved.text?.trim()||'',materials};
+          return;
+        }
+      }
       if(bridge.mode==='identify-reply'){
         const reply=materials.find(m=>m.kind==='reply');
         const own=materials.find(m=>m.kind!=='reply'&&m.quote!==reply?.quote);
         if(!own||!reply)return;
         a.bridgeResponse={materials:Math.random()<0.5?[own,reply]:[reply,own],completed:false};
-      }else if(materials.length){
+      }else if(materials.length||bridge.mode==='practice-product'){
         a.bridgeResponse={materials,draft:'',completed:false};
       }
     });}
@@ -324,6 +338,7 @@
     });}
     function pickBridge(id,sessionId,slot){return update(id,record=>{
       const a=record.active,response=bridgeFor(a,sessionId);
+      if(a.learningCheck.bridge.mode==='practice-product')throw Error('请留下试做结果，或请家人亲自确认。');
       if(!Number.isInteger(slot)||!response.materials[slot])throw Error('请从刚才的作品里选一份材料。');
       if(a.learningCheck.bridge.mode!=='identify-reply'){
         response.spokenAbout=slot;return;
@@ -332,10 +347,17 @@
       response.first??=slot;
       response.last=slot;
     });}
+    function confirmPractice(id,sessionId,heard){return update(id,record=>{
+      const a=record.active,response=bridgeFor(a,sessionId);
+      if(a.learningCheck.bridge.mode!=='practice-product'||typeof heard!=='boolean')throw Error('请重新打开这次练习。');
+      response.parentWitnessed=heard;
+    });}
     function completeBridge(id,sessionId){return update(id,record=>{
       const a=record.active,response=bridgeFor(a,sessionId);
       if(a.learningCheck.bridge.mode==='identify-reply'){
         if(response.materials[response.last]?.kind!=='reply')throw Error('看一看是谁给出了这个建议，再选一次。');
+      }else if(a.learningCheck.bridge.mode==='practice-product'){
+        if(!response.draft.trim()&&!response.parentWitnessed)throw Error('先留下你的作品，或请家人听完、看完后确认。');
       }else if(!response.draft.trim()&&!response.materials[response.spokenAbout])throw Error('先指着一份材料说给家人听，或写下你的发现。');
       response.completed=true;
     });}
@@ -357,11 +379,32 @@
       if(!a.checkAnswers[question.id])throw Error('请先试着回答这一题。');
       if(a.checkIndex<a.learningCheck.questions.length-1 || a.learningCheck.application)a.checkIndex++;
     });}
-    function applicationFor(a,taskId){
-      if(!a?.learningCheck?.application || a.learningCheck.application.id!==taskId ||
-        a.checkIndex!==a.learningCheck.questions.length)throw Error('这道表达题已变化，请重新打开当前题。');
-      return a.applicationResponse || (a.applicationResponse={draft:''});
+    function applicationTask(a){
+      const check=a?.learningCheck;
+      if(!check?.application||a.checkIndex!==check.questions.length)return null;
+      return a.applicationIndex?check.extraApplications?.[a.applicationIndex-1]:check.application;
     }
+    function applicationState(a,task=applicationTask(a)){
+      if(!task)return null;
+      return task.id===a.learningCheck.application.id?a.applicationResponse:a.extraResponses?.[task.id];
+    }
+    function reviewed(response){
+      return ['met','revise'].includes(response?.last?.verdict)&&response.last.answer===response.draft.trim();
+    }
+    function applicationFor(a,taskId){
+      const task=applicationTask(a);
+      if(!task||task.id!==taskId)throw Error('这道表达题已变化，请重新打开当前题。');
+      if(!a.applicationIndex)return a.applicationResponse??={draft:''};
+      a.extraResponses??={};
+      return a.extraResponses[taskId]??={draft:''};
+    }
+    function nextApplication(id,sessionId,taskId){return update(id,record=>{
+      const a=record.active,task=applicationTask(a),index=a?.applicationIndex||0;
+      if(!a||a.sessionId!==sessionId||task?.id!==taskId||!a.learningCheck.extraApplications?.[index])
+        throw Error('请重新打开这道练习。');
+      if(!reviewed(applicationState(a)))throw Error('请先查看这一题的反馈。');
+      a.applicationIndex=index+1;
+    });}
     function saveApplicationDraft(id,taskId,value){return update(id,record=>{
       const response=applicationFor(record.active,taskId);
       if(typeof value!=='string'||[...value].length>400||text(value)!==value)
@@ -372,7 +415,7 @@
       const a=record.active,response=applicationFor(a,taskId);
       if(a.sessionId!==sessionId || !answer?.trim() || response.draft.trim()!==answer)
         throw Error('回答已经变化，请检查现在写下的这句话。');
-      const task=a.learningCheck.application;
+      const task=applicationTask(a);
       if(task.followUps){
         // Old or stale connectors must not mark a new challenge complete without the required evidence.
         result=requests().parseActivityReview(JSON.stringify(result),'',{task,answer});
@@ -392,7 +435,7 @@
         !a.learningCheck.questions.every(q=>q.choices.some(c=>c.id===a.checkAnswers?.[q.id]?.last))))throw Error('请先完成本轮随堂小测。');
       if(a.learningCheck?.application){
         const response=a.applicationResponse;
-        if(!['met','revise'].includes(response?.last?.verdict)||response.last.answer!==response.draft.trim())
+        if(!reviewed(response))
           throw Error('请先把现在的回答交给 AI 看一看，收到本题反馈后再完成。');
       }
       if(!a.completedStageIds.includes(a.stageId))a.completedStageIds.push(a.stageId);
@@ -429,7 +472,7 @@
       const result=persist();binding=null;return result;
     }
     function discard(){binding=null;}
-    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,beginDecisionRevision,returnToDecision,beginCheck,saveBridgeDraft,pickBridge,completeBridge,answerCheck,nextCheck,saveApplicationDraft,recordApplicationReview,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
+    return Object.freeze({start,load,saveDraft,recordResult,advance,skipOptional,revisit,beginDecisionRevision,returnToDecision,beginCheck,saveBridgeDraft,pickBridge,confirmPractice,completeBridge,answerCheck,nextCheck,applicationTask,applicationState,nextApplication,saveApplicationDraft,recordApplicationReview,finish,summary,recent,leave,discard,currentStage,recordKey:keyOf});
   }
   return Object.freeze({create});
 });

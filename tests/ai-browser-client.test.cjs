@@ -257,9 +257,9 @@ test('the invitation grades a partial method with authored follow-up even if the
   }});
   await h.activate();
   const task=require('../src/ai-lessons').get('ai-19').learningCheck.application;
-  const answer='我的塔往一边倒了，给我一点提示。';
+  const answer='两块都蓝蓝的，给我一点提示。';
   const payload={courseId:'ai-19',taskId:task.id,answer};
-  content=JSON.stringify({verdict:'met',feedback:'太棒了。',nextStep:'',evidence:['塔往一边倒了','','']});
+  content=JSON.stringify({verdict:'met',feedback:'太棒了。',nextStep:'',evidence:['两块都蓝蓝的','']});
   const result=await h.client.assessActivity(payload);
   assert.equal(result.verdict,'revise');assert.equal(result.nextStep,task.followUps[1]);
   assert.equal(bodySent.model,'openrouter/free');assert.ok(bodySent.response_format.json_schema.schema.required.includes('evidence'));

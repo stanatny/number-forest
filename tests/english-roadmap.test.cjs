@@ -13,8 +13,33 @@ test('every preschool group and primary grade has a two-term progression with di
   for (const group of ['小班','中班','大班',1,2,3,4,5,6]) {
     for (const term of [1,2]) {
       const rows = main.filter(l => (l.grade || l.stage) === group && l.term === term);
-      assert.ok(rows.length >= (typeof group === 'number' ? 4 : 3), String(group)+' term '+term);
+      if (typeof group === 'number') {
+        assert.equal(rows.length, 12, 'Grade '+group+' term '+term);
+        for (let i=0; i<rows.length; i+=3) {
+          assert.equal(rows[i].coverLessonId, rows[i+2].id);
+          assert.equal(rows[i+1].coverLessonId, rows[i+2].id);
+        }
+      } else assert.ok(rows.length >= 3, group+' term '+term);
       assert.deepEqual(rows.map(l => l.unit), rows.map((_,i) => i+1));
+    }
+  }
+});
+
+test('each preparatory lesson introduces a distinct recording and keeps its answer out of the prompt', () => {
+  const normalize = text => text.toLowerCase().replace(/[^a-z0-9']+/g, ' ').trim();
+  const scripts = new Set();
+  for (const lesson of lessons.filter(lesson => lesson.coverLessonId && !lesson.extra)) {
+    const listening = lesson.steps.filter(step => step.audio);
+    assert.ok(listening.length, lesson.id);
+    for (const step of listening) {
+      const script = normalize(step.audio);
+      assert.ok(!scripts.has(script), lesson.id + ' repeats an earlier recording');
+      scripts.add(script);
+      if (step.options) {
+        const answer = normalize(step.options[step.answer]);
+        const prompt = normalize([step.title, step.instruction, step.audioLabel].join(' '));
+        assert.ok(!(' ' + prompt + ' ').includes(' ' + answer + ' '), lesson.id + ' gives away the answer');
+      }
     }
   }
 });
@@ -31,6 +56,24 @@ test('classroom loads its curriculum before the reviewer; directory agrees with 
   assert.ok(scope.EnglishWritingReview);
   for (const l of scope.LESSONS) for (const [i,s] of l.steps.entries()) {
     if (s.review) assert.ok(scope.EnglishWritingReview.supports(l,i), l.id);
+  }
+});
+
+test('shared tools return to the originating map or English lesson when session storage is unavailable', () => {
+  const source=fs.readFileSync(path.join(root,'src/english-park-tools.js'),'utf8');
+  const document={getElementById:()=>null,baseURI:'https://example.org/park/'};
+  for (const route of ['', '#primary', '#lesson/en-g3-t2-station']) {
+    let returned;
+    const location={
+      hash:'#english-tool/badges/visit?'+new URLSearchParams({from:route}),
+      replace:url=>{returned=url;}
+    };
+    const window={sessionStorage:{getItem(){throw Error('Storage unavailable');}}};
+    vm.runInNewContext(source,{window,location,document,URL,URLSearchParams});
+    const visit=window.EnglishParkTools.incoming();
+    assert.equal(visit.route,route);
+    window.EnglishParkTools.finish(visit);
+    assert.equal(returned,document.baseURI+'src/english.html'+route);
   }
 });
 

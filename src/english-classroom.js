@@ -88,6 +88,14 @@
       for(const [i,step] of lesson.steps.entries()){
         const old=record.steps[i];
         if(!old || !step.revision || old.revision===step.revision)continue;
+        if (step.response) {
+          // Keep the learner's writing and earlier assessment together when a brief changes.
+          const {previousAttempts=[], ...attempt}=old;
+          const hasWork=Boolean(old.draft || old.firstDraft || old.familyReview || old.aiReview || old.done || old.offscreen);
+          record.steps[i]={revision:step.revision, draft:old.draft || '', previousAttempts:hasWork ? [...previousAttempts,attempt] : previousAttempts};
+          save(lesson.id, i);
+          continue;
+        }
         const {revision=1, choice, firstChoice, done, previousAttempts=[], ...work}=old;
         const history=previousAttempts.concat({revision, choice, firstChoice, done:!!done});
         record.steps[i]={...work, revision:step.revision, previousAttempts:history};
@@ -98,6 +106,11 @@
       }
     }
   }
+  // Records and audio files use the original step indices, including the separate writing workshop.
+  function classSteps(lesson) {
+    return lesson.steps.map((step, i) => step.writingPractice ? -1 : i).filter(i => i !== -1);
+  }
+  function finalClassStep(lesson) { return index === classSteps(lesson).at(-1); }
   function isListeningChoice(step){return Boolean(step.audio && step.options);}
   function usesListeningStimulus(step) {
     return Boolean(step.audio && (step.options || step.kind==='listening' || (!step.material && !step.response)));
@@ -256,23 +269,22 @@
     const icon=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+symbols[name]+'</svg>';
     const emblem=name=>'<span class="campus-sign-icon">'+icon(name)+'</span>';
     const places=[
-      ['math','forest','Maths','Treehouse'],
-      ['chinese','book','Chinese','School Library'],
-      ['ai','compass','AI literacy','Glacier Station']
+      ['math','forest','数学','橡树工坊'],
+      ['chinese','book','语文','校园图书馆'],
+      ['ai','compass','人工智能','冰川观测站']
     ];
     const signs=places.map(([id,symbol,subject,place])=>
       '<article class="campus-sign closed-door campus-'+id+'">'+emblem(symbol)+
-      '<div><div class="campus-sign-meta"><h3>'+subject+'</h3><span class="status">Coming soon</span></div>'+
+      '<div><div class="campus-sign-meta"><h3>'+subject+'</h3><span class="status">建设中</span></div>'+
       '<strong class="campus-sign-title">'+place+'</strong></div></article>').join('');
-    return '<section class="wrap campus-map" lang="en" aria-labelledby="campus-title">'+
-      '<header class="campus-map-head"><div><p class="campus-map-crumb">'+icon('compass')+'Subject map</p>'+
-      '<h1 id="campus-title" class="campus-title">Primary Park</h1></div>'+
-      '<button type="button" class="campus-bridge" data-act="bridge" title="Browse the preschool English lessons">'+icon('back')+'Preschool English</button></header>'+
-      '<div class="campus-atlas" role="group" aria-label="Primary Park map">'+signs+
-      '<button type="button" class="campus-sign campus-english" data-act="catalogue" aria-label="Enter English Harbour" aria-describedby="campus-harbour">'+emblem('sail')+
-      '<span><span class="campus-sign-meta">Open</span><strong id="campus-harbour" class="campus-sign-title">English Harbour</strong></span>'+
+    return '<section class="wrap campus-map" lang="zh-CN" aria-labelledby="campus-title">'+
+      '<header class="campus-map-head"><div><p class="campus-map-crumb">'+icon('compass')+'学科地图 · 一年级至六年级</p>'+
+      '<h1 id="campus-title" class="campus-title">小学园</h1></div>'+
+      '<a class="campus-bridge" href="index.html">'+icon('back')+'换个乐园</a></header>'+
+      '<div class="campus-atlas" role="group" aria-label="小学园学科地图">'+signs+
+      '<button type="button" class="campus-sign campus-english" data-act="catalogue" aria-label="进入英语港湾">'+emblem('sail')+
+      '<span><span class="campus-sign-meta">英语 · 已开放</span><strong class="campus-sign-title">英语港湾</strong></span>'+
       '<span class="campus-sign-arrow">'+icon('arrow')+'</span></button>'+
-      '<div class="duo campus-friends"><img src="'+art.finn+'" alt="Finn the puffin holds a letter and a book"><img src="'+art.piper+'" alt="Piper the otter holds a notebook and a pencil"></div>'+
       '</div></section>';
   }
   const gradeFocus={
@@ -315,8 +327,9 @@
         '<div class="milestone-reviews">'+links+'</div>'+mockLink(stage)+'</article>';
     }).join('');
     const grid='<div class="term-milestone-grid">'+cards+'</div>';
-    if(stages.length>1)return '<details class="term-milestones milestone-overview"><summary><strong>Review and practice</strong></summary>'+grid+'</details>';
-    return '<section class="term-milestones" aria-label="Review and practice"><h2>Review and practice</h2>'+grid+'</section>';
+    const target=stages.length===1 ? stages[0].lessons.findIndex(entry=>entry.role==='checkpoint')+1 : 0;
+    const label=target ? stages[0].exam+' check · Lesson '+target+' · Review and practice' : 'Review and practice';
+    return '<details class="term-milestones milestone-overview"><summary><strong>'+safe(label)+'</strong></summary>'+grid+'</details>';
   }
   function lessonMilestone(entry,finished=false){
     if(!entry || entry.role==='prepare')return '';
@@ -364,7 +377,7 @@
       classes: 'course-row english-course-card',
       attributes: 'data-act="'+(practice?'open-writing':'open')+'" data-id="'+safe(lesson.id)+'" data-course-id="'+safe(lesson.id)+'"',
       title: entry?sequenceTitle(entry):practice?.title || lesson.title,
-      description: entry?lesson.title+' · '+entry.task:practice?.instruction || lesson.summary,
+      description: entry ? (entry.title===lesson.title ? entry.task : lesson.title+' · '+entry.task) : practice?.instruction || lesson.summary,
       detail: entry?entry.stage.heading:practice?titleGrade(lesson.grade)+' · Term '+lesson.term:courseLabel(lesson), art: illustration, status
     });
   }
@@ -386,7 +399,7 @@
     }).join('') : '';
     return '<div class="wrap ll-english english-shelf '+(isPrimary?'primary-shelf':'')+'"><header class="page-head english-shelf-head"><h1>'+(workshop?'Writing practice':isPrimary?'English Harbour':'Letter Bay')+'</h1>'+
       '<nav class="crumb" aria-label="Park navigation">'+(workshop?action('back','← All lessons','link'):action('campus','← Primary Park','link'))+
-      (isPrimary&&!workshop?action('writing','Writing practice','link'):'')+(isPrimary?'<a href="src/english.html#exams">Exam practice</a>':'')+(!isPrimary?'<a href="index.html#letter-bay">Letter Bay activities &amp; library</a>':'')+'<a href="src/family-plans.html#english">Family learning plan</a></nav></header>'+
+      (isPrimary&&!workshop?action('bridge','Preschool English','link')+action('writing','Writing practice','link'):'')+(isPrimary?'<a href="src/english.html#exams">Exam practice</a>':'')+(!isPrimary?'<a href="index.html#letter-bay">Letter Bay activities &amp; library</a>':'')+'<a href="src/family-plans.html#english">Family learning plan</a></nav></header>'+
       '<div class="shelf-controls">'+(isPrimary?filter('grade','Grade filter',[['all','All grades'],...Array.from({length:6},(_,i)=>[String(i+1),'Grade '+(i+1)])],grade)
       :filter('stage','Preschool groups',[['all','All groups'],...Object.entries(stageNames)],stage))+
       '<div class="shelf-term-line">'+filter('term','Term filter',[['all','Both terms'],['1','Term 1'],['2','Term 2']],term)+
@@ -491,7 +504,7 @@
   }
   function writingActions(lesson,record) {
     const back=index&&!writingOnly?action('prev','Back','secondary'):'';
-    if(reviewed(record) && !parentPanel)return back+action('next',lesson.practiceLevel?'Back to this paper':examTask?'Back to exam practice':writingOnly?'Back to writing practice':index===lesson.steps.length-1?'Finish lesson':'Next step','primary');
+    if(reviewed(record) && !parentPanel)return back+action('next',lesson.practiceLevel?'Back to this paper':examTask?'Back to exam practice':writingOnly?'Back to writing practice':finalClassStep(lesson)?'Finish lesson':'Next step','primary');
     if(parentPanel)return back;
     if(photoPreparing)return back+action('read-photo','Preparing photo…','primary','disabled');
     switch(writingRoute()) {
@@ -741,7 +754,7 @@
       (!eligible?'<label class="option tool"><input type="checkbox" id="offscreen" '+(r.offscreen?'checked':'')+'> '+(l.checkpoint?'I wrote my answer independently on paper.':'I did this on paper or with a partner.')+'</label>':'');
     const response=!isWriting?'':eligible?methodPicker()+(writingMethod==='paper'?photoDesk(r):typedAnswer):typedAnswer;
     const feedback=!eligible && r.done?'<div class="feedback" role="status"><strong>'+(options?'That’s right.':eligible?'Self-check':l.checkpoint?'Review your draft':'Reflect')+'</strong><p>'+safe(step.feedback)+'</p></div>':note(notice);
-    const nextText=examTask?'Back to exam practice':index===l.steps.length-1?'Finish lesson':'Next step';
+    const nextText=examTask?'Back to exam practice':finalClassStep(l)?'Finish lesson':'Next step';
     const picture=l.grade===1 && index===0
       ? (l.id==='primary-1-book-club'?' sheet-book':l.id==='primary-1-lost-and-found'?' sheet-pencil':'') : '';
     const material=pictures(step)+(step.material?'<article class="material'+picture+'"><small>'+safe(step.materialLabel||'Read')+'</small><p class="excerpt">'+safe(step.material)+'</p></article>':'');
@@ -752,14 +765,17 @@
       : material+(step.audio?listenButton(index):'')+options+response;
     const skill=step.kind==='speaking'?'Speaking':usesListeningStimulus(step)?'Listening':step.material&&!isWriting?'Reading':isWriting?'Writing':'';
     const actions=(eligible?'<div class="actions" id="writing-actions">'+writingActions(l,r):'<div class="actions">'+(index && !examTask?action('prev','Back','secondary'):'')+action(r.done?'next':'check',r.done?nextText:options?'Check answer':isWriting?'Review my work':'I tried it','primary',gated?'disabled':''))+'</div>';
-    const review=(eligible?'<section id="writing-ai" lang="en" aria-label="Writing feedback">'+writingTools(r)+'</section>':'')+feedback+
+    const previousDraft=isWriting && r.previousAttempts?.at(-1);
+    const previousWriting=previousDraft ? '<details><summary>Work from the earlier task</summary><p class="excerpt">'+
+      safe(previousDraft.draft || previousDraft.firstDraft || 'Your previous attempt was recorded.')+'</p></details>' : '';
+    const review=previousWriting+(eligible?'<section id="writing-ai" lang="en" aria-label="Writing feedback">'+writingTools(r)+'</section>':'')+feedback+
       (r.done&&r.firstDraft&&r.firstDraft!==r.draft?'<details><summary>First draft</summary><p class="excerpt">'+safe(r.firstDraft)+'</p></details>':'')+
       actions;
     const work=l.grade && options?'<div class="question-spread">'+material+recording+'<div class="answer-sheet">'+options+review+'</div></div>':activity+review;
     const band=l.grade<=2?'junior':l.grade<=4?'middle':'senior';
     const entry=writingOnly?null:examSequence.forLesson(l.id);
-    const head='<div class="crumb">'+(l.practiceLevel?'<a href="'+paperDesk.href(l.practiceLevel,l.practiceNumber)+'">← Back to this paper</a>':examTask?'<a href="src/english.html#exams/'+examLevel+'">← Exam practice</a>':action(writingOnly?'writing':'back',writingOnly?'← Writing practice':'← Lessons','link'))+'</div><section class="lesson-head"><div class="kicker">'+(entry?safe(entry.stage.heading)+' · '+safe(l.title):gradeText+' · '+(l.checkpoint?safe(l.checkpoint):l.grade?'English Harbour':'Letter Bay'))+'</div><h1>'+safe(entry?sequenceTitle(entry):l.title)+'</h1></section>';
-    const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:(skill?skill+' · ':'')+'Step '+(index+1)+' of '+l.steps.length;
+    const head='<div class="crumb">'+(l.practiceLevel?'<a href="'+paperDesk.href(l.practiceLevel,l.practiceNumber)+'">← Back to this paper</a>':examTask?'<a href="src/english.html#exams/'+examLevel+'">← Exam practice</a>':action(writingOnly?'writing':'back',writingOnly?'← Writing practice':'← Lessons','link'))+'</div><section class="lesson-head"><div class="kicker">'+(entry?safe(entry.stage.heading)+(entry.title===l.title?'':' · '+safe(l.title)):gradeText+' · '+(l.checkpoint?safe(l.checkpoint):l.grade?'English Harbour':'Letter Bay'))+'</div><h1>'+safe(entry?sequenceTitle(entry):l.title)+'</h1>'+(l.grade && !writingOnly && index===0 ? '<p class="lesson-goal">'+safe(l.goal)+'</p>' : '')+'</section>';
+    const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:(skill?skill+' · ':'')+'Step '+(classSteps(l).indexOf(index)+1)+' of '+classSteps(l).length;
     const readQuestion='<button class="question-reader secondary" type="button" data-act="read-question" aria-pressed="false">'+
       '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span>Read question</span></button>';
     const instruction='<div class="question-prompt"><p class="instruction">'+safe(step.instruction)+'</p>'+readQuestion+
@@ -785,7 +801,11 @@
     const heading = badge ? window.ParkBadges.awardStage(badge, status+' · Course badge collected', lesson.goal)
       : '<div class="kicker">'+safe(courseLabel(lesson))+'</div><h1>'+status+'</h1><h2>'+safe(lesson.title)+'</h2><p>'+safe(lesson.goal)+'</p>';
     const entry=examSequence.forLesson(lesson.id);
-    const next=entry?lessonMilestone(entry,true):lesson.checkpoint ? '<p>Ask a reader to review your writing for content, organisation and language.</p>' : '';
+    const following=entry ? entry.stage.lessons[entry.number] : lesson.grade && !lesson.extra
+      ? lessons.find(item=>item.grade===lesson.grade && item.term===lesson.term && item.unit===lesson.unit+1) : null;
+    const next=entry && entry.role!=='prepare' ? lessonMilestone(entry,true) : following
+      ? '<p>Next lesson · <a href="src/english.html#lesson/'+safe(following.id)+'">'+safe(following.title)+'</a></p>'
+      : lesson.checkpoint ? '<p>Ask a reader to review your writing for content, organisation and language.</p>' : '';
     return '<div class="wrap ll-english"><section class="end-card'+(badge?' badge-result':'')+'">'+heading+next+
       '<div class="actions">'+action('back','Back to lessons','primary')+action('review','Look at my work','secondary')+'</div></section></div>';
   }
@@ -824,8 +844,9 @@
     const mock=()=>'<div class="wrap ll-english mock-room" id="mock-room" lang="en"></div>';
     const exams=()=>window.EnglishExamDesk.html(examLevel,window.EnglishCourseCovers,milestoneSummary(examSequence.stages.filter(s=>s.level===examLevel)));
     const paperlist=()=>paperDesk.shelf(examLevel);
-    const el=main;el.innerHTML=({campus,catalogue,writing:catalogue,exams,mock,paper:mock,paperlist,lesson,complete}[view])();document.documentElement.lang='en';
     const home=view==='campus';
+    document.documentElement.lang=home?'zh-CN':'en';
+    const el=main;el.innerHTML=({campus,catalogue,writing:catalogue,exams,mock,paper:mock,paperlist,lesson,complete}[view])();
     main.dataset.screen='primary-'+view;
     if (view==='catalogue') mountEnglishDirectory();
     if (view==='exams') window.EnglishExamQuestions.mount(el.querySelector('#exam-question-desk'),examLevel,{readPrompt:readExamPrompt});
@@ -850,11 +871,16 @@
     mountWritingClock();
     const award = view==='complete' && main.querySelector('.badge-reveal');
     if (award) window.ParkBadges.reveal(award);
-    document.querySelector('.brand-name').textContent='Learning Park';
-    document.querySelector('.brand-subtitle').textContent=home?'Park map':school==='primary'?'Primary Park':'Preschool';
-    document.querySelector('.brand').setAttribute('aria-label','Return to Primary Park');
-    document.getElementById('toolbar-location').textContent=view==='campus'?'Grades 1–6':school==='primary'?'English Harbour':'Letter Bay';
-    document.getElementById('save-warn').hidden=!saveFailed;
+    const subjectName=school==='primary'?'English Harbour':'Letter Bay';
+    document.title=home?'小学园 · 学习乐园':subjectName+' · Learning Park';
+    document.querySelector('.brand-name').textContent=home?'学习乐园':'Learning Park';
+    document.querySelector('.brand-subtitle').textContent=home?'学科地图':school==='primary'?'Primary Park':'Preschool';
+    document.querySelector('.brand').setAttribute('aria-label',home?'返回乐园总览':'Return to Primary Park');
+    document.querySelector('.park-wayfinding').hidden=home;
+    document.getElementById('toolbar-location').textContent=home?'一年级至六年级':subjectName;
+    const warning=document.getElementById('save-warn');
+    warning.textContent=home?'进度暂时无法保存，离开前请先备份。':'Your progress could not be saved. Keep a copy of your work before leaving.';
+    warning.hidden=!saveFailed;
     window.EnglishParkTools?.refresh();
     updatePlay();updateReadQuestion();if(focus){window.scrollTo(0,0);main.focus({preventScroll:true});}
   }
@@ -885,6 +911,7 @@
     index=rec.completed?0:Math.max(0,Math.min(lesson.steps.length-1,Math.trunc(Number(rec.last))||0));
     if (Number.isInteger(returnStep)) index=Math.max(0,Math.min(lesson.steps.length-1,returnStep));
     if(practice) index=taskIndex;
+    else if(lesson.steps[index].writingPractice) index=classSteps(lesson).filter(i=>i<index).at(-1) ?? 0;
     go('lesson');
   }
   function visitLink(){
@@ -1001,7 +1028,9 @@
         }break;
       case 'parent-cancel':parentPanel=null;writingClock?.work();updateWritingTools();break;
       case 'parent-approve':case 'parent-revise':recordFamilyDecision(btn.dataset.act==='parent-approve');break;
-      case 'campus':grade='all';go('campus');break;
+      case 'campus':
+        if(view==='campus'){location.assign(new URL('index.html',document.baseURI));break;}
+        grade='all';go('campus');break;
       case 'catalogue':case 'bridge':shelfState.query='';school=btn.dataset.act==='bridge'?'preschool':'primary';grade=term=stage='all';go('catalogue');break;
       case 'grade':grade=btn.dataset.value || 'all';saveFilters();break;
       case 'term':term=btn.dataset.value;saveFilters();break;
@@ -1023,10 +1052,11 @@
         const l=getLesson();
         if(btn.dataset.act==='next' && window.EnglishWritingReview.supports(l,index) && !reviewed(getStep()))break;
         if(writingOnly){if(l.practiceLevel){paperSection='';go('paper');}else go(examTask?'exams':'writing');break;}
-        if(btn.dataset.act==='next'&&index===l.steps.length-1){const rec=lessonRecord();
+        if(btn.dataset.act==='next'&&finalClassStep(l)){const rec=lessonRecord();
           rec.completionCount=(rec.completionCount || (rec.completed || rec.previouslyCompleted ? 1 : 0))+1;
           rec.completed=true;save();go('complete');return;}
-        index=Math.max(0,Math.min(l.steps.length-1,index+(btn.dataset.act==='prev'?-1:1)));
+        const path=classSteps(l);
+        index=path[Math.max(0,Math.min(path.length-1,path.indexOf(index)+(btn.dataset.act==='prev'?-1:1)))];
         lessonRecord().last=index;save(id,null);go('lesson');break;
       }
       case 'check':{

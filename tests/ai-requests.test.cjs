@@ -262,7 +262,7 @@ test('application review sends only the authored task and the submitted words an
   for(const raw of ['true','很好！',JSON.stringify({verdict:true,feedback:'好',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好'}),JSON.stringify({verdict:'unclear',feedback:'还需想想',nextStep:''}),JSON.stringify({verdict:'met',feedback:'<img>',nextStep:''}),JSON.stringify({verdict:'met',feedback:'好',nextStep:'',answer:'private'})])assert.throws(()=>parseActivityReview(raw));
 });
 
-test('method reviews require separate evidence from the actual answer before showing success',()=>{
+test('method reviews ground each criterion in the child’s own words before showing success',()=>{
   const {prepareActivityReview,activityResponseFormat,parseActivityReview}=require('../src/ai-requests.js');
   const application={id:'method',stimulus:'纸塔总向一边倒。',prompt:'你想问哪个小问题，自己怎么试？',
     criteria:['说出观察到的困难','要一种明确的帮助','说出自己动手的一步'],
@@ -273,7 +273,7 @@ test('method reviews require separate evidence from the actual answer before sho
     return parseActivityReview(JSON.stringify(result),'',assessment);
   }
   const met={verdict:'met',feedback:'你把想试的步骤说清了。',nextStep:''};
-  assert.equal(activityResponseFormat(application).json_schema.schema.properties.evidence.items.type,'string');
+  assert.deepEqual(activityResponseFormat(application).json_schema.schema.properties.evidence.required,['step1','step2','step3']);
   assert.throws(()=>grade('   ',met));
   assert.throws(()=>grade('给我一点提示',met));
   const vague=grade('给我一点提示',{...met,evidence:['','','']});
@@ -282,7 +282,7 @@ test('method reviews require separate evidence from the actual answer before sho
   const copied=grade(application.prompt,{...met,evidence:['哪个小问题','你想问','自己怎么试']});
   assert.equal(copied.verdict,'revise');assert.deepEqual(copied.evidence,['','','']);
   const partial=grade('纸塔老往右歪，请给一点提示',{...met,evidence:['往右歪','','']});
-  assert.equal(partial.verdict,'revise');assert.equal(partial.nextStep,application.followUps[1]);
+  assert.equal(partial.verdict,'revise');assert.ok(partial.feedback.includes('往右歪'));assert.equal(partial.nextStep,application.followUps[1]);
   const same=grade('给我一点提示',{...met,evidence:Array(3).fill('给我一点提示')});
   assert.equal(same.verdict,'revise');
   assert.throws(()=>grade('纸塔老往右歪',{...met,evidence:['往右歪','底座该怎么摆','我动手']}));
@@ -292,4 +292,22 @@ test('method reviews require separate evidence from the actual answer before sho
     ['它一放就倒。底下能怎么查呀？我自己把底下排好看看。',['一放就倒','底下能怎么查呀','自己把底下排好看看']]
   ])assert.deepEqual(grade(answer,{...met,evidence}),{...met,evidence});
   assert.throws(()=>grade('…',{...met,verdict:'unclear',evidence:['','','']}));
+});
+
+test('one child-authored sentence can demonstrate two actions, with only registered source material reaching the reviewer',()=>{
+  const {prepareActivityReview,parseActivityReview}=require('../src/ai-requests.js');
+  const application={id:'application-use-v3',prompt:'大家要去哪里找水壶？',stimulus:'请你改一改广播。',
+    materials:[{label:'值日记录',text:'蓝水壶在图书角。'},{label:'AI 的建议',text:'到操场拿。'}],
+    criteria:['说清认领地点','说明要认领什么'],followUps:['该去哪儿找？','是去找什么呢？']};
+  const registry={get:()=>({learningCheck:{goal:'把广播改准确',application}})};
+  const answer='水壶在放书的角落！';
+  const assessment=prepareActivityReview(registry,{courseId:'course',taskId:application.id,answer});
+  const authored=JSON.parse(assessment.messages[0].content.split('\n').at(-1));
+  assert.deepEqual(authored.materials,application.materials);
+  assert.deepEqual(JSON.parse(assessment.messages[1].content),{answer});
+  const result={verdict:'met',feedback:'你告诉大家该去哪里找水壶。',nextStep:'',evidence:[answer,answer]};
+  assert.deepEqual(parseActivityReview(JSON.stringify(result),'',assessment),result);
+  assert.deepEqual(parseActivityReview(JSON.stringify({...result,evidence:{step2:answer,step1:answer}}),'',assessment),result);
+  assert.throws(()=>parseActivityReview(JSON.stringify({...result,evidence:{step3:answer,step1:answer}}),'',assessment));
+  assert.throws(()=>prepareActivityReview(registry,{courseId:'course',taskId:application.id,answer,materials:[{label:'换题'}]}));
 });

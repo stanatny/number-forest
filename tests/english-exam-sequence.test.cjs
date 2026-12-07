@@ -4,10 +4,10 @@ const sequence = require('../src/english-exam-sequence');
 const lessons = require('../src/english-roadmap');
 
 const expected = [
-  [2, 1, 'KET', 3, 'en-shell-picture-story'],
-  [3, 2, 'PET', 4, 'en-g3-t2-station'],
-  [5, 2, 'B2', 4, 'en-5-spring-fossil'],
-  [6, 2, 'FCE', 2, 'en-6-spring-open-day']
+  [2, 1, 'KET', 9, 'en-shell-picture-story'],
+  [3, 2, 'PET', 12, 'en-g3-t2-station'],
+  [5, 2, 'B2', 12, 'en-5-spring-fossil'],
+  [6, 2, 'FCE', 9, 'en-6-spring-open-day']
 ];
 
 test('exam-term numbering includes every published lesson and preserves its stable course ID', () => {
@@ -18,7 +18,9 @@ test('exam-term numbering includes every published lesson and preserves its stab
     const courseIds = lessons.filter(l => l.grade === grade && l.term === term).map(l => l.id).sort();
     assert.deepEqual(stage.lessons.map(s => s.id).sort(), courseIds);
     assert.equal(stage.lessons[goal - 1].id, checkpoint);
-    assert.equal(stage.lessons.length - goal, 2);
+    const core = lessons.filter(l => l.grade === grade && l.term === term && !l.extra);
+    assert.deepEqual(stage.lessons.slice(0, core.length).map(l=>l.id),core.map(l=>l.id));
+    assert.ok(stage.lessons.length - goal >= 2);
     for (const [i, entry] of stage.lessons.entries()) {
       const item = sequence.forLesson(entry.id);
       assert.equal(item.stage, stage);

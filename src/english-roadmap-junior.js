@@ -267,21 +267,21 @@
 
   const gradeOne = [
     primary('garden-shed', 1, 1, 1, 'In the Garden Shed',
-      'Read a short job card and help someone find a tool.', 'I can read a new word, follow a request and write a useful label.', [
-        activity('Build two tool words', 'With a partner, say and build “peg” and “pin” using letters. Cover the words. Have your partner say one and make it again.',
-          'Read your word back. Check the middle sound before you change anything.', '用已教音形，自行拼写与照着选字分别记录。'),
-        choice(page('Read the job card', 'What does Meg put in the pot?', 'Job card',
+      'Read a little job card and fetch the right tool.', 'I can read a tool word and follow a request.', [
+        activity('Build a tool word', 'Say “peg”. Tap one finger for each sound. Now build peg with three letters.',
+          'Slide a finger under p, e and g. Say the sounds together: peg.', '用已教音形，自行拼写与照着选字分别记录。'),
+        choice(page('Read the job card', 'What is in the pot?', 'Job card',
           'Meg digs. Meg gets a pot. A red peg sits in it.', 'Point to peg. Read “Meg” and “peg” again. Which letter changed?',
           '首次阅读先不给图或范读，区分读错与词义困难。'), ['A pin.', 'A red peg.', 'A seed.'], 1),
         choice(hearing('Listen to the gardener', 'What does the gardener need you to bring?',
           'I have the little pot here. The peg is in it. Please fetch my big red bag.',
           'Fetch the bag. The pot and the peg are already with the gardener.', '看孩子能否区分已有的物品与新请求。'), ['A pot.', 'A peg.', 'A bag.'], 2),
-        activity('Give someone a job', 'Pretend you are the gardener. Ask for a tool. When your partner brings it, tell them where to put it. Swap jobs.',
-          'Did your partner pick a tool from your words? Change its place and play again.', '换人换地点试一次，记录孩子独立表达的信息。'),
-        writing('Label a shelf', 'Choose a thing for the garden shelf. Say its name, then write a label and one sentence telling a helper where it goes.',
-          'My label and sentence …', ['The label names a garden object.', 'A complete sentence tells the helper where that object goes.'],
-          'Pot. The pot goes on the mat.', 'Cover the object. Can your helper find the right place by reading your sentence?',
-          '读回意思后只挑一个音形问题，让孩子改完在另一张标签里复用。'),
+        activity('Give someone a job', 'Ask for a tool. Try “A pot, please.” Let a partner hand it to you.',
+          'Now let your partner ask. Hand over the tool you hear.', '换人换地点试一次，记录孩子独立表达的信息。'),
+        {revision: 2, ...writing('Label a shelf', 'Choose a garden thing. Write its name on a shelf label. One word is enough.',
+          'My label …', ['The label names the chosen garden item.', 'A reader can recognise the intended word.'],
+          'Pot', 'Read the label back. Could someone put your garden thing on the right shelf?',
+          '一个可辨认的词即够，失物招领是另一个可选的写作任务。')},
         {
           writingPractice: true, kind: 'writing',
           title: "A tag for a lost tool",
@@ -627,5 +627,350 @@
       ])
   ];
 
-  return [...preschool, ...gradeOne, ...gradeTwo];
+  function readPick(title, label, text, question, options, answer, feedback) {
+    return choice(page(title, question, label, text, feedback), options, answer);
+  }
+
+  function hearPick(title, script, question, options, answer, feedback) {
+    return choice(hearing(title, question, script, feedback), options, answer);
+  }
+
+  function say(title, instruction, feedback) {
+    return { ...activity(title, instruction, feedback), kind: 'speaking' };
+  }
+
+  const firstAutumn = [
+    primary('cup-or-bag', 1, 1, 1, 'Pack with Pip',
+      'Help Pip pack a cup or a bag.', 'I can hear the name of a thing and hand it over.', [
+        illustrated(activity('Meet the two things', 'Show a partner the cup and the bag in the pictures. Hold one of each, or pretend.',
+          'Make a cup with your hands. Hold an imaginary bag by its handle.'),
+          ['assets/preschool/props/cup.webp', 'A cup.'], ['assets/preschool/props/bag.webp', 'A bag.']),
+        hearPick('Listen to Pip', 'My bag is here. A cup, please.', 'What does Pip ask for?', ['A cup.', 'A bag.'], 0,
+          'Pip already has the bag. Hand Pip the cup.'),
+        choice(illustrated(page('Pack by the label', 'Read the card. Which thing will you pack?', 'Packing card', 'bag',
+          'Slide through b, a, g. Pick up the bag. Now ask for one thing yourself.'),
+          ['assets/preschool/props/cup.webp', 'A cup.'], ['assets/preschool/props/bag.webp', 'A bag.']),
+          ['The cup.', 'The bag.'], 1)
+      ]),
+    primary('tap-the-label', 1, 1, 2, 'A Label for the Mat',
+      'Match a short word to a thing on the floor.', 'I can blend three sounds to read mat.', [
+        illustrated(page('Say it slowly', 'Touch each letter as you say its sound. Slide your finger back across the whole word.', 'Floor label', 'm   a   t',
+          'You made mat. Touch the mat in the picture.'), ['assets/preschool/props/mat.webp', 'A mat.']),
+        hearPick('Help tidy up', 'Put the bag on the mat, please.', 'Which thing do you move?', ['The mat.', 'The bag.'], 1,
+          'Pick up the bag. The mat stays on the floor.'),
+        say('Be the helper', 'Use a bag and a mat, or pretend. Say “On the mat.” Ask someone to do it.',
+          'Look where the bag lands. Touch the word mat again.')
+      ]),
+    primary('hands-before-lunch', 1, 1, 4, 'Before We Eat',
+      'Get ready for lunch in the right order.', 'I can follow two actions with first and then.', [
+        hearPick('Listen at the sink', 'First wash your hands. Then get your cup.', 'What do you do first?', ['Get the cup.', 'Wash your hands.'], 1,
+          'Mime washing. Now get the cup.'),
+        readPick('Read the table card', 'Lunch card', 'Sit. Then eat.', 'What comes after sitting?', ['Eat.', 'Wash.'], 0,
+          'Then points to the next action.'),
+        say('Lead the routine', 'Mime two lunch actions. Say “First … Then …” as you do them.',
+          'Let a partner follow. Did you both do them in the same order?')
+      ]),
+    primary('find-a-name-card', 1, 1, 5, 'Kit Needs a Seat',
+      'Find the right name card at lunch.', 'I can read a short name and ask for one missing thing.', [
+        readPick('Look at the seats', 'Two seats', 'Kit: red seat. Kim: blue seat.', 'Where does Kim sit?', ['Red seat.', 'Blue seat.'], 1,
+          'Kim ends in m. The card next to Kim says blue.'),
+        hearPick('A child calls', 'I have my plate. Where is my cup?', 'What is missing?', ['A cup.', 'A plate.'], 0,
+          'The child has a plate and is looking for a cup.'),
+        say('Lose one thing', 'Hide a pencil or a cup. Ask “Where is my …?” Let a partner point.',
+          'Point to the thing when it is found. Try a different object.')
+      ]),
+    primary('draw-one-game', 1, 1, 7, 'Can I Join In?',
+      'Work out how many people a game needs.', 'I can tell if I can play alone or with a friend.', [
+        readPick('Read the play cards', 'Two games', 'Hop: one child. Catch: two children.', 'You are on your own. What can you play?', ['Catch.', 'Hop.'], 1,
+          'One child can hop. Catch needs a partner.'),
+        hearPick('Pick up the invitation', 'Come and play catch with me by the tree.', 'Where will you meet?', ['By the tree.', 'By the gate.'], 0,
+          'The friend says by the tree. Point to a pretend tree.'),
+        say('Make an invitation', 'Choose hop or catch. Say “Come and play …” and name a meeting place.',
+          'Your friend repeats the game and place. Listen for both.')
+      ]),
+    primary('dry-place-to-play', 1, 1, 8, 'A Dry Place to Play',
+      'Choose a meeting place when the weather changes.', 'I can update the place in an invitation.', [
+        hearPick('Hear the change', 'The yard is wet. Meet me in the hall instead.', 'Where will they play now?', ['The yard.', 'The hall.'], 1,
+          'Instead tells you the plan changed to the hall.'),
+        readPick('Match the note', 'Playground note', 'Meet by the red gate. Bring a ball.', 'What will you bring?', ['A ball.', 'A red bag.'], 0,
+          'The gate is the place. The ball is the thing to bring.'),
+        writing('Finish the meeting note', 'Choose a place to play. Complete “Meet me at the …”.',
+          'Meet me at the …', ['The missing words name a meeting place.', 'A friend could find the place.'],
+          'Meet me at the gate.', 'Read your note as a friend who wants to find you.')
+      ]),
+    primary('moon-at-the-door', 1, 1, 10, 'Look Up Tonight',
+      'Describe one thing in the night sky.', 'I can add a shape or colour to a name.', [
+        readPick('Open the notebook', 'Sky notebook', 'I see a round moon. I see a small star.', 'Which thing is round?', ['The star.', 'The moon.'], 1,
+          'Read the two words round moon together.'),
+        hearPick('Listen at the door', 'I see a little plane. Its light is red.', 'What colour is the light?', ['Red.', 'Blue.'], 0,
+          'The light on the plane is red.'),
+        say('Draw with words', 'Choose one thing in the sky. Say “I see …” and add its colour or shape.',
+          'Ask your listener to sketch what they heard. Look for the detail you gave.')
+      ]),
+    primary('where-can-i-see', 1, 1, 11, 'Try the Next Window',
+      'Follow a character who tries a second place.', 'I can tell a small problem and its ending.', [
+        hearPick('Hear Tom’s problem', 'I want to see the bus. Our wall is too high. I will look from upstairs.', 'What is in Tom’s way?', ['A tree.', 'A wall.'], 1,
+          'The high wall blocks the view.'),
+        readPick('Read the ending', 'Tom’s last line', 'Tom goes up. Now he can see the bus.', 'Where does Tom see the bus?', ['Upstairs.', 'At the gate.'], 0,
+          'He goes up before he sees it.'),
+        say('Give the story two hands', 'On one hand say what Tom wants. On the other say what he does. Put the two parts together.',
+          'Try “Tom wants to see … so he …”. Your own words can tell the same story.')
+      ])
+  ];
+
+  const firstSpring = [
+    primary('picnic-packing', 1, 2, 1, 'Who Needs a Bowl?',
+      'Set a place for a thirsty picnic guest.', 'I can use a clue to say what a visitor needs.', [
+        illustrated(page('Look at the visitor', 'Look at the puppy and read the line. What has the puppy brought?', 'Picnic line',
+          'A puppy has a bowl.', 'Trace the bowl in the picture. Say its name.'),
+          ['assets/preschool/story/puppy-arrives.webp', 'A puppy brings a bowl to the picnic.']),
+        hearPick('Hear the picnic helper', 'The puppy has its own bowl. Please bring some water for it.', 'What does the helper need?', ['Some food.', 'Some water.'], 1,
+          'The bowl is already there. The helper needs water.'),
+        say('Ask for the missing thing', 'Pretend you are the puppy. Ask for what you need. Let the helper answer.',
+          'Try another picnic guest. What do they bring? What do they need?')
+      ]),
+    primary('hat-in-three-scenes', 1, 2, 2, 'The Runaway Hat',
+      'Tell three pictures in order before writing.', 'I can say what happens first, next and last.', [
+        illustrated(page('Look across the pictures', 'Point from left to right. Mime one action for each picture.', 'Story words', 'First · Next · Last',
+          'The wind moves the hat, someone catches it, and it is worn again.'),
+          ['assets/preschool/story/hat-blows.webp', 'Wind blows a hat away.'],
+          ['assets/preschool/story/hat-caught.webp', 'The hat is caught.'],
+          ['assets/preschool/story/hat-on.webp', 'The hat is on again.']),
+        hearPick('Hear the middle', 'First the wind blew my hat away. Next my friend caught it. Last I put it back on.', 'What happened in the middle?', ['The wind blew.', 'A friend caught the hat.', 'The hat went back on.'], 1,
+          'The middle part comes after the wind and before the hat goes back on.'),
+        say('Tell the whole adventure', 'Use three fingers. Tell a listener one event for each finger. You may start with “One windy day …”.',
+          'Ask your listener to show the matching pictures as you speak.')
+      ]),
+    primary('footsteps-to-the-bench', 1, 2, 4, 'Finger Walk to the Bench',
+      'Guide a finger from a starting point to a stopping point.', 'I can follow a short written direction.', [
+        readPick('Read the trail strip', 'Trail strip', 'Start at the box. Walk to the mat. Stop at the chair.', 'Where do you finish?', ['At the box.', 'At the chair.', 'At the mat.'], 1,
+          'The word stop marks the end.'),
+        hearPick('Walk the new trail', 'Start at the chair. Turn left at the mat. Stop by the box.', 'Where do you turn?', ['At the mat.', 'At the chair.', 'At the box.'], 0,
+          'The chair starts the route. The turn is at the mat.'),
+        say('Make a tabletop trail', 'Place two objects on the table. Tell a finger walker where to start and stop. Then swap.',
+          'Look where the walker finishes. Change one direction and try again.')
+      ]),
+    primary('new-place-for-a-clue', 1, 2, 5, 'The Clue Has Moved',
+      'Update a trail card after a change.', 'I can tell an old place from a new one.', [
+        hearPick('Hear the trail keeper', 'My clue was on top of the box. The wind blew it away. Now it is inside the box.', 'Where is the clue now?', ['On the box.', 'Under the box.', 'In the box.'], 2,
+          'Was tells the old place. Now tells the new place.'),
+        readPick('Check a second route', 'Route change', 'The star was by the door. Now it is on the gate.', 'Which place belongs on the new card?', ['The door.', 'The gate.'], 1,
+          'Read from Now to the end.'),
+        writing('Leave a new clue', 'Hide a pretend clue. Finish a note telling a friend where it is now.',
+          'Look …', ['The note gives a place.', 'It tells the friend how the clue is positioned.'],
+          'Look under my cup.', 'Let a friend’s finger hunt using only your note.')
+      ]),
+    primary('a-seed-in-a-cup', 1, 2, 7, 'A Seed Diary Begins',
+      'Keep track of one seed on two days.', 'I can use a day label to find an observation.', [
+        readPick('Open the diary', 'Seed diary', 'Monday: a seed in a cup. Friday: a little root.', 'When does the writer see a root?', ['On Friday.', 'On Monday.'], 0,
+          'Run your finger from Friday to little root.'),
+        hearPick('Hear today’s news', 'The root was here yesterday. This morning I can see a leaf too!', 'Which part is new?', ['The root.', 'The leaf.', 'The cup.'], 1,
+          'The leaf first appears this morning.'),
+        say('Tell a change', 'Draw the seed on two days. Point and say “First I saw … Now I see …”.',
+          'Have your listener point to the new part in your second drawing.')
+      ]),
+    primary('a-note-for-the-plant', 1, 2, 8, 'Water the Right Pot',
+      'Help a friend care for two pots.', 'I can link one observation to a helpful action.', [
+        hearPick('Hear the helper', 'The blue pot is still wet. The red pot is dry. Give the red one a little water.', 'Which pot needs water?', ['The blue pot.', 'Both pots.', 'The red pot.'], 2,
+          'Dry tells you the red pot needs water today.'),
+        readPick('Read the new labels', 'Pot labels', 'Big pot: wet soil. Small pot: dry soil.', 'Which pot could use water?', ['The big pot.', 'The small pot.'], 1,
+          'The small pot has dry soil.'),
+        writing('Tell the next helper', 'Write one or two short lines. Name the pot to water and say why.',
+          'Water the …', ['The note names the small pot.', 'It says that its soil is dry.'],
+          'Water the small pot. Its soil is dry.', 'Can a friend choose the right pot after reading the note?')
+      ]),
+    primary('morning-or-afternoon', 1, 2, 10, 'When Does It Start?',
+      'Find a time on an activity board.', 'I can choose an activity by its time.', [
+        readPick('Read the board', 'Welcome board', '10:00 Draw a fish.\n2:00 Make a kite.', 'Which activity starts in the morning?', ['Make a kite.', 'Draw a fish.'], 1,
+          'Ten in the morning comes before lunch.'),
+        hearPick('Hear a visitor', 'I will be there after lunch. I love kites. Please save me a seat.', 'Which activity should you save?', ['The kite activity.', 'The fish activity.'], 0,
+          'The visitor can come in the afternoon and wants to make a kite.'),
+        say('Staff the desk', 'Be the visitor. Ask when you can make a kite. Change roles and ask about the fish.',
+          'The helper points to the time before answering.')
+      ]),
+    primary('bring-one-thing', 1, 2, 11, 'What Should We Bring?',
+      'Read an invitation and listen for what is missing.', 'I can send one useful reminder before a visit.', [
+        hearPick('Listen to the maker', 'I have paper and pencils for our class. Can you bring the glue?', 'What should you pack?', ['The paper.', 'The glue.', 'The pencils.'], 1,
+          'Paper and pencils are ready. The speaker asks you for glue.'),
+        readPick('Read another invitation', 'Art club card', 'Meet at the desk at ten. Bring a brush. Paint is here.', 'Which thing do you pack for art club?', ['A brush.', 'Paint.', 'A desk.'], 0,
+          'Bring marks the thing you should take.'),
+        writing('Remind a friend', 'Write the art-club time and what your friend should pack. Two short lines are enough.',
+          'Meet at …', ['The note gives ten as the time.', 'It reminds the friend to bring a brush.'],
+          'Meet at ten. Bring a brush.', 'Put a finger on the time, then on the thing to pack.')
+      ])
+  ];
+
+  const secondAutumn = [
+    primary('first-pool-visit', 2, 1, 1, 'My First Swim',
+      'Choose a class for a new swimmer.', 'I can match one need to a short notice.', [
+        readPick('Read the pool board', 'Two classes', 'Starfish: first lessons. A teacher stays with you.\nDolphins: children who can already swim.', 'Ali has never swum. Which class fits?', ['Dolphins.', 'Starfish.'], 1,
+          'First lessons tells you Starfish welcomes new swimmers.'),
+        hearPick('Hear the desk helper', 'For your first swim, we can lend you a hat. Please bring your own towel.', 'What must Ali bring?', ['A towel.', 'A hat.', 'A bag of toys.'], 0,
+          'The pool can lend Ali the hat. Ali needs a towel.'),
+        say('Ask before you book', 'Pretend to be Ali. Ask “Can I join if …?” Then let the helper recommend a class using the notice.',
+          'Use one detail from the notice to explain the choice.')
+      ]),
+    primary('which-meeting-time', 2, 1, 2, 'The Pool Clock',
+      'Work out when to arrive before a lesson.', 'I can hear the difference between meeting time and starting time.', [
+        readPick('Read the time card', 'At the pool', 'Meet: 1:30. Swim: 2:00.', 'When does the lesson begin?', ['Half past one.', 'Two o’clock.'], 1,
+          'Swim is beside 2:00. Meet tells you when to arrive.'),
+        hearPick('Catch the new time', 'We still swim at two, but meet me at a quarter to two today. That is fifteen minutes before the lesson.', 'When should you meet today?', ['At 2:00.', 'At 1:30.', 'At 1:45.'], 2,
+          'A quarter to two means 1:45. The lesson itself still starts at two.'),
+        writing('Send one time clearly', 'Complete a reminder with both times so your friend arrives before the lesson.',
+          'Meet at … We swim at …', ['The meeting time is 1:45.', 'The lesson starts at 2:00.'],
+          'Meet at 1:45. We swim at two.', 'Underline the time you need to arrive.')
+      ]),
+    primary('three-points-for-a-friend', 2, 1, 4, 'What Will My Friend Need?',
+      'Build an invitation from three practical details.', 'I can find the activity, meeting time and thing to bring.', [
+        readPick('Check the invitation', 'Saturday plan', 'Let’s paint stones at the park. Meet at ten. Bring a smooth stone.', 'Which thing should your friend bring?', ['Paint.', 'A smooth stone.', 'A clock.'], 1,
+          'The last sentence gives the thing to bring.'),
+        hearPick('Answer a friend’s question', 'Painting stones sounds fun. I have a stone, but what time shall I see you?', 'What did the friend ask about?', ['The time.', 'The place.', 'The activity.'], 0,
+          'The friend already knows the activity and what to bring.'),
+        say('Use three fingers', 'Choose a different activity. Give a friend an invitation. Touch one finger for what, one for when and one for what to bring.',
+          'Ask your friend to repeat the three details. Add any missing one.')
+      ]),
+    primary('repair-a-short-note', 2, 1, 5, 'The Missing Line',
+      'Repair one missing detail before writing a complete email.', 'I can reread a note from the reader’s point of view.', [
+        readPick('Check Dee’s note', 'Note for Mo', 'Hi Mo, come and draw boats with me. Meet at the club at three. See you, Dee.', 'Mo knows where and when. What else could Dee tell Mo?', ['Where the club is meeting.', 'When to meet at the club.', 'What to bring.'], 2,
+          'The note gives a place and a time. Mo still needs to know what to pack.'),
+        hearPick('Hear Dee’s reminder', 'There is plenty of paper at the club. Would you bring a blue pencil for the sea?', 'Which line fits the note?', ['Bring some paper.', 'Bring a blue pencil.', 'Bring a boat.'], 1,
+          'The club has paper. The pencil is the thing Dee asks Mo to bring.'),
+        writing('Add the missing line', 'Write to Mo in your own words. Add the thing to bring and what it is for.',
+          'Please bring …', ['The line asks for a blue pencil.', 'It gives a reason connected to drawing the sea.'],
+          'Please bring a blue pencil so we can colour the sea.', 'Read the old note with your line. Mo can now get ready.')
+      ]),
+    primary('shell-in-sequence', 2, 1, 7, 'One Thing Leads to Another',
+      'Plan a story in three parts using a different set of pictures.', 'I can connect an event to the next event.', [
+        illustrated(page('Trace the hat’s journey', 'Look from left to right. Who has the hat at each moment?', 'Story strip', 'Before the gust · In the wind · Safe again',
+          'Follow the hat across the strip. Keep the same hat in your telling.'),
+          ['assets/preschool/story/hat-blows.webp', 'The wind takes the hat.'], ['assets/preschool/story/hat-caught.webp', 'Someone catches the hat.'],
+          ['assets/preschool/story/hat-on.webp', 'The hat is being worn again.']),
+        hearPick('Hear a storyteller', 'A gust lifted my hat. I reached up, but it was too high. My friend jumped and caught it.', 'Why did the friend jump?', ['To reach the hat.', 'To see over a wall.', 'To put a hat on.'], 0,
+          'The hat was too high for the speaker to reach.'),
+        say('Tell three linked events', 'Hide the words and look at the pictures. Say one line for each. Add why someone acts in the middle.',
+          'Your listener should know what moved, who helped and how it ended.')
+      ]),
+    primary('bridge-between-pictures', 2, 1, 8, 'Give the Middle a Job',
+      'Practise adding the action that explains a story ending.', 'I can connect three events so a reader can follow them.', [
+        readPick('Find the missing action', 'Mia’s afternoon', 'Mia’s boat stuck in the reeds. … Soon it floated free.', 'Which action makes the ending work?', ['Mia put on a coat.', 'Mia pushed the boat with a stick.', 'Mia shut her eyes.'], 1,
+          'Pushing the boat explains how it came free.'),
+        hearPick('Hear a new ending', 'I pulled the boat onto the bank and tucked it in my bag. I wanted to mend its sail at home.', 'Why take the boat home?', ['To mend it.', 'To give it away.', 'To hide from the rain.'], 0,
+          'The speaker wants to fix the sail.'),
+        writing('Link three sentences', 'Tell the boat story in three or four sentences. Give it a beginning, an action that helps and your own ending.',
+          'One afternoon …', ['The beginning introduces the stuck boat.', 'A middle action explains what happens next.', 'The ending follows from that action.'],
+          'My boat stuck in the reeds. I reached for a stick and gave it a push. It floated back and I carried it home.', 'Draw a line from the problem to the action that solves it.')
+      ]),
+    primary('quiet-room-review', 2, 1, 10, 'Which Room Fits?',
+      'Revisit listening and reading after the A2 writing checkpoint.', 'I can use a visitor’s preference to recommend a room.', [
+        readPick('Compare two notices', 'Club rooms', 'Drum Room: learn a loud rhythm. Paper Room: fold birds at a quiet table. Both rooms open at two.', 'Which room fits someone who wants to make a bird?', ['Drum Room.', 'Paper Room.', 'Either room.'], 1,
+          'The activity, rather than the time, decides this choice.'),
+        hearPick('Hear a new visitor', 'My brother wants the drums. I prefer somewhere quiet where I can make something for him.', 'What does the speaker prefer?', ['Playing drums.', 'Listening to a concert.', 'Making something quietly.'], 2,
+          'My brother and I have different preferences. Listen for the speaker’s own choice.'),
+        say('Take turns at the door', 'Choose a room. Ask your visitor what they enjoy. Suggest a room and give one reason. Then change roles.',
+          'Have the visitor change one preference. See if your suggestion still fits.')
+      ]),
+    primary('a-sign-that-helps', 2, 1, 11, 'Help Someone Find the Show',
+      'Revisit short-message writing with a real reader in mind.', 'I can explain one problem and suggest a useful change.', [
+        hearPick('Hear a visitor describe the route', 'I followed the blue arrows from the gate. At the stairs there were no arrows. I had to ask a helper.', 'Where did the visitor get stuck?', ['At the gate.', 'At the stairs.', 'In the room.'], 1,
+          'The arrows worked until the visitor reached the stairs.'),
+        readPick('Read the host’s card', 'A request from the host', 'Please tell us where you lost your way. Suggest one thing that would help the next visitor.', 'What does the host want as well as the place?', ['A name.', 'The ticket price.', 'An idea for helping.'], 2,
+          'Suggest asks for a useful change.'),
+        writing('Write a helpful message', 'Write the host two or three sentences. Say where the visitor needed help and suggest one change.',
+          'Dear host, …', ['The message names the stairs.', 'It suggests a practical change that would help visitors find the room.'],
+          'Dear host, I could follow the arrows until I got to the stairs. Please put another blue arrow there.', 'Could the host tell where to go and what to change?')
+      ])
+  ];
+
+  const secondSpring = [
+    primary('wet-or-dry', 2, 2, 1, 'Where Is the Wet Patch?',
+      'Describe a change you can actually see.', 'I can tell an observation from a guess.', [
+        readPick('Read the pavement diary', 'Two visits', 'At nine, the wet patch touched the step. At eleven, there was a dry strip between the patch and the step.', 'What did the writer see?', ['Someone wiped the step.', 'The wet patch was smaller.', 'It will rain tomorrow.'], 1,
+          'The new strip of dry ground shows the edge has moved. The writer did not see anyone wipe it.'),
+        hearPick('Hear a second observer', 'I drew around the wet patch in chalk this morning. Look! The water is all inside my line now.', 'What does the line show?', ['The earlier edge.', 'The time of the next shower.', 'A path to the step.'], 0,
+          'The chalk records the edge from this morning.'),
+        say('Report what you saw', 'Draw a wet patch twice, smaller the second time. Tell someone what changed. Start “At first … Later …”.',
+          'Ask the listener to point to the evidence in your drawings.')
+      ]),
+    primary('two-cups-in-the-sun', 2, 2, 2, 'Can We Compare These Cups?',
+      'Read simple observations and plan a fair comparison.', 'I can explain one change that makes a comparison clearer.', [
+        hearPick('Listen to the setup', 'I put a full cup in the sun and half a cup in the shade. Tomorrow I want to compare how much water is left.', 'What is different before the test starts?', ['The kind of drink.', 'The amount of water.', 'The time of day.'], 1,
+          'One cup begins full and the other only half full.'),
+        readPick('Choose a fairer plan', 'Tomorrow’s test', 'Bo wants to compare a sunny place with a shady one. He has two cups of the same size.', 'Which plan will help him compare the places?', ['Start both cups with the same amount.', 'Put both cups in the same sunny place.', 'Check only one cup.'], 0,
+          'Keep the starting amounts alike so the sunny and shady places can be compared.'),
+        writing('Send Bo your idea', 'Write Bo two or three sentences. Say what to keep the same and why.',
+          'Bo, try …', ['The suggestion gives both cups equal starting amounts.', 'It explains how that helps Bo compare the places.'],
+          'Bo, put the same amount of water in both cups. Then a difference tomorrow will be easier to understand.', 'Underline the change you suggested. Circle the words that explain why.')
+      ]),
+    primary('two-views-of-a-play', 2, 2, 4, 'Two Sides of Rehearsal',
+      'Notice what two people know about the same moment.', 'I can retell a small event from one speaker’s viewpoint.', [
+        readPick('Read Maya’s diary', 'Maya’s page', 'When Leo missed his line, I pointed at the script. He looked down and shook his head. I thought the print might be too small.', 'Which idea is Maya guessing?', ['Leo shook his head.', 'Leo missed a line.', 'The print might be too small.'], 2,
+          'Maya saw the head shake. She can only guess about the print.'),
+        hearPick('Hear Leo after the play', 'I could read my line. I stopped because my friend was still moving the big box across the stage. I wanted the audience to hear me.', 'Why did Leo wait?', ['He had lost his page.', 'He wanted the noise to stop.', 'He could not see the print.'], 1,
+          'Leo knew his line and waited for a quieter moment.'),
+        say('Tell it as Leo', 'Begin “I waited because …”. Now switch and say what Maya saw. Tell a listener why the accounts sound different.',
+          'Check which idea belongs to the person who watched and which to the person on stage.')
+      ]),
+    primary('a-small-first-step', 2, 2, 5, 'Help a Nervous Reader',
+      'Use a spoken clue to choose helpful advice.', 'I can explain a feeling and suggest one manageable first step.', [
+        hearPick('Hear May before story time', 'At home I enjoy reading to my cat. But with the whole class watching, my voice gets tiny. Could I start with just one friend?', 'What help is May asking for?', ['A quieter first audience.', 'A different story.', 'A pet for the class.'], 0,
+          'May can read the story. She asks to start with one listener.'),
+        readPick('Read Sam’s reply', 'Sam’s note', 'I can sit beside you. Read the first page to me. If you feel ready, we can invite one more listener.', 'Who decides when another person joins?', ['The whole class.', 'May, when she feels ready.', 'The teacher at lunchtime.'], 1,
+          'If you feel ready leaves the decision with May.'),
+        writing('Leave May a message', 'Write a kind message. Mention the worry you heard and offer a small first step.',
+          'Hi May, …', ['The message shows understanding of May’s worry about a large audience.', 'It offers a manageable way to begin.'],
+          'Hi May, a whole room of listeners can feel scary. Would you like to read the first line to me before we ask anyone else?', 'Could May try the suggestion straight away?')
+      ]),
+    primary('two-indoor-tables', 2, 2, 7, 'An Indoor Afternoon',
+      'Compare two offers against two practical needs.', 'I can point out the detail that makes one activity fit.', [
+        readPick('Read the offers', 'Indoor clubs', 'Print table: sit down and make a card to take home. Music circle: stand and play clapping games. Both groups finish at four.', 'Ben needs to sit and wants a gift for his sister. What should he choose?', ['The music circle.', 'Either club.', 'The print table.'], 2,
+          'The print table meets both needs. The finishing time is the same.'),
+        hearPick('Hear the organiser', 'There are three seats left at the print table. Tell me by Wednesday if Ben and his sister would like two of them.', 'What should Ben do by Wednesday?', ['Finish two cards.', 'Say whether they need seats.', 'Arrive at four.'], 1,
+          'Wednesday is the deadline for asking for seats.'),
+        say('Explain the choice', 'Be Ben. Tell someone which club fits and give both reasons. Ask if they want a seat too.',
+          'Let the listener change one need. Think again about the choice.')
+      ]),
+    primary('reply-before-friday', 2, 2, 8, 'The Reply Date Changes',
+      'Keep the date of an activity separate from its booking deadline.', 'I can explain what changed and what stayed the same in an email.', [
+        hearPick('Hear a change of plan', 'Our map game is still on Saturday. I need the list on Thursday now, a day earlier than I first said. Could you ask Lin today?', 'When does the organiser need the list now?', ['On Thursday.', 'On Friday.', 'On Saturday.'], 0,
+          'The game stays on Saturday. The list is needed by Thursday.'),
+        readPick('Check the old message', 'Original invitation', 'The map game is on Saturday at two. I can book you a place. Please tell me by Friday.', 'Which information can you keep?', ['Reply by Friday.', 'The game is on Saturday at two.', 'The list is ready.'], 1,
+          'Only the deadline was changed by the phone message.'),
+        writing('Update Lin', 'Write Lin a short email. Explain the game you are offering, when it happens and when you need a reply.',
+          'Hi Lin, …', ['The message offers a place at the map game on Saturday at two.', 'It asks for an answer by Thursday.'],
+          'Hi Lin, would you like to play the map game with us? It still starts at two on Saturday, but I need to give the organiser our names by Thursday. Can you let me know?', 'Read the dates as Lin. Do you know when to reply and when to play?')
+      ]),
+    primary('map-a-sound', 2, 2, 10, 'A Sound With No Picture',
+      'Observe a sound and show what is still uncertain.', 'I can separate what I heard from where I think it came from.', [
+        hearPick('Listen to an observer', 'I stood with my eyes shut and heard a tap, tap to my left. When I looked, there were two trees and a fence that way. I could not see what made it.', 'Which detail did the listener know?', ['A bird made the sound.', 'It came from the left.', 'It came from inside a tree.'], 1,
+          'The direction was clear. The object making the sound was hidden.'),
+        readPick('Read the map key', 'Sound map key', 'Dot = where I stood. Arrow = direction I heard. Question mark = source I could not see.', 'Which sign shows an unknown source?', ['The arrow.', 'The dot.', 'The question mark.'], 2,
+          'Use the arrow for direction and a question mark when the source is uncertain.'),
+        say('Explain your mark', 'Listen quietly for ten seconds. Mark a sound on a scrap of paper. Tell someone where you were and what you could or could not identify.',
+          'Ask your listener to repeat what you know for sure. Correct a guess if necessary.')
+      ]),
+    primary('write-for-a-new-pupil', 2, 2, 11, 'A Guide a New Pupil Can Use',
+      'Build a short article from a method, an example and an invitation.', 'I can organise a paragraph so a new pupil knows what to try.', [
+        readPick('Read the draft', 'First draft', 'You can make a sound map. Stand quietly and listen. I heard a squeak beside the gate. I drew an arrow to show its direction.', 'Which sentence gives a real example?', ['Stand quietly and listen.', 'You can make a sound map.', 'I heard a squeak beside the gate.'], 2,
+          'A real example tells what this writer actually heard in one place.'),
+        hearPick('Hear the reader’s question', 'I understand how to begin. Where else could I try this, and when would be a good time to listen?', 'What would help this reader next?', ['Another title.', 'A suggested place and time.', 'A longer list of symbols.'], 1,
+          'The reader is ready to try and needs a specific opportunity.'),
+        writing('Make your own short guide', 'Write a paragraph for a new pupil. Give one listening instruction, one example and a suggestion for where or when to try it.',
+          'To make your first sound map, …', ['The reader gets a clear instruction.', 'One specific sound illustrates the method.', 'The ending suggests a place or a time to listen.'],
+          'Stop for a moment by the school gate and listen before you draw. I once heard a squeak on my left. I put an arrow on my page because I could tell the direction. You could try it in the playground after lunch.', 'Read it once as a new pupil. Would you know how to start and where to go?')
+      ])
+  ];
+
+  function expandTerm(anchors, scaffolds) {
+    const lessons = scaffolds.map(lesson => ({
+      ...lesson, coverLessonId: anchors.find(anchor => anchor.unit === Math.ceil(lesson.unit / 3)).id
+    }));
+    return [...lessons, ...anchors.map(anchor => ({ ...anchor, unit: anchor.unit * 3 }))]
+      .sort((a, b) => a.unit - b.unit);
+  }
+
+  return [...preschool,
+    ...expandTerm(gradeOne.filter(lesson => lesson.term === 1), firstAutumn),
+    ...expandTerm(gradeOne.filter(lesson => lesson.term === 2), firstSpring),
+    ...expandTerm(gradeTwo.filter(lesson => lesson.term === 1), secondAutumn),
+    ...expandTerm(gradeTwo.filter(lesson => lesson.term === 2), secondSpring)];
 });

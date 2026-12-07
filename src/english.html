@@ -1,83 +1,83 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <base href="../">
-  <title>English Harbour · Learning Park</title>
+  <title>小学园 · 学习乐园</title>
   <link rel="icon" href="assets/storybook/acorn.webp" type="image/webp">
-  <link rel="stylesheet" href="styles/main.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/storybook.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/subject-atlas.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/subject-directory.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/park-shell.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-classroom.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-practice-clock.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-exam-desk.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-exam-questions.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-campus.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-workbook.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/badges.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-settings.css?v=0.14.0-preview.67">
-  <link rel="stylesheet" href="styles/english-tools.css?v=0.14.0-preview.67">
+  <link rel="stylesheet" href="styles/main.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/storybook.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/subject-atlas.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/subject-directory.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/park-shell.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-classroom.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-practice-clock.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-exam-desk.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-exam-questions.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-campus.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-workbook.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/badges.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-settings.css?v=0.14.0-preview.72">
+  <link rel="stylesheet" href="styles/english-tools.css?v=0.14.0-preview.72">
 </head>
 <body>
   <div class="app-shell"><header class="site-header topbar">
-    <button type="button" class="brand" data-act="campus"><span class="brand-mark"><img src="assets/storybook/acorn.webp" alt=""></span><span><span class="brand-name">Learning Park</span><span class="brand-subtitle">Primary Park</span></span></button>
+    <button type="button" class="brand" data-act="campus"><span class="brand-mark"><img src="assets/storybook/acorn.webp" alt=""></span><span><span class="brand-name">学习乐园</span><span class="brand-subtitle">学科地图</span></span></button>
     <div class="header-actions" id="english-park-actions">
-      <button type="button" class="text-button badge-book-trigger" data-english-tool="badges"><span class="book-trigger-icon" aria-hidden="true">🏅</span> <span data-copy="badges">Badge book</span></button>
-      <details class="park-tools" id="english-tools"><summary data-copy="tools">Tools</summary>
+      <button type="button" class="text-button badge-book-trigger" data-english-tool="badges"><span class="book-trigger-icon" aria-hidden="true">🏅</span> <span data-copy="badges">徽章册</span></button>
+      <details class="park-tools" id="english-tools"><summary data-copy="tools">工具</summary>
         <div class="park-tools-menu">
-          <button type="button" class="text-button" data-english-tool="search" data-copy="search">Find a lesson</button>
-          <button type="button" class="text-button" data-english-tool="music" aria-pressed="true">Music on</button>
-          <button type="button" class="text-button" data-english-tool="sound" aria-pressed="false">Read aloud off</button>
-          <button type="button" class="text-button" data-english-tool="parent" data-copy="parent">Grown-ups</button>
+          <button type="button" class="text-button" data-english-tool="search" data-copy="search">全站找课</button>
+          <button type="button" class="text-button" data-english-tool="music" aria-pressed="true">音乐：开</button>
+          <button type="button" class="text-button" data-english-tool="sound" aria-pressed="false">朗读：关</button>
+          <button type="button" class="text-button" data-english-tool="parent" data-copy="parent">家长小记</button>
         </div>
       </details>
-      <button type="button" class="text-button english-profile" data-english-tool="profiles">Create learner</button>
+      <button type="button" class="text-button english-profile" data-english-tool="profiles">创建用户</button>
     </div>
   </header>
-  <div class="park-wayfinding"><span id="toolbar-location"></span><a class="switch-park" href="index.html">Switch parks</a></div>
-  <div id="save-warn" class="notice" lang="en" hidden>Your progress could not be saved. Keep a copy of your work before leaving.</div>
+  <div class="park-wayfinding" hidden><span id="toolbar-location"></span><a class="switch-park" href="index.html">换个乐园</a></div>
+  <div id="save-warn" class="notice" hidden>进度暂时无法保存，离开前请先备份。</div>
   <main id="main" data-screen="primary-campus" tabindex="-1"></main>
   </div>
   <audio id="voice" preload="none"></audio>
-  <script async src="src/cache.js?v=0.14.0-preview.67"></script>
-  <script src="src/learners.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-directory.js?v=0.14.0-preview.67"></script>
-  <script src="src/subject-atlas.js?v=0.14.0-preview.67"></script>
-  <script src="src/learning-paths.js?v=0.14.0-preview.67"></script>
-  <script src="src/subject-directory.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-covers.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-narration.js?v=0.14.0-preview.67"></script>
-  <script src="src/park-badges.js?v=0.14.0-preview.67"></script>
-  <script src="src/effects.js?v=0.14.0-preview.67"></script>
-  <script src="src/primary-english-lessons.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-roadmap-junior.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-roadmap-middle.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-roadmap-senior.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-roadmap.js?v=0.14.0-preview.67"></script>
-  <script src="src/ai-invite.js?v=0.14.0-preview.67"></script>
-  <script src="src/ai-client.js?v=0.14.0-preview.67"></script>
-  <script src="src/ai-browser-client.js?v=0.14.0-preview.67"></script>
-  <script src="src/ai-connection.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-production.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-writing.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-reading.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-papers-v1.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-listening.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-clock.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-practice-sets.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-writing-review.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-settings.js?v=0.14.0-preview.67"></script>
-  <script src="src/audio.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-park-tools.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-writing-photo.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-exam-sequence.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-exam-desk.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-exam-questions.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-mini-mock-papers.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-mini-mock.js?v=0.14.0-preview.67"></script>
-  <script src="src/english-classroom.js?v=0.14.0-preview.67"></script>
+  <script async src="src/cache.js?v=0.14.0-preview.72"></script>
+  <script src="src/learners.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-directory.js?v=0.14.0-preview.72"></script>
+  <script src="src/subject-atlas.js?v=0.14.0-preview.72"></script>
+  <script src="src/learning-paths.js?v=0.14.0-preview.72"></script>
+  <script src="src/subject-directory.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-covers.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-narration.js?v=0.14.0-preview.72"></script>
+  <script src="src/park-badges.js?v=0.14.0-preview.72"></script>
+  <script src="src/effects.js?v=0.14.0-preview.72"></script>
+  <script src="src/primary-english-lessons.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-roadmap-junior.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-roadmap-middle.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-roadmap-senior.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-roadmap.js?v=0.14.0-preview.72"></script>
+  <script src="src/ai-invite.js?v=0.14.0-preview.72"></script>
+  <script src="src/ai-client.js?v=0.14.0-preview.72"></script>
+  <script src="src/ai-browser-client.js?v=0.14.0-preview.72"></script>
+  <script src="src/ai-connection.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-production.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-writing.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-reading.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-papers-v1.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-listening.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-clock.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-practice-sets.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-writing-review.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-settings.js?v=0.14.0-preview.72"></script>
+  <script src="src/audio.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-park-tools.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-writing-photo.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-exam-sequence.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-exam-desk.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-exam-questions.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-mini-mock-papers.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-mini-mock.js?v=0.14.0-preview.72"></script>
+  <script src="src/english-classroom.js?v=0.14.0-preview.72"></script>
 </body></html>

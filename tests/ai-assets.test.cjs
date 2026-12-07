@@ -11,13 +11,13 @@ test('each companion has complete exact teaching, instruction and non-numbered m
   const index=read('assets/ai/voice-index.json'),quality=read('assets/ai/voice-quality.json');
   const keys=new Set(['welcome','operate','retry','finish','sketch-help']);
   for(const course of typeof lessons.all==='function'?lessons.all():lessons.list()){
-    keys.add(course.id);
+    keys.add(course.id);if(course.voiceIntroKey)keys.add(course.voiceIntroKey);
     course.teaching.forEach((t,i)=>{keys.add(course.id+':teach:'+i);if(t.voiceKey)keys.add(t.voiceKey);});
     for(const stage of course.stages){
       keys.add(course.id+':'+stage.id);
       if(stage.evidence?.voiceKey || stage.voiceKey)keys.add(stage.evidence?.voiceKey || stage.voiceKey);
       if(stage.brief?.voiceKey)keys.add(stage.brief.voiceKey);
-      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[]])keys.add('label:'+item.label);
+      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[],...stage.trial?.options||[]])keys.add('label:'+item.label);
     }
   }
   for(const row of read('assets/ai/sources/retained-voice-plan.json'))keys.add(row.key);
@@ -49,13 +49,13 @@ test('each companion has complete exact teaching, instruction and non-numbered m
 test('new-curriculum spoken repairs remain bound to the visible authored source and selected character',()=>{
   const overrides=read('assets/ai/sources/curriculum-voice-overrides.json');
   const generation=read('assets/ai/voice-generation.json'),quality=read('assets/ai/voice-quality.json');
-  const authored=new Map();
+  const authored=new Map(read('assets/ai/sources/retained-voice-plan.json').map(row=>[row.key,row.sourceText||row.text]));
   for(const course of lessons.list()){
-    authored.set(course.id,course.voiceIntro);
+    authored.set(course.voiceIntroKey||course.id,course.voiceIntro);
     course.teaching.forEach((t,i)=>authored.set(t.voiceKey||course.id+':teach:'+i,t.text));
     for(const stage of course.stages){
       authored.set(stage.evidence?.voiceKey||stage.voiceKey||course.id+':'+stage.id,stage.evidence?.spokenInstruction||stage.evidence?.instruction||stage.voiceInstruction||stage.spokenInstruction||stage.instruction);
-      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[]])authored.set('label:'+item.label,item.label);
+      for(const item of [...stage.items||[],...stage.choices||[],...stage.groups||[],...stage.responseOptions||[],...stage.trial?.options||[]])authored.set('label:'+item.label,item.label);
     }
   }
   assert.equal(overrides.schemaVersion,1);
@@ -76,7 +76,7 @@ test('expression instructions and shared drawing guidance use fresh role-owned c
   const generation=read('assets/ai/voice-generation.json'),index=read('assets/ai/voice-index.json');
   const retained=new Map(read('assets/ai/sources/retained-voice-plan.json').map(row=>[row.key,row]));
   const overrides=new Map(read('assets/ai/sources/expression-voice-overrides.json').overrides.map(row=>[row.key,row]));
-  const changed=lessons.list().flatMap(course=>course.stages.filter(stage=>stage.voiceKey?.endsWith(':expression-v2')).map(stage=>({course,stage})));
+  const changed=lessons.list().flatMap(course=>course.stages.filter(stage=>/:(expression-v2|choose-or-say)$/.test(stage.voiceKey||'')).map(stage=>({course,stage})));
   assert.equal(changed.length,15);
   for(const {course,stage} of changed){
     const oldKey=course.id+':'+stage.id,old=retained.get(oldKey);

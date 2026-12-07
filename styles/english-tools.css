@@ -1,6 +1,7 @@
 /* The same paper controls and drop-down that children use in Letter Bay. */
 .app-shell .site-header.topbar { position:relative; z-index:5; flex-wrap:nowrap; }
 .park-wayfinding { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:.65rem; padding-top:.4rem; }
+.park-wayfinding[hidden] { display:none; }
 .park-wayfinding .switch-park { min-height:44px; display:inline-flex; align-items:center; }
 .park-wayfinding #toolbar-location { color:#486c5e; }
 #english-park-actions { flex-wrap:wrap; justify-content:flex-end; min-width:0; }

@@ -51,6 +51,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('buddy', choices=['finn', 'piper'])
     parser.add_argument('--batch-size', type=int, default=12)
+    parser.add_argument('--prepare-only', action='store_true', help='Cache new spoken phrases without assembling or signing the course')
     parser.add_argument('--assemble-only', action='store_true')
     parser.add_argument('--available', action='store_true', help='Assemble finished instructions for a local preview while recording continues')
     args = parser.parse_args()
@@ -58,26 +59,44 @@ def main():
     lessons = json.loads(subprocess.check_output(
         ['node','-p',"JSON.stringify(require('./src/english-roadmap.js'))"], cwd=ROOT))
     rows = [(lesson['id'], i, step['instruction']) for lesson in lessons for i,step in enumerate(lesson['steps'])]
-    course = dict(subject='english', pages=[{'text':spoken(instruction)} for _,_,instruction in rows],
+    manifest = WORK / (args.buddy + '-questions.json')
+    previous = json.loads(manifest.read_text()) if manifest.is_file() else {}
+    retained = {}
+    pending = []
+    for lesson_id, i, instruction in rows:
+        name = f'{lesson_id}-{i}-{args.buddy}.mp3'
+        target = DEST / name
+        old = previous.get(name, {})
+        if old.get('instruction') == instruction and target.is_file() and hashlib.sha256(target.read_bytes()).hexdigest() == old.get('sha256'):
+            retained[name] = old
+        else:
+            pending.append({'text': spoken(instruction)})
+    course = dict(subject='english', pages=pending,
                   questions=[], transfer='')
     cache = WORK / args.buddy
-    if not (args.assemble_only or args.available):
+    if pending and not (args.assemble_only or args.available):
         import mlx.core as mx
         # Leave room for the family's other desktop apps during an offline render.
         mx.set_cache_limit(512 * 1024 * 1024)
         voice.encode = encode_prompt
         voice.generate([course], role, MODEL, args.batch_size, None, cache=cache, output=WORK/'parts', published=False)
+    if args.prepare_only:
+        return
     db = voice.load_receipts(role, cache, published=False)
     details = {}
     signature = hashlib.sha256()
     DEST.mkdir(parents=True,exist_ok=True)
     for lesson_id, i, instruction in rows:
+        name = f'{lesson_id}-{i}-{args.buddy}.mp3'
+        if name in retained:
+            details[name] = retained[name]
+            signature.update(f'{lesson_id}\t{i}\t{instruction}\t{details[name]["sha256"]}\n'.encode())
+            continue
         chunks = voice.chunks(spoken(instruction), role)
         if args.available and any(part not in db for part in chunks):
             continue
         parts = [db[part] for part in chunks]
         sources = [ROOT / r['url'] for r in parts]
-        name = f'{lesson_id}-{i}-{args.buddy}.mp3'
         target = DEST / name
         temp = WORK / name
         if len(sources) == 1:

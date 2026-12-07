@@ -29,8 +29,8 @@ function fixture(initial={available:true,config:null},modern=false){
     setHidden(value){context.document.hidden=value;documentEvents.get('visibilitychange')?.();},
     record:id=>context.ForestLearners.get('course.'+id),
     async click(name,attributes={}){const button={disabled:false,dataset:{aiAction:name,...attributes}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
-    typeField(id,value){events.get('input')({target:{id,value}});},
-    typeAnswer(value){events.get('input')({target:{id:'ai-application-answer',value}});},
+    typeField(id,value){events.get('input')({target:{id,value,matches:()=>false}});},
+    typeAnswer(value){events.get('input')({target:{id:'ai-application-answer',value,matches:()=>false}});},
     async pick(field,id){const button={disabled:false,dataset:{[field]:id}};events.get('click')({target:{closest:()=>button}});for(let i=0;i<12;i++)await Promise.resolve();},
     async submitInvite(code,remember=true){const input={value:code},check={checked:remember};
       events.get('submit')({preventDefault(){},target:{dataset:{aiForm:'invite'},querySelector:selector=>selector==='#ai-invite-code'?input:selector==='#ai-remember-invite'?check:null}});
@@ -469,7 +469,63 @@ test('older rounds reuse narration only when their displayed goal still matches'
   await h.click('read-goal',{aiRound:active.sessionId});assert.equal(h.speech.at(-1)[0].url,h.context.AiLessons.get(id).learningCheck.goalVoicePath);
 });
 
-test('a fresh example is answered locally, shows a specific clue, and resumes into the same question and review',async()=>{
+test('resuming the evidence lesson pairs the example and its narration with the box while preserving the saved round',async()=>{
+  const h=fixture(ready,true),id='ai-20';
+  await h.api.open(id);
+  const method=h.context.AiLessons.get(id).learningCheck.method;
+  assert.equal(method.scene,'closed-box');
+  assert.match(method.example,/盒/);
+  assert.doesNotMatch([method.example,method.action,method.effect,method.takeaway].join(''),/项圈|铃铛|门后/);
+  const record=h.record(id);
+  record.active.learningCheck.method={
+    example:'图上画着带铃铛的项圈。',action:'猜猜门后有什么。',effect:'旧示例。',takeaway:'旧小结。',
+    voicePath:'assets/ai/learning-checks/ai-20-method-v2.mp3'
+  };
+  const old=JSON.parse(JSON.stringify(record.active));
+  old.sessionId='finished-before-box-fix';
+  old.checkAnswers=Object.fromEntries(old.learningCheck.questions.map(q=>[q.id,{first:q.answer,last:q.answer}]));
+  record.history.push(old);
+  h.api.leave();
+  h.context.ForestLearners.set('course.'+id,record);
+  await h.api.open(id);
+  await h.click('teach');
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="read-method"/);
+  await h.click('teach-next');
+  assert.ok(h.main.innerHTML.includes(method.example));
+  assert.ok(h.main.innerHTML.includes(method.action));
+  assert.doesNotMatch(h.main.innerHTML,/铃铛|项圈/);
+  await h.click('read-method');
+  assert.equal(h.speech.at(-1)[0].url,method.voicePath);
+
+  await h.click('teach-next');
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="read-method"/);
+  const played=h.speech.length;
+  await h.click('read-method');
+  assert.equal(h.speech.length,played);
+  h.api.leave();
+  const underway=h.record(id),round=underway.active;
+  round.stageIndex=round.stageSnapshots.findIndex(s=>s.scene==='closed-box');
+  assert.equal(round.stageIndex,3);
+  round.stageId=round.stageSnapshots[round.stageIndex].id;
+  round.completedStageIds=round.stageSnapshots.slice(0,round.stageIndex).map(s=>s.id);
+  round.drafts[round.stageSnapshots[0].id]={text:'我看见帽子挨着书。'};
+  const earlierLive=round.stageSnapshots.find(s=>s.type==='live');
+  round.results[earlierLive.id]={live:[{source:'live',status:'received',reviewed:true,text:'帽子在书旁边。',sessionId:round.sessionId}],rehearsal:[]};
+  h.context.ForestLearners.set('course.'+id,underway);
+  const before=h.record(id);
+  await h.api.open(id);
+  assert.ok(h.main.innerHTML.includes(method.example));
+  assert.match(h.main.innerHTML,/data-ai-action="read-method"/);
+  await h.click('read-method');
+  assert.equal(h.speech.at(-1)[0].url,method.voicePath);
+  const after=h.record(id);
+  assert.deepEqual(after.history,before.history);
+  for(const field of ['sessionId','stageIndex','stageId','completedStageIds','drafts','results','stageSnapshots','learningCheck','checkAnswers']){
+    assert.deepEqual(after.active[field],before.active[field],field);
+  }
+});
+
+test('an earlier identify-the-reply snapshot resumes with its own questions and application feedback',async()=>{
   const h=fixture(ready,true),id='ai-13';
   h.context.ParkBadges={badge:()=>({}),awardStage:()=>'',reveal(){}};
   await h.api.open(id);
@@ -477,6 +533,15 @@ test('a fresh example is answered locally, shows a specific clue, and resumes in
   assert.ok(h.main.innerHTML.includes(a.learningCheck.goal));
   await h.click('begin');assert.ok(h.main.innerHTML.includes(a.learningCheck.activityPurpose));
   h.api.leave();
+  // Real saved rounds carry their own question and bridge, even after a new syllabus is installed.
+  delete a.learningCheck.guide;delete a.stageSnapshots.at(-1).trial;
+  a.stageSnapshots.at(-1).completionLabel='我已经做过或说给家人听了';
+  a.learningCheck.bridge={mode:'identify-reply',sourceStageIds:['ai-13-stage-1','ai-13-stage-2'],
+    prompt:'哪一句是这次 AI 给你的起名建议？',transfer:'换个情境自己试一试。',voicePath:'assets/ai/learning-checks/ai-13-bridge.mp3'};
+  a.learningCheck.questions=[{id:'ask',prompt:'你折了一只纸船，想请 AI 帮它想个名字。你会发哪一句？',
+    choices:[{id:'observation',label:'我折好了一只纸船。'},{id:'request',label:'帮我的纸船想个名字吧。'}],
+    answer:'request',explanation:'你告诉了工具要帮什么忙。',retryHint:'哪一句请对方做一件事？',voicePath:'assets/ai/learning-checks/ai-13-ask.mp3'}];
+  a.learningCheck.application=h.context.AiLessons.assessmentFor(id,'application-method-v2').application;
   a.stageIndex=a.stageSnapshots.length-1;a.stageId=a.stageSnapshots.at(-1).id;
   a.completedStageIds=a.stageSnapshots.slice(0,-1).map(s=>s.id);
   a.drafts[a.stageId]={completed:true};
@@ -692,9 +757,22 @@ async function openGuidedStage(id,number){
   h.context.ForestLearners.set('course.'+id,record);await h.api.open(id);return h;
 }
 
+test('the first lesson asks children to identify the approved live reply beside the actual request and retry a mix-up',async()=>{
+  const id='ai-13',h=await openGuidedStage(id,3);h.api.leave();
+  const previous=h.record(id),a=previous.active,result=a.results['ai-13-stage-2'].live[0];
+  result.childRequestExcerpt='请给我手里的红帽子起名字。';result.text='叫它小红云。';
+  h.context.ForestLearners.set('course.'+id,previous);await h.api.open(id);
+  assert.match(h.main.innerHTML,/请给我手里的红帽子起名字/);assert.match(h.main.innerHTML,/叫它小红云/);
+  assert.doesNotMatch(h.main.innerHTML,/我找到两边的话了|ai-reviewed-material/);
+  await h.click('match-reply',{speaker:'words'});await h.click('next');
+  assert.equal(h.record(id).active.stageIndex,2);assert.match(h.main.innerHTML,/哪句给出了名字/);
+  h.api.leave();await h.api.open(id);assert.match(h.main.innerHTML,/哪句给出了名字/);
+  await h.click('match-reply',{speaker:'reply'});assert.match(h.main.innerHTML,/由你决定/);
+  await h.click('next');assert.equal(h.record(id).active.stageIndex,3);
+});
+
 test('requesting family help reopens the concrete classroom question until the family confirms or chooses again',async()=>{
   for(const [id,step,choice,clue] of [
-    ['ai-13',3,'together','哪边是 AI 想出来的名字'],
     ['ai-15',3,'ask','谁能伸手拿材料'],
     ['ai-20',5,'together','指一指盒盖'],
   ]){
@@ -727,4 +805,89 @@ test('an untried experiment can be performed now or explicitly left untried',asy
       assert.equal(active.drafts[id+'-stage-4'].choiceId,tryNow?realResult:'not-tried');
     }
   }
+});
+
+test('an edited answer keeps the previous review folded and a failed new check creates no verdict for the draft',async()=>{
+  const h=fixture(ready,true),id='ai-20';
+  await h.api.open(id);h.api.leave();
+  const saved=h.record(id),a=saved.active,task=a.learningCheck.application;
+  a.stageIndex=a.stageSnapshots.length-1;a.stageId=a.stageSnapshots.at(-1).id;
+  a.completedStageIds=a.stageSnapshots.map(s=>s.id);a.checkIndex=a.learningCheck.questions.length;
+  const previous='丢蓝水壶的朋友到操场来。',draft='蓝水壶在图书角，谁落下了？';
+  const last={answer:previous,verdict:'revise',feedback:'你还记得蓝水壶。',nextStep:task.followUps[0],evidence:['','蓝水壶']};
+  a.applicationResponse={draft,first:last,last};
+  h.context.ForestLearners.set('course.'+id,saved);await h.api.open(id);
+  for(const material of task.materials)assert.ok(h.main.innerHTML.includes(material.text));
+  assert.ok(h.main.innerHTML.includes(task.prompt));assert.ok(h.main.innerHTML.includes(draft));
+  assert.match(h.main.innerHTML,/<details[^>]*><summary>查看上一版回答和反馈<\/summary>/);
+  assert.doesNotMatch(h.main.innerHTML,/data-verdict="revise"/);
+  h.context.AiConnection.assessActivity=async()=>{throw Error('offline');};
+  await h.click('submit-application');
+  const current=h.record(id).active.applicationResponse;
+  assert.equal(current.draft,draft);assert.equal(current.last.answer,previous);
+  assert.match(h.main.innerHTML,/还没有收到评语/);
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="finish-application"/);
+});
+
+test('the game trial uses the actual activity, requirement and reviewed reply, and carries a deferred trial directly into the quiz',async()=>{
+  const h=fixture(ready,true),id='ai-17';await h.api.open(id);h.api.leave();
+  const stored=h.record(id),a=stored.active,last=a.stageSnapshots.at(-1);
+  a.stageIndex=a.stageSnapshots.length-1;a.stageId=last.id;
+  a.completedStageIds=a.stageSnapshots.slice(0,-1).map(s=>s.id);
+  a.drafts[a.stageSnapshots[0].id]={text:'我想搭一座桥'};
+  a.drafts[a.stageSnapshots[2].id]={text:'只用一只手'};
+  a.results[a.stageSnapshots[1].id]={live:[{sessionId:a.sessionId,source:'live',text:'最初可以先搭一座桥。',status:'received',reviewed:true,recordedAt:1}]};
+  a.results[a.stageSnapshots[3].id]={live:[
+    {sessionId:a.sessionId,source:'live',text:'不能显示的未核对回话',status:'received',reviewed:false,recordedAt:2},
+    {sessionId:a.sessionId,source:'live',text:'先把两块积木放平。',status:'received',reviewed:true,recordedAt:1}
+  ]};
+  h.context.ForestLearners.set('course.'+id,stored);await h.api.open(id);await h.click('begin');
+  assert.match(h.main.innerHTML,/我想搭一座桥/);assert.match(h.main.innerHTML,/只用一只手/);assert.match(h.main.innerHTML,/先把两块积木放平/);
+  assert.doesNotMatch(h.main.innerHTML,/不能显示的未核对回话|spoken-reflection/);
+  await h.click('next');assert.equal(h.record(id).active.checkIndex,undefined);
+  await h.click('trial-result',{outcome:'c'});assert.match(h.main.innerHTML,/待试玩/);await h.click('next');
+  const reached=h.record(id).active;
+  assert.equal(reached.checkIndex,0);assert.equal(reached.bridgeResponse.trialOutcome,'现在没有材料，还没试');
+  assert.match(h.main.innerHTML,/刚才我的记录：现在没有材料，还没试/);
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-action="complete-bridge"/);
+});
+
+test('the game trial foregrounds the chosen original or personal plan, including an oral plan',async()=>{
+  for(const [decision,expected] of [
+    [{selectedIds:['keep']},'原来是轻放积木'],
+    [{selectedIds:['not-yet'],independentDecision:true,reason:'轮流加一块'},'轮流加一块'],
+    [{selectedIds:['not-yet'],independentDecision:true},'用刚才讲给家人的办法']
+  ]){
+    const h=fixture(ready,true),id='ai-17';await h.api.open(id);h.api.leave();
+    const stored=h.record(id),a=stored.active,stages=a.stageSnapshots;
+    a.stageIndex=stages.length-1;a.stageId=stages.at(-1).id;a.completedStageIds=stages.slice(0,-1).map(s=>s.id);
+    a.drafts[stages[4].id]=decision;
+    for(const [ix,words] of [[1,'原来是轻放积木'],[3,'新版是停下游戏']]){
+      a.results[stages[ix].id]={live:[{source:'live',sessionId:a.sessionId,text:words,status:'received',reviewed:true,recordedAt:1}]};
+    }
+    h.context.ForestLearners.set('course.'+id,stored);await h.api.open(id);await h.click('begin');
+    const presented=h.main.innerHTML.split('再看看之前的玩法')[0];
+    assert.ok(presented.includes(expected));assert.doesNotMatch(presented,/新版是停下游戏/);
+  }
+});
+
+test('the activity card and a custom activity are complete alternatives, including on resume and in the next request',async()=>{
+  const h=fixture(ready,true),id='ai-17';
+  await h.api.open(id);await h.click('begin');
+  assert.match(h.main.innerHTML,/data-ai-item="blocks"/);
+  assert.doesNotMatch(h.main.innerHTML,/id="ai-reflection"/);
+  await h.pick('aiItem','blocks');
+  await h.click('plan-words');
+  assert.doesNotMatch(h.main.innerHTML,/data-ai-item="blocks"/);
+  await h.click('next');assert.equal(h.record(id).active.stageIndex,0);
+  h.typeField('ai-reflection','我要折一条纸蛇');
+  await h.click('plan-cards');
+  assert.match(h.main.innerHTML,/data-ai-item="blocks"[^>]*aria-pressed="true"|aria-pressed="true"[^>]*data-ai-item="blocks"/);
+  h.api.leave();await h.api.open(id);await h.click('begin');
+  assert.doesNotMatch(h.main.innerHTML,/id="ai-reflection"/);
+  await h.click('next');
+  assert.equal(h.record(id).active.stageIndex,1);
+  assert.match(h.main.innerHTML,/这次带给 AI 的材料/);
+  assert.match(h.main.innerHTML,/data-ai-complete-request[^>]*>[^<]*积木/);
+  assert.doesNotMatch(h.main.innerHTML,/纸蛇/);
 });
