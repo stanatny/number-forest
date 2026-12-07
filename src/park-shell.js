@@ -22,7 +22,24 @@
   const homeLabel = homeButton.getAttribute('aria-label');
   const soundButton = document.getElementById('sound-button');
   const soundTitle = soundButton.title;
-  const english = () => screen === 'english';
+  let classroomTool=root.EnglishParkTools?.incoming() || null;
+  let searchInEnglish = false;
+  const english = () => screen === 'english' || screen === 'letter-bay-entry' || (screen==='search' && searchInEnglish) ||
+    (classroomTool?.route && ['badges','profiles','search'].includes(classroomTool.name));
+  function clearClassroomTool() {
+    if (!classroomTool) return;
+    classroomTool=null;
+    root.EnglishParkTools.forget();
+    history.replaceState(null, '', location.href.split('#')[0]);
+  }
+  function returnToClassroom() {
+    if (classroomTool) root.EnglishParkTools.finish(classroomTool);
+  }
+  function classroomReturnLink() {
+    if (!classroomTool) return '';
+    const label=classroomTool.route ? (english()?'Back to English':'返回英语课') : '返回小学园';
+    return '<button class="back-button" type="button" data-park-action="back-classroom">← '+label+'</button>';
+  }
 
   function esc(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
@@ -71,12 +88,17 @@
     document.body.dataset.parkScreen = screen;
     updateMusicButton();
     updateReadAloud();
-    root.NumberForestAudio.setTheme(subjects[screen] ? screen : 'park');
+    root.NumberForestAudio.setTheme(english() ? 'english' : subjects[screen] ? screen : 'park');
   }
   function courseList() {
     const mathCourses = root.NumberForestCore.chapters.map(c => ({...c, subject:'math', area:'数感森林'}));
     const all = mathCourses.concat(languages.courses(), root.Preschool?.list() || [],root.AiLessons?.list() || []);
     return ['math','chinese','english','ai'].flatMap(subject => root.ParkLearningPaths.sort(subject,all.filter(c => c.subject === subject)));
+  }
+  function roadmapRecords() {
+    return (root.EnglishCourseDirectory || []).map(course => ({
+      course, record:learners.get('course.english-roadmap.'+course.id.replace(/^partner-/,''))
+    })).filter(item => item.record?.steps?.length);
   }
   function latest() {
     const recent = math.recent();
@@ -89,6 +111,10 @@
     if (newer) runs.push(newer);
     const ai=root.AiGlacier?.recent();
     if(ai)runs.push(ai);
+    for (const {course,record} of roadmapRecords()) {
+      if (!record.completed) runs.push({subject:'english', courseId:course.id, title:course.title,
+        round:(record.last||0)+1, updatedAt:record.updatedAt||0});
+    }
     return runs.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
   }
   function leave() {
@@ -153,6 +179,10 @@
     if (event.target.matches?.('.book-medal-art img')) event.target.remove();
   }, true);
   dialog.addEventListener('close', () => {
+    if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {
+      returnToClassroom();
+      return;
+    }
     if (root.AiGlacier?.isOpen()) root.AiGlacier.unpause();
     else if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.unpause();
     else if (screen === 'math') math.resume();
@@ -207,7 +237,14 @@
       }
     }
   }
+  function enterEnglish(route='') {
+    if (!requireProfile()) return;
+    leave();
+    window.location.href='src/english.html'+route;
+  }
   function openCourse(subject, chapterId, resume = false) {
+    clearClassroomTool();
+    if (subject==='english' && /^(?:en-|primary-[1-6]-|partner-pre-en-)/.test(chapterId || '')) return enterEnglish('#lesson/'+chapterId.replace(/^partner-/,''));
     if (!requireProfile()) return;
     leave();
     screen = subject;
@@ -248,18 +285,38 @@
       }
       throw error;
     }
-    screen = 'overview';
+    clearClassroomTool();
     closeDialog();
+    if (!original && originalScreen==='letter-bay-entry') {
+      openCourse('english');
+      return;
+    }
+    screen = 'overview';
     overview();
   }
   function search() {
+    const en=Boolean(english());
+    searchInEnglish=en;
     leave();
-    showPage('search','<section class="park-library"><h1>全站找课</h1><label for="library-query">课程或知识点</label><input id="library-query" type="search" placeholder="试试「加法」或「字母」" autocomplete="off">' +
-      '<label for="library-subject">学科</label><div class="sd-tools"><select id="library-subject"><option value="">全部学科</option><option value="math">数学</option><option value="chinese">语文</option><option value="english">英语</option><option value="ai">AI 通识</option></select>' +
-      root.ParkDirectory.progressControl() + '</div><div id="library-results" class="park-results" aria-live="polite"></div></section>');
-    const catalog = root.ParkCatalog.create(courseList());
+    const say=(zh,englishText)=>en?englishText:zh;
+    const subjectNames=en?{math:'Maths',chinese:'Chinese',english:'English',ai:'AI'}:subjects;
+    const subjectOptions=Object.entries(subjectNames).map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join('');
+    showPage('search','<section class="park-library">'+classroomReturnLink()+'<h1>'+say('全站找课','Find a lesson')+'</h1><label for="library-query">'+say('课程或知识点','Lesson or topic')+'</label><input id="library-query" type="search" placeholder="'+say('试试「加法」或「字母」','Try letters or stories')+'" autocomplete="off">' +
+      '<label for="library-subject">'+say('学科','Subject')+'</label><div class="sd-tools"><select id="library-subject"><option value="">'+say('全部学科','All subjects')+'</option>'+subjectOptions+'</select>' +
+      root.ParkDirectory.progressControl(en) + '</div><div id="library-results" class="park-results" aria-live="polite"></div></section>');
+    let courses=courseList().concat(root.EnglishCourseDirectory || []);
+    if(en) {
+      const areas={math:'Number Forest',chinese:'Hanzi Oasis',ai:'AI Glacier'};
+      courses=courses.map(course=>{
+        if(course.subject==='english')return course;
+        const translated=root.ParkBadges.badge(course.subject,course.id,'en')?.lessonTitle || course.id.split('-').join(' ');
+        return {...course,title:translated,area:areas[course.subject],keywords:[...(course.keywords || []),course.title,subjectNames[course.subject]]};
+      });
+    }
+    const catalog = root.ParkCatalog.create(courses);
     const query = main.querySelector('#library-query');
     const subject = main.querySelector('#library-subject');
+    if(en)subject.value='english';
     const results = main.querySelector('#library-results');
     const progress = main.querySelector('[data-unfinished-only]');
     const include = root.ParkDirectory.bindProgressFilter(main, update);
@@ -271,12 +328,12 @@
           const status = root.ParkDirectory.parentMarkStatus(c.subject, c.id);
           // Track manually reopened lessons even while the visibility filter is off.
           if (status === 'unlearned') include.finished(c.subject, c.id);
-          const mark = status === 'learned' ? ' · 家长标记已学' : status === 'unlearned' ? ' · 家长标记未学' : '';
-          return '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjects[c.subject]+' · '+c.area+mark)+'</small></button>';
+          const mark = status === 'learned' ? say(' · 家长标记已学',' · Marked as learned') : status === 'unlearned' ? say(' · 家长标记未学',' · Marked to practise') : '';
+          return '<button type="button" data-course="'+esc(c.id)+'" data-course-subject="'+esc(c.subject)+'"><strong>'+esc(c.title)+'</strong><small>'+esc(subjectNames[c.subject]+' · '+c.area+mark)+'</small></button>';
         }).join('');
       } else {
-        results.innerHTML = '<div class="sd-empty"><p>' + (matches.length ? '这里的课都学过啦！' : '没有找到课程，试试「字母」「时钟」或「识字」。') + '</p>' +
-          (progress.checked ? '<button type="button" data-directory-action="include-finished">也看已学课程</button>' : '') + '</div>';
+        results.innerHTML = '<div class="sd-empty"><p>' + (matches.length ? say('这里的课都学过啦！','You have finished these lessons.') : say('没有找到课程，试试「字母」「时钟」或「识字」。','No lessons found. Try a different word.')) + '</p>' +
+          (progress.checked ? '<button type="button" data-directory-action="include-finished">'+say('也看已学课程','Show learned lessons')+'</button>' : '') + '</div>';
       }
     }
     results.addEventListener('click', event => {
@@ -290,17 +347,37 @@
     update();
     query.focus();
   }
+  function starNote(stars, best) {
+    if (!Number.isInteger(stars) && !Number.isInteger(best)) return '';
+    return (Number.isInteger(stars)?' · 本轮 '+stars+' 星':' · 本轮未评星')+
+      (Number.isInteger(best) && best!==stars?' · 最高 '+best+' 星':'');
+  }
+  function englishRoundNotes(round, family=false) {
+    const title = '第 '+round.number+' 轮';
+    const outcome = round.stars == null ? '首答记录不全，未评星' : round.passed ? '通过 · '+round.stars+' 颗星' : '未通过';
+    const missed = round.missed.map(item => '<li>第 '+esc(String(item.number))+' 题 · '+esc(item.title)+' · '+
+      (family ? '可再练习' : item.corrected ? '已订正' : '待订正')+'</li>').join('');
+    return '<details><summary>'+esc(title+' · '+outcome+(family?' · 首次独立完成 ':' · 首答正确 ')+round.correct+' / '+round.known)+'</summary>'+
+      (round.known<round.total ? '<p>本轮 '+esc(String(round.total))+' 道题中，有 '+esc(String(round.known))+' 道保留了首答记录。</p>' : '')+
+      (missed ? '<ul>'+missed+'</ul>' : round.known ? (family?'<p>观察到的活动均独立完成。</p>':'<p>有记录的首答全部正确。</p>') : '')+'</details>';
+  }
   function parent() {
+    const planLink='<section class="family-plan-entry"><h2>家庭学习计划</h2><p>从幼儿园到小学六年级的学习路线、考试节点与家庭观察。</p><a class="text-button" href="src/family-plans.html#english">查看英语学习计划</a></section>';
+    if (!learners.current()) {
+      showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>家长小记</h1>'+planLink+'<button class="text-button" data-park-action="profiles">选择或创建用户，查看学习记录</button></section>');
+      return;
+    }
     if (!requireProfile()) return;
     leave();
     const p = learners.current();
     const reviews = languages.courses().map(c => {
       const s = languages.summary(c.subject,c.id);
-      return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题</div></section>';
+      return '<section><h2>'+esc(c.title)+'</h2><div>已完成 '+s.rounds+' 轮 · 首答正确 '+s.firstCorrect+' 题 · 用过提示 '+s.hinted+' 题 · 已订正 '+s.corrected+' 题'+starNote(s.lastStars,s.bestStars)+'</div></section>';
     }).join('');
     const advancedReviews = (root.Preschool?.list() || []).flatMap(c => {
       const rec = root.Preschool.record(c), last = rec.history.at(-1);
       if (!last && !rec.active) return [];
+      const score=root.Preschool.scoreSummary(c,rec);
       const note = last && ['独立完成','在帮助下完成','下次再试'][last.observation];
       const details=last ? root.Preschool.evidenceGroups(c,last).map(g=>'<li>'+esc(g.name)+' · 首答正确 '+g.firstCorrect+'/'+g.total+
         (g.hinted?' · 回看示范 '+g.hinted+' 题':'')+(g.corrected?' · 订正 '+g.corrected+' 题':'')+'</li>').join('') : '';
@@ -309,19 +386,34 @@
         return attempts.length?['<li>'+label+' · 教学小卡首次答对 '+attempts.filter(Boolean).length+'/'+attempts.length+'</li>']:[];
       }).join('');
       return '<section><h2>'+esc(c.title)+'</h2><div>'+ (rec.active ? '学习中 · ' : '')+'已完成 '+rec.history.length+' 轮'+
-        (last ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
+        (last ? (Number.isInteger(last.firstCorrect) ? ' · 最近首答正确 '+last.firstCorrect+' / 10' : '')+
+          (Number.isInteger(score.latestStars) || Number.isInteger(score.bestStars) ? starNote(score.latestStars,score.bestStars) : ' · 首答记录不足，未评星') : '')+(Array.isArray(last?.evidence) ? ' · 已订正 '+last.evidence.filter(q=>q.corrected).length+' 题' : '')+
         (note ? ' · 家庭观察：'+note : '')+'</div>'+(details||practice?'<details><summary>分项表现</summary><ul>'+details+practice+'</ul></details>':'')+(last?.note?'<blockquote>'+esc(last.note)+'</blockquote>':'')+'</section>';
+    }).join('');
+    const englishReviews=roadmapRecords().map(({course,record}) => {
+      const steps=record.steps.filter(Boolean);
+      const rounds=Array.isArray(record.rounds) ? record.rounds.filter(round=>Number.isSafeInteger(round?.number) && Array.isArray(round.missed)) : [];
+      const finished=rounds.at(-1)?.number===(record.roundNumber || 1);
+      const checked=steps.filter(step=>typeof step.firstCorrect==='boolean');
+      const wrong=checked.filter(step=>!step.firstCorrect);
+      const current=finished ? '' : (record.completed?'已完成':'进行中')+' · 完成活动 '+steps.filter(step=>step.done).length+
+        (checked.length?' · 首答正确 '+(checked.length-wrong.length)+' / '+checked.length:'')+
+        (wrong.length?' · 首答需订正 '+wrong.length+' 题，已订正 '+wrong.filter(step=>step.done).length+' 题':'');
+      const drafts=steps.some(step=>step.firstDraft);
+      return '<section><h2>'+esc(course.area+' · '+course.title)+'</h2>'+
+        (current?'<p>'+current+'</p>':'')+(drafts?'<p>已留存表达草稿</p>':'')+
+        rounds.slice().reverse().map(round=>englishRoundNotes(round,course.parkIds.includes('preschool'))).join('')+'</section>';
     }).join('');
     const aiReviews=(root.AiLessons?.all?.() || root.AiLessons?.list() || []).map(c=>({course:c,
       summary:root.AiGlacier.summary(c.id),mark:root.ParkDirectory.parentMarkStatus('ai',c.id)}))
       .filter(v=>v.summary.completedRounds||v.summary.activeStageIndex!==null||v.mark)
       .map(({course:c,summary:s,mark})=>'<section><h2>冰川 AI · '+(c.legacy?'旧版 · ':'')+esc(c.title)+'</h2>'+
         (mark?'<p>家长标记：'+(mark==='learned'?'已学':'未学')+'</p>':'')+
-        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+'</p>'+
-        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+'记录参与、观察与真实调用，不作为知识掌握分数。</small>'+
+        '<p>'+(s.activeStageIndex!==null?'探索中 · ':'')+'已完成探索 '+s.completedRounds+' 轮 · 当前或最近一轮真实实验 '+s.liveCompleted+' / '+s.expectedLive+' · 案例演练 '+s.rehearsalCompleted+starNote(s.lastStarResult?.stars,s.bestStars)+'</p>'+
+        '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+(s.lastStarResult?'本轮四道练习首次达标 '+s.lastStarResult.correct+' / '+s.lastStarResult.total+'。订正另行保留。':'探索与观察记录仅供家庭回顾。')+'</small>'+
         (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
-    showPage('parent','<section class="park-family"><h1>'+esc(p.name)+'的学习记录</h1><section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+reviews+aiReviews+
+    showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+planLink+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
   }
   function backup() {
@@ -334,8 +426,14 @@
   }
   async function action(id) {
     switch (id) {
-    case 'overview': overview(); break;
-    case 'enter': case 'map': openMap(); break;
+    case 'back-classroom': returnToClassroom(); break;
+    case 'overview': clearClassroomTool(); overview(); break;
+    case 'enter': openMap(); break;
+    case 'map':
+      if (classroomTool?.route==='') returnToClassroom();
+      else openMap();
+      break;
+    case 'primary': enterEnglish(); break;
     case 'math': case 'chinese': case 'english': case 'ai': openCourse(id); break;
     case 'badges': showBadgeBook(); break;
     case 'badge-back': showBadgeBook(badgeFilter, true); break;
@@ -483,7 +581,25 @@
   root.addEventListener('numberforest:music', updateMusicButton);
   root.addEventListener('numberforest:readaloud', updateReadAloud);
   root.ParkShell=Object.freeze({openMap,openCourse});
-  try { overview(); }
+  try {
+    if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {
+      showPage('classroom-tools','<section class="park-library">'+classroomReturnLink()+'</section>');
+    } else if (root.location?.hash === '#letter-bay') {
+      if (learners.current()) openCourse('english');
+      else {
+        showPage('letter-bay-entry','<section class="park-library"><a href="src/english.html#preschool">← Letter Bay lessons</a><h1>Letter Bay activities &amp; library</h1><button class="text-button" data-park-action="profiles">Choose a learner</button></section>');
+        profiles();
+      }
+    } else if(!classroomTool)overview();
+    if (root.location?.hash === '#learners') profiles();
+    if (root.location?.hash === '#parent') parent();
+    if (classroomTool) {
+      if (classroomTool.name==='badges') showBadgeBook();
+      if (classroomTool.name==='profiles') profiles();
+      if (classroomTool.name==='parent') parent();
+      if (classroomTool.name==='search') search();
+    }
+  }
   catch(error) {
     main.innerHTML=views.overview();
     notify(errorMessage(error));

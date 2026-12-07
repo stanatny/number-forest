@@ -5,11 +5,12 @@ importScripts('assets/image-cache.js', 'assets/audio-cache.js');
 const AUDIO = self.NUMBER_FOREST_AUDIO;
 const MATH_INDEX = 'assets/math-audio-cache.json';
 const LETTER_INDEX = 'assets/languages/letter-audio-cache.json';
+const ENGLISH_INDEX = 'assets/english-roadmap/audio-cache.json';
 const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.51';
+const VERSION = '0.14.0-preview.77';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -18,9 +19,18 @@ const CACHES = Object.freeze({
   audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
+  'src/family-plans.html','src/family-plans.js','styles/family-plans.css',
+  'src/english.html','src/english-covers.js','src/english-narration.js','src/english-park-tools.js','styles/english-tools.css','src/english-directory.js','src/primary-english-lessons.js','src/english-roadmap.js',
+  'src/english-exercises-junior.js','src/english-exercises-middle.js','src/english-exercises-senior.js',
+  'src/english-roadmap-junior.js','src/english-roadmap-middle.js','src/english-roadmap-senior.js',
+  'src/english-practice-production.js','src/english-practice-writing.js','src/english-practice-reading.js','src/english-practice-papers-v1.js','src/english-practice-listening.js','src/english-practice-clock.js','styles/english-practice-clock.css','src/english-practice-sets.js',
+  'src/english-mini-mock.js','src/english-mini-mock-papers.js',
+  'src/english-exam-sequence.js','src/english-exam-desk.js','styles/english-exam-desk.css','src/english-exam-questions.js','styles/english-exam-questions.css',
+  'src/english-settings.js','src/english-lesson-score.js','src/english-classroom.js','src/english-writing-review.js','src/english-writing-photo.js',
+  'styles/english-classroom.css','styles/english-workbook.css','styles/english-campus.css','styles/english-settings.css',
   'src/ai-invite.js','src/ai-browser-client.js','src/ai-connection.js',
   'src/ai-sketch.js','styles/ai-sketch.css','src/ai-curriculum-v2.js','src/ai-lessons.js','src/ai-progress.js','src/ai-requests.js','src/ai-client.js','src/ai-voice-input.js','src/ai-glacier.js','styles/ai-glacier.css','assets/ai/voice-index.json','assets/ai/art-map.js',
-  'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
+  'index.html', 'src/open.html', 'assets/languages/offline.json', 'src/lesson-stars.js','src/learners.js', 'src/park-catalog.js', 'src/park-views.js', 'src/language-lessons.js', 'src/park-shell.js',
   'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
@@ -37,6 +47,9 @@ const SHELL = [
 ];
 const INDEX = new URL('index.html', SCOPE).href;
 const LAUNCHER = new URL('src/open.html', SCOPE).href;
+const DOCUMENTS = new Map([['', INDEX], ['index.html', INDEX], ['src/open.html', LAUNCHER],
+  ['src/english.html', new URL('src/english.html', SCOPE).href],
+  ['src/family-plans.html',new URL('src/family-plans.html',SCOPE).href]]);
 const SHELL_SET = new Set(SHELL);
 const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/storybook/acorn.webp', 'assets/storybook/forest-world.webp',
   'assets/languages/oasis.webp', 'assets/languages/bay.webp', 'assets/companion/lili-idle.webp'];
@@ -54,7 +67,7 @@ function kindOf(url) {
   const path = relativePath(url);
   if (path === null) return null;
   if (path.startsWith('api/')) return null;
-  if (path === '' || path === 'index.html' || path === 'src/open.html') return 'document';
+  if (DOCUMENTS.has(path)) return 'document';
   if (path === 'src/release.json' || path === 'version.json') return 'version';
   if (SHELL_SET.has(path)) return 'shell';
   if (Object.hasOwn(IMAGES, path)) return 'art';
@@ -288,12 +301,14 @@ function lessonPackRevision(path) {
   return /^assets\/preschool\/voice-packs\/pre-(?:en|ma|zh)-\d{2}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
 }
 function audioIndexFor(path) {
+  if (/^assets\/english-roadmap\/(?:voice|questions)\/[a-z0-9-]+\.mp3$/.test(path)) return ENGLISH_INDEX;
   if (/^assets\/(?:voice|narration\/voice|remainder\/voice)\/[a-zA-Z0-9_-]+\.mp3$/.test(path)) return MATH_INDEX;
   if (/^assets\/languages\/voice\/(?:fanfan|paopao)-[e-z]\.mp3$/.test(path)) return LETTER_INDEX;
-  if (/^assets\/ai\/(?:voice|retakes)\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
+  if (/^assets\/ai\/(?:voice|retakes|learning-checks)\/[a-zA-Z0-9_-]+\.(?:mp3|m4a|aac|ogg|wav|webm)$/.test(path)) return AI_INDEX;
   return null;
 }
 function audioIndexRevision(path) {
+  if (path === ENGLISH_INDEX) return self.NUMBER_FOREST_ENGLISH_AUDIO_REVISION;
   if (path === MATH_INDEX) return self.NUMBER_FOREST_MATH_AUDIO_REVISION;
   if (path === LETTER_INDEX) return self.NUMBER_FOREST_LETTER_AUDIO_REVISION;
   if (path === AI_INDEX) return self.NUMBER_FOREST_AI_AUDIO_REVISION;
@@ -673,8 +688,7 @@ self.addEventListener('fetch', event => {
   const kind = kindOf(url);
   if (!kind) return;
   if (kind === 'document') {
-    const fallbackURL = relativePath(url) === 'src/open.html' ? LAUNCHER : INDEX;
-    event.respondWith(navigate(request, fallbackURL));
+    event.respondWith(navigate(request, DOCUMENTS.get(relativePath(url))));
   }
   else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(null, {status:503})));
   else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));

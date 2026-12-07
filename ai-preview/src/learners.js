@@ -3,8 +3,8 @@
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module.exports) module.exports = factory;
-  else root.ForestLearners = factory(() => root.localStorage);
-})(globalThis, function (storage) {
+  else root.ForestLearners = factory(() => root.localStorage, () => root.sessionStorage);
+})(globalThis, function (storage, tabStorage) {
   'use strict';
   const prefix = 'learning-parks-v1:';
   const profiles = prefix + 'profile:';
@@ -100,16 +100,32 @@
     return keys(profiles).map(key => validate(read(key, null))).sort((a, b) => a.createdAt - b.createdAt);
   }
   function current() {
-    if (activeId === undefined) activeId = read(last, null);
+    if (activeId === undefined) {
+      let tabId;
+      try { tabId=tabStorage?.().getItem(last); } catch {}
+      activeId=tabId && read(profiles+tabId, null) ? tabId : read(last, null);
+      if (activeId) rememberTab(activeId);
+    }
     if (!activeId) return null;
     const p = read(profiles + activeId, null);
     return p ? validate(p) : null;
+  }
+  // A browser may restore a suspended document after another page in this tab switched children.
+  function isTabOwner(id) {
+    try {
+      const saved=tabStorage?.().getItem(last);
+      return !saved || saved===id;
+    } catch { return true; }
+  }
+  function rememberTab(id) {
+    try { tabStorage?.().setItem(last, id); } catch { /* The current document still owns its learner. */ }
   }
   function select(id) {
     const p = read(profiles + id, null);
     if (!p || validate(p).id !== id) throw new Error('请选择这台设备上的用户。');
     storage().setItem(last, JSON.stringify(id));
     activeId = id;
+    rememberTab(id);
     acceptReset();
     return p;
   }
@@ -264,6 +280,6 @@
       throw err;
     }
   }
-  return Object.freeze({ list, current, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey,
+  return Object.freeze({ list, current, isTabOwner, create, select, get, set, remove, setAvatar, resetKey, resetProgress, acceptReset, storageKey,
     parentMarkKey, parentMark, saveParentMarks, invalidateParentMarks, hasLegacy, claimLegacy, exportBackup, importBackup });
 });

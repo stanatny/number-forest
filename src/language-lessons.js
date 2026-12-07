@@ -430,15 +430,30 @@
     }
     return [...grouped.values()];
   }
+  // Original rounds awarded their badge at completion. Keep that award even when their archived score is low.
+  function passedRound(round) { return !Object.hasOwn(round,'stars') || roundStars(round) > 0; }
+  function completedGroups(record) { return new Set(record.history.filter(passedRound).map(groupOf)); }
+  function roundStars(round) {
+    if (Array.isArray(round.evidence) && (round.evidence.length!==10 ||
+        round.evidence.some(answer=>typeof answer?.first!=='boolean'))) return null;
+    return root.LessonStars.evaluate(round.firstCorrect,10);
+  }
   function courseCard(l, order, parentStatus) {
     const record = dataFor(l.id);
+    const progress = summary(subject,l.id);
+    const status = [];
+    if (record.active) status.push(copy('继续学习','Continue'));
+    if (l.mode==='pair' && record.history.length) status.push(completedGroups(record).size+' / '+letterGroups.length+' groups');
+    if (progress.bestStars !== null && parentStatus !== 'unlearned') {
+      status.push(progress.bestStars===0 && !progress.passedRounds ? copy('再练一轮','Try again') : copy('最高 ','Best ')+root.LessonStars.marks(progress.bestStars));
+    }
     order = root.ParkLearningPaths.position(subject,l.id) ?? order;
     return root.ParkAtlas.course({
       classes: 'll-lesson', attributes: 'data-lang-action="start" data-course-id="' + l.id + '"',
       art: '<img class="ll-picture" src="' + media + 'covers/' + l.id + '.webp" data-fallback-src="' +
         media + courseArt[l.mode] + '.webp" alt="" loading="lazy" decoding="async">',
       title: l.title, description: l.goal, detail: copy('第 ' + order + ' 课','Lesson ' + order) + ' · ' + l.category,
-      status: l.mode==='pair' && record.history.length ? new Set(record.history.map(h=>groupOf(h))).size+' / '+letterGroups.length+' groups' : record.active ? copy('继续学习','Continue') : record.history.length && parentStatus !== 'unlearned' ? copy('✓ 来过这里','✓ Finished') : ''
+      status: status.join(' · ')
     });
   }
   function catalog() {
@@ -447,7 +462,7 @@
     return root.ParkAtlas.hero({
       subject: l.subject, title: l.area,
       description: copy('和沙沙、墨墨读小书，自己从字里找出故事线索。','Listen to harbour stories, follow clues and tell your buddy what happened.'),
-      actions: entry + button('library',copy('诗词书架','Letter Bay Library'),'library-entry') + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
+      actions: entry + (subject==='english'?'<a class="atlas-browse" href="src/english.html#preschool">Preschool English by stage →</a>':'') + button('library',copy('诗词书架','Letter Bay Library'),'library-entry') + '<a class="atlas-browse" href="#ll-lesson-list">' + copy('选一节课 ↓','Pick a lesson ↓') + '</a>',
       scene: '<img class="atlas-landscape ll-scenery" src="' + media + l.cover + '-scene.webp" width="1024" height="768" fetchpriority="high" alt="">',
       companion: companion()
     }) + root.ParkAtlas.buddyShelf(palCards(), subject === 'english') + '<section id="ll-lesson-list"></section>';
@@ -463,7 +478,7 @@
     }
   }
   function groupPicker(record,selected) {
-    const finished=new Set(record.history.map(h=>groupOf(h)));
+    const finished=completedGroups(record);
     return '<fieldset class="ll-letter-groups"><legend>Letter groups · '+finished.size+' / '+letterGroups.length+'</legend>'+
       letterGroups.map(group=>{
         const label=group[0]+'–'+group.at(-1), ready=finished.has(group), saved=record.groupRounds?.[group];
@@ -529,6 +544,8 @@
   };
   function companionState(pal = selectedPal()) {
     if (page === 'result') {
+      if (!passedRound(data.history.at(-1))) return {mood:'gentle',pose:'thinking',
+        line:copy('我们一起再练一轮吧。',"Let's practise together again."),key:'retry'};
       return {mood:'celebrate', pose:'happy', line:copy('你拿到新徽章啦！','We did it! You earned a badge!'), key:'finish'};
     }
     if (page !== 'practice' || reviewing) return {mood:'ready', pose:'wave', line:pal.greeting, key:'greeting'};
@@ -585,7 +602,7 @@
       '<div class="ll-actions"><div class="ll-secondary">' + (audioPrompt(t) ? '' : listen()) +
       button('review',l.mode === 'story' ? '翻故事书' : copy('看引导卡','Look at the cards'),'ll-link') + '</div><div class="ll-advance">' +
       (!right && (!checked || changed) ? button('check',hasOutcome ? copy('检查订正','Check again') : copy('检查答案','Check'),hasOutcome ? '' : 'll-primary',!a.draft ? 'disabled' : '') : '') +
-      (hasOutcome ? button('next',r.index === 9 ? copy('领徽章 →','Get my badge →') : copy('下一题 →','Next →'),'ll-primary') : '') + '</div></div></section><aside class="atlas-guide">' + companion() + palBar() + '</aside></div>';
+      (hasOutcome ? button('next',r.index === 9 ? copy('看本轮结果 →','See my result →') : copy('下一题 →','Next →'),'ll-primary') : '') + '</div></div></section><aside class="atlas-guide">' + companion() + palBar() + '</aside></div>';
   }
   function refreshAnswer() {
     const r=data.active, t=r.tasks[r.index], a=r.answers[r.index];
@@ -607,23 +624,28 @@
     const lesson = currentLesson(), last = data.history.at(-1);
     const locale = copy('zh', 'en');
     const award = Badges.badge(subject, lesson.id, locale);
-    const stage = Badges.awardStage(award,
-      data.history.length === 1 ? copy('获得课程徽章', 'You earned a new badge!') : copy('又一次完成探索', 'Another adventure complete!'),
-      copy('完成「' + lesson.title + '」的 10 个任务！', 'You finished all 10 tasks in “' + lesson.title + '”!'));
+    const stars=roundStars(last);
+    const passed=passedRound(last);
+    const stage = passed ? Badges.awardStage(award,
+      data.history.filter(passedRound).length === 1 ? copy('获得课程徽章', 'You earned a new badge!') : copy('又一次完成探索', 'Another adventure complete!'),
+      copy('完成「' + lesson.title + '」的 10 个任务！', 'You finished all 10 tasks in “' + lesson.title + '”!')) :
+      '<h1>'+copy('再练一轮','Try another round')+'</h1>';
     let bonus = '';
-    if (summary(subject).rounds === 1) {
+    if (passed && summary(subject).passedRounds === 1) {
       const milestone = Badges.badge(subject, null, locale);
       bonus = '<figure class="ll-collectible" data-earned="true" data-badge-id="' + milestone.id +
         '"><img src="' + milestone.image + '" width="68" height="68" alt=""><figcaption><strong>' + milestone.name +
         '</strong><span>' + copy('第一次完成绿洲课程，也点亮了这枚徽章。', 'Your first lesson in Letter Bay earned this badge, too.') +
         '</span></figcaption></figure>';
     }
+    const album='<button type="button" class="'+(passed?'ll-primary':'ll-btn')+'" data-park-action="badges">'+copy('我的徽章册 →','My badge album →')+'</button>';
+    const replay=button('start',copy('再玩一轮','Play again'),passed?'':'ll-primary');
     return '<div class="ll-result badge-result">' + stage + bonus + (lesson.mode==='pair'?groupPicker(data,null):'')+
-      companion() + '<p>' + copy('完成 10 题 · 首次答对 ' + last.firstCorrect + ' 题', '10 questions finished · ' + last.firstCorrect + ' right on your first try') + '</p>' +
+      companion() + '<p class="round-star-result" data-round-stars="'+(stars ?? 'ungraded')+'">'+(stars===null ? copy('首答记录不全，未评星','First answers missing · Not rated') :
+        '<strong aria-label="'+copy(stars+' 星',stars+' stars')+'">'+root.LessonStars.marks(stars)+'</strong> · '+(passed ? copy('已通过','Passed') : copy('待练习','Keep practising'))) + '</p><p>' + copy('完成 10 题 · 首次答对 ' + last.firstCorrect + ' 题', '10 questions finished · ' + last.firstCorrect + ' right on your first try') + '</p><p>'+copy('按首答评星，答对 6 题得一星，8 题得两星，10 题得三星。','First answers earn stars: 6 right for one, 8 for two, and all 10 for three.')+'</p>' +
       (last.hinted || last.corrected ? '<p>' + copy('用过提示 ' + last.hinted + ' 题 · 订正 ' + last.corrected + ' 题',
         'Hints used: ' + last.hinted + ' · Corrections: ' + last.corrected) + '</p>' : '') +
-      '<div class="ll-actions"><button type="button" class="ll-primary" data-park-action="badges">' +
-      copy('我的徽章册 →', 'My badge album →') + '</button>' + button('start',copy('再玩一轮','Play again')) +
+      '<div class="ll-actions">' + (passed ? album+replay : replay+album) +
       button('map',copy('回到学科地图','Back to the map')) + '</div></div>';
   }
   function render() {
@@ -647,7 +669,7 @@
         placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
       });
     }
-    if (page === 'result') Badges.reveal(main.querySelector('.badge-reveal'));
+    if (page === 'result' && passedRound(data.history.at(-1))) Badges.reveal(main.querySelector('.badge-reveal'));
   }
   function onError(err) {
     const node=errorNotice();
@@ -665,7 +687,10 @@
       courseId=l.id; data=record; savedSnapshot=JSON.stringify(data);
     }
     if (!data.active) {
-      const group=l.mode==='pair' ? (Object.keys(data.groupRounds||{})[0] || letterGroups.find(key=>!data.history.some(h=>groupOf(h)===key)) || firstLetterGroup) : firstLetterGroup;
+      const finished=completedGroups(data);
+      const last=page==='result' ? data.history.at(-1) : null;
+      const retryGroup=last && !passedRound(last) ? groupOf(last) : null;
+      const group=l.mode==='pair' ? (retryGroup || Object.keys(data.groupRounds||{})[0] || letterGroups.find(key=>!finished.has(key)) || firstLetterGroup) : firstLetterGroup;
       data.active=data.groupRounds?.[group] || newRound(courseId,group);
       if(data.groupRounds) delete data.groupRounds[group];
       save();
@@ -771,15 +796,16 @@
       if (action === 'next' && a.first !== null) {
         stop(); accrue(); clueShown=false;
         if (r.index === r.tasks.length-1) {
-          data.history.push({ ...totals(r.answers), ...(l.mode==='pair'?{letterGroup:groupOf(r)}:{}), finishedAt: Date.now(), evidence: r.answers.map((answer, i) => ({
+          const results=totals(r.answers);
+          data.history.push({ ...results, stars:roundStars({...results,evidence:r.answers}), ...(l.mode==='pair'?{letterGroup:groupOf(r)}:{}), finishedAt: Date.now(), evidence: r.answers.map((answer, i) => ({
             kind: r.tasks[i].kind, target: r.tasks[i].target, first: answer.first,
             corrected: answer.corrected, hinted: answer.hinted, elapsedMs: Math.round(answer.elapsedMs)
           })) }); data.active=null; page='result';
         } else r.index++;
         save(); render(); focus(); restartTimer();
         if (listenOn()) {
-          if (page === 'result') play(['finish'], true);
-          else playTask();
+          if (page !== 'result') playTask();
+          else if (passedRound(data.history.at(-1))) play(['finish'], true);
         }
       }
     } catch (err) { onError(err); }
@@ -822,8 +848,13 @@
     return coursesOf(subjectId);
   }
   function summary(subjectId,id) {
-    const total={rounds:0,firstCorrect:0,hinted:0,corrected:0};
+    const total={rounds:0,passedRounds:0,firstCorrect:0,hinted:0,corrected:0,lastStars:null,bestStars:null};
+    let lastTime=-1;
     for (const l of recordsFor(subjectId,id)) for (const h of dataFor(l.id).history) {
+      const stars=roundStars(h);
+      if ((h.finishedAt || 0) >= lastTime) { lastTime=h.finishedAt || 0; total.lastStars=stars; }
+      if (stars!==null) total.bestStars=Math.max(total.bestStars ?? 0, stars);
+      if (passedRound(h)) total.passedRounds++;
       total.rounds++;
       for (const k of ['firstCorrect','hinted','corrected']) total[k]+=h[k];
     }
@@ -848,7 +879,7 @@
   }
   function letterGroupProgress(){
     const record=dataFor('alphabet-a-d');
-    return {completed:new Set(record.history.map(row=>groupOf(row))).size,total:letterGroups.length};
+    return {completed:completedGroups(record).size,total:letterGroups.length};
   }
   function courses() {
     return [...coursesById.values()].map(l => ({subject:l.subjectId,id:l.id,courseId:l.id,lessonId:l.id,title:l.title,

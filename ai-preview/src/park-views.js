@@ -41,8 +41,9 @@
       '<span class="park-gate-art"><img src="' + mapArt + '" alt="" fetchpriority="high" width="1440" height="811"></span>' +
       '<span class="park-gate-info"><span><strong class="park-gate-name" id="preschool-stage">幼小衔接园</strong><span class="park-gate-meta park-subjects"><span>' + icon('forest') + '数学思维</span><span>' + icon('book') + '汉字识读</span><span>' + icon('sail') + '英语启蒙</span></span></span>' +
       '<span class="park-gate-action" id="preschool-entry">进入幼小衔接园 ' + icon('arrow') + '</span></span></button>' +
-      '<section class="park-gate park-gate-future" aria-labelledby="primary-stage"><div class="park-gate-art"><img src="assets/storybook/forest-world.webp" alt="" width="1536" height="1024"></div>' +
-      '<div class="park-gate-info"><div><h2 class="park-gate-name" id="primary-stage">小学园</h2><p class="park-gate-meta">一年级至六年级</p></div><span class="park-future-lock">' + icon('lock') + ' 建设中</span></div></section></div></section>';
+      '<button type="button" class="park-gate park-gate-open" data-park-action="primary" aria-labelledby="primary-stage primary-entry"><span class="park-gate-art"><img src="assets/english-roadmap/primary-school-map.webp" alt="" width="1536" height="1024"></span>' +
+      '<span class="park-gate-info"><span><strong class="park-gate-name" id="primary-stage">小学园</strong><span class="park-gate-meta">一年级至六年级 · 英语港湾</span></span>' +
+      '<span class="park-gate-action" id="primary-entry">进入小学园 ' + icon('arrow') + '</span></span></button></div></section>';
   }
 
   const lands = [
@@ -103,7 +104,7 @@
     return '<section class="park-panel">' + panelHead(title, en) + '<form id="profile-form">' +
       '<label class="park-field-label" for="park-nickname">' + (en ? 'Nickname' : '昵称') + '</label><input id="park-nickname" name="nickname" type="text" maxlength="16" value="' + (en ? 'Little Explorer' : '小小探险家') + '" autocomplete="off" required>' +
       avatarGrid('🌱', en) + '<p class="park-local-note">' + icon('save') +
-      (en ? 'Your progress stays in this browser.' : '档案和进度保存在本机浏览器。') + '</p><button class="park-submit" type="submit">' + (en ? 'Create and choose a park' : '创建并选园') + ' ' + icon('arrow') + '</button></form></section>';
+      (en ? 'Your progress stays in this browser.' : '档案和进度保存在本机浏览器。') + '</p><button class="park-submit" type="submit">' + (en ? 'Create learner' : '创建并选园') + ' ' + icon('arrow') + '</button></form></section>';
   }
   function resetConfirmation(profile) {
     return '<section class="park-panel" data-reset-owner="' + esc(profile.id) + '">' + panelHead('重置' + esc(profile.name) + '的学习进度？') +
@@ -123,6 +124,9 @@
     return '<span class="book-medal-art">' + art + '<span aria-hidden="true">' + esc(badge.glyph) + '</span></span>';
   }
 
+  function starLabel(badge,en) {
+    return Number.isInteger(badge.bestStars) ? (en?'Best: ':'最高 ')+badge.bestStars+(en?' / 3 stars':' / 3 星') : '';
+  }
   function badgeBook(badges, profile, filter, en) {
     const title = en ? 'My badge book' : '我的徽章册';
     const total = badges.filter(badge => badge.earned).length;
@@ -132,10 +136,11 @@
     const sections = groups.filter(([key]) => filter === 'all' || filter === key).map(([key, labels]) => {
       const items = badges.filter(badge => badge.subject === key);
       const cards = items.map(badge => {
-        const status = badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'Locked' : '待点亮');
+        const stars=starLabel(badge,en);
+        const status = (badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'Locked' : '待点亮'))+(stars?' · '+stars:'');
         return '<li><button type="button" class="book-stamp" data-badge-id="' + esc(badge.id) + '" data-earned="' + badge.earned +
           '" aria-label="' + esc(badge.name) + ' · ' + status + '">' + medalPicture(badge) +
-          '<span class="book-stamp-state" aria-hidden="true">' + icon(badge.earned ? 'check' : 'lock') + '</span><strong>' + esc(badge.name) + '</strong></button></li>';
+          '<span class="book-stamp-state" aria-hidden="true">' + icon(badge.earned ? 'check' : 'lock') + '</span><strong>' + esc(badge.name) + '</strong>'+(stars?'<small class="book-stars" aria-hidden="true">'+root.LessonStars.marks(badge.bestStars)+'</small>':'')+'</button></li>';
       }).join('');
       return '<section class="book-section" data-badge-subject="' + key + '"><div class="book-section-heading"><h3>' +
         icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</h3><span>' + items.filter(badge => badge.earned).length +
@@ -160,7 +165,7 @@
       '</div><p class="book-detail-subject">' + icon(labels[2]) + esc(labels[en ? 1 : 0]) + '</p><h2 id="park-dialog-title">' + esc(badge.name) +
       '</h2><strong class="book-detail-status">' + icon(badge.earned ? 'check' : 'lock') +
       (badge.earned ? (en ? 'Collected' : '已收集') : (en ? 'How to unlock' : '怎样点亮')) +
-      '</strong><p class="book-criteria">' + esc(badge.criteria) + '</p></section>';
+      '</strong>'+(starLabel(badge,en)?'<p class="book-stars">'+root.LessonStars.marks(badge.bestStars)+' · '+starLabel(badge,en)+'</p>':'')+'<p class="book-criteria">' + esc(badge.criteria) + '</p></section>';
   }
 
   root.ParkViews = { overview, map, picker, creator, avatarEditor, resetConfirmation, badgeBook, badgeDetail };

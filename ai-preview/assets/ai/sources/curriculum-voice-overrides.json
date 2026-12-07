@@ -91,6 +91,46 @@
         "xiaobei": "现在需要再找一条线索。"
       },
       "reason": "Parent-agent authorised one fixed-seed whole-sentence equivalent reading after two independent local ASR transcripts showed a consistent substantive short-label ambiguity. Source label and role stay unchanged. Automatic transcription screening is not human listening acceptance; no seed fishing."
+    },
+    {
+      "key": "label:挪了位置才拿到",
+      "expectedSourceText": "挪了位置才拿到",
+      "spokenByCharacter": {
+        "xiaobei": "换到另一个位置，我就拿到东西了。"
+      },
+      "reason": "Two local decoders heard a rubbing action instead of moving position. Same target, character and fixed-seed voice engine; recorded as one new complete utterance."
+    },
+    {
+      "key": "label:我先自己照着试读",
+      "expectedSourceText": "我先自己照着试读",
+      "spokenByCharacter": {
+        "xiaobei": "我先按上面的话，自己读一遍。"
+      },
+      "reason": "Two local decoders heard looking for something instead of following the text. Same target, character and fixed-seed voice engine; recorded as one new complete utterance."
+    },
+    {
+      "key": "label:缺伙伴，还没一起试",
+      "expectedSourceText": "缺伙伴，还没一起试",
+      "spokenByCharacter": {
+        "xueya": "伙伴还没来，我们还没一起试。"
+      },
+      "reason": "The short initial group referring to the missing partner was incomplete in both local transcripts. Same target, character and fixed-seed voice engine; recorded as one new complete utterance."
+    },
+    {
+      "key": "ai-17:teach-goal-v4",
+      "expectedSourceText": "小北想玩积木，可以请人工智能想一个积木游戏。你想玩什么？把它告诉你的小帮手。",
+      "spokenByCharacter": {
+        "xueya": "小北要用小木块搭东西。他可以请人工智能想个用木块玩的游戏。你想玩什么？把它告诉你的小帮手。"
+      },
+      "reason": "The two occurrences naming the building blocks were consistently misidentified by independent local decodes. Same target, character and fixed-seed voice engine; recorded as one new complete utterance."
+    },
+    {
+      "key": "ai-15-stage-5:trial-v4",
+      "expectedSourceText": "照你刚才试过的位置，告诉伙伴要拿什么、摆在哪里。让他照你的话摆一遍。",
+      "spokenByCharacter": {
+        "xueya": "用你刚才试过的摆法。告诉伙伴，要拿什么，放在哪儿。让他听着你的话摆一遍。"
+      },
+      "reason": "Two local decodes disagreed with the opening verb for applying the tested arrangement; the clearer phrasing keeps the same task. Same target, character and fixed-seed voice engine; recorded as one new complete utterance."
     }
   ]
 }

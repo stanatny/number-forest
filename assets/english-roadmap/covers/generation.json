@@ -1,0 +1,218 @@
+{
+  "generator": "image_gen.imagegen",
+  "references": [
+    "assets/english-roadmap/finn-primary.webp",
+    "assets/english-roadmap/piper-primary.webp",
+    "assets/languages/covers/harbor-first-words.webp"
+  ],
+  "scenes": {
+    "courtyard": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A shady communal school courtyard bench beside an open green gate and a large leafy tree. Piper the primary-aged otter with her distinctive metallic shell necklace sits at one end making notes about shade, while an empty seat is clearly visible beside her. Painted dappled light.",
+      "sourceSha256": "a530d1d5dae8f3abd6a06ef8b669cbc268fa2cbf80b0130294aafa68e2e2d437",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/courtyard-768-c6136b30820d.webp",
+          "sha256": "c6136b30820d884fe9d8e6b988110a1f4b41866539aded9d90f72572615f0ab5",
+          "bytes": 98310
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/courtyard-384-b9ca96b56d6e.webp",
+          "sha256": "b9ca96b56d6e7f96c15a52f51dbdd0f690db41136219afc0b2a0933dde96b2e0",
+          "bytes": 26114
+        }
+      }
+    },
+    "games": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Two school friends play a handmade board game at a wooden table. Finn the older puffin moves an amber wooden counter on a winding blue-green game board, Piper the older otter considers her next move. A simple die and a little wooden box, class window in background.",
+      "sourceSha256": "f7fea67cc729d04363fb2633e1855e167df9638cbd31c2dc81e79f6a123aaaac",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/games-768-3547ac15e2da.webp",
+          "sha256": "3547ac15e2dae42370fea52f080f1dca220ddcb369f0afb8a9f6a613499f1af9",
+          "bytes": 89362
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/games-384-29177b77c677.webp",
+          "sha256": "29177b77c677c43835253ac7a47c5ceba088ca38576fbd3649e1cc72d1999920",
+          "bytes": 22442
+        }
+      }
+    },
+    "garden": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Inside the open wooden school garden shed, Piper the older otter tending a seed tray. A watering can and hand trowel are clearly recognizable, warm sunshine falls on pots, beyond the shed a leafy green garden.",
+      "sourceSha256": "581e53dbb1d28bdff7afd066177830934e8081753240d4e63315dbb7e0ac4cfa",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/garden-768-b32681178624.webp",
+          "sha256": "b32681178624f25c5b90ba38ed983a8a9bc48a546f1a47c659e4cc7dde4bbe0f",
+          "bytes": 97648
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/garden-384-6b432e510fdf.webp",
+          "sha256": "6b432e510fdfdc150286d7208f124a33e72a7f089c46113d338c3f2cb9f97593",
+          "bytes": 25702
+        }
+      }
+    },
+    "library": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A cosy school reading room with timber shelving and a harbour view through an arched window. Finn the older puffin is choosing an open book at a round reading table, blue-green book spines without writing, rich ochre sunshine.",
+      "sourceSha256": "98322aac654791291df7a0a4823c9138c98a2857e6c041cac99dcf9538343343",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/library-768-593abf1f72b3.webp",
+          "sha256": "593abf1f72b302477b566abb9124e4e22fdaee61ab59db0d2121cd2bdea35e9c",
+          "bytes": 98758
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/library-384-0fd404ed3644.webp",
+          "sha256": "0fd404ed3644f1c7a054af69f81060509abdaefc997e7d810143508757adc2d8",
+          "bytes": 25306
+        }
+      }
+    },
+    "museum": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A small maritime museum with a wonderful glass display case holding a coiled ammonite fossil and sea treasures; Finn the older puffin takes a careful note while examining the case. Deep teal wall and a brass hanging lamp.",
+      "sourceSha256": "0fd6053b2b9a2753657b23ca3c44130823a7e2211b73adba677eaedd9211e7ab",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/museum-768-0a7df8fb15f2.webp",
+          "sha256": "0a7df8fb15f21319577343b418f6788adb42c15d7fbeb58d704c1b1f674a08ef",
+          "bytes": 85652
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/museum-384-cfcfdb4e82a5.webp",
+          "sha256": "cfcfdb4e82a547c608d02b2b0b32b44f29bae4a1e5d6deb6c4225db34298bbb2",
+          "bytes": 21464
+        }
+      }
+    },
+    "newsroom": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A small school art and publishing studio. Piper the older otter sitting at a tilted illustration desk arranging blank comic panel outlines and a linocut beside a pencil jar, sea-green noticeboard in background. Keep any panels filled only with tiny sketches.",
+      "sourceSha256": "aa1be94bac1dec41f16bd43259cfaed29967ba6721c969b12ac1caab993996ee",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/newsroom-768-1554202017ac.webp",
+          "sha256": "1554202017ac42562b70a7130b5f2996ab82cbd4a99a70a79f1adcbf26abe735",
+          "bytes": 85076
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/newsroom-384-7600361b7f91.webp",
+          "sha256": "7600361b7f91746904f5eea1fa428147d5bf43deec73cf72bad17b44e5671300",
+          "bytes": 21282
+        }
+      }
+    },
+    "postoffice": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Piper the older school-age otter sorts little postcards in a cosy harbour village post office, sliding a warm cream envelope stamped with a tiny sailboat symbol under a brass-framed mail slot. Old pigeonholes and colourful paper, teal wooden counter, no legible words or writing.",
+      "sourceSha256": "20514bb9155523e6ca34d674db7679c1dce6c67fe2f8cfca51252d0cebcbc9e4",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/postoffice-768-054b6d6b9028.webp",
+          "sha256": "054b6d6b9028c7a04816fc88107195e835c1d8af6388439b5852d5c6e64586a2",
+          "bytes": 92564
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/postoffice-384-ed64592f2595.webp",
+          "sha256": "ed64592f2595fbf2d84f91dcec1eaa886d9f5575a57b088d0ccba89b7913c234",
+          "bytes": 23780
+        }
+      }
+    },
+    "radio": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. In a cosy school radio and sound-editing booth, Piper the older expressive otter adjusts the vintage microphone and a reel-to-reel recorder. A blue-green mixing desk and headphones; afternoon window looking over the harbour.",
+      "sourceSha256": "b978efde8d2bff73239d1ba1a362d1a62abbc749cce4ca3f83abad0ec3255a1f",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/radio-768-d43bebd12eee.webp",
+          "sha256": "d43bebd12eee60553a212dc94213050643cd8ab6fd8891d56bd65cf8670de104",
+          "bytes": 97198
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/radio-384-6e80ba2c0041.webp",
+          "sha256": "6e80ba2c0041bdeb893b7b4565369df8e664e559b33039045fe2fb97760a7ba5",
+          "bytes": 25352
+        }
+      }
+    },
+    "soundtrail": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Finn the older puffin stands on a wooden footbridge at a reed-fringed coastal river with headphones on, holding a portable field recorder near the stream to record bird calls and rippling water. Reeds, birds, breeze, light turquoise water; leafy school rooftops in distance.",
+      "sourceSha256": "366e241fb186fd23b1c006bb63e33a7e7142a1f9491838517ae478068d03170e",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/soundtrail-768-7e3697fa8c37.webp",
+          "sha256": "7e3697fa8c3738680560bfd1cf45b4b91119c39e826b8e59a7551227f6a7d9f1",
+          "bytes": 117552
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/soundtrail-384-4c4ff90e2402.webp",
+          "sha256": "4c4ff90e2402b5ea24cffbdc0b13f47b5485dcaa70aab9475a4e291f098c2190",
+          "bytes": 30444
+        }
+      }
+    },
+    "station": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Piper the older otter on a small historic British harbour branch railway platform. A green passenger train, tall station clock, scuffed enamel sign without text, golden evening light on the tracks.",
+      "sourceSha256": "3dda79eb328911ea985684de35bf8b43fbee15c53ac99bb4c79f34f07f24266b",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/station-768-38cff7075fa0.webp",
+          "sha256": "38cff7075fa0700d22e1c90f1aa512d3d5ec74a38ea2f37bb65b55ac592a6661",
+          "bytes": 96044
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/station-384-75d6d584f4d3.webp",
+          "sha256": "75d6d584f4d3509d38bfde827085e672fc288ef0536423786eaeb76c17f8ebc8",
+          "bytes": 22492
+        }
+      }
+    },
+    "swimming": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A clean bright small coastal community swimming pool with turquoise water and red-white lane floats and arched windows onto coastal dunes; older Piper, in her green dungarees, stays dry behind the little timber admissions table, looking at the blank paper pool passes. No writing, no letters.",
+      "sourceSha256": "a22666a3d0a37c8fede267fbd79efe41ab47054235ae2a9096ac34edaab25628",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/swimming-768-6f8c3d73d250.webp",
+          "sha256": "6f8c3d73d250505554fddd3bacbc15e53ee950699f4fbc220fb5f03dac6ef37d",
+          "bytes": 91142
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/swimming-384-838d42dddec9.webp",
+          "sha256": "838d42dddec93bfbf4c60c52ba81f36668363e9eaa3652a2cada92d715bc7825",
+          "bytes": 23218
+        }
+      }
+    },
+    "theatre": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Backstage under a rich berry-red curtain, Finn the older puffin rehearses a sound cue using a tiny brass bell on a prop table. A painted theatre flat and warm footlights in the distance.",
+      "sourceSha256": "e2095e9b23e92a97017577101e2060af1fb54a8106e75b0c796b8203c78bcec1",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/theatre-768-9679a82b38f1.webp",
+          "sha256": "9679a82b38f12ba7c3df299ab92d9824e48dc2a9b0e8f809831747b97e859a1b",
+          "bytes": 84292
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/theatre-384-79673c696691.webp",
+          "sha256": "79673c696691587ef5ae1dc96834c04b295631a45a51b276972507025bf356ba",
+          "bytes": 21970
+        }
+      }
+    },
+    "weather": {
+      "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Finn the school-age puffin examining a shallow rain puddle in a coastal school courtyard, bending down with a small notebook at hand; reflected branches, wet paving stones, drying sunlit patch and small blue rain gauge. Spring air and gold-green trees.",
+      "sourceSha256": "0beb1df88382b9e36b858837cc6c8e4367c0f5cddc3b8ddb6b7ab67e50fccd59",
+      "files": {
+        "768": {
+          "path": "assets/english-roadmap/covers/weather-768-5ebeb2ad02d1.webp",
+          "sha256": "5ebeb2ad02d134754dd1b9ca4b85238203c1c9b5b69b9e72585aa8fded55330e",
+          "bytes": 109668
+        },
+        "384": {
+          "path": "assets/english-roadmap/covers/weather-384-9db9ec75927a.webp",
+          "sha256": "9db9ec75927aef4d30c5b18c9e0377073118c5d29518bc2da259994cd436273f",
+          "bytes": 27402
+        }
+      }
+    }
+  }
+}

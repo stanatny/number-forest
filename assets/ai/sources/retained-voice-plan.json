@@ -188,5 +188,187 @@
     "text": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
     "sourceText": "需要时再问一次，已经够用可以跳过，回到自己的作品。",
     "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-19:ai-19-stage-2",
+    "text": "选一种小帮助，不把自己的排序答案告诉工具。",
+    "sourceText": "选一种小帮助，不把自己的排序答案告诉工具。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16:ai-16-stage-5",
+    "text": "把最后决定的一句话说出来，或写在自己画的卡片上。",
+    "sourceText": "把最后决定的一句话说出来，或写在自己画的卡片上。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-13:ai-13-stage-5",
+    "text": "把选好的名字说给家人听，或请家人写在纸卡上。",
+    "sourceText": "把选好的名字说给家人听，或请家人写在纸卡上。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-14:ai-14-stage-4",
+    "text": "把选中的一句话说出来，或亲手试试那个游戏点子。",
+    "sourceText": "把选中的一句话说出来，或亲手试试那个游戏点子。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-14:ai-14-stage-5",
+    "text": "说一个你以后可能需要帮助的小问题，先不用继续调用。",
+    "sourceText": "说一个你以后可能需要帮助的小问题，先不用继续调用。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-15:ai-15-stage-4",
+    "text": "先决定一种次序，再亲手拿好一件材料，工具不能代你去拿。",
+    "sourceText": "先决定一种次序，再亲手拿好一件材料，工具不能代你去拿。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-15:ai-15-stage-5",
+    "text": "告诉小北，你决定了什么，工具又帮了哪一步。",
+    "sourceText": "告诉小北，你决定了什么，工具又帮了哪一步。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-17",
+    "text": "这一课，加一条真正需要的条件。让活动点子更合适，试着补充你的需要。",
+    "sourceText": "这一课，加一条真正需要的条件。让活动点子更合适，试着补充你的需要。",
+    "kind": "course-intro"
+  },
+  {
+    "key": "ai-17:teach:0",
+    "text": "都是想一起玩，有人想安静，有人想轮流。重要的需要要说出来，工具不能替你猜。",
+    "sourceText": "都是想一起玩，有人想安静，有人想轮流。重要的需要要说出来，工具不能替你猜。",
+    "kind": "teaching"
+  },
+  {
+    "key": "ai-17:teach:1",
+    "text": "先听一次回应，再加一条真的需要。如果原来的点子已经合适，也可以请它保留。",
+    "sourceText": "先听一次回应，再加一条真的需要。如果原来的点子已经合适，也可以请它保留。",
+    "kind": "teaching"
+  },
+  {
+    "key": "ai-17:ai-17-stage-6",
+    "text": "挑一个合适办法试一小轮，不合适也可以停下来说明原因。",
+    "sourceText": "挑一个合适办法试一小轮，不合适也可以停下来说明原因。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18:ai-18-stage-6",
+    "text": "画一画物品，请家人帮忙写标题和介绍，再摆成你喜欢的样子。",
+    "sourceText": "画一画物品，请家人帮忙写标题和介绍，再摆成你喜欢的样子。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-19:ai-19-stage-6",
+    "text": "回到图卡继续摆，再把你决定的故事说给家人听。",
+    "sourceText": "回到图卡继续摆，再把你决定的故事说给家人听。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-20:ai-20-stage-6",
+    "text": "说一条这次找得到的依据，再说一件还不能确定的事。",
+    "sourceText": "说一条这次找得到的依据，再说一件还不能确定的事。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-21:ai-21-stage-1",
+    "text": "拿一张纸卡，先试一种让它站起来的办法，不急着问工具。",
+    "sourceText": "拿一张纸卡，先试一种让它站起来的办法，不急着问工具。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-21:ai-21-stage-6",
+    "text": "说说要保留、换办法，还是先停下来，请家人记录你的理由。",
+    "sourceText": "说说要保留、换办法，还是先停下来，请家人记录你的理由。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-22:ai-22-stage-2",
+    "text": "先说或画一个自己的结尾，家人可以原样记下来。",
+    "sourceText": "先说或画一个自己的结尾，家人可以原样记下来。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-22:ai-22-stage-6",
+    "text": "用你最后决定的图卡和话，向家人讲一次自己的故事。",
+    "sourceText": "用你最后决定的图卡和话，向家人讲一次自己的故事。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-23:ai-23-stage-6",
+    "text": "把最后选定的规则说给家人听，指出自己改过或保留的一处。",
+    "sourceText": "把最后选定的规则说给家人听，指出自己改过或保留的一处。",
+    "kind": "stage-instruction",
+    "spokenByCharacter": {
+      "xueya": "把最后选定的规则说给家人听，再指出一处自己改过或保留的地方吧。"
+    },
+    "spokenVariantReason": "Parent-agent authorised one fixed-seed whole-sentence natural-ending repair. Original girl-voice raw PCM ended at speech level: last 100/20/5 ms RMS 0.130/0.074/0.059. Preserve the one-point reflection and source; no fade masks unfinished speech."
+  },
+  {
+    "key": "ai-24:ai-24-stage-6",
+    "text": "完成一个小成果，说说自己的目标、工具帮的一步和最后的选择。",
+    "sourceText": "完成一个小成果，说说自己的目标、工具帮的一步和最后的选择。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16-stage-1:expression-v2",
+    "text": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+    "sourceText": "想邀请谁？用自己的话说一说，图卡可以帮你想。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-16-stage-2:expression-v2",
+    "text": "想一起做什么？自己说一句，也可以分两句说。",
+    "sourceText": "想一起做什么？自己说一句，也可以分两句说。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-17-stage-1:expression-v2",
+    "text": "先说你想做的活动，图卡只帮你想，不替你说。",
+    "sourceText": "先说你想做的活动，图卡只帮你想，不替你说。",
+    "kind": "stage-instruction",
+    "spokenByCharacter": {
+      "xiaobei": "先说你想做的活动。图卡只是帮你想，还是要用自己的话说。"
+    },
+    "spokenVariantReason": "Parent-agent authorised one fixed-seed complete equivalent sentence after both local ASR models transcribed 不替你说 as 不听你说. This is automatic-transcript evidence, not confirmation of incorrect audible pronunciation. Source and agency meaning are preserved; no seed search."
+  },
+  {
+    "key": "ai-17-stage-3:expression-v2",
+    "text": "自己补一句重要的需要，想不出来时可以看看图卡。",
+    "sourceText": "自己补一句重要的需要，想不出来时可以看看图卡。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-18-stage-1:expression-v2",
+    "text": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+    "sourceText": "想介绍什么？先用自己的话说，也可以介绍自己画的小物。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "ai-24-stage-1:expression-v2",
+    "text": "这次想做什么？先说自己的目标，需要时再看图卡。",
+    "sourceText": "这次想做什么？先说自己的目标，需要时再看图卡。",
+    "kind": "stage-instruction"
+  },
+  {
+    "key": "label:我还有别的发现",
+    "text": "我还有别的发现",
+    "sourceText": "我还有别的发现",
+    "kind": "material-label"
+  },
+  {
+    "key": "label:我找到两边的话了",
+    "text": "我找到两边的话了",
+    "sourceText": "我找到两边的话了",
+    "kind": "material-label"
+  },
+  {
+    "key": "label:请家人再带我看一次",
+    "text": "请家人再带我看一次",
+    "sourceText": "请家人再带我看一次",
+    "kind": "material-label"
   }
 ]

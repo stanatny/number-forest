@@ -13,7 +13,10 @@ const plan = [
   {key:'finish', text:'今天的探索完成了。说说你的发现吧。'},
   {key:'sketch-help',text:'可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。',sourceText:'可以用手指或鼠标画简单的线条。画完后说说这是什么，再请工具看一看。工具看不清时，可以再补一句。',kind:'sketch-help'}
 ];
-for (const c of courses) plan.push({key:c.id,text:c.voiceIntro,sourceText:c.voiceIntro,kind:'course-intro'});
+for (const c of courses) {
+  if(c.voiceIntroKey)instructionRow(c.id,c.voiceIntro,'course-intro',c.voiceIntroKey);
+  else plan.push({key:c.id,text:c.voiceIntro,sourceText:c.voiceIntro,kind:'course-intro'});
+}
 function instructionRow(key,text,kind,voiceKey){
   if(voiceKey && voiceKey!==key){
     const old=retained.get(key);
@@ -42,6 +45,7 @@ if(originalIntroCue)Object.assign(originalIntroCue,{
 const labels=new Set();
 for(const c of courses) for(const s of c.stages) for(const field of ['items','choices','groups','responseOptions'])
   for(const value of s[field]||[]) if(typeof value.label==='string' && value.label) labels.add(value.label);
+for(const c of courses)for(const stage of c.stages)for(const choice of stage.trial?.options||[])labels.add(choice.label);
 for(const label of [...labels].sort()) plan.push({key:'label:'+label,text:label,sourceText:label,kind:'material-label'});
 const naturalLabelReadings={
   '伙伴甲':'这是伙伴甲。','伙伴乙':'这是伙伴乙。','伙伴丙':'这是伙伴丙。',
@@ -86,6 +90,8 @@ if(fs.existsSync(overrideFile)){
   const seen=new Set();
   for(const override of document.overrides){
     const row=plan.find(row=>row.key===override.key);
+    if(retained.has(override.key)&&row?.sourceText===override.expectedSourceText&&row.spokenVariantReason===override.reason&&
+        Object.entries(override.spokenByCharacter).every(([cid,words])=>row.spokenByCharacter?.[cid]===words))continue;
     if(!row || historicalKeys.has(override.key) || seen.has(override.key) || row.sourceText!==override.expectedSourceText || !override.reason)throw new Error('Unsafe or stale curriculum voice override: '+override.key);
     if(!override.spokenByCharacter || Object.entries(override.spokenByCharacter).some(([cid,text])=>!['xiaobei','xueya'].includes(cid) || typeof text!=='string' || !text.trim()))throw new Error('Invalid curriculum voice cast/text override: '+override.key);
     seen.add(override.key);

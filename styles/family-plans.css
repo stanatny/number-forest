@@ -1,0 +1,28 @@
+.family-notebook{max-width:65rem;margin:auto;padding:0 clamp(1rem,4vw,3rem) 3rem;color:#294837;font-family:system-ui,sans-serif}
+.family-notebook a{color:#275d54;text-underline-offset:.2em}
+.family-masthead,.plan-subjects,.plan-contents,.format-links,.plan-links{display:flex;align-items:center;gap:.6rem 1.25rem;flex-wrap:wrap}
+.family-masthead{justify-content:space-between;border-bottom:1px solid #cfccba;padding:.9rem 0}
+.family-masthead a:first-child{display:inline-flex;align-items:center;gap:.6rem;font-weight:750;font-size:1.1rem;text-decoration:none}
+.family-masthead a,.plan-links a,.format-links a,.plan-contents a{display:inline-flex;align-items:center;min-height:44px}
+.family-heading{margin:1rem 0}.family-heading h1{font-size:clamp(1.65rem,4vw,2.25rem);margin:.3rem 0 .6rem}
+.plan-subjects{gap:.5rem;font-size:.9rem}.plan-subjects a,.plan-subjects span{padding:.35rem .75rem;border-radius:1rem}.plan-subjects a{background:#355e4b;color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.plan-subjects span{color:#5b6253;background:#eae8dc}
+.plan-cover{position:relative;isolation:isolate;overflow:hidden;background:#fcf4dc;border:1px solid #d8c8a0;border-radius:1rem}
+.plan-cover div{padding:clamp(1rem,3vw,2rem);position:relative;z-index:1;max-width:69%}.plan-cover h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.3rem 0}.plan-cover p{margin:.2rem 0;line-height:1.55}
+.plan-cover img{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 38%)}
+.plan-contents{margin:.6rem 0;gap:.25rem 1.1rem;font-size:.94rem}
+.plan-section{margin:.8rem 0;padding:clamp(1rem,3vw,1.6rem);border:1px solid #d7d2be;border-radius:1rem;background:#fffdf5;scroll-margin-top:1rem}
+.plan-section h2{margin:0 0 .6rem;font-size:1.3rem}.plan-section p,.plan-section dd,.plan-section li{line-height:1.7}.plan-section p{margin:.5rem 0}
+.plan-stages{display:grid;grid-template-columns:minmax(7rem,1fr) 5fr;gap:0 .75rem;margin:0}
+.plan-stages dt,.plan-stages dd{padding:.65rem 0;border-top:1px solid #e6e1cf}.plan-stages dt{font-weight:700}.plan-stages dd{margin:0}
+.plan-section summary{padding:.65rem .15rem;cursor:pointer;font-weight:650;min-height:44px}
+.plan-section details+details{border-top:1px solid #e2dac6}.plan-section details[open]{padding-bottom:.7rem}
+.plan-section ol,.plan-section ul{padding-left:1.45rem}.plan-section li{margin:.3rem 0}.plan-links,.format-links{font-size:.94rem}
+.plan-section textarea{display:block;width:100%;box-sizing:border-box;padding:.65rem;margin:.5rem 0;border:1px solid #8f9e88;border-radius:.5rem;font:inherit;background:#fffefa}
+#observation-form button{cursor:pointer;border:0;border-radius:.6rem;background:#355e4b;color:white;font:inherit;padding:.6rem .9rem;min-height:44px}
+#note-history:empty{display:none}#note-history li{white-space:pre-wrap;overflow-wrap:anywhere}#note-history time{color:#5c6758;margin-right:.6rem}
+#note-status{margin-inline-start:.6rem}
+@media(max-width:540px){.plan-cover div{max-width:65%;box-sizing:border-box;padding-right:0}.plan-cover img{width:38%}.plan-stages{grid-template-columns:1fr}.plan-stages dt{padding:.55rem 0 0}.plan-stages dd{border:0;padding:.2rem 0 .55rem}.plan-contents{gap:0 .7rem}.family-notebook{padding-inline:.85rem}}
+
+#observe-course{display:block;max-width:100%;min-height:44px;margin:.35rem 0;padding:.35rem;border-radius:.4rem;background:#fffefa;color:inherit;font:inherit}
+
+.plan-skills dt{font-weight:700;margin-top:.6rem}.plan-skills dd{margin:0}

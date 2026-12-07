@@ -54,13 +54,24 @@
     catch(_){notice='本次已连接，但浏览器未能保存设置。下次进入可能需要重新输入邀请码。';}
     return {...snapshot(),...(notice?{storageWarning:notice}:{})};
   }
-  async function status(signal){
-    // A browser invitation connection does not depend on the optional local server.
+  // Discover routes and saved settings without decrypting an invitation or testing a provider.
+  async function inspect(signal,{preferInvitation=false}={}){
+    const token=epoch;
+    if(preferInvitation&&!restoreTried)await loadManifest();
+    const hasInvitation=mode==='invite'&&browser.snapshot().config;
+    const savedInvitation=preferInvitation&&!restoreTried&&manifest&&!!remembered.read(manifest.id);
+    if(token===epoch&&!savedInvitation&&!(preferInvitation&&hasInvitation)){
+      const [observed]=await Promise.all([server.status(signal),loadManifest()]);
+      if(token===epoch)serverState=observed;
+    }
+    const state=snapshot();
+    return {...state,canRestoreInvitation:!restoreTried&&state.remembered};
+  }
+  async function status(signal,options){
     if(mode==='invite'&&browser.snapshot().config)return snapshot();
     const token=epoch;
-    const [observed]=await Promise.all([server.status(signal),loadManifest()]);
+    await inspect(signal,options);
     if(token!==epoch)return snapshot();
-    serverState=observed;
     if(!restoreTried&&manifest){
       restoreTried=true;
       const code=remembered.read(manifest.id);
@@ -87,7 +98,7 @@
     if(storageError)throw storageError;
     return {config:null};
   }
-  return Object.freeze({status,snapshot,unlockInvitation,
+  return Object.freeze({inspect,status,snapshot,unlockInvitation,
     async retryInvitation(signal){const envelope=await loadManifest(),code=envelope&&remembered.read(envelope.id);if(!code)throw Error('这个浏览器没有可用的邀请码，请重新输入。');return unlockInvitation(code,true,signal);},
     async forgetInvitation(){++epoch;restoreTried=true;mode='invite';await browser.clear();if(remembered.forget()!==true)throw Error('浏览器未能清除邀请码，请清除此站点的数据。');return snapshot();},
     connect(provider,key,signal){requireServer();return server.connect(provider,key,signal);},
@@ -99,6 +110,11 @@
       try{if(remembered.forget()!==true)throw Error();}catch(_){notice='当前使用自己的 Key；浏览器未能清除旧邀请码，请在设置里清除。';}
       return result;
     },clear,
+    assessActivity(payload,signal){return mode==='invite'?browser.assessActivity(payload,signal):server.assessActivity(payload,signal);},
+    englishPhoto(payload,signal){return mode==='invite'?browser.englishPhoto(payload,signal):server.englishPhoto(payload,signal);},
+    englishReview({lessonId,stepIndex,draft},messages,format,signal){
+      return mode==='invite'?browser.englishReview(messages,signal,format):server.englishReview({lessonId,stepIndex,draft},signal);
+    },
     chat(payload,signal){return mode==='invite'?browser.chat(payload,signal):server.chat(payload,signal);},
     transcribe(audio,signal){return mode==='invite'?browser.transcribe(audio,signal):server.transcribe(audio,signal);}
   });

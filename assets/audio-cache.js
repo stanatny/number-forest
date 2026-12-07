@@ -32,6 +32,33 @@ self.NUMBER_FOREST_AUDIO = {
   "assets/companion/voice/songsong-retry-f00258ae9f3e.mp3": "3aeb780cf80d59450a7ffce1d7f884c1ab73d119d3ec13a575badaee44595545",
   "assets/companion/voice/songsong-thinking-14ccbddae0a1.mp3": "5eccdfd70f6d89809a7b2119c6774df06a8b4d1bf3934b18fbfda2108f108d90",
   "assets/companion/voice/songsong-welcome-14600af66f93.mp3": "4e5ad725b04d1aa708fdf2efdfddeef6ae45719b600d3c545f981792ad703b62",
+  "assets/english-roadmap/exam-directions/email-finn.mp3": "ba404b71bfc689a30c84c8abf666911dac08f5463cc2c8f561bec50f0f741f95",
+  "assets/english-roadmap/exam-directions/email-piper.mp3": "7b1fee3b37f8af10769d37bdee155dcb476471e1964c992c1e44ca8da719aa3f",
+  "assets/english-roadmap/exam-directions/key-word-finn.mp3": "0229c8758152cb0010184408f8c78b6985a323b57d04211d0882053d9be3e54e",
+  "assets/english-roadmap/exam-directions/key-word-piper.mp3": "6ceefde76ae91e35648dda43ff132574c7bebb8de6be229e65dd49fde832bce4",
+  "assets/english-roadmap/exam-directions/missing-sentences-finn.mp3": "056c7c0a0a646b6df16b6dac16dae8c909d0dced671dd81ea39602f513e3f251",
+  "assets/english-roadmap/exam-directions/missing-sentences-piper.mp3": "278542c6c5912b414fe48cc2bf71e468991d98e78652eca4ac372ecd835e6ae5",
+  "assets/english-roadmap/exam-directions/notices-finn.mp3": "537e9f516d9f1306e496b5e752222e378c9414ccaab526f650d7c1cb447df213",
+  "assets/english-roadmap/exam-directions/notices-piper.mp3": "09a9e781962918034db9b786767d29db95710f203185e3914eae3548b0e6de4f",
+  "assets/english-roadmap/exam-directions/open-cloze-finn.mp3": "9f29e9ed0683564c68ca882ac00ba77df6d14d82ad6bc77382d134ce3e206272",
+  "assets/english-roadmap/exam-directions/open-cloze-piper.mp3": "a413ad79f765279b881b6dcb54ef64d390b760aed0dd324ffc3a945f1393d9e2",
+  "assets/english-roadmap/exam-directions/word-formation-finn.mp3": "875874c25db7e733fa2e40bb9ecbe657333e100f44c73de08eb5e16e972f7239",
+  "assets/english-roadmap/exam-directions/word-formation-piper.mp3": "5f661b4a986257313fa83f8c2df71da968bc2e1c343cb3be0d8dde9add080b9c",
+  "assets/english-roadmap/mock-listening/2-1.mp3": "324c07529fd27e7ff6db03c1dcfc6b87c7ef677acaafa49cd976bef6d280507f",
+  "assets/english-roadmap/mock-listening/3-2.mp3": "c8d0913e59ec6659ff6af2048b9710246678418e718c3b64260cd2be69db2caf",
+  "assets/english-roadmap/mock-listening/5-2.mp3": "dcbfa58e2afa42ce0f1107d2097caf3143317f824e6b0fb7eb3285e88191a0f8",
+  "assets/english-roadmap/mock-listening/6-2.mp3": "c8bd97cac39951ac340010d9d50d74af97a0b9a29e9192b146efd9c6f997cf6a",
+  "assets/english-roadmap/mock-listening/a2-1.mp3": "165911705bd34764b2518db28cea3da320d46f54907f761f68572c3b0562a553",
+  "assets/english-roadmap/mock-listening/a2-2.mp3": "80b78bb6c85a46b5d34739ae77ecb5e7220f71c87dab0bcac0ada1036daeba2c",
+  "assets/english-roadmap/mock-listening/a2-3.mp3": "92435577cf4a96078cd1e08179ca504e764f42279ad7ddbc23ebd689e78ec0c1",
+  "assets/english-roadmap/mock-listening/b1-1.mp3": "c4e6cda93ff4558012af0effd7cb41c27d5fea62b4dca93bfa894a01b31e4263",
+  "assets/english-roadmap/mock-listening/b1-2.mp3": "f29796537a2dcff3557a0506d1bce498b8cb9e20745f8ec437f1b69e81dad988",
+  "assets/english-roadmap/mock-listening/b1-3.mp3": "19df5f05c12daab90676a38d92b523bd753a74257a0aa0f26be7d44eb8f66614",
+  "assets/english-roadmap/mock-listening/b2-1.mp3": "2be423aa3e63f4af2d3c409ba53d50c858aa93e66554a59de22d2d0198146ef9",
+  "assets/english-roadmap/mock-listening/b2-2.mp3": "7f7e4fc2f16f29fe14bc7531392c887dac8869a52749881ee4585674993c3d48",
+  "assets/english-roadmap/mock-listening/b2-3.mp3": "c79c25f83616327a4a6727f88f639475b012844d7adb73cb1233b19d2783c7cb",
+  "assets/english-roadmap/mock-listening/writing-instructions-finn.mp3": "4e06c7314840fb9dc0234279215a38b7de58c6cfafbec79bd86ac20f31109d24",
+  "assets/english-roadmap/mock-listening/writing-instructions-piper.mp3": "6718e36fae4f360f173730d9a0f6f390bb66eef0946c376371cd6a8ac9d34502",
   "assets/languages/voice/fanfan-a.mp3": "7dec48d72714ff9ac0c1f7c05db77b709022e6d56447128d792ca376ff6b4110",
   "assets/languages/voice/fanfan-b.mp3": "853939d7f7ffb95762f78214efe8bd105f6d08463b22f85c69c01e6d92d615b6",
   "assets/languages/voice/fanfan-c.mp3": "a613b50657ef36d1f78e825fb53a1dffc5ebba094d54e677f20099111cf20472",
@@ -166,5 +193,6 @@ self.NUMBER_FOREST_AUDIO = {
 };
 self.NUMBER_FOREST_PRESCHOOL_INVENTORY = "3b263d74bd6437bcde8bb334a90ddace3cf807bebb28d797f3885fd05c24abd2";
 self.NUMBER_FOREST_LETTER_AUDIO_REVISION = "c5f39450359b9439995648174c97cd77a0c13b3ff2f580e04f0e286cfca64c5a";
-self.NUMBER_FOREST_AI_AUDIO_REVISION = "4fc95ec0d9065e576618e2a535bde7114010c02dae375a00b37cecc46d16b6e9";
+self.NUMBER_FOREST_ENGLISH_AUDIO_REVISION = "3e35312896299bd4a7e34a009dffaef95a8363b1f8acfe3afb3e34164d13e872";
+self.NUMBER_FOREST_AI_AUDIO_REVISION = "80120a2876b9790965deb9c4c7b6c422e0869579124dffeb5479a232ecae9c8a";
 self.NUMBER_FOREST_MATH_AUDIO_REVISION = "c312d17c2e765010590bfb820a059a99efd8af98ad95c1336a55c596a9782ab4";

@@ -1,0 +1,37 @@
+#english-ai-settings {
+  --atlas-accent: #315d70;
+  --atlas-ink: #243f4b;
+  --atlas-rule: #a9bbb5;
+  --atlas-tint: #dfeeed;
+  width: min(31rem, calc(100% - 1.25rem));
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid var(--atlas-rule);
+  border-radius: 19px;
+  color: var(--atlas-ink);
+  background: #fffaf0;
+  box-shadow: 0 12px 45px #142c3052;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#english-ai-settings::backdrop { background: #243f4b85; }
+#english-ai-settings header { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+#english-ai-settings h2 { margin: 0; font-size: 1.35rem; }
+#english-ai-settings p { line-height: 1.55; overflow-wrap: anywhere; }
+#english-ai-settings p:empty { display: none; }
+#english-ai-settings fieldset { border: 0; min-width: 0; margin: 0; padding: 0; }
+#english-ai-settings section { margin-top: .9rem; padding-top: .3rem; border-top: 1px solid var(--atlas-rule); }
+#english-ai-settings label { display: block; margin: .75rem 0 .3rem; font-weight: 650; }
+#english-ai-settings input[type=password], #english-ai-settings select {
+  display: block; width: 100%; min-width: 0; min-height: 44px;
+  box-sizing: border-box; border-radius: 8px; border: 1px solid #748d88;
+  padding: .45rem .6rem; font: inherit; font-size: 16px; color: var(--atlas-ink); background: #fff;
+}
+#english-ai-settings .ai-settings-remember { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+#english-ai-settings input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--atlas-accent); }
+#english-ai-settings .ai-settings-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
+#english-ai-settings section button, #english-ai-settings [data-ai-action=disconnect] { margin-top: .65rem; }
+#english-ai-settings button[aria-pressed=true] { background: var(--atlas-tint); border-color: var(--atlas-accent); }
+#english-ai-settings button:disabled { opacity: .55; }
+#english-ai-message { margin: .8rem 0 0; font-weight: 650; }
