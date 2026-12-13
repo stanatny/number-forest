@@ -1,6 +1,8 @@
 # 书架配音
 
-英文三本书共十二页。每页的文字由故事中正在说话的伙伴朗读，Finn 使用英式男童声，Piper 使用美式女童声。二人的无损合成参考、录音参数及角色说明沿用[语种与声线配置](../../scripts/language-cast.json)。播放器沿用 Finn 0.84 倍、Piper 0.75 倍的保音高读速。个别语句在编码前适当放慢，按录音实际发声时间为初读者留出跟读空间。
+英文四本书共二十六页。每页的文字由故事中正在说话的伙伴朗读，Finn 使用英式男童声，Piper 使用美式女童声。二人的无损合成参考、录音参数及角色说明沿用[语种与声线配置](../../scripts/language-cast.json)。播放器沿用 Finn 0.84 倍、Piper 0.75 倍的保音高读速。个别语句在编码前适当放慢，按录音实际发声时间为初读者留出跟读空间。
+
+数感森林探险故事共 14 页。两只小松鼠 Lili、Songsong 和精灵 Glow 分别采用独立的原创英文 VoiceDesign 描述，见[书架配音脚本](../../scripts/generate-library-voice.py)。三位新角色在播放器中均以 0.9 倍保音高播放。第 1 页合成时将 Lili、Songsong 分别标为同音的 Lily、Song Song。原文和检索仍保留角色名。首轮转写未能准确识别 Number Forest，已重录该句，复核时两个识别模型都识别出了这两个词。第 8–10 页新录的三句分别讲十颗星、金星比蓝星多两颗和四对星再加两颗金星。SenseVoice 将第 10 页的 pairs 转写为 pairars，Whisper 复核识别出 “Four pairs plus two gold stars! Six gold and four blue!” 中的全部单词。
 
 五首唐宋诗共四十段配音。每篇有题目、朝代与作者、四句原诗、角色引入和一个观察活动。标准普通话教师 Serena 朗读诗文；墨墨和沙沙用自己的声音说引入和观察。各句均可单独播放。整首点播依次使用题目、作者和四句诗，本地音频之间由阅读器留出停顿。
 
@@ -10,7 +12,7 @@
 
 ```sh
 export FFMPEG_BIN=/opt/homebrew/bin/ffmpeg
-for role in fanfan paopao teacher momo shasha
+for role in fanfan paopao lili songsong glow teacher momo shasha
 do
   .local/tts-research/.venv/bin/python scripts/generate-library-voice.py render --role "$role"
 done

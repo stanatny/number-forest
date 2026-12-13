@@ -5,20 +5,34 @@
     "assets/english-roadmap/piper-primary.webp",
     "assets/languages/covers/harbor-first-words.webp"
   ],
+  "profiles": {
+    "school": {
+      "generator": "OpenAI Images API",
+      "model": "gpt-image-2.6-sunburst",
+      "size": "1536x1024",
+      "quality": "medium",
+      "references": [
+        "assets/english-roadmap/finn-primary.webp",
+        "assets/english-roadmap/piper-primary.webp",
+        "assets/english-roadmap/covers/garden-768-b32681178624.webp"
+      ],
+      "promptPrefix": "Create one new, full-bleed wide storybook painting for a primary school English lesson. Reference 1 is our boy Finn, an Atlantic puffin with a navy-and-cream striped scarf, orange beak and dark blue wings. Reference 2 is our girl Piper, a brown sea otter with a high bun tied in an olive bow, green overalls and a dangling seashell. Use only those named in the scene and keep their designs and school-age proportions exactly. Reference 3 establishes the handmade gouache and colored pencil brushwork, warm paper grain, natural palette and dappled light; invent an entirely new setting and camera view. Clear, engaging action; large shapes and expressions that read at small scale. Keep eyes, key objects and action inside the central horizontal half of the frame for a panoramic crop, and use the top and bottom quarters for expendable scenery. Paint right to all edges. Absolutely no lettering, words, digits, captions, logos, frame, insets, sticker, panel or collage. "
+    }
+  },
   "scenes": {
     "courtyard": {
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A shady communal school courtyard bench beside an open green gate and a large leafy tree. Piper the primary-aged otter with her distinctive metallic shell necklace sits at one end making notes about shade, while an empty seat is clearly visible beside her. Painted dappled light.",
       "sourceSha256": "a530d1d5dae8f3abd6a06ef8b669cbc268fa2cbf80b0130294aafa68e2e2d437",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/courtyard-768-c6136b30820d.webp",
-          "sha256": "c6136b30820d884fe9d8e6b988110a1f4b41866539aded9d90f72572615f0ab5",
-          "bytes": 98310
-        },
         "384": {
           "path": "assets/english-roadmap/covers/courtyard-384-b9ca96b56d6e.webp",
           "sha256": "b9ca96b56d6e7f96c15a52f51dbdd0f690db41136219afc0b2a0933dde96b2e0",
           "bytes": 26114
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/courtyard-768-c6136b30820d.webp",
+          "sha256": "c6136b30820d884fe9d8e6b988110a1f4b41866539aded9d90f72572615f0ab5",
+          "bytes": 98310
         }
       }
     },
@@ -26,15 +40,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Two school friends play a handmade board game at a wooden table. Finn the older puffin moves an amber wooden counter on a winding blue-green game board, Piper the older otter considers her next move. A simple die and a little wooden box, class window in background.",
       "sourceSha256": "f7fea67cc729d04363fb2633e1855e167df9638cbd31c2dc81e79f6a123aaaac",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/games-768-3547ac15e2da.webp",
-          "sha256": "3547ac15e2dae42370fea52f080f1dca220ddcb369f0afb8a9f6a613499f1af9",
-          "bytes": 89362
-        },
         "384": {
           "path": "assets/english-roadmap/covers/games-384-29177b77c677.webp",
           "sha256": "29177b77c677c43835253ac7a47c5ceba088ca38576fbd3649e1cc72d1999920",
           "bytes": 22442
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/games-768-3547ac15e2da.webp",
+          "sha256": "3547ac15e2dae42370fea52f080f1dca220ddcb369f0afb8a9f6a613499f1af9",
+          "bytes": 89362
         }
       }
     },
@@ -42,15 +56,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Inside the open wooden school garden shed, Piper the older otter tending a seed tray. A watering can and hand trowel are clearly recognizable, warm sunshine falls on pots, beyond the shed a leafy green garden.",
       "sourceSha256": "581e53dbb1d28bdff7afd066177830934e8081753240d4e63315dbb7e0ac4cfa",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/garden-768-b32681178624.webp",
-          "sha256": "b32681178624f25c5b90ba38ed983a8a9bc48a546f1a47c659e4cc7dde4bbe0f",
-          "bytes": 97648
-        },
         "384": {
           "path": "assets/english-roadmap/covers/garden-384-6b432e510fdf.webp",
           "sha256": "6b432e510fdfdc150286d7208f124a33e72a7f089c46113d338c3f2cb9f97593",
           "bytes": 25702
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/garden-768-b32681178624.webp",
+          "sha256": "b32681178624f25c5b90ba38ed983a8a9bc48a546f1a47c659e4cc7dde4bbe0f",
+          "bytes": 97648
         }
       }
     },
@@ -58,15 +72,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A cosy school reading room with timber shelving and a harbour view through an arched window. Finn the older puffin is choosing an open book at a round reading table, blue-green book spines without writing, rich ochre sunshine.",
       "sourceSha256": "98322aac654791291df7a0a4823c9138c98a2857e6c041cac99dcf9538343343",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/library-768-593abf1f72b3.webp",
-          "sha256": "593abf1f72b302477b566abb9124e4e22fdaee61ab59db0d2121cd2bdea35e9c",
-          "bytes": 98758
-        },
         "384": {
           "path": "assets/english-roadmap/covers/library-384-0fd404ed3644.webp",
           "sha256": "0fd404ed3644f1c7a054af69f81060509abdaefc997e7d810143508757adc2d8",
           "bytes": 25306
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/library-768-593abf1f72b3.webp",
+          "sha256": "593abf1f72b302477b566abb9124e4e22fdaee61ab59db0d2121cd2bdea35e9c",
+          "bytes": 98758
         }
       }
     },
@@ -74,15 +88,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A small maritime museum with a wonderful glass display case holding a coiled ammonite fossil and sea treasures; Finn the older puffin takes a careful note while examining the case. Deep teal wall and a brass hanging lamp.",
       "sourceSha256": "0fd6053b2b9a2753657b23ca3c44130823a7e2211b73adba677eaedd9211e7ab",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/museum-768-0a7df8fb15f2.webp",
-          "sha256": "0a7df8fb15f21319577343b418f6788adb42c15d7fbeb58d704c1b1f674a08ef",
-          "bytes": 85652
-        },
         "384": {
           "path": "assets/english-roadmap/covers/museum-384-cfcfdb4e82a5.webp",
           "sha256": "cfcfdb4e82a547c608d02b2b0b32b44f29bae4a1e5d6deb6c4225db34298bbb2",
           "bytes": 21464
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/museum-768-0a7df8fb15f2.webp",
+          "sha256": "0a7df8fb15f21319577343b418f6788adb42c15d7fbeb58d704c1b1f674a08ef",
+          "bytes": 85652
         }
       }
     },
@@ -90,15 +104,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A small school art and publishing studio. Piper the older otter sitting at a tilted illustration desk arranging blank comic panel outlines and a linocut beside a pencil jar, sea-green noticeboard in background. Keep any panels filled only with tiny sketches.",
       "sourceSha256": "aa1be94bac1dec41f16bd43259cfaed29967ba6721c969b12ac1caab993996ee",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/newsroom-768-1554202017ac.webp",
-          "sha256": "1554202017ac42562b70a7130b5f2996ab82cbd4a99a70a79f1adcbf26abe735",
-          "bytes": 85076
-        },
         "384": {
           "path": "assets/english-roadmap/covers/newsroom-384-7600361b7f91.webp",
           "sha256": "7600361b7f91746904f5eea1fa428147d5bf43deec73cf72bad17b44e5671300",
           "bytes": 21282
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/newsroom-768-1554202017ac.webp",
+          "sha256": "1554202017ac42562b70a7130b5f2996ab82cbd4a99a70a79f1adcbf26abe735",
+          "bytes": 85076
         }
       }
     },
@@ -106,15 +120,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Piper the older school-age otter sorts little postcards in a cosy harbour village post office, sliding a warm cream envelope stamped with a tiny sailboat symbol under a brass-framed mail slot. Old pigeonholes and colourful paper, teal wooden counter, no legible words or writing.",
       "sourceSha256": "20514bb9155523e6ca34d674db7679c1dce6c67fe2f8cfca51252d0cebcbc9e4",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/postoffice-768-054b6d6b9028.webp",
-          "sha256": "054b6d6b9028c7a04816fc88107195e835c1d8af6388439b5852d5c6e64586a2",
-          "bytes": 92564
-        },
         "384": {
           "path": "assets/english-roadmap/covers/postoffice-384-ed64592f2595.webp",
           "sha256": "ed64592f2595fbf2d84f91dcec1eaa886d9f5575a57b088d0ccba89b7913c234",
           "bytes": 23780
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/postoffice-768-054b6d6b9028.webp",
+          "sha256": "054b6d6b9028c7a04816fc88107195e835c1d8af6388439b5852d5c6e64586a2",
+          "bytes": 92564
         }
       }
     },
@@ -122,15 +136,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. In a cosy school radio and sound-editing booth, Piper the older expressive otter adjusts the vintage microphone and a reel-to-reel recorder. A blue-green mixing desk and headphones; afternoon window looking over the harbour.",
       "sourceSha256": "b978efde8d2bff73239d1ba1a362d1a62abbc749cce4ca3f83abad0ec3255a1f",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/radio-768-d43bebd12eee.webp",
-          "sha256": "d43bebd12eee60553a212dc94213050643cd8ab6fd8891d56bd65cf8670de104",
-          "bytes": 97198
-        },
         "384": {
           "path": "assets/english-roadmap/covers/radio-384-6e80ba2c0041.webp",
           "sha256": "6e80ba2c0041bdeb893b7b4565369df8e664e559b33039045fe2fb97760a7ba5",
           "bytes": 25352
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/radio-768-d43bebd12eee.webp",
+          "sha256": "d43bebd12eee60553a212dc94213050643cd8ab6fd8891d56bd65cf8670de104",
+          "bytes": 97198
         }
       }
     },
@@ -138,15 +152,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Finn the older puffin stands on a wooden footbridge at a reed-fringed coastal river with headphones on, holding a portable field recorder near the stream to record bird calls and rippling water. Reeds, birds, breeze, light turquoise water; leafy school rooftops in distance.",
       "sourceSha256": "366e241fb186fd23b1c006bb63e33a7e7142a1f9491838517ae478068d03170e",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/soundtrail-768-7e3697fa8c37.webp",
-          "sha256": "7e3697fa8c3738680560bfd1cf45b4b91119c39e826b8e59a7551227f6a7d9f1",
-          "bytes": 117552
-        },
         "384": {
           "path": "assets/english-roadmap/covers/soundtrail-384-4c4ff90e2402.webp",
           "sha256": "4c4ff90e2402b5ea24cffbdc0b13f47b5485dcaa70aab9475a4e291f098c2190",
           "bytes": 30444
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/soundtrail-768-7e3697fa8c37.webp",
+          "sha256": "7e3697fa8c3738680560bfd1cf45b4b91119c39e826b8e59a7551227f6a7d9f1",
+          "bytes": 117552
         }
       }
     },
@@ -154,15 +168,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Piper the older otter on a small historic British harbour branch railway platform. A green passenger train, tall station clock, scuffed enamel sign without text, golden evening light on the tracks.",
       "sourceSha256": "3dda79eb328911ea985684de35bf8b43fbee15c53ac99bb4c79f34f07f24266b",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/station-768-38cff7075fa0.webp",
-          "sha256": "38cff7075fa0700d22e1c90f1aa512d3d5ec74a38ea2f37bb65b55ac592a6661",
-          "bytes": 96044
-        },
         "384": {
           "path": "assets/english-roadmap/covers/station-384-75d6d584f4d3.webp",
           "sha256": "75d6d584f4d3509d38bfde827085e672fc288ef0536423786eaeb76c17f8ebc8",
           "bytes": 22492
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/station-768-38cff7075fa0.webp",
+          "sha256": "38cff7075fa0700d22e1c90f1aa512d3d5ec74a38ea2f37bb65b55ac592a6661",
+          "bytes": 96044
         }
       }
     },
@@ -170,15 +184,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. A clean bright small coastal community swimming pool with turquoise water and red-white lane floats and arched windows onto coastal dunes; older Piper, in her green dungarees, stays dry behind the little timber admissions table, looking at the blank paper pool passes. No writing, no letters.",
       "sourceSha256": "a22666a3d0a37c8fede267fbd79efe41ab47054235ae2a9096ac34edaab25628",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/swimming-768-6f8c3d73d250.webp",
-          "sha256": "6f8c3d73d250505554fddd3bacbc15e53ee950699f4fbc220fb5f03dac6ef37d",
-          "bytes": 91142
-        },
         "384": {
           "path": "assets/english-roadmap/covers/swimming-384-838d42dddec9.webp",
           "sha256": "838d42dddec93bfbf4c60c52ba81f36668363e9eaa3652a2cada92d715bc7825",
           "bytes": 23218
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/swimming-768-6f8c3d73d250.webp",
+          "sha256": "6f8c3d73d250505554fddd3bacbc15e53ee950699f4fbc220fb5f03dac6ef37d",
+          "bytes": 91142
         }
       }
     },
@@ -186,15 +200,15 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Backstage under a rich berry-red curtain, Finn the older puffin rehearses a sound cue using a tiny brass bell on a prop table. A painted theatre flat and warm footlights in the distance.",
       "sourceSha256": "e2095e9b23e92a97017577101e2060af1fb54a8106e75b0c796b8203c78bcec1",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/theatre-768-9679a82b38f1.webp",
-          "sha256": "9679a82b38f12ba7c3df299ab92d9824e48dc2a9b0e8f809831747b97e859a1b",
-          "bytes": 84292
-        },
         "384": {
           "path": "assets/english-roadmap/covers/theatre-384-79673c696691.webp",
           "sha256": "79673c696691587ef5ae1dc96834c04b295631a45a51b276972507025bf356ba",
           "bytes": 21970
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/theatre-768-9679a82b38f1.webp",
+          "sha256": "9679a82b38f12ba7c3df299ab92d9824e48dc2a9b0e8f809831747b97e859a1b",
+          "bytes": 84292
         }
       }
     },
@@ -202,15 +216,2499 @@
       "prompt": "Original wide landscape illustration for the primary school English Harbour. Use reference one Finn's exact design, ref two Piper's exact design (slightly older primary pupils, not baby proportions), third reference is paint, palette and world only. A beautiful traditional gouache and coloured-pencil plate on textured warm paper. Clear single activity and tangible objects. Rich paint, gently rounded natural silhouettes. Panoramic 2:1 composition with subject centred vertically so it crops nicely at the top/bottom. Full bleed, no frame, no lettering, no labels or legible text, no border. One scene, not a collage. Finn the school-age puffin examining a shallow rain puddle in a coastal school courtyard, bending down with a small notebook at hand; reflected branches, wet paving stones, drying sunlit patch and small blue rain gauge. Spring air and gold-green trees.",
       "sourceSha256": "0beb1df88382b9e36b858837cc6c8e4367c0f5cddc3b8ddb6b7ab67e50fccd59",
       "files": {
-        "768": {
-          "path": "assets/english-roadmap/covers/weather-768-5ebeb2ad02d1.webp",
-          "sha256": "5ebeb2ad02d134754dd1b9ca4b85238203c1c9b5b69b9e72585aa8fded55330e",
-          "bytes": 109668
-        },
         "384": {
           "path": "assets/english-roadmap/covers/weather-384-9db9ec75927a.webp",
           "sha256": "9db9ec75927aef4d30c5b18c9e0377073118c5d29518bc2da259994cd436273f",
           "bytes": 27402
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/weather-768-5ebeb2ad02d1.webp",
+          "sha256": "5ebeb2ad02d134754dd1b9ca4b85238203c1c9b5b69b9e72585aa8fded55330e",
+          "bytes": 109668
+        }
+      }
+    },
+    "en-cup-or-bag": {
+      "profile": "school",
+      "prompt": "A sparkling morning, side view onto a wooden ferry bench overlooking turquoise open water. Finn reaches a wing to pack a prominent coral red enamel camping mug into his wide open mustard-yellow canvas daypack. His striped scarf blows back in the breeze. Mug and bag are clearly separate and equally legible. A tiny white sail and distant headland at far left.",
+      "sourceSha256": "26c23a04627cab4a6c38814f64204412b0244b2e1c353fcbd9ee07d4a8f3ed14",
+      "cropTop": 80,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-cup-or-bag-384-afed8f96134e.webp",
+          "sha256": "afed8f96134e0535b6a53bb64fbb25df46abf3910b35d3c2c1399254b2a629a2",
+          "bytes": 21928
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-cup-or-bag-768-f7dedc204c1f.webp",
+          "sha256": "f7dedc204c1f9a9a484821cb5231c823681326e971dd45766789f525a98a243f",
+          "bytes": 74820
+        }
+      }
+    },
+    "en-tap-the-label": {
+      "profile": "school",
+      "prompt": "A playful overhead view of a honey-coloured classroom floor. Kneeling Piper has just unrolled a bold oval woven rug with concentric teal and sunflower bands. She is pinning a single blank little cream card with a red corner to the rug. A beam of sunshine, a trailing green leaf and a corner of a low shelf frame the story. Show the sweeping curve of the mat and Piper's curious face.",
+      "sourceSha256": "e3ee6ec48c63f4842b39c3614068bc47aaab14ec1baf43a206ac01918b41343c",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-tap-the-label-384-4dd1788298b0.webp",
+          "sha256": "4dd1788298b06cd8ea1818c211edb7849aee04ffe2e3cd136e99aecf7cb32ad1",
+          "bytes": 22464
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-tap-the-label-768-954476492351.webp",
+          "sha256": "9544764923516c8eb28af5a1189c29c9999dafae19a2d44f385539d6423ad2b2",
+          "bytes": 76218
+        }
+      }
+    },
+    "en-hands-before-lunch": {
+      "profile": "school",
+      "prompt": "A close side view at a blue-tiled school washstand. Finn and Piper delight in white foam bubbles as they wash their wings and paws under a shining brass tap. Water arcs into the blue ceramic basin and light glints in the bubbles. A ruby towel hangs at one side. Cozy, spontaneous, clear silhouettes.",
+      "sourceSha256": "b299a1ce3fdab2f527f6bd21b6c9afa03084d6f01225e3788bba0a718254c0cb",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-hands-before-lunch-384-af0c7448aed6.webp",
+          "sha256": "af0c7448aed6ee50ed5c2b9613b1a9b0b3b1e2154273affdd4177b9ca92383ba",
+          "bytes": 26118
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-hands-before-lunch-768-7f5c2175a8f4.webp",
+          "sha256": "7f5c2175a8f4b44a28024181b14cf480b1e86fbfdb1345d1d714751af2f8766c",
+          "bytes": 90620
+        }
+      }
+    },
+    "en-find-a-name-card": {
+      "profile": "school",
+      "prompt": "Seen from above a round lunch table, Finn slides a kite-shaped place card toward a scarlet chair. The opposite blue chair has a drum-shaped card and a waiting plate.",
+      "sourceSha256": "299d58ac96892ec21753d44ce11cc5b4b96fc472f7def24f8e95c037a95ebec5",
+      "cropTop": 30,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-find-a-name-card-384-6849351cd36b.webp",
+          "sha256": "6849351cd36be4a7d933999f2a11534eee06d714d58cfac402b044b2a50223b9",
+          "bytes": 28036
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-find-a-name-card-768-38339e718d2b.webp",
+          "sha256": "38339e718d2bc4bd590d23e7ceb361079033d598e37ef63a0a42d5ce2ae5d767",
+          "bytes": 89894
+        }
+      }
+    },
+    "en-lunch-bell": {
+      "profile": "school",
+      "prompt": "A brass handbell swings large in the foreground. Behind it Piper pauses with her paws in her lap and eyes on a sandwich, waiting for Finn to finish ringing.",
+      "sourceSha256": "d1b16c088b6f763a10877353f08f9dd46e119186cabe392800357168bb663e98",
+      "cropTop": 56,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-lunch-bell-384-22c86ca5b5a7.webp",
+          "sha256": "22c86ca5b5a79652e1f3c8e866beabdc430a88b3ed8241078073cad331adbccd",
+          "bytes": 27652
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-lunch-bell-768-0c82a97e6073.webp",
+          "sha256": "0c82a97e6073813456bc4d674f093d5484e29d2d157a302399009a729a6b62ee",
+          "bytes": 93024
+        }
+      }
+    },
+    "en-draw-one-game": {
+      "profile": "school",
+      "prompt": "A red playground ball hangs in a sunlit gap between Finn's outstretched wings and Piper's open paws. The arch of an oak branch mirrors its flight across the grass.",
+      "sourceSha256": "156ae8d27b3ed7ec6fbfc83bc8465e91ea975d66c82c11d9213b1a4d2f350458",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-draw-one-game-384-ce455c796db0.webp",
+          "sha256": "ce455c796db019855718491ebd069a50db3499b441dce33d9a2e1e5e6515eb3a",
+          "bytes": 28316
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-draw-one-game-768-42ddb7552c6f.webp",
+          "sha256": "42ddb7552c6f9cbdd9ab0d2235521c97e82db8bbf1aeb907958ca6019647bccc",
+          "bytes": 97078
+        }
+      }
+    },
+    "en-dry-place-to-play": {
+      "profile": "school",
+      "prompt": "Rain pours off a veranda roof in a silver curtain. Piper skips rope in the dry amber pool of light just inside, feet reflected in the wet yard.",
+      "sourceSha256": "6627332555bbe0549852664012c6e6cf155c04dbb04dac9ce43af2c735d159ab",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-dry-place-to-play-384-e84774119844.webp",
+          "sha256": "e847741198445ec2106f5caf163a2ac3af8eda7def9dbbbda67bdc5ca851ead4",
+          "bytes": 25534
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-dry-place-to-play-768-651f8a47e642.webp",
+          "sha256": "651f8a47e642710bba99518cb28b5265916665d56a5b4879b9292bedf7825dde",
+          "bytes": 87382
+        }
+      }
+    },
+    "en-where-can-i-see": {
+      "profile": "school",
+      "prompt": "Up the steep attic stairs comes Piper, delighted to glimpse a yellow bus over the tall brick garden wall. The little gable window frames the bus like a picture.",
+      "sourceSha256": "d46da4ebc353c988a920eb92633c0a7b499a2b90d7f3e578a42498a2cc93fad5",
+      "cropTop": 42,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-where-can-i-see-384-b09bf7742891.webp",
+          "sha256": "b09bf774289112d95cd188b905db4571d1c845f5361491bc368f64f30d425f56",
+          "bytes": 24842
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-where-can-i-see-768-62b002858c06.webp",
+          "sha256": "62b002858c06c4efda6780fff1425ef256b737e77147362581c690d0977f9650",
+          "bytes": 82998
+        }
+      }
+    },
+    "en-moon-window": {
+      "profile": "school",
+      "prompt": "At a kitchen window, Finn draws a silver moon on blue paper. Under the real moon a tiny plane gleams above his pencil tip, pots silhouetted along the sill.",
+      "sourceSha256": "744e5229e59073f5d3fa7483964c40e5fff0d76dd78bc2b25335a88dfaa9199c",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-moon-window-384-aff760064b08.webp",
+          "sha256": "aff760064b08b48475202c497cd53a7ecd42125790ea9bec58c50f16f31954db",
+          "bytes": 22272
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-moon-window-768-015f5e69b26f.webp",
+          "sha256": "015f5e69b26f1bc20d53aa0edc85f6233b997f77aed49d87ec753f4178113c71",
+          "bytes": 75342
+        }
+      }
+    },
+    "en-chalk-trail": {
+      "profile": "school",
+      "prompt": "A bending trail of chalk-blue dots leads from the foreground to a big pavement star. Piper follows it around a turn, crouching to peek under a red box beside a damp bench.",
+      "sourceSha256": "fe7f51756b8b8fed7d6fe37aa4084b5757c7901e26c74c31693d5886d8a8aeb6",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-chalk-trail-384-0fde09a792e1.webp",
+          "sha256": "0fde09a792e1d27a30310f9dfabd2aa1531fd8b6b2c21119d55cab81b166bbe5",
+          "bytes": 25394
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-chalk-trail-768-3de2342a3998.webp",
+          "sha256": "3de2342a3998fe4fece29404c910595e24e9c0b0f947766a49985cd61229edde",
+          "bytes": 90188
+        }
+      }
+    },
+    "en-a-seed-in-a-cup": {
+      "profile": "school",
+      "prompt": "Extreme close-up of a clear cup held to the light by Finn. A pearly root curls out of a split seed against damp paper, his bright eye magnified through the curved side.",
+      "sourceSha256": "0308bffce9489d972b4aad21d7cd6eebfc729eea461597b14d4998568c3f35f3",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-a-seed-in-a-cup-384-bf1556e0b212.webp",
+          "sha256": "bf1556e0b21243221d8cf667b8b450a98c98718e6b951e774951f532ca81885e",
+          "bytes": 25148
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-a-seed-in-a-cup-768-629b996816a9.webp",
+          "sha256": "629b996816a994a8fb2a3e7fa6eec0b274fb15f43ee1082c20a0a50b48049129",
+          "bytes": 87990
+        }
+      }
+    },
+    "en-a-note-for-the-plant": {
+      "profile": "school",
+      "prompt": "Piper aims the long spout of a little watering can at pale dry soil in a red pot. Beside it, the blue pot's dark soil still glistens on a sunny balcony rail.",
+      "sourceSha256": "7aaa9a34c14648c7ad1c37764737d0117ef9fcb7f29ca2b4d5c71398dd5d5150",
+      "cropTop": 54,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-a-note-for-the-plant-384-fe807ea77ebd.webp",
+          "sha256": "fe807ea77ebdacd56929fe483c7edb9559b879c190fbc0d048a1252571510876",
+          "bytes": 26590
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-a-note-for-the-plant-768-44a01b233959.webp",
+          "sha256": "44a01b2339591a9277c5202aa32b14fcd297faa802c3955299ee9cb09574b455",
+          "bytes": 87264
+        }
+      }
+    },
+    "en-bean-journal": {
+      "profile": "school",
+      "prompt": "A quiet morning window seat. Finn sketches the unequal roots of two beans on damp paper in a jam jar. His open picture diary and the new green leaf catch the same light.",
+      "sourceSha256": "d549401ecbb1125dd3ebc1464e3d9040c79d6022cf1b8acfe07906817c49bc1b",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-bean-journal-384-02bafe368013.webp",
+          "sha256": "02bafe3680139c2eb4938264396614da2d9c1cd7165edfe9aa48cde2046f9dbe",
+          "bytes": 23820
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-bean-journal-768-a7108c292e98.webp",
+          "sha256": "a7108c292e98c336431477fea29a9883960fd5e8ecb5c04408becff9c97e62c4",
+          "bytes": 80268
+        }
+      }
+    },
+    "en-morning-or-afternoon": {
+      "profile": "school",
+      "prompt": "A diamond kite with a long bow tail sways above Piper at an afternoon craft stall. She matches it to a kite silhouette on a simple sun-position dial beside a painted fish.",
+      "sourceSha256": "155c1bc7c28dd1ee31019bde83fd46ec306409dcccb3c070c1c4a2ac21f6d26f",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-morning-or-afternoon-384-7e551ac96457.webp",
+          "sha256": "7e551ac96457b923c6b17130cc3bced3dcffeaaae6641da653bdd6d8e76bd2b7",
+          "bytes": 25956
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-morning-or-afternoon-768-8154309e16cd.webp",
+          "sha256": "8154309e16cd79d3dc79ba44d88b7f272c4610025b13275bf28b3fbd30421c73",
+          "bytes": 90826
+        }
+      }
+    },
+    "en-bring-one-thing": {
+      "profile": "school",
+      "prompt": "From behind an overflowing pencil pot, watch Finn hurry into the art room with the missing orange-tipped glue bottle held high. Bright paper scraps fan out across the bench.",
+      "sourceSha256": "1b27aa6dd8cdf10f28c4ab5976ce73e6c965c8a7b9a89f4c5b12c6ce4df89cae",
+      "cropTop": 20,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-bring-one-thing-384-d207daeff876.webp",
+          "sha256": "d207daeff87667deb52e98283b972fce822f17cc6df3799f04f6df65a2d1776e",
+          "bytes": 23626
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-bring-one-thing-768-6118506cfb6a.webp",
+          "sha256": "6118506cfb6a3714e4eef2d85feb7603a6d0cdfe9ad9d7b826a1fa0efe2edee6",
+          "bytes": 75058
+        }
+      }
+    },
+    "en-saturday-desk": {
+      "profile": "school",
+      "prompt": "At a curved welcome counter, Piper offers a spare pencil to Finn, who carries a folded paper bird. Behind them a tiny velvet puppet theatre opens for the Saturday show.",
+      "sourceSha256": "fd23fecb9234d9092668390463cb9b2041086f71e5867ca996fe6cbc35196532",
+      "cropTop": 62,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-saturday-desk-384-ff0a93185a6f.webp",
+          "sha256": "ff0a93185a6fa2959e6bcd6d65c02c4787379bba0388fb416f7558554104d1dd",
+          "bytes": 26900
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-saturday-desk-768-3acd233f21c6.webp",
+          "sha256": "3acd233f21c6b057743f4ccea0460f176d12b7530eb7620a2d617a24038adba1",
+          "bytes": 91106
+        }
+      }
+    },
+    "en-first-pool-visit": {
+      "profile": "school",
+      "prompt": "Waterline view of Piper testing the first shallow pool step with one toe, hugging a yellow starfish kickboard. Her rolled towel rests on warm tiles beside the handrail.",
+      "sourceSha256": "6d45788fad7064e2f02b061d75dc43fe27e30dbae2f4541b4c8d8fd56358572b",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-first-pool-visit-384-a60b79af5675.webp",
+          "sha256": "a60b79af5675d63713d49138a557cf5c9ca8385f0ba24432fd33beab2527cbe7",
+          "bytes": 25836
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-first-pool-visit-768-99b38f9840f7.webp",
+          "sha256": "99b38f9840f79fda9ea66681500af8e52f4d6072c7d275d12058861f89933e57",
+          "bytes": 90192
+        }
+      }
+    },
+    "en-which-meeting-time": {
+      "profile": "school",
+      "prompt": "Finn looks up from the pool entrance, goggles on his forehead. A great round clock with plain tick marks and coral hands reflects in the rippled blue water below.",
+      "sourceSha256": "f8b0025a5b2b04609ba2fd85aa54e1c6f64547dab2afa84b4eb8a753e0fc4384",
+      "cropTop": 14,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-which-meeting-time-384-c598b17fc8f7.webp",
+          "sha256": "c598b17fc8f7c683ccba9f469b9ca80082134522b21dfa35fc2f23b26ec2c373",
+          "bytes": 28620
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-which-meeting-time-768-2d9765a77de4.webp",
+          "sha256": "2d9765a77de4a2d610051a825d9c89be63a16d75bf628da46c43fa5604fd4727",
+          "bytes": 97592
+        }
+      }
+    },
+    "en-repair-a-short-note": {
+      "profile": "school",
+      "prompt": "A white sailboat drawing has no sea yet. Piper slips a long blue pencil into an open invitation envelope, the graphite-blue tip pointing straight at the blank waves on the studio table.",
+      "sourceSha256": "d86421e35de7f571a2de9f6b1c599967befa27fd2730d6523468cd78113a5f08",
+      "cropTop": 10,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-repair-a-short-note-384-3a59981c5381.webp",
+          "sha256": "3a59981c5381304a1f3ccc96e05e38e82e8a2e84d0783f01f586a1ed9f76f05d",
+          "bytes": 27460
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-repair-a-short-note-768-0b1b9175b5a4.webp",
+          "sha256": "0b1b9175b5a4f3c583c8e821c820e0989a57263aeee2e30b53604a7aed09108e",
+          "bytes": 89782
+        }
+      }
+    },
+    "en-badge-making": {
+      "profile": "school",
+      "prompt": "Finn opens a tiny keepsake box to receive the shining enamel-style badge Piper just made. Focus on its bold sunrise design and the round badge press at their craft bench.",
+      "sourceSha256": "3924cd504f47627c0a82a935dc0cd3ed36cf9e8f79202ee71f6b133a3beb6aff",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-badge-making-384-5ada17ae260a.webp",
+          "sha256": "5ada17ae260a8e03335b01ee21c51bef9aeafaa2d156d567364575562d24f9b6",
+          "bytes": 27826
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-badge-making-768-9e48a9d45571.webp",
+          "sha256": "9e48a9d455713c4056ebeb4f90a627c933ebbfe8fefeef248a08c83843ceb5d4",
+          "bytes": 96396
+        }
+      }
+    },
+    "en-bridge-between-pictures": {
+      "profile": "school",
+      "prompt": "Crouching on a mossy bank, Finn reaches out with a forked twig to ease a small sailboat free. Reeds part diagonally around its bright triangular sail and widening wake.",
+      "sourceSha256": "5804f05579424fa76df85f851142b3b605575aec79e41188449676e9ba612c1b",
+      "cropTop": 74,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-bridge-between-pictures-384-e893a54dec2f.webp",
+          "sha256": "e893a54dec2f0f977f7b62b5127685cebae97d277995ae384c433ec76df79e8f",
+          "bytes": 30960
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-bridge-between-pictures-768-40b0e58ec2a7.webp",
+          "sha256": "40b0e58ec2a760a664d2d5874739fcef4078089d542de2ce4163d9dfaf442c53",
+          "bytes": 106506
+        }
+      }
+    },
+    "en-quiet-room-review": {
+      "profile": "school",
+      "prompt": "Piper folds the last wing of an origami crane at a quiet table. Through a round interior window Finn is playing a big red drum in the other room.",
+      "sourceSha256": "89c1a81d449900c89b4b90e5d90a428c4795f8a4fd7017e89c9f7fad785c0141",
+      "cropTop": 72,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-quiet-room-review-384-a20a25b55137.webp",
+          "sha256": "a20a25b5513772e1989b73db185016d6411e4fdc645634bf7ce20278bbc973cf",
+          "bytes": 24116
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-quiet-room-review-768-917b880f9db1.webp",
+          "sha256": "917b880f9db1aaf9ab154c473a6f27f3194ea93c2fe92838b426a7f84ba747fd",
+          "bytes": 82182
+        }
+      }
+    },
+    "en-a-sign-that-helps": {
+      "profile": "school",
+      "prompt": "A sweeping museum staircase winds up to a fork. Standing at the turn, Finn fixes a bold blue arrow-shaped cutout to the banister toward a glimpse of stage curtains.",
+      "sourceSha256": "8ec36921423956628e1f63d33271729c3c2a3136a879076a03ba41308416a6c2",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-a-sign-that-helps-384-a4b824cf2710.webp",
+          "sha256": "a4b824cf27104ecd26e407f7045575fcf841ea392ee5efa523426aef59df4272",
+          "bytes": 24320
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-a-sign-that-helps-768-9d98cba9172e.webp",
+          "sha256": "9d98cba9172e8db5b11c1d42a0b1100566d82abe8c8f17cc72e51ea94a6123a5",
+          "bytes": 86348
+        }
+      }
+    },
+    "en-two-cups-in-the-sun": {
+      "profile": "school",
+      "prompt": "Looking straight through two matching clear cups on a garden ledge, see Piper stoop to level the water. A sharp diagonal shadow divides the pair, one honey gold and one cool blue.",
+      "sourceSha256": "6917252002ab19187559bff3d86ddbe20fa956fe5ab907b5c0cfb8fb780a0c4c",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-two-cups-in-the-sun-384-45bd21c64bab.webp",
+          "sha256": "45bd21c64bab2bd8134a7f2ffa55d612cf385d21aa37e56f5df10b62297a666f",
+          "bytes": 26928
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-two-cups-in-the-sun-768-c30c74ab59d2.webp",
+          "sha256": "c30c74ab59d2346498189525dd8888883c939e10a9b3727addd655d7bb5bc905",
+          "bytes": 90634
+        }
+      }
+    },
+    "en-two-kinds-of-shade": {
+      "profile": "school",
+      "prompt": "Bird's-eye view of the schoolyard after rain. Finn straddles the line of shade cast by a tall wall, comparing a tiny sunny puddle and a broad shaded one inside matching chalk loops.",
+      "sourceSha256": "fac8c5d29e11fe72554aef6cb1e9d6bd21d91d92b199e69b7d51cc00d47ae498",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-two-kinds-of-shade-384-4716f231880e.webp",
+          "sha256": "4716f231880ed12b3aca234010e67bce55b8503594f21cfe9235fa53fdb9613c",
+          "bytes": 23030
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-two-kinds-of-shade-768-f88ceb7d6159.webp",
+          "sha256": "f88ceb7d6159a7da7b22acb8e0e6702eef4219f58370719e8573cb4e4d24853f",
+          "bytes": 82502
+        }
+      }
+    },
+    "en-a-small-first-step": {
+      "profile": "school",
+      "prompt": "In a little cushion fort beneath a classroom window, Finn starts reading a picture book aloud to Piper alone. She leans close, a sleepy cat curled between them.",
+      "sourceSha256": "3a99e07728afcf21ce1f2c7726542363969b8d54fda6799d958e2b09cbd80b30",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-a-small-first-step-384-7e9b9f4948dc.webp",
+          "sha256": "7e9b9f4948dc655005162c7e22cf1adf30314ed55877f49af2d456690d902071",
+          "bytes": 23508
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-a-small-first-step-768-9de7c99a11b3.webp",
+          "sha256": "9de7c99a11b3965df8e42478a27e26701966a975d02e8aaf3563746cd5cdccc5",
+          "bytes": 81870
+        }
+      }
+    },
+    "en-empty-chair": {
+      "profile": "school",
+      "prompt": "Piper quietly slides a single wooden chair beside Finn, a shy stage baker in a tall white hat. A soft oval spotlight gathers them together above a blur of audience silhouettes.",
+      "sourceSha256": "9d62dfff2e94078e1d153e05306da7a718ce0def1a8a554b6db3fb6dfce5fd56",
+      "cropTop": 64,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-empty-chair-384-af7e9c53b817.webp",
+          "sha256": "af7e9c53b817e6b04a6f85c7ee4957111970e7291f2f2d8aa76a73985826f754",
+          "bytes": 19750
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-empty-chair-768-5c743701d606.webp",
+          "sha256": "5c743701d6069e5653126284a92c551e8220e819382ccffa5e3bad8c47ad72ea",
+          "bytes": 59632
+        }
+      }
+    },
+    "en-two-indoor-tables": {
+      "profile": "school",
+      "prompt": "A fresh fern print peels away from a roller with a satisfying curl. Finn lifts the finished card at a seated printing workshop while a clapping circle gathers beyond the doorway.",
+      "sourceSha256": "0cb2c16ee6472d333c73c0556fd2224ea1421c22df97387547fff32c6f0383a2",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-two-indoor-tables-384-779e4024ad2f.webp",
+          "sha256": "779e4024ad2f31082f40e10e1825847369567a5b08b5d17386195370409c54c2",
+          "bytes": 26518
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-two-indoor-tables-768-74c36e5c63f7.webp",
+          "sha256": "74c36e5c63f75ae4f5c063d8ea1d5e4bad94c74a0698d38a8bb141480463eca6",
+          "bytes": 93362
+        }
+      }
+    },
+    "en-reply-before-friday": {
+      "profile": "school",
+      "prompt": "On a long strip of little sun-shaped pegs, Piper moves an envelope clip one place earlier while the folded-map token stays put. Look over her shoulder at the school booking board.",
+      "sourceSha256": "a71df7f4e9b8cd5703a54171d3e039406a31f42bca0fb84f27c13b60f652365a",
+      "cropTop": 45,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-reply-before-friday-384-f77df14b22fa.webp",
+          "sha256": "f77df14b22fab6e73dfafa7a1dc596c84c27a871d7a8cc934c2503c86e8fd573",
+          "bytes": 24846
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-reply-before-friday-768-f949a51dd1f0.webp",
+          "sha256": "f949a51dd1f006692bc860c47edb53fd36b3dd57552632129a9c684d08c178dd",
+          "bytes": 82934
+        }
+      }
+    },
+    "en-map-a-sound": {
+      "profile": "school",
+      "prompt": "In a pocket of stillness by a tall plank fence, Piper shuts her eyes and tilts one ear toward a hidden tapping. Two dark tree trunks frame the empty gap she listens to.",
+      "sourceSha256": "df253229cae64a3e9e676798eec1194b002e64e6b7d8b7d08ebd2ee75bd53752",
+      "cropTop": 56,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-map-a-sound-384-845d8ea944f5.webp",
+          "sha256": "845d8ea944f5dcd53dae59865615deab3e902afa6547399960eeec9119206934",
+          "bytes": 25636
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-map-a-sound-768-5abe45f877ef.webp",
+          "sha256": "5abe45f877ef2d7698bd14f2e0a0073e76a5870f76ecf2b6493beaa8079f496f",
+          "bytes": 86460
+        }
+      }
+    },
+    "en-write-for-a-new-pupil": {
+      "profile": "school",
+      "prompt": "Finn holds up a simple picture map beside a squeaky garden gate and shows Piper how its curved arrow leads to the hinge. Frame both map and real hinge at matching angles.",
+      "sourceSha256": "0ea341d1c66a631c490cd331d213a61aa5e3cdca63c039ecdd439eafe3d992f9",
+      "cropTop": 64,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-write-for-a-new-pupil-384-863b9cf0b206.webp",
+          "sha256": "863b9cf0b206ce498edafcb746d9ee706818cc7b2208656f4bae39f182f1d1d3",
+          "bytes": 24216
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-write-for-a-new-pupil-768-73b60313ee5c.webp",
+          "sha256": "73b60313ee5ca2f77205d37c4128b1d0f9e102e7a911a2ec754085bd6a6fea43",
+          "bytes": 82480
+        }
+      }
+    },
+    "en-minute-of-quiet": {
+      "profile": "school",
+      "prompt": "A sand timer glows in the foreground of a bustling schoolyard. Piper stands perfectly still with pencil lowered and ears alert, passing jump ropes sweeping soft arcs around her.",
+      "sourceSha256": "d22dd0615c1a51a504692fe8e10de38c447ce5b9ff07e35bcaafbceeec86e9f2",
+      "cropTop": 24,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-minute-of-quiet-384-2e113a826182.webp",
+          "sha256": "2e113a8261825f483b2a5b7bef94e0ecf38ee8b17c07777c6c5dbb787d09c716",
+          "bytes": 27774
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-minute-of-quiet-768-0277a706e82b.webp",
+          "sha256": "0277a706e82bd71763ab0041f47fdd5a57c73cb3bdbeb497fb8b0eeef807fb3a",
+          "bytes": 91912
+        }
+      }
+    },
+    "en-g3-t1-ferry-ticket-note": {
+      "profile": "school",
+      "prompt": "Finn tucks a folded note and scallop-edged tickets with ferry silhouettes under the latch of a cobalt pier gate. Beyond the bars the white ferry nestles against the quay.",
+      "sourceSha256": "649cd0dd3115a59f465c84cba0307202d89f60af3bcaf562fdcbd14a4a47e863",
+      "cropTop": 40,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-ticket-note-384-73955f552749.webp",
+          "sha256": "73955f5527497f4e067eefd1235d17c33d51d083d2aaabca7fcc13a4fdef6ac5",
+          "bytes": 24820
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-ticket-note-768-f07593b7ee2a.webp",
+          "sha256": "f07593b7ee2accfef1c1df781f8aa53007846ec2a35215f98153ec2e2fe4a62d",
+          "bytes": 85028
+        }
+      }
+    },
+    "en-g3-t1-ferry-three-replies": {
+      "profile": "school",
+      "prompt": "Piper listens to a picnic invitation through her shell receiver and lifts a bright flask in reply. The pier clock with simple dot markers rises behind her against gull-filled sky.",
+      "sourceSha256": "ccb1113b8d7f3d2f9c28803977fde9d89e94bfaa41ba52356de42dc83342a094",
+      "cropTop": 36,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-three-replies-384-1c5b47af2d5c.webp",
+          "sha256": "1c5b47af2d5ccdccba23f10b8763b1bd99b3d1cb6e84698f31fcdbfdfe8b5382",
+          "bytes": 24932
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-three-replies-768-e44e142e9596.webp",
+          "sha256": "e44e142e9596960a47a6d2daefe763770d6544bc7ff120696a6375f8e41ea784",
+          "bytes": 83946
+        }
+      }
+    },
+    "en-g3-t1-bell-stage-order": {
+      "profile": "school",
+      "prompt": "When the stage goes dark Piper flicks on a torch. Its golden cone cuts diagonally across indigo velvet to reveal a tiny painted town under the half-raised curtain.",
+      "sourceSha256": "d17441181711cfb6405df1f294daa5f1abb83d4be9ef1feae2e98ef2af823205",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-stage-order-384-df1b549051d0.webp",
+          "sha256": "df1b549051d0d4d30dad3861d9108d2d3115498b56aa952a976ee66467541605",
+          "bytes": 19356
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-stage-order-768-55638fc8fcb2.webp",
+          "sha256": "55638fc8fcb2b63d3992b771b16602a68e4af80c5847fa77f034c0f6007adc49",
+          "bytes": 67598
+        }
+      }
+    },
+    "en-g3-t1-bell-missing-prop": {
+      "profile": "school",
+      "prompt": "In a tight drummer's-eye view, Finn plays the last beat on a little snare with a yellow pencil. The lost wooden drumstick lies just out of reach beneath the boards.",
+      "sourceSha256": "3fd300dddc59b7bfa0b01efde0f55f5377e3a327d175f1856603116dce444a48",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-missing-prop-384-164893035e13.webp",
+          "sha256": "164893035e13bb0fc5654cbe1f712da2f52af9f51962ec7f67b29360d0f0cab3",
+          "bytes": 25584
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-missing-prop-768-7c9a29882d30.webp",
+          "sha256": "7c9a29882d30ad58f0861831e2a470fadc8f8a85b4c421b09d9eccfa38f1aaee",
+          "bytes": 83986
+        }
+      }
+    },
+    "en-g3-t1-bell": {
+      "profile": "school",
+      "prompt": "Hidden in a fold of crimson curtain, Piper taps two silver cups together at midnight. Through the gap Finn plays a sleepy king, his crown slipping over his eyes.",
+      "sourceSha256": "4b7329d977d977b9bb254859a7107b5a0cd31fcdbac961b018b89131a470ce0b",
+      "cropTop": 12,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-384-c89630f7dabf.webp",
+          "sha256": "c89630f7dabf2269a501c7588bac617c71d29be84e2d60c7a3fa306cc2626601",
+          "bytes": 23852
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-bell-768-d312adae4ec8.webp",
+          "sha256": "d312adae4ec84f37ba091c00baeb05202fd6437d841ef6a81e2f9989ceb811e5",
+          "bytes": 77872
+        }
+      }
+    },
+    "en-g3-t1-seeds-pot-label": {
+      "profile": "school",
+      "prompt": "Close on Finn pressing a dry wooden marker bearing a simple bean picture into freshly planted soil. A squat watering can waits its turn on the greenhouse sill.",
+      "sourceSha256": "7656169ad9cad31f598d67277fa1febf85e160d7ebe942228f2aa8f8634c29f3",
+      "cropTop": 72,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-pot-label-384-774dc97b9b4f.webp",
+          "sha256": "774dc97b9b4fc3508ea3a9387677e1715daaacef71c6d676d7749cdb38a2d295",
+          "bytes": 27136
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-pot-label-768-1c966a97f736.webp",
+          "sha256": "1c966a97f73689144a1ae97a25cee866b1261d407df17fdeb8e1bd2a8fbffa8b",
+          "bytes": 86794
+        }
+      }
+    },
+    "en-g3-t1-seeds-friendly-guide": {
+      "profile": "school",
+      "prompt": "Piper offers a place for Finn's small seedling on a bright blue weekend-care shelf. Their paws and wings meet around the pot, a heart-shaped leaf between their faces.",
+      "sourceSha256": "b2722f39eb88ab7b5574c4e8b59688757aa7d2abf6342b7a2d527fc710cf55a8",
+      "cropTop": 65,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-friendly-guide-384-d58322071259.webp",
+          "sha256": "d583220712594222bc6b3d67d94368e513b7f219ca831d19356a84e7be43ace8",
+          "bytes": 28132
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-friendly-guide-768-3eb204e38a19.webp",
+          "sha256": "3eb204e38a190151ca62c56ad0bd571e6e2cf22f91e8b7822c123fc625fa985c",
+          "bytes": 95032
+        }
+      }
+    },
+    "en-g3-t1-seeds": {
+      "profile": "school",
+      "prompt": "Look down into a librarian's open oak seed drawer. Finn selects a tiny sunflower-picture packet from the neat rows, real golden sunflower heads nodding just outside the window.",
+      "sourceSha256": "d4a8548813a093b667a5992875c87f72776e5ebc8f8f40c1f535b2ca391bb3b2",
+      "cropTop": 22,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-384-3d5bc9d36971.webp",
+          "sha256": "3d5bc9d369719ae4d5c46a9c8e507ba6d8fd83013f238c4f14caedb3688a0750",
+          "bytes": 25222
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-seeds-768-59285b435296.webp",
+          "sha256": "59285b4352961942f12d374a893f748dd8537565eda00b1cfb37dffcb3f12ced",
+          "bytes": 82616
+        }
+      }
+    },
+    "en-g3-t1-path-two-visits": {
+      "profile": "school",
+      "prompt": "A big yellow boot sinks into wet mud where a dry path used to be. Low beside the boot, catch Piper comparing the boggy trail to her little sunny-day sketch.",
+      "sourceSha256": "5d1c132a0fc2713cb482ffeb3433971f58bf55ff2038eba64a002ceef27cf157",
+      "cropTop": 24,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-two-visits-384-24c50e6e8451.webp",
+          "sha256": "24c50e6e8451f43d45a42bc20596f297548fc366a340321abf63e195ee9c25f9",
+          "bytes": 28186
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-two-visits-768-9971530ab802.webp",
+          "sha256": "9971530ab802144143a726adc46e5cac9ccd2b042d5bf30f3530ceffc2b7f6bd",
+          "bytes": 94692
+        }
+      }
+    },
+    "en-g3-t1-path": {
+      "profile": "school",
+      "prompt": "A fallen bough curves into a natural seat beside Fern Pool. Finn crouches with a camera, framing the narrow flooded gap between the bough and a bank of arching ferns.",
+      "sourceSha256": "4543507cb03568cb499e944d85a883792f1a593cfec2935a3b16c9da9f4b9fcd",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-384-bffc236a65a3.webp",
+          "sha256": "bffc236a65a39e3776093b334ca797e6650bbaa65f6f1d1f6aecd0915848850d",
+          "bytes": 28956
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-768-3f859d50b686.webp",
+          "sha256": "3f859d50b686d4b4beb558fbd61cb0a63d413a616379a2075001aa2312c18d81",
+          "bytes": 92786
+        }
+      }
+    },
+    "en-g3-t2-notebook-follow-up": {
+      "profile": "school",
+      "prompt": "Piper flips an old bus ticket to reveal a child's funny face drawing. Finn pauses mid-interview, angling his microphone closer. Keep the tiny drawing bright against a faded bus seat.",
+      "sourceSha256": "6a192207c0947e3502d6354bde2ff8f50b12a2a05b8d2c50f6b75416505915f6",
+      "cropTop": 80,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-notebook-follow-up-384-a813c697e9d9.webp",
+          "sha256": "a813c697e9d9fc56e55e79ec9c17f74094ca6daddcdb5f351f6fc5ee921e2241",
+          "bytes": 25072
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-notebook-follow-up-768-7227e961248b.webp",
+          "sha256": "7227e961248b9720408b61024477a1a76e140c18f2b1c529219f9f059224bb1d",
+          "bytes": 88918
+        }
+      }
+    },
+    "en-g3-t2-notebook-headline-clues": {
+      "profile": "school",
+      "prompt": "In a station deserted by trains, reporter Piper discovers Finn curled up reading on the long platform bench. Against rusted rails and weeds, the bright book glows under a pool of skylight.",
+      "sourceSha256": "75fd7ad08376f25ca070852601f71eeee1f39f225434bade2252ac58d1011f80",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-notebook-headline-clues-384-8b4795fd4679.webp",
+          "sha256": "8b4795fd4679d3a72a70c59711c435e9f494ffb1969e78452bcd6bb90fa6da3c",
+          "bytes": 27804
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-notebook-headline-clues-768-5dc1d5109f0d.webp",
+          "sha256": "5dc1d5109f0d945914c9cd5047c7107002ad889a5e4813943404d2ec9a5635fd",
+          "bytes": 97380
+        }
+      }
+    },
+    "en-g3-t2-sound-map-a-sound": {
+      "profile": "school",
+      "prompt": "A cluster of copper wind chimes hangs large overhead. Piper stops by a bench and looks up into the moving tubes, the path winding back past garden taps and a gate.",
+      "sourceSha256": "67bd66ef8d9e37cff8ea84aa75f66a63fa694dc562be16473d17f16866fd986f",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-map-a-sound-384-f00a12c86999.webp",
+          "sha256": "f00a12c86999bdfa2014e2f5c42187cb258ff5b2f3397362e541cd9aee436026",
+          "bytes": 29758
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-map-a-sound-768-d8152d432dc7.webp",
+          "sha256": "d8152d432dc7825e550e8617c453cc08ab41e66fbc11fa0c1b4cc27017b70b2e",
+          "bytes": 103768
+        }
+      }
+    },
+    "en-g3-t2-sound-link-a-route": {
+      "profile": "school",
+      "prompt": "Rain changes the listening walk. Finn beckons Piper under a corrugated canopy, where falling drops drum on the metal and spill in bright beads past the sheltered pair.",
+      "sourceSha256": "4238611f9776cf26deed218de4f9c75ac2166afa31e9fe85f8432b35c763658a",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-link-a-route-384-7a512f91f3c7.webp",
+          "sha256": "7a512f91f3c7d93120e714c3b967ddfce0243c7eaac2ffe81a26d35b042ccae7",
+          "bytes": 26490
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-link-a-route-768-f9e188f28016.webp",
+          "sha256": "f9e188f28016814cb4ee5b214a5e9d755dbe1030e2396619153e5d38bcb87c32",
+          "bytes": 97720
+        }
+      }
+    },
+    "en-g3-t2-sound": {
+      "profile": "school",
+      "prompt": "View up through the ribs of an iron footbridge. Finn tests its resonant decking with a deliberate footfall as Piper leans over the rail to listen for the echo off the water.",
+      "sourceSha256": "1da7d515bdb6d1a231bcf9d3019590eede2bed490b12c3bbb6b95fffe9332cc5",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-384-1679fd859850.webp",
+          "sha256": "1679fd859850b486f34cae07ef6127399b66da10db8b53ba8bcd66e0d9bf3c94",
+          "bytes": 27176
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-sound-768-4c08c954ab30.webp",
+          "sha256": "4c08c954ab30bd642d1dec6469c76851109a35b625a5b8f6401404bca36c0663",
+          "bytes": 89174
+        }
+      }
+    },
+    "en-g3-t2-station-short-exhibit": {
+      "profile": "school",
+      "prompt": "Piper slides a red-roofed house along a groove in a model village, revealing space for a garden. Place the viewer among the miniature houses with her intent face towering above.",
+      "sourceSha256": "fe7b6fed2bf48717931cd7df2cee03b456a83c754563ee64646679663f86f152",
+      "cropTop": 30,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-short-exhibit-384-3c6d219bd9d8.webp",
+          "sha256": "3c6d219bd9d86b25c4c874b72fc95f504feb04808150c109ebc7858b2de47d56",
+          "bytes": 28514
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-short-exhibit-768-78944d2f7c24.webp",
+          "sha256": "78944d2f7c243b0abdfacda870ca1359c0379be26b6e921a6313e0fc5c7e4bbd",
+          "bytes": 93688
+        }
+      }
+    },
+    "en-g3-t2-station-readers-letter": {
+      "profile": "school",
+      "prompt": "In a school magazine office, Finn holds a reader’s postcard-sized drawing of a weathered gate against a matching space on a picture spread. His return envelope lies open below.",
+      "sourceSha256": "d7ddf82efe74bf2d254de9431e09a108c3a2861fdd950e5f4fa0ec099c30f640",
+      "cropTop": 80,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-readers-letter-384-4fee843e2e54.webp",
+          "sha256": "4fee843e2e54bab86282f796cbae6418bdcdd97c79f0cbfbd204a24ff2e52542",
+          "bytes": 24520
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-readers-letter-768-4ca1d2b991a5.webp",
+          "sha256": "4ca1d2b991a54ff35df86d335c75fefb3fd2a1fd549b81ce7ec0724c90994ec4",
+          "bytes": 83460
+        }
+      }
+    },
+    "en-g3-t2-station": {
+      "profile": "school",
+      "prompt": "Looking through a gleaming corridor display case, see Piper pinning up a short illustrated umbrella story. Finn's reflection stops mid-stride to look, a wet umbrella tucked under his wing.",
+      "sourceSha256": "f30965c1ac9889f7949a7e920cd8a0038e547e838be65f36d8b7e1f76e8ecee9",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-384-0a103307c74e.webp",
+          "sha256": "0a103307c74e152c1d01181c1c6b7f10c34d5a5e87bd889dcc83f2b2a62dbe48",
+          "bytes": 25942
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-station-768-23c9b3fc4e87.webp",
+          "sha256": "23c9b3fc4e873d4ced83f165953ce79d3ca2e6014ad57fcefa033f2345464468",
+          "bytes": 96226
+        }
+      }
+    },
+    "en-g4-t1-courtyard-count-one-gate": {
+      "profile": "school",
+      "prompt": "Just inside a brick courtyard arch, Finn slides a bright wooden bead along a counting wire as Piper walks in. Frame the single watched entrance with a sweep of sunlit paving.",
+      "sourceSha256": "2277dd3aff623af8245fcc9727d71bfcecdf2970272abe6b9c85aff8067da3d4",
+      "cropTop": 57,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-count-one-gate-384-736cba1cf6fb.webp",
+          "sha256": "736cba1cf6fb84623556f3e6802f165de68bbc12752f76eb439d58685035caa3",
+          "bytes": 26546
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-count-one-gate-768-7973b324183d.webp",
+          "sha256": "7973b324183d99cf88c5d0519ac93916b650529eb6454fa184a27fc1641328ca",
+          "bytes": 84728
+        }
+      }
+    },
+    "en-g4-t1-courtyard-two-voices": {
+      "profile": "school",
+      "prompt": "A sharp whistle dangles from Piper's paw beside a noisy ball court. Across the courtyard Finn sings quietly on a distant bench, separated by a band of golden grass.",
+      "sourceSha256": "caaf50f2bad587515fdb6435f128dcdba977e5d6df42e2bb347e88383525896d",
+      "cropTop": 52,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-two-voices-384-18008ce28f1d.webp",
+          "sha256": "18008ce28f1d43dd3980a54d87abbca9a014588a330afc8849e5935ea4cea175",
+          "bytes": 26032
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-two-voices-768-90798107dd46.webp",
+          "sha256": "90798107dd4649123c6b50244b8c7aedf1bdc8391efe595f3e90143dc10d249e",
+          "bytes": 89924
+        }
+      }
+    },
+    "en-g4-t1-courtyard": {
+      "profile": "school",
+      "prompt": "A football rebounds from the low wall where Piper sketches a maple leaf. Finn rushes to retrieve it, one orange leaf fluttering down toward her interrupted drawing.",
+      "sourceSha256": "59d3cb38ffcfa6e0b37d93234b438a433d77746815e9fd2231a62dd6f7929fdf",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-384-bb54787ec5ba.webp",
+          "sha256": "bb54787ec5ba66de270e0f1e7f9d1378e6045d9bfe157c9154163d2989c25dbf",
+          "bytes": 27420
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-courtyard-768-42a8bc4290c5.webp",
+          "sha256": "42a8bc4290c517b1f7a913a544062b001deabdded3b1804e90568076b5f69add",
+          "bytes": 94756
+        }
+      }
+    },
+    "en-g4-t1-shade-two-readings": {
+      "profile": "school",
+      "prompt": "Facing a sunbaked wall and a shaded tree, Finn compares a pair of slim glass thermometers. Enlarge the two red columns at different heights, plain tick marks on pale wood.",
+      "sourceSha256": "6089b71a0be072318610429486b79fed088e15ea13c8f14df31e02f07e71c3eb",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-two-readings-384-abb1cb572b6e.webp",
+          "sha256": "abb1cb572b6e6300102dcd40ce90ff341385fcf51894e6e6e4c61617d24adc29",
+          "bytes": 24276
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-two-readings-768-c31fa37e8c79.webp",
+          "sha256": "c31fa37e8c79f26d93c0c9ec1d31eec60bbdf06713ee627610567eca08dcd8b0",
+          "bytes": 84484
+        }
+      }
+    },
+    "en-g4-t1-shade-change-one-thing": {
+      "profile": "school",
+      "prompt": "Piper hauls a little wooden stool across the edge of an awning’s shadow. An identical stool waits in sunlight, each with the same probe clipped neatly to its seat.",
+      "sourceSha256": "fe971d37639e6aba6febbb4aa127cd1047853ce360163bef436dc9f52441b5b5",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-change-one-thing-384-4752003112c3.webp",
+          "sha256": "4752003112c3087bd5cf3c5d59c53b99ce1fe0bcab5f59d0ac8d83c4126d3367",
+          "bytes": 27456
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-change-one-thing-768-31c80c353257.webp",
+          "sha256": "31c80c353257a54d834f7be3834c29d0d9be377cbb3adea7ebf0df893709720d",
+          "bytes": 93368
+        }
+      }
+    },
+    "en-g4-t1-shade": {
+      "profile": "school",
+      "prompt": "Finn looks up as a single broad cloud shades both lunch benches. Sparkling matching water bottles anchor the near and far seats, with an open lunch tin beside his book.",
+      "sourceSha256": "6eaa1890349daa03c5313c0ed41f624ffbe61accb4e40d30458c27a3891d7881",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-384-e60ecdad3d2f.webp",
+          "sha256": "e60ecdad3d2f0087034f3bb837375d6d161eeedb16acdf4cad41e0e71ecab449",
+          "bytes": 21782
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-shade-768-fe91578385a2.webp",
+          "sha256": "fe91578385a295026ecbbd6b2ec258d050ed113f62377845cdc21fe1ec888b57",
+          "bytes": 76942
+        }
+      }
+    },
+    "en-g4-t1-library-guess-or-see": {
+      "profile": "school",
+      "prompt": "Round the end of a library shelf comes Piper pushing a tall, teetering book cart. A surprised Finn peers over the last empty shelf at the unexpected delivery.",
+      "sourceSha256": "1c0024e0fc1e7cae0cf18b540e8d52ebcacecc4f99044b2eb27d5c17a8399882",
+      "cropTop": 26,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-guess-or-see-384-cc1b96d19a4f.webp",
+          "sha256": "cc1b96d19a4f035c186b60b1f8b771a939b47606e94affb2748444ed31f6d6fa",
+          "bytes": 25154
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-guess-or-see-768-c1fff61090ab.webp",
+          "sha256": "c1fff61090aba239d279f98e5e89c5fb3218b8823a7aeadf3fe3bb9cbb7326af",
+          "bytes": 82112
+        }
+      }
+    },
+    "en-g4-t1-library": {
+      "profile": "school",
+      "prompt": "In a welcoming row of seaside houses, Piper settles on a doorstep with a cat picture book from the pavement library crate. Finn peeks out through the half-open door, delighted.",
+      "sourceSha256": "269e33579f5ba2d4e2f74d3f98ce3c4cb151eee2809a2bc9f364b459ad1ce4b3",
+      "cropTop": 12,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-384-42b2e89504cf.webp",
+          "sha256": "42b2e89504cf99eff5c6f624bf262505085834e09e4eed72fe6634de171fee53",
+          "bytes": 26856
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-768-5bb09768f2ce.webp",
+          "sha256": "5bb09768f2ce28550e3f1b870619eae398a09c07de6bbc70b6b57501c81f9e4d",
+          "bytes": 89954
+        }
+      }
+    },
+    "en-g4-t1-workshop-visitor-journey": {
+      "profile": "school",
+      "prompt": "Beneath a workshop staircase Piper hesitates, coat draped over one arm and badge in paw. Finn leans around the newel post, directing her to a glowing paper-boat table.",
+      "sourceSha256": "5b48de3332fb2f22740f3e43103c63892f7182adeae844bf5a0e894fb9415d44",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-visitor-journey-384-fe7c07c506a2.webp",
+          "sha256": "fe7c07c506a2d95a1fbede04a1d079773de33399593843227569bf9743585b91",
+          "bytes": 23086
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-visitor-journey-768-0e6ae9cfd98d.webp",
+          "sha256": "0e6ae9cfd98d5c79d692ace17439576289b2749fcef94e2d3c66aa95b70fbd35",
+          "bytes": 78118
+        }
+      }
+    },
+    "en-g4-t1-workshop-plan-a-trial": {
+      "profile": "school",
+      "prompt": "Looking down the entrance hall, Finn rolls the whole welcome table into a visitor's line of sight. A small easel bearing a paint-palette picture points the way to the art room.",
+      "sourceSha256": "de7038eb91c1dba9411b08e12f843279e70fb96daabaaeeca4ae6521798a6d37",
+      "cropTop": 77,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-plan-a-trial-384-e0a17d2b5aee.webp",
+          "sha256": "e0a17d2b5aee4ddc76cafa4a05771197f6c5df12eefe699296682441ff08deee",
+          "bytes": 25252
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-plan-a-trial-768-b536a3937a83.webp",
+          "sha256": "b536a3937a83b35b66e3d57c77670fbbfe9af1151799a64ff134dc3932ff0f09",
+          "bytes": 84556
+        }
+      }
+    },
+    "en-g4-t1-workshop": {
+      "profile": "school",
+      "prompt": "Low along a busy maker bench, a little cart shoots over a bridge made from loose wood scraps. Piper steadies the span as Finn catches the cart, spare wheels strewn nearby.",
+      "sourceSha256": "cbda7cef515d5ca86439dc3fc92ed9e751db2333ee31f9648601cd5ad1deda09",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-384-477dc2829d37.webp",
+          "sha256": "477dc2829d37e1369788550a143481b5897aab9dff6e9aa1efee8c4a0d764b2b",
+          "bytes": 29454
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-workshop-768-08871ad8a2dc.webp",
+          "sha256": "08871ad8a2dc8bb754fb905d7b55336f8337d158fe136fce2038358d58422db2",
+          "bytes": 98792
+        }
+      }
+    },
+    "en-g4-t2-mistakes-first-design": {
+      "profile": "school",
+      "prompt": "Finn sprints along a playground track gripping the short handles of his redesigned lunch bag. Its old long-strapped twin swings from a hook at knee height in the foreground.",
+      "sourceSha256": "9d870c5c62edfde9154b2072d71ebfcd9b8944c1d9523fc5357ba8d1ec0af280",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-first-design-384-6faf47741e95.webp",
+          "sha256": "6faf47741e9516001dc48fb4d6e928fb04ebc4bbc01d0c6fa328c1320ef59aeb",
+          "bytes": 27228
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-first-design-768-45ce5625dcf6.webp",
+          "sha256": "45ce5625dcf6a59c5601c873289a4a49504f82aad91de2b14038465c1f6178b8",
+          "bytes": 89544
+        }
+      }
+    },
+    "en-g4-t2-mistakes-museum-label": {
+      "profile": "school",
+      "prompt": "On a potter's display shelf a round-bottomed bowl rocks askew while its wide-footed successor stands level. Piper catches the wobbling rim just in time, kiln glowing behind the pair.",
+      "sourceSha256": "69ba8afb0019cd6733e751acf98c76e2c5311e0d40be4ed087a53d92fe699349",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-museum-label-384-e62972c78924.webp",
+          "sha256": "e62972c78924b3192b82f540889c39fabc1220e9981dff835e48eebd0fc936be",
+          "bytes": 26294
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-museum-label-768-f1809525f01c.webp",
+          "sha256": "f1809525f01cd2e3e2c0397542e3dc581b4f84862fdf609a715f13073c93306a",
+          "bytes": 91186
+        }
+      }
+    },
+    "en-g4-t2-mistakes": {
+      "profile": "school",
+      "prompt": "In a museum of inventions Finn demonstrates a wooden music stand, fastening a rough cloth strip with brass clips beneath a heavy songbook. Worn crescents in the old paint catch the light.",
+      "sourceSha256": "18f568578737a0810715039baf1fad34e203d5808c6e98778b57f7db2be5854b",
+      "cropTop": 60,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-384-2aecf5bc9084.webp",
+          "sha256": "2aecf5bc90844575178556e1e619f57b07cf90f2068312e5cb5b50d1e68214ae",
+          "bytes": 24870
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-mistakes-768-5c29899768d2.webp",
+          "sha256": "5c29899768d24b5c4b2896dacfd52ef7982aa85f0962f0e5219b450419fd7551",
+          "bytes": 82288
+        }
+      }
+    },
+    "en-g4-t2-two-books-choose-an-opening": {
+      "profile": "school",
+      "prompt": "Curled into the curved front seat of a little city bus, Piper chooses a tiny tale under a coloured page tab. A thick mystery stays tucked in the seat pocket.",
+      "sourceSha256": "2b61eb46cb93f726ffa860e3c5f1d9940f531fff07fa57473f8b957375e882ab",
+      "cropTop": 35,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-choose-an-opening-384-96fc9ec2d29b.webp",
+          "sha256": "96fc9ec2d29be827765e805fa92421abf8fafc449b70c15008cbd7bba1673953",
+          "bytes": 25798
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-choose-an-opening-768-277c0c3cb89f.webp",
+          "sha256": "277c0c3cb89f06331708bc5ac5ce763d65d59365f44df1127b4d4788bd6e865b",
+          "bytes": 87352
+        }
+      }
+    },
+    "en-g4-t2-two-books-compare-readers": {
+      "profile": "school",
+      "prompt": "Over the top of a shared book, Finn grins expectantly while Piper bites her paw in suspense. The open picture shows a sliver of light under a mysterious closed door.",
+      "sourceSha256": "99a7bb6e3eb3837b9cd1c849ac355f497ba437988f9f1a6f527449b642d6df1e",
+      "cropTop": 67,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-compare-readers-384-db3f7c5a5cb8.webp",
+          "sha256": "db3f7c5a5cb894be9cdb15a774de3a9327ac5f40215204c19ec995d2a9b13d56",
+          "bytes": 25404
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-compare-readers-768-f5daa729164d.webp",
+          "sha256": "f5daa729164dfbc9807b57d1a3c38bfcb932a8e629774deed844113fcc5bc500",
+          "bytes": 87528
+        }
+      }
+    },
+    "en-g4-t2-two-books": {
+      "profile": "school",
+      "prompt": "At a bus shelter Finn balances two books like scales. One cover shows a silver key inside a mitten, the other a beetle on a tall blade of grass. The bus approaches.",
+      "sourceSha256": "abef9536ad64028bb6f8a9b8e2d167f2f46f449d05a2e48c6ca0782d356f550c",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-384-69354ca4bf41.webp",
+          "sha256": "69354ca4bf41ef7620fd91fa587ec242df1413d7807457ca58f172eec0609d71",
+          "bytes": 26440
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-two-books-768-9234f38aee6f.webp",
+          "sha256": "9234f38aee6f752d0498fbc455d73c1099d98357c20ebb42bdcd62e66ee1b187",
+          "bytes": 88262
+        }
+      }
+    },
+    "en-g4-t2-envelopes-name-the-owner": {
+      "profile": "school",
+      "prompt": "A bold blue folder travels from Finn's wing to Piper's paws across a studio easel. Her bright flower drawing peeks out next to his familiar envelope-shaped clasp.",
+      "sourceSha256": "7d2046c6834a972f70d3dbac06755a5ab98ea9250e004a4cfd7711b56dc7ae61",
+      "cropTop": 25,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-name-the-owner-384-54f7c0f49f0a.webp",
+          "sha256": "54f7c0f49f0a49ffb9843dc1ed02bf8f4c6c7abf8962cf3182fd4b3a2da5557a",
+          "bytes": 27190
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-name-the-owner-768-34c95b96526f.webp",
+          "sha256": "34c95b96526f0ee53a14ba17d115f2b60e6da44fde3a42220959f03a1b5d7f64",
+          "bytes": 92784
+        }
+      }
+    },
+    "en-g4-t2-envelopes": {
+      "profile": "school",
+      "prompt": "Finn turns back at a harbour postbox with a bridge postcard missing its stamp. Piper holds the original bridge sketch open behind him, its arch repeated on the card.",
+      "sourceSha256": "71c2bdaf38a7fcff9ede5ba6a91025e2f3bebed8e0a3a7baf5f5b29ba2ccf27a",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-384-27970f3220b3.webp",
+          "sha256": "27970f3220b39f345b0b0f425c3df5a93139ba771ee242252c765a9941478910",
+          "bytes": 25508
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-768-72e88ea21a3c.webp",
+          "sha256": "72e88ea21a3ce97c0fb5e854f1edcd886b0dea869be6309f132cad203bde7f54",
+          "bytes": 88006
+        }
+      }
+    },
+    "en-g4-t2-quiet-room-listen-from-the-back": {
+      "profile": "school",
+      "prompt": "Viewed from the very last row, Piper strains to hear Finn recite beside the stage piano. A large oscillating fan turns toward her, fluttering the edges of her olive bow.",
+      "sourceSha256": "e8b9dac1fe68fb6f982736478d7f5adf43941087ae82982703f9c5762a5bfc77",
+      "cropTop": 20,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-listen-from-the-back-384-3dd535bbcb7f.webp",
+          "sha256": "3dd535bbcb7fbb717fe09e616d82b3586d9838ee762459bc7b146c4042c75f85",
+          "bytes": 25924
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-listen-from-the-back-768-46c962aeb607.webp",
+          "sha256": "46c962aeb607293833c6b88d0c45a621cfbf0a83abf958f3fb16c188e0e510fa",
+          "bytes": 89830
+        }
+      }
+    },
+    "en-g4-t2-quiet-room-weigh-two-plans": {
+      "profile": "school",
+      "prompt": "From high above a reading room, Finn pivots the last chair from a straight row into a wide circle. Piper stands at the centre holding a small glass timer.",
+      "sourceSha256": "243984f2bb6366a114aed9e2085cbbcc1aa5bc8edfd68d88542d921ca3c12a77",
+      "cropTop": 56,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-weigh-two-plans-384-4dd8119aff9b.webp",
+          "sha256": "4dd8119aff9b6c6ac7b449caf3198c52d72dee489c7a610baed7a9fc1de459c9",
+          "bytes": 23776
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-weigh-two-plans-768-c9f6103ea06d.webp",
+          "sha256": "c9f6103ea06d0df273169f8987a9557af07e0c306f97a6d2eb04542b5324b204",
+          "bytes": 86038
+        }
+      }
+    },
+    "en-g4-t2-quiet-room": {
+      "profile": "school",
+      "prompt": "At an author talk a shy Piper slips a folded question into a bright open box. Beyond the box, Finn offers her the microphone with an encouraging smile.",
+      "sourceSha256": "28f92589b852694c29b9307643d6a85290583741372405e22678facb72025c39",
+      "cropTop": 27,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-384-15832a5899b8.webp",
+          "sha256": "15832a5899b8c4b68f43fd5923e7eb3eed8c01a0902e6e12f67b747981ab0837",
+          "bytes": 27046
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-quiet-room-768-89bf734d0b8a.webp",
+          "sha256": "89bf734d0b8a13b4b9b7bcb9bfa71ffb625d82efa5b238180124eea192276aaf",
+          "bytes": 86896
+        }
+      }
+    },
+    "en-5-bench-ask": {
+      "profile": "school",
+      "prompt": "Piper pauses a respectful step away with her jump rope coiled loosely. Finn looks up from tying a shoe on the gate bench and pats the seat beside him.",
+      "sourceSha256": "fe4e66ad3096b311660ce9cd95f299985698d89ca24ca3f9b0a165cf1f557552",
+      "cropTop": 32,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-bench-ask-384-baca9c3f90b9.webp",
+          "sha256": "baca9c3f90b9e3cecf67593554eccf4624af92f07b255b0173a613b5e7320cf5",
+          "bytes": 27956
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-bench-ask-768-a780e327cbe3.webp",
+          "sha256": "a780e327cbe34d00dcbbd60269835f68a4b741c30c6a794fd42990d443bff424",
+          "bytes": 98484
+        }
+      }
+    },
+    "en-5-bench-reason": {
+      "profile": "school",
+      "prompt": "A handmade sign depicting two friendly faces hangs in the shade. Just below it Finn and Piper trade tiny shiny pictures from their albums, framed by low autumn branches.",
+      "sourceSha256": "c76b5b50d06c1b70fdf7b30fd56377a128ffeff2213f5b5db5b323a619e2f380",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-bench-reason-384-28eb76cbaefa.webp",
+          "sha256": "28eb76cbaefaba486018cc2533e3749c0e8583b97ecddeb3cf169a6572f7eb44",
+          "bytes": 27588
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-bench-reason-768-ea76d7f87261.webp",
+          "sha256": "ea76d7f872613ef1a173b32021848647102d057f68e89574f3755897d91ca06a",
+          "bytes": 94704
+        }
+      }
+    },
+    "en-5-soundwalk-listen": {
+      "profile": "school",
+      "prompt": "Place the viewer on the other side of a closed wooden gate. Piper's ear presses close to the planks, her curious eye visible through a knothole. Keep the source of the tapping hidden.",
+      "sourceSha256": "ecb29dc30cc7be9a289b80fc268af766f73780d8ed5df62ee6612d19b39cb7f5",
+      "cropTop": 75,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-soundwalk-listen-384-1657cd955abd.webp",
+          "sha256": "1657cd955abd042b7c8134828403ebe36e432802b26bff491717aa4e01bb8bc3",
+          "bytes": 23824
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-soundwalk-listen-768-cf118775a7e3.webp",
+          "sha256": "cf118775a7e31485a4911d1345b3ceffa1ac8e397bbe00cbddc038d8d5ef2237",
+          "bytes": 86982
+        }
+      }
+    },
+    "en-5-soundwalk-pause": {
+      "profile": "school",
+      "prompt": "Beside a stone fountain, Finn pauses a pocket audio player and lifts one headphone. A sparrow dips its beak into the falling water just inches from him.",
+      "sourceSha256": "3fb899a287783a3327730561b74f9786fe6c74cae740af187b9e00c7dfc81488",
+      "cropTop": 76,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-soundwalk-pause-384-2c94bf580ad7.webp",
+          "sha256": "2c94bf580ad754ab5916185ad104ea96c456bc74d0927b21f39f1e81fc341298",
+          "bytes": 28196
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-soundwalk-pause-768-467b8572b530.webp",
+          "sha256": "467b8572b530aef230d6ae62799fc62f39a592c68ce7cf7075e786d4a4167f2a",
+          "bytes": 99320
+        }
+      }
+    },
+    "en-5-autumn-soundwalk": {
+      "profile": "school",
+      "prompt": "Leaning opposite ways from the same bridge rail, Piper hears two ducks squabble below while Finn spots a bouncing tennis ball on the far bank. Headphone cords curl together.",
+      "sourceSha256": "08b117a5c243c9bddcca0872515c6364fb3176825bf175fc906bb2f45f93e914",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-soundwalk-384-e52359a9b3eb.webp",
+          "sha256": "e52359a9b3eb90cf8f5b91db9f49edd8c7556262bd26223222a02e8d75eace08",
+          "bytes": 28770
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-soundwalk-768-451d1a6518c4.webp",
+          "sha256": "451d1a6518c4360de74d9a85975b68a9976ab7a37604699eaac4c670b42b0353",
+          "bytes": 97696
+        }
+      }
+    },
+    "en-5-stage-view": {
+      "profile": "school",
+      "prompt": "From beneath the hem of a stage curtain, a golden crown rolls past Piper's shoe. Dressed as the mouse, she clutches a spare costume and peers down in surprise.",
+      "sourceSha256": "ef1ff82fc58b46c3f51e447bc5aaa300b7b7dc5a232d9fb8aea9f1d15b276dab",
+      "cropTop": 94,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-stage-view-384-8f2555e09b67.webp",
+          "sha256": "8f2555e09b6704990a3cd9763fad4cf0f6a2f21cb5bcda7bdcff8435a49e1ab2",
+          "bytes": 25302
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-stage-view-768-bf99bba8e218.webp",
+          "sha256": "bf99bba8e218e843cdf572538d2d8c5bdf037003a45199e6a4ce8bd7f40eeeb5",
+          "bytes": 81752
+        }
+      }
+    },
+    "en-5-stage-thought": {
+      "profile": "school",
+      "prompt": "A warm close-up of Finn on stage loosening his grip on a creased paper moon. His eyes lift from a yellow floor mark into the footlights as he raises the prop.",
+      "sourceSha256": "ca529b4849e28c50591ee440ccbbd4ac248b829a8f4ef9b2095b17dfdca56737",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-stage-thought-384-3ad023e7bee6.webp",
+          "sha256": "3ad023e7bee6d70b8a3f279a5d88963b24ee4ea058c65f38d6aa121cf3939295",
+          "bytes": 19584
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-stage-thought-768-c843c559b388.webp",
+          "sha256": "c843c559b38801c77634c86817d08d1c18760389c6a18f2c5bbf1f9171de8662",
+          "bytes": 65002
+        }
+      }
+    },
+    "en-5-autumn-substitute": {
+      "profile": "school",
+      "prompt": "Through the stage wings, Finn peeks around a bent cardboard sun. Piper in a feathered owl cape freezes beside a giant moon with pockets spilling tiny gold stars.",
+      "sourceSha256": "3c8ece516a36a15d516dec91a034305087f0bfd751bd6d1bc5c81ce24c04d7a6",
+      "cropTop": 62,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-substitute-384-e4e1250345ac.webp",
+          "sha256": "e4e1250345ac72941da83140873ad6222c45bdf004bf619eda0c5fd0e9cf7262",
+          "bytes": 20502
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-substitute-768-ddd19ac14adf.webp",
+          "sha256": "ddd19ac14adfc6e6e4272aefdd088c942d93d55ac8a8251cd37b1a5729912e8c",
+          "bytes": 74334
+        }
+      }
+    },
+    "en-5-seed-label": {
+      "profile": "school",
+      "prompt": "Mint-green windowsill close-up. Piper tips speckled beans from a packet bearing a simple pot-and-seed picture, considering how many will fit the little clay pot in her paw.",
+      "sourceSha256": "d143ee1dcdfe95a70b68bafab87e366297e462db198a499f12e9cfe473eee67a",
+      "cropTop": 21,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-seed-label-384-3448b0de55aa.webp",
+          "sha256": "3448b0de55aa48c378c5d96e4e4c4375cb6da07166a4a8981798d28542c0bf38",
+          "bytes": 25440
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-seed-label-768-e9a21cf426d6.webp",
+          "sha256": "e9a21cf426d6c2d717c3f5168a002a56f874022537fc6a2d6eee3bdb868af7b3",
+          "bytes": 80018
+        }
+      }
+    },
+    "en-5-seed-test": {
+      "profile": "school",
+      "prompt": "At a level greenhouse shelf, Finn carefully matches water portions in two tiny glass measures. A crowded pot of shoots and a single struggling sprout face him across the bench.",
+      "sourceSha256": "cf1e4e63fa363cdf500b4c74e97da5ab5f52ddcb2317ca1d1c0fb02a28ce78b2",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-seed-test-384-c67b097922bb.webp",
+          "sha256": "c67b097922bbfe31fc8fa32acad36717d46bc2e897b68a5458739cf26bdf87c0",
+          "bytes": 27268
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-seed-test-768-bedf004f0724.webp",
+          "sha256": "bedf004f07243c3242f4499e7450450c26b78f9712d3d7212e2577addb127df3",
+          "bytes": 90478
+        }
+      }
+    },
+    "en-5-autumn-seed": {
+      "profile": "school",
+      "prompt": "Two furrows run into a school seed garden. Piper kneels between tall beans with blue stakes and shorter beans with yellow stakes, stretching a plain string between the leaf tips.",
+      "sourceSha256": "799397000608273a7c51a95bd25faac21fe8decc8bf013595ae7efa4fb41477a",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-seed-384-56b46acc8f76.webp",
+          "sha256": "56b46acc8f761eed557adeb26070fb6ef2a2dcf86532578dff259b86b667ee19",
+          "bytes": 28838
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-autumn-seed-768-183442e9fffd.webp",
+          "sha256": "183442e9fffd896f1244f2c3ca98e284cc55148c35359df11ebf94627100326a",
+          "bytes": 91842
+        }
+      }
+    },
+    "en-5-comic-sequence": {
+      "profile": "school",
+      "prompt": "A comic artist’s mystery on a studio desk. Finn lifts a dripping notebook from his satchel, beside a sketch of the same bag holding a full bottle. The empty bottle rolls away.",
+      "sourceSha256": "0f9460e978b42221f1ddf34f16634cbed0026384b33b2ffc6a7f2bc2dd04e766",
+      "cropTop": 34,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-comic-sequence-384-fa98153b3267.webp",
+          "sha256": "fa98153b32670a3dbbd256c7273b4ce02f7235671e18523168ac6bdc08ccff48",
+          "bytes": 25526
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-comic-sequence-768-26c74a25cd85.webp",
+          "sha256": "26c74a25cd85ceeafb57ecc398ec7758550a1e10b9a9fc0d28285a6941f08842",
+          "bytes": 85642
+        }
+      }
+    },
+    "en-5-comic-recipe": {
+      "profile": "school",
+      "prompt": "Top-down view of Piper creasing a triangle precisely to the centre fold of a paper hat. Beside her paws a tiny finished hat sits on Finn's head as he leans in.",
+      "sourceSha256": "1bc4dc107abe03783af455f7a1833ef7ff63a527f7e2bb68b8077870ce134cbf",
+      "cropTop": 24,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-comic-recipe-384-faddd5bd477a.webp",
+          "sha256": "faddd5bd477afd8153bf81303b8e05cef5fcc7b4dbf8c1867062b42219f9e34d",
+          "bytes": 25344
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-comic-recipe-768-953a8aa89bbe.webp",
+          "sha256": "953a8aa89bbeb13145c845ae3dd430a2eb4a3aa2edf7bbd265fe42fd568b10b4",
+          "bytes": 88526
+        }
+      }
+    },
+    "en-5-spring-panel": {
+      "profile": "school",
+      "prompt": "A station bench divides the picture diagonally. A little folded boat pokes from Piper’s coat pocket, its round window freshly drawn. Finn smiles back, suitcase in wing, from the train doorway.",
+      "sourceSha256": "36566314521b96fde1591ed2f1e51a43c5735f64375cd4003a8236dee5e3ff20",
+      "cropTop": 10,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-spring-panel-384-cec8cdcd3d22.webp",
+          "sha256": "cec8cdcd3d22f9108ed54cbb205700e44d432ce8eb2fef3f6e255fe725cc2e8b",
+          "bytes": 26382
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-spring-panel-768-965a61dfcc63.webp",
+          "sha256": "965a61dfcc633dd8c383ce711b7e694d125d9ae28bf90a6ece8be11d2026c698",
+          "bytes": 89940
+        }
+      }
+    },
+    "en-5-weather-where": {
+      "profile": "school",
+      "prompt": "An oblique view of two routes into school after rain. Finn wheels a bike through a splashing front-gate puddle while Piper follows a dry curving path toward the cycle shed.",
+      "sourceSha256": "1aff6d0f4284810bc8254edcf103279f64b672ba8216f6a4f12af4df1de995ee",
+      "cropTop": 68,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-weather-where-384-6769728a39eb.webp",
+          "sha256": "6769728a39ebac0fca3a2bd5c22e846f28a1fb614e5f2cd4e8366d9ebb9f5007",
+          "bytes": 30180
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-weather-where-768-d82a2d1178ff.webp",
+          "sha256": "d82a2d1178ff06730b806227f9dbe9fd3f7e478fc6da1bf28899aba7700706c6",
+          "bytes": 109446
+        }
+      }
+    },
+    "en-5-weather-headline": {
+      "profile": "school",
+      "prompt": "At the sports desk Piper pins a fresh picture of a football match above a rain-soaked team photograph. Over her shoulder a game carries on in sunshine on the far pitch.",
+      "sourceSha256": "1f1d48f5e2de451e7a08600c155a2cf51ce58fd77506ac92b632e8836a4dea88",
+      "cropTop": 45,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-weather-headline-384-3aa8713ebd77.webp",
+          "sha256": "3aa8713ebd7741291f8cd2e66555fd2a6fe136210425b72c7e902989aed7f709",
+          "bytes": 28534
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-weather-headline-768-077d9763e0de.webp",
+          "sha256": "077d9763e0dedfc6113c2cbaf618e6452d02bd3400553697388f10f9386bd4e4",
+          "bytes": 97804
+        }
+      }
+    },
+    "en-5-spring-weather": {
+      "profile": "school",
+      "prompt": "A wet running shoe stands on the corner of Finn's picture newspaper. He sets a photo of the puddle at the lower gate beside the front-page image of a dry finish ribbon.",
+      "sourceSha256": "35531608541a3d6adbe1484fc6b401523166c3b5f0dad33b589402bab60f2e5b",
+      "cropTop": 35,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-spring-weather-384-b5914e08018e.webp",
+          "sha256": "b5914e08018e7b71391d1a411faf08387561c8abb4900a5c34c1610a791d58ed",
+          "bytes": 29166
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-spring-weather-768-4c2446b821c1.webp",
+          "sha256": "4c2446b821c1b84780ffc8dfa98865e8f782af82ac81bd9c7c124e7851994488",
+          "bytes": 100778
+        }
+      }
+    },
+    "en-5-game-priorities": {
+      "profile": "school",
+      "prompt": "A fast game at a tiny club table. Finn reaches eagerly for the next die roll while Piper is still puzzling over her picture cards. A squat brass timer rings between them.",
+      "sourceSha256": "b1a7bb06d50ff5fa698e73fd175ec740f9d29cc91058b76b6e56c086e3e11c1d",
+      "cropTop": 92,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-game-priorities-384-14649b69b6a9.webp",
+          "sha256": "14649b69b6a902468b25b576cd104901351d4eecfb8b3d178be1656180137248",
+          "bytes": 25840
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-game-priorities-768-4b1a27058b53.webp",
+          "sha256": "4b1a27058b538e5fb51fa3fa5445ff5dfd7384f5124f3951459c71f195a9661d",
+          "bytes": 87630
+        }
+      }
+    },
+    "en-5-game-third-idea": {
+      "profile": "school",
+      "prompt": "Out on the playground, Piper teaches Finn a new game with only coloured stones and chalk circles. Frame the demonstration from directly above as he copies her first move.",
+      "sourceSha256": "62d38c2bf4674504dd81b54ef6812c83355519ddf93f6b1d11af477cb34e19bb",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-game-third-idea-384-253bd0b7be02.webp",
+          "sha256": "253bd0b7be021b06ee46f93486f2d90fa23992fee7e9b91be8629a5c523acf21",
+          "bytes": 24058
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-game-third-idea-768-37ea927a5241.webp",
+          "sha256": "37ea927a5241866ad276ed241e848e7d65f8623f33229954d12abb7324f4e500",
+          "bytes": 87852
+        }
+      }
+    },
+    "en-5-spring-games": {
+      "profile": "school",
+      "prompt": "A towering red brick castle fills the foreground of a board-game trial. Finn offers Piper a borrowed block just as the last sand grains trickle through the hourglass.",
+      "sourceSha256": "b44acdb3e4c3b79ad9ac241f93ca3d87b4a7d2e0af989c165814dd1b86e618aa",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-spring-games-384-750ff45074c5.webp",
+          "sha256": "750ff45074c56185da7e0df497bba444d3b46bee5e136dfaf27cb6df4655bbd6",
+          "bytes": 25730
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-spring-games-768-6bbdfbe4fb8c.webp",
+          "sha256": "6bbdfbe4fb8ccf07ab0d02865e7d9e243261ae93aa9d089ee75f8758c929ba8f",
+          "bytes": 87876
+        }
+      }
+    },
+    "en-5-fossil-labels": {
+      "profile": "school",
+      "prompt": "Under the lamp of a museum workbench, Finn compares aligned dots in a clay fragment to the tips of a spiky seed head and a small pronged clay tool.",
+      "sourceSha256": "932130e00caa35125b45df669a35a75a63dde80f7d3b9125d442ecad2dfa5e02",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-fossil-labels-384-9ddbe820ce5a.webp",
+          "sha256": "9ddbe820ce5aeb04fd946801b67f62ff81e5843d816b3add975f0763dcb641bd",
+          "bytes": 23336
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-fossil-labels-768-b14626f87df2.webp",
+          "sha256": "b14626f87df27869d4a8f771bc9d67977bb80698b55fa26e2f1a90122ade899d",
+          "bytes": 77066
+        }
+      }
+    },
+    "en-5-spring-fossil": {
+      "profile": "school",
+      "prompt": "Look through the square hole in a scratched metal disc at Piper's questioning eye. A wooden spinning top and an old mill wheel model flank the find on velvet.",
+      "sourceSha256": "aa9b3b71df0e873cbacdf04b6756c61bdca8c96179d314ba546180de8b71cfe1",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-spring-fossil-384-981167208617.webp",
+          "sha256": "981167208617183e70dcd6dbb55138ad762bff5afb77444a265cef9b0c172c1b",
+          "bytes": 25516
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-spring-fossil-768-1cd3a8edea9c.webp",
+          "sha256": "1cd3a8edea9c82c9be33d3076db3b4a34933da5edac97f2b267c58764171ca81",
+          "bytes": 88478
+        }
+      }
+    },
+    "en-6-stage-sound": {
+      "profile": "school",
+      "prompt": "Alone in a deep-indigo theatre audience, Finn (puffin) leans forward, one wing cupping his ear, suddenly hearing an astonishing knock. Beyond, a gigantic shadow falls across a painted miniature castle gate. A single diagonal beam of warm light picks out the gate. Use a close profile of Finn left and the mysterious gate on the right. No source of the sound visible. Suspense with a sense of wonder.",
+      "sourceSha256": "eb76206ab8b394998fb1f39405798050369b2f6653f1cbee9559b6e56f11221c",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-stage-sound-384-50d64174c42c.webp",
+          "sha256": "50d64174c42c99586647d511218c14badee11854a62554a1b943068539764212",
+          "bytes": 17410
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-stage-sound-768-b1773c31c414.webp",
+          "sha256": "b1773c31c41477062930b9b5881df477539a77d9d0c3028a2f601bbbb0d1c032",
+          "bytes": 57920
+        }
+      }
+    },
+    "en-6-stage-argument": {
+      "profile": "school",
+      "prompt": "A warm backstage scene about choosing to see a magic trick. A black silk top hat and a curling bright ribbon hover above a round emerald velvet table under a brilliant cone of warm yellow stage light, a wand in Piper's paw. Piper, the olive-clad sea otter girl, tips her head in a thoughtful question toward her audience. Rich garnet velvet curtain scallops, intimate three-quarter close-up, joyful mystery. No rabbit or human.",
+      "sourceSha256": "d1bb7e402be3e7c81ea1429ee35235c2df818cbc7a09957317344edac78dfd32",
+      "cropTop": 96,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-stage-argument-384-8b0f00df8c87.webp",
+          "sha256": "8b0f00df8c87d58f8456e00ad610011b30ea61c20dde576aa771946ecade6d9f",
+          "bytes": 19528
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-stage-argument-768-10ee710bd47a.webp",
+          "sha256": "10ee710bd47a8f0d91cbe844098d0a8f60067933a8d5f69d13dc0a4472050fe1",
+          "bytes": 65256
+        }
+      }
+    },
+    "en-6-autumn-footsteps": {
+      "profile": "school",
+      "prompt": "In a busy backstage sound-effects studio, a close low view of a pair of little brown lace-up boots on a miniature wooden staircase. Piper and Finn lean in, side by side, making the boots walk by hand near a single prominent silver vintage microphone. Honey wood, teal green side-light, coiled cable, blue stage flats softly blurred. Faces and boots near the centreline. Hide the audience; a hands-on experiment, no symbols or effects.",
+      "sourceSha256": "f257bcd03e848df60b34e31595329af79391acda22e81f076af98d2b6460a7cc",
+      "cropTop": 103,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-autumn-footsteps-384-c8a6d968f769.webp",
+          "sha256": "c8a6d968f769858ef695ae27848d5081daa75f905c4507cd942d906a77a44706",
+          "bytes": 23444
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-autumn-footsteps-768-9529a94c376b.webp",
+          "sha256": "9529a94c376b17bd7dbe538b0ebcc7941b942ab0043be47d75e1658e05beb269",
+          "bytes": 75222
+        }
+      }
+    },
+    "en-6-caption-clue": {
+      "profile": "school",
+      "prompt": "Finn peers through a film camera at a closed kitchen cupboard just as it rattles. In the foreground he holds an ear-shaped sound cue card, keeping the cupboard’s contents a mystery.",
+      "sourceSha256": "99183c232b01e174187d31b3957c0acf0a15dc84e77b1ad149eee83d802746c4",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-caption-clue-384-6981df497100.webp",
+          "sha256": "6981df497100136766260a2236f6a83105957f1ca249563d4034ce0531dc1eb7",
+          "bytes": 23258
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-caption-clue-768-82b61d343f8c.webp",
+          "sha256": "82b61d343f8cf7153c6b449d5553d22595f0381fe81771e75dce8557f69db63f",
+          "bytes": 79234
+        }
+      }
+    },
+    "en-6-caption-time": {
+      "profile": "school",
+      "prompt": "In an editing booth Piper slides a short strip of plain yellow paper along a film reel. On the projection above, a runner stops as the official raises a whistle.",
+      "sourceSha256": "db182687c29ec227c3f0c6ac710b2671798435020cee6d09e252fc5cb055b854",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-caption-time-384-bbedacdc6583.webp",
+          "sha256": "bbedacdc658301091172e26b84ce8a618dd4171eb8984cde26cc1af60bb89df9",
+          "bytes": 22832
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-caption-time-768-78715ef3060b.webp",
+          "sha256": "78715ef3060bdf54b2f3b1b2bb5b9d53c63eef11b0ef187e84af5689f2c72481",
+          "bytes": 78048
+        }
+      }
+    },
+    "en-6-autumn-subtitles": {
+      "profile": "school",
+      "prompt": "Blue projector light outlines Finn at a film club preview. In the attic scene on screen a figure hides beneath a quilt. He positions a short strip of plain cream film along the bottom edge of the scene.",
+      "sourceSha256": "0160592bbc3a689a3899e49953d46e31344712f139f96745fd04e81c49d5ef16",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-autumn-subtitles-384-ac61edf74416.webp",
+          "sha256": "ac61edf744165482d2bb1ca28e629ea9cc1589e0d7bd91e7ea2f70a506ede1c5",
+          "bytes": 23686
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-autumn-subtitles-768-f9242f61a61f.webp",
+          "sha256": "f9242f61a61fa1787be1ece999e43e7752d73552eb65c902d144419305899e81",
+          "bytes": 80418
+        }
+      }
+    },
+    "en-6-rail-order": {
+      "profile": "school",
+      "prompt": "At a locked station gate Piper holds up a phone showing a photo of that very gate standing open. Align the picture with the real ironwork, warm morning light now in shadow.",
+      "sourceSha256": "419a76db3b4087a32de46877a0b383a0857a7446fc01d9597063ece6f1952790",
+      "cropTop": 38,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-rail-order-384-a5d19d5eb35a.webp",
+          "sha256": "a5d19d5eb35a82fada46034c23dce1fa3fc9127a8ae44ce7cdcefffcc275fb48",
+          "bytes": 27596
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-rail-order-768-45ed47a4a02e.webp",
+          "sha256": "45ed47a4a02e084ba7c0248861a1ca0b45cb98385322d026b593ab4960acf9f2",
+          "bytes": 94546
+        }
+      }
+    },
+    "en-6-rail-correction": {
+      "profile": "school",
+      "prompt": "At a windswept ferry office Finn compares a sunny boat illustration with the storm outside. The advertised boat strains against its mooring ropes, stranded under dark banks of cloud.",
+      "sourceSha256": "5ba292823c56061db2b3950db25218672c35718e308eab668efe3840b22dfc4a",
+      "cropTop": 38,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-rail-correction-384-642be42906db.webp",
+          "sha256": "642be42906db72d4f4c4135c685a6aa79ff1394c4cb9b8884cf4b979b3d0910f",
+          "bytes": 25210
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-rail-correction-768-ab887b23a311.webp",
+          "sha256": "ab887b23a311b7eb250a980cec79fa3735222f51e95ca8f0d3819406e2bfcedc",
+          "bytes": 88076
+        }
+      }
+    },
+    "en-6-voice-permission": {
+      "profile": "school",
+      "prompt": "Amid costume rails Piper offers a sewing photograph for the class display but keeps a shoe snapshot tucked against her chest. Finn pauses the recorder to listen to her wishes.",
+      "sourceSha256": "9dd3fccd4248125817526bfd1553a7554603837f4a226f0c24bc7b111838cc6d",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-voice-permission-384-06b6d34dea4d.webp",
+          "sha256": "06b6d34dea4d0adcb6eb768f10e1e2fe74b064bb5605d1a0d09a4fd373755026",
+          "bytes": 28050
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-voice-permission-768-2c4e463273eb.webp",
+          "sha256": "2c4e463273eb2b0aa0b6ef1624c2b06635ff9c89c857436df21696795d347664",
+          "bytes": 89108
+        }
+      }
+    },
+    "en-6-voice-context": {
+      "profile": "school",
+      "prompt": "A long strip of interview photographs unfurls across Finn's editing desk. He fits the picture of a lone runner beside the continuation where a neighbour has joined the run.",
+      "sourceSha256": "4455dabbc7c3f10b29ef1c6b7537b823c43abfbacc9018f8c734da6dda9cc743",
+      "cropTop": 52,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-voice-context-384-1cc2363f3e7a.webp",
+          "sha256": "1cc2363f3e7a23c84d938f9c41ef6b0d9988beeb0b826e5a5b16a8616e0da629",
+          "bytes": 27090
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-voice-context-768-8ca41a72640e.webp",
+          "sha256": "8ca41a72640e615c7b0ec7cd8316a5c2ad867a9fbdb2d29d35d3e8dd77bb9619",
+          "bytes": 90382
+        }
+      }
+    },
+    "en-6-reader-motif": {
+      "profile": "school",
+      "prompt": "A pair of mismatched mugs steam on a kitchen table. Finn and Piper stir in unison, the two silver spoons echoing each other. Frame their shared smile just above the rims.",
+      "sourceSha256": "fd0e288915407cdd3c1ea5a35d79a7aa93609e9a9bde070ddb052e0bcb79ba8a",
+      "cropTop": 44,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-reader-motif-384-33187c0db004.webp",
+          "sha256": "33187c0db004b66ea6c5e63605dbbf8f4a9a0fb643d1e0444ceb6a01529e920d",
+          "bytes": 23386
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-reader-motif-768-31c61eea48f8.webp",
+          "sha256": "31c61eea48f8bf77c964c6912335de826eddb78c775e661f512bc62a2384e7f5",
+          "bytes": 72234
+        }
+      }
+    },
+    "en-6-reader-audience": {
+      "profile": "school",
+      "prompt": "Finn recommends a quiet mystery by slipping a little paper bird into the folded envelope on its illustrated cover. Piper reaches for it beneath the soft light of a reading nook.",
+      "sourceSha256": "08b66265d7addd223ff8db6e600728ca02a7cee9d65267723ed8e52e9d66dc3e",
+      "cropTop": 68,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-reader-audience-384-3656f4e2f00f.webp",
+          "sha256": "3656f4e2f00f09a3da5f416a533828424d8bd4ec72abeb36a1277a0a3d069c52",
+          "bytes": 26816
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-reader-audience-768-8493dcaf18a8.webp",
+          "sha256": "8493dcaf18a8343fdb5c6d6049c54f084e8f140bb37962e89a1b5273a8f5f6ed",
+          "bytes": 92874
+        }
+      }
+    },
+    "en-6-spring-night-reader": {
+      "profile": "school",
+      "prompt": "Before dawn Piper pauses with a flour-dusted tray of rising loaves. Across the sleeping square, one square of yellow light appears behind a moving curtain, framed by the bakery doorway.",
+      "sourceSha256": "d42a0c6e19d508f71f4d6428d3c8ea0502e311bba7310a831f4456299127f76f",
+      "cropTop": 50,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-spring-night-reader-384-09e546968d18.webp",
+          "sha256": "09e546968d18efd4280343e0a1c8a4053bc2e143a02dbec7c1b06eadcfbe5129",
+          "bytes": 21820
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-spring-night-reader-768-5fc8e28e82d8.webp",
+          "sha256": "5fc8e28e82d8360cc709c49f76b9d30167e5fd2d3418aaeafbf88cf2e3bc9026",
+          "bytes": 78040
+        }
+      }
+    },
+    "en-6-lantern-variable": {
+      "profile": "school",
+      "prompt": "Finn remains planted in a single classroom chair while Piper tries yellow and blue signal cards at the same distant window. Compose along his sightline, the colours bright against charcoal curtains.",
+      "sourceSha256": "592a30ce8854679dfa57af83ae619f9e0ee3f027e5074c0d50ef01ba7157ba2e",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-lantern-variable-384-689526f9a810.webp",
+          "sha256": "689526f9a8103e2635752f92d5236cb6f750393076ef48298193c192d9d9c16c",
+          "bytes": 23842
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-lantern-variable-768-6c1178672c32.webp",
+          "sha256": "6c1178672c32a22d3b1ce40896f6bdc21918ad0f16818418e6dc084ccf74c7b9",
+          "bytes": 83764
+        }
+      }
+    },
+    "en-6-lantern-procedure": {
+      "profile": "school",
+      "prompt": "Piper unrolls a long measuring tape across the school hall and marks the test distance with bright floor tape. Follow its perspective to Finn holding a simple geometric signal card.",
+      "sourceSha256": "f8a68021224c3d1bda0bfef387170cc46810ccbe7debb4df979b8f03cf3c3f8e",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-lantern-procedure-384-a716824984b9.webp",
+          "sha256": "a716824984b9ca0848b666ff0961455f68c9095f5dc9a5921dc3f55f1a43a84c",
+          "bytes": 23274
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-lantern-procedure-768-b5cb72033cb7.webp",
+          "sha256": "b5cb72033cb77e0044c94228b509c5dc91c4f16354cd8b427c5a1bdc0ebf9f5d",
+          "bytes": 77534
+        }
+      }
+    },
+    "en-6-spring-lantern": {
+      "profile": "school",
+      "prompt": "Across a sun-dazzled courtyard Finn flashes a yellow signal card. A pigeon sweeps between him and Piper at precisely the wrong moment, one silver wing crossing the golden rectangle.",
+      "sourceSha256": "acc1a2cba89895cbae39d7bf1b157fc5f8acd0c93a09a2071589cc996fb6c9ed",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-spring-lantern-384-264cb1042b31.webp",
+          "sha256": "264cb1042b313e5d0ccb5d29ac9f4b47fece5e523cc05893cefb395c43bfb091",
+          "bytes": 26420
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-spring-lantern-768-c0d419525737.webp",
+          "sha256": "c0d4195257370479826f8ea91728178a49bf2d770cef7fa1b7e3bd7b4a09d240",
+          "bytes": 89506
+        }
+      }
+    },
+    "en-6-open-compare": {
+      "profile": "school",
+      "prompt": "On tiptoe behind a tall model of the solar system, Piper spots Finn turning a miniature version on a nearby science bench. Let the sweeping orbits of the two models overlap.",
+      "sourceSha256": "5e7a3ae175a380369a592a90eb979db9441dd1058d495b222985d091df110af0",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-open-compare-384-88ec730d0c28.webp",
+          "sha256": "88ec730d0c289b64502f9554bfcde58ca838901c815811c90194377bc67cf7ff",
+          "bytes": 25542
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-open-compare-768-6e25f46d4c0c.webp",
+          "sha256": "6e25f46d4c0c10320868eeea3a21d0e6740f24b0059a67b78de47cc9676ac6aa",
+          "bytes": 83700
+        }
+      }
+    },
+    "en-6-open-plan": {
+      "profile": "school",
+      "prompt": "At an open-day planning desk Finn unfolds a visitor's picture guide into a zigzag campus skyline. Beside it, a quieter two-sided folder marked with balance scales awaits the teacher.",
+      "sourceSha256": "70e7629ced35bfa6f39a2482efe894e9045d2f33edc24e22405e68f228242511",
+      "cropTop": 60,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-open-plan-384-65dd977d3cb1.webp",
+          "sha256": "65dd977d3cb1492344d61606210839022dcbf59d6bc69c1a8c0c9f7fbce5653e",
+          "bytes": 27314
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-open-plan-768-761253df88c1.webp",
+          "sha256": "761253df88c1d46bb9983a8a513f1382d12584c8520b624bdf0f4295a3bd1cd5",
+          "bytes": 90056
+        }
+      }
+    },
+    "en-6-publish-feedback": {
+      "profile": "school",
+      "prompt": "On the hall steps Finn compares a sketch of a single tree with three similar trees outside. Piper adds the missing bicycle rack to the map, lining it up with the real one.",
+      "sourceSha256": "3908b206957d07b5d70fc81ebd02260e7169d5a2ff18b4d979375bd18b5b3e67",
+      "cropTop": 42,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-publish-feedback-384-12d620e7479c.webp",
+          "sha256": "12d620e7479c4683f9287b35e3e98da688f1175df21688bddc105ec1f2edbdb8",
+          "bytes": 27324
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-publish-feedback-768-57f3a0b072ce.webp",
+          "sha256": "57f3a0b072cecc6fb247795db199e2e554e401d3a7616933d9d90a1fa170a4c4",
+          "bytes": 95732
+        }
+      }
+    },
+    "en-6-publish-retest": {
+      "profile": "school",
+      "prompt": "From inside a small football goal look out at Piper arriving with a sketchbook. She holds up a revised invitation illustrated with the very same goal, while Finn waves from the touchline.",
+      "sourceSha256": "8b504bc39a4c12fec318a21bf67e49a27f9f1c8c4c789cdf4c02c8e20edae4e1",
+      "cropTop": 48,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-publish-retest-384-e17a2847fcdd.webp",
+          "sha256": "e17a2847fcdd94beacaf8bf319498f95e1bce76b771900c5458bdc9b280826cf",
+          "bytes": 29492
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-publish-retest-768-2c05b551cefe.webp",
+          "sha256": "2c05b551cefeb3d1da7c4f7ca62375b68b7d3b2bda012676029adb22e93638e1",
+          "bytes": 100618
+        }
+      }
+    },
+    "en-6-spring-publishing": {
+      "profile": "school",
+      "prompt": "A bright green origami frog springs right off an illustrated how-to page. Across the publishing table Finn laughs as Piper brings her freshly folded frog back to the magazine makers.",
+      "sourceSha256": "721de31ae2e9901e8cd8fc51e8e23a5c07b1e40758d28b88614e7da29c20d811",
+      "cropTop": 38,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-spring-publishing-384-d6804ece930f.webp",
+          "sha256": "d6804ece930f8ae981be577969c3be7358836bb98ed27d04ca4e92db50ddb5a1",
+          "bytes": 27258
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-spring-publishing-768-b30f5574e831.webp",
+          "sha256": "b30f5574e831e718f36eefc087db4850abf13e7f9cb7f044aba6c579767feb02",
+          "bytes": 88210
+        }
+      }
+    },
+    "primary-1-lost-and-found": {
+      "profile": "school",
+      "prompt": "At the library's lost-property counter Piper lifts a cobalt schoolbag with a single bold yellow star from a jumble of plain bags. A matching star sketch sits beside the desk bell.",
+      "sourceSha256": "e4ff99d5dbaa6f8667eb8859bb283fba62bf5dc1745d995342b9318e4694f448",
+      "cropTop": 65,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-1-lost-and-found-384-1aac69c3a504.webp",
+          "sha256": "1aac69c3a504183750b87908e6892aec689de0a3d1a3a70e364365e5734cb3e6",
+          "bytes": 25654
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-1-lost-and-found-768-58d0913bf76f.webp",
+          "sha256": "58d0913bf76f79cfde1acdd2b97f8e18ea4196a7baefc2bd609e18faf84ac55c",
+          "bytes": 86328
+        }
+      }
+    },
+    "primary-3-reply-to-sam": {
+      "profile": "school",
+      "prompt": "After passing the freshly painted library, Finn seals a reply to a friend in the art room. A picture book rests on a paint-splashed easel between extra chairs ready for guests.",
+      "sourceSha256": "cba3e5a792b65c861d0a9be642046e4627db0814a21a57311bc686430d49f24b",
+      "cropTop": 100,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-3-reply-to-sam-384-f35b091b12d4.webp",
+          "sha256": "f35b091b12d4d6f487948179fa95a48cb8d45ce8cabeb06dc3db3f7f14c7be34",
+          "bytes": 28756
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-3-reply-to-sam-768-7ea623df53c5.webp",
+          "sha256": "7ea623df53c55f7dea6735aae0a9fc84d97d75525426317349d510e2f1ebb3b6",
+          "bytes": 99044
+        }
+      }
+    },
+    "primary-5-who-picks-the-books": {
+      "profile": "school",
+      "prompt": "In a book club alcove Piper offers Finn a sample page from a funny comic before they vote. A detective novel with a magnifying-glass cover stands beside a glass jar of voting pebbles.",
+      "sourceSha256": "88c4e291953a58dc5230e87326edba1ea1b22eadbf37328c490fcc567eb2e8a3",
+      "cropTop": 65,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-5-who-picks-the-books-384-530e33a84584.webp",
+          "sha256": "530e33a84584687c68a2ef914bad88b9e6720e125b57456e0055acf70a673c6a",
+          "bytes": 26434
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-5-who-picks-the-books-768-22814b0cabbc.webp",
+          "sha256": "22814b0cabbcf3ec90e3548ec1174c53d1244909018c9e2a89fa924d0c720d27",
+          "bytes": 85864
+        }
+      }
+    },
+    "primary-2-a2-key": {
+      "profile": "school",
+      "prompt": "Afternoon sun throws long stripes across the library rug. Fresh from swimming, Finn drops his rolled towel beside a low comic rack and eagerly shares a colourful picture spread with Piper.",
+      "sourceSha256": "1762cb624f95b805e044121d1f249944f5e3eab116a41c49dccd1e91b84a97df",
+      "cropTop": 86,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-2-a2-key-384-6ab3f4d386f6.webp",
+          "sha256": "6ab3f4d386f64fd2ea6e75d8d1b540aecc70583700ddfd8ea431d53eb3557c9f",
+          "bytes": 26554
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-2-a2-key-768-1e6cb67fc7c2.webp",
+          "sha256": "1e6cb67fc7c2188d5671625686aeb3053f1e411ee1288b8ac7d3d1a73f693dc8",
+          "bytes": 87380
+        }
+      }
+    },
+    "primary-3-b1-preliminary": {
+      "profile": "school",
+      "prompt": "A red studio light flicks on as Finn reaches over a mixing console to cue the music. Beyond the glass, Piper interviews the school cook beside a large silver microphone.",
+      "sourceSha256": "1078cfd13ba592ec85b8d3763bec953fd8a2234998a4dbe255fcd5284e60892c",
+      "cropTop": 86,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-3-b1-preliminary-384-96e2d19c74ad.webp",
+          "sha256": "96e2d19c74ad909a1865e4e7f3e883e76f6c2caa8f3e28d431a98f5a056941a8",
+          "bytes": 26012
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-3-b1-preliminary-768-a6a185d24a11.webp",
+          "sha256": "a6a185d24a11aa6e8fc5a156a570672dc0109cfb6df5160879749543d4aa1a78",
+          "bytes": 88118
+        }
+      }
+    },
+    "primary-5-b2-first": {
+      "profile": "school",
+      "prompt": "At a school council fair Piper sets down a voting token after inspecting Finn’s small courtyard model. Look across the cutaway model at their thoughtful faces and the competing project tables.",
+      "sourceSha256": "498de4028fe2107cdd4647ab3aeb41885ecbd3d460cea2f38a40c9c1b023d0ef",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/primary-5-b2-first-384-4ee8a80daaef.webp",
+          "sha256": "4ee8a80daaef2e383f4eb89f76e53795d82cdf2987523d21c9def940289347f3",
+          "bytes": 25656
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/primary-5-b2-first-768-a3dd85b49fbd.webp",
+          "sha256": "a3dd85b49fbd2ad10a7f7652a186cc52b0c02f0fe8778488053a2cbe99e3382c",
+          "bytes": 84726
+        }
+      }
+    },
+    "en-moon-at-the-door": {
+      "profile": "school",
+      "prompt": "Finn stands on a doorstep in a narrow wedge of lamplight, looking up. A huge round moon rises over dark slate rooftops, with a tiny star caught next to its rim.",
+      "sourceSha256": "ed732cfe1de57e2b38951175aa0975ed518ea2362f759f4753817bc6637b11bf",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-moon-at-the-door-384-a50a4779010e.webp",
+          "sha256": "a50a4779010ebd5c8d96816b9956189376883c8b1773fb16d2a0c588d0ba3cd3",
+          "bytes": 22576
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-moon-at-the-door-768-a5f915549626.webp",
+          "sha256": "a5f915549626e8dbcefd3737cf0cd2816b0e5ca87dc319163596871b8bf2964d",
+          "bytes": 76694
+        }
+      }
+    },
+    "en-picnic-packing": {
+      "profile": "school",
+      "prompt": "A puppy offers its empty bowl in its teeth. Piper crouches by an open wicker picnic hamper, reaching for the water flask. Keep their noses almost touching against buttercup grass.",
+      "sourceSha256": "bd1a1da2c303920cb75c1f5c2ac2589e35f1965716175f6704d21f0871e9cff1",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-picnic-packing-384-cf8b112baad3.webp",
+          "sha256": "cf8b112baad3a5d44fdc020f02626063814da31112df7f29c5f208cc73c9a7b6",
+          "bytes": 27894
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-picnic-packing-768-8bb1a065211a.webp",
+          "sha256": "8bb1a065211ab0c36e874a30b9b8858d4c289a7b608ceec1f2a42ab8d5267e72",
+          "bytes": 98588
+        }
+      }
+    },
+    "en-hat-in-three-scenes": {
+      "profile": "school",
+      "prompt": "A gust sweeps Finn's straw sunhat over the dunes. Piper springs sideways to catch the brim, its trailing vermilion ribbon curling back toward a startled bareheaded Finn.",
+      "sourceSha256": "fb323769a4f3b6383fd18b7924d7fbf25f0f13147dff98c90710870f72ab6803",
+      "cropTop": 0,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-hat-in-three-scenes-384-30e803555ee7.webp",
+          "sha256": "30e803555ee78a2750504d7fb857f2e85803721c2dfded515b46fb8dc835afbb",
+          "bytes": 26124
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-hat-in-three-scenes-768-2125ba0f6d3b.webp",
+          "sha256": "2125ba0f6d3b238e645e2b4994a3fea8824cb8dd59904a4e648586bc2b0c0d58",
+          "bytes": 87450
+        }
+      }
+    },
+    "en-visitor-with-a-bowl": {
+      "profile": "school",
+      "prompt": "At blanket height, a tabby cat laps fresh water from a shallow dish as Finn tips a bottle upright. Frame the ripples and pink tongue with a gingham rug and cut sandwiches.",
+      "sourceSha256": "46742198b53827146dcb76dbb51771fb869ee4392ae05426550742327100ec78",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-visitor-with-a-bowl-384-e46459104286.webp",
+          "sha256": "e464591042867597f103bdc0ebb14dabe956e8fd1ad09f1206c4bbd189d38c4c",
+          "bytes": 27514
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-visitor-with-a-bowl-768-a7be4c303ac6.webp",
+          "sha256": "a7be4c303ac6e24096d766c772a6b9fb9413e7fa47142fc3d31ce5aa43768b53",
+          "bytes": 97866
+        }
+      }
+    },
+    "en-new-place-for-a-clue": {
+      "profile": "school",
+      "prompt": "An open blue wooden treasure box sits beside the windy school gate. Finn catches a little picture clue as it lifts on the breeze above the lid, his scarf blowing sideways. Close-up with swirling amber leaves.",
+      "sourceSha256": "918ba1d17bc18dabf128e720c229def2401c8f80ba86e0c9b5c08904aafeb800",
+      "cropTop": 44,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-new-place-for-a-clue-384-136f5c4b4e2b.webp",
+          "sha256": "136f5c4b4e2be61573189e18e8aae96374543c1ff2a3ea5b10db02445c734de5",
+          "bytes": 27216
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-new-place-for-a-clue-768-38d925bfa5ec.webp",
+          "sha256": "38d925bfa5ec26b5dacb9ca9377d30d16512786ca3ee1ca485950cfb8d960db9",
+          "bytes": 93088
+        }
+      }
+    },
+    "en-shell-in-sequence": {
+      "profile": "school",
+      "prompt": "At low tide Piper rinses a sandy shell in the shallows. The receding sheet of water reveals a vivid rose stripe, with a trail of sandy drips leading back to her paw.",
+      "sourceSha256": "5e5fce4688b3407319ad25e93e6f9432b104dca72c63fae364295649f8c4aade",
+      "cropTop": 32,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-shell-in-sequence-384-e7f21110e49c.webp",
+          "sha256": "e7f21110e49c53ccde5076fad013c1a75511728b3666e61d846499c4eca9712e",
+          "bytes": 26502
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-shell-in-sequence-768-b4322c7c84cb.webp",
+          "sha256": "b4322c7c84cb0f9d66fa91d416c199c15a3e16eeffc5d5a70372ecc19e1796f5",
+          "bytes": 94724
+        }
+      }
+    },
+    "en-shell-picture-story": {
+      "profile": "school",
+      "prompt": "A pink spiral shell tumbles off a harbour wall straight into Piper's upturned yellow hat. Freeze the catch against deep teal water, looking down past the stone ledge at her wide eyes.",
+      "sourceSha256": "744e0175428299f117c9b3916f1d03775f112882569ba5d049a452771a3c4559",
+      "cropTop": 55,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-shell-picture-story-384-2faea57f26c1.webp",
+          "sha256": "2faea57f26c15cfe2c0ba08c6a4630f9a3bda04f5e7f4895a99769b9efe3d22e",
+          "bytes": 24140
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-shell-picture-story-768-a1658c881ad4.webp",
+          "sha256": "a1658c881ad469d273d8f5600fbb91e34c876e10dc9c85ab34019e61ce605ffc",
+          "bytes": 76754
+        }
+      }
+    },
+    "en-rainy-replacement": {
+      "profile": "school",
+      "prompt": "Rain streaks the tall windows of a warm hall. Seen from overhead, Finn and Piper fit the last river-shaped puzzle piece into a colourful town map on a round table.",
+      "sourceSha256": "b5b7ac41b9eb3cfa350144a0bef0606b8555dc199835c87e0b42c2d510aa3063",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-rainy-replacement-384-56f8ca7e8c6b.webp",
+          "sha256": "56f8ca7e8c6b2fda30bdb3eedb49ae704c4f82d0c8730871fc12f741b84f23c2",
+          "bytes": 27408
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-rainy-replacement-768-363bc9f5d15c.webp",
+          "sha256": "363bc9f5d15cb8dd501db0d642727f2cb9bec9dcd1029ee7cc7faa2c17bf8af0",
+          "bytes": 93310
+        }
+      }
+    },
+    "en-g3-t1-ferry": {
+      "profile": "school",
+      "prompt": "A view out of the ferry ticket hatch. Finn presents yesterday’s tickets while Piper unfolds the island walking map. A fresh morning sun lights their waiting boat at the gangway.",
+      "sourceSha256": "176a8681051283d7a0d303d9262547a3af0bcf629d6db27efdd8a5cd0cb5b538",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-384-4a8f117ca411.webp",
+          "sha256": "4a8f117ca4114d080e70c1e18e9e012b3918e94b93a2ef68217f49b8178d55d8",
+          "bytes": 28268
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-ferry-768-8cb98a218cc9.webp",
+          "sha256": "8cb98a218cc99bc7b9bcc6756667420f40aff3eaab13f29f33a63b666cda8a98",
+          "bytes": 98506
+        }
+      }
+    },
+    "en-g3-t1-path-visitor-notes": {
+      "profile": "school",
+      "prompt": "Piper waves from a sheltered bird hide, saving a dry seat and an open sketchpad for a visitor. The long viewing slot frames pond lilies and a white heron in fine rain.",
+      "sourceSha256": "90a6baaa82f2434fde5e04845a00d4bb41df8489de579973c827f7d3d2ea4d81",
+      "cropTop": 94,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-visitor-notes-384-7aa76df85d4a.webp",
+          "sha256": "7aa76df85d4a0aa9265a8f3570d31649dce3db9a78ce0372d4dc315b7613dd89",
+          "bytes": 23660
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t1-path-visitor-notes-768-be4eb01f2c39.webp",
+          "sha256": "be4eb01f2c39a9ea3fb64edc068b35450eb525666f78398845853ed074209e52",
+          "bytes": 90512
+        }
+      }
+    },
+    "en-g3-t2-boats-boat-test": {
+      "profile": "school",
+      "prompt": "On a narrow outdoor water channel Piper adjusts a tiny red flag to the centre of a folded boat. The curling wake behind the paper hull tells of its first wobbly run.",
+      "sourceSha256": "b67e34b42b1ebf4a24fb91fd4e68acd963a901c08679baf530b0576afeb00da1",
+      "cropTop": 62,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-boat-test-384-b0af5571ae08.webp",
+          "sha256": "b0af5571ae0825f7f9b388f639b9a04ce1190b4585c93c603564ba050255901b",
+          "bytes": 28092
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-boat-test-768-d170c686137c.webp",
+          "sha256": "d170c686137cdccc98bc23cdff8be84bbce2551a1e1d574d91049ddf1d99c367",
+          "bytes": 92940
+        }
+      }
+    },
+    "en-g3-t2-boats-last-line": {
+      "profile": "school",
+      "prompt": "In the last light of a bedroom desk lamp, Finn sets a finished paper boat beside a fresh square of paper. His wing draws a second stool close for tomorrow.",
+      "sourceSha256": "658cb46e6ca705eb2b0ee97fa05132226e527f0201e82cccc56145792bbe1c94",
+      "cropTop": 60,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-last-line-384-7ff86b0c08ff.webp",
+          "sha256": "7ff86b0c08ff0b2940aa7a9e67d7cafe704a8c0f055723150eb90c4c3aaaeadc",
+          "bytes": 20674
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-last-line-768-487ec561c62f.webp",
+          "sha256": "487ec561c62fdf54b4e05d33b51419d7e16f7a1e88eda7f20da97feb1bacd15c",
+          "bytes": 74910
+        }
+      }
+    },
+    "en-g3-t2-boats": {
+      "profile": "school",
+      "prompt": "Seen through the arch of a stone bridge, one folded boat races away while the other curves back. Piper cheers beside Finn behind a riverside post tied with blue ribbon.",
+      "sourceSha256": "68cf88f12256bbd4c496751f90fc554e3c77ea4c6f94d3ced40c6bb8e1177c02",
+      "cropTop": 60,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-384-6663f77482ea.webp",
+          "sha256": "6663f77482eaac6c01df7c64ac5881404c3ffcbcc73f0f6ecdd1f6fcfc0717d3",
+          "bytes": 27578
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g3-t2-boats-768-46004926c7e5.webp",
+          "sha256": "46004926c7e5fbddf4d33591142e8aba10d9fd0c7b21ffd3861e18867d068ae3",
+          "bytes": 96090
+        }
+      }
+    },
+    "en-g4-t1-library-recommend-a-book": {
+      "profile": "school",
+      "prompt": "Muddy paw prints lead out of a tiny walled garden and past Finn's shoes. He flips back to the matching clue on the very first illustrated page of his mystery book.",
+      "sourceSha256": "83f23314db91e34837eca38a675ef8b1bce8eefbcd0b926ce626f6fb2f4c220b",
+      "cropTop": 80,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-recommend-a-book-384-7c1feb2436ac.webp",
+          "sha256": "7c1feb2436acd701241d98f612fc38b3a23636e54e6bd5e98490b4fffa1372de",
+          "bytes": 27024
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t1-library-recommend-a-book-768-d6e78fe81ceb.webp",
+          "sha256": "d6e78fe81cebd2d3163723f0f4f55520794ffaa5ba2337f2c226ee7e61b87b47",
+          "bytes": 90176
+        }
+      }
+    },
+    "en-g4-t2-envelopes-rebuild-a-route": {
+      "profile": "school",
+      "prompt": "At the school office hatch Piper passes a coral envelope onward to Finn. Through the open corridor behind him the iron school gate frames the last stop of its journey.",
+      "sourceSha256": "74486b682b294bcadb9bd997cfa1b54701ff5b38f70ca3999287e1335bee0764",
+      "cropTop": 128,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-rebuild-a-route-384-17104cce22d7.webp",
+          "sha256": "17104cce22d7d3a259eb9e4427a93790bf93c71e8ccddfbca3716bef57bd355a",
+          "bytes": 25662
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-g4-t2-envelopes-rebuild-a-route-768-2b4e56c469ef.webp",
+          "sha256": "2b4e56c469effb5b686c80fbe69282fdb8771aa04692718643bdb7a0ec67fedf",
+          "bytes": 84896
+        }
+      }
+    },
+    "en-5-fossil-possibility": {
+      "profile": "school",
+      "prompt": "At a coastal field table Piper traces the shell-like ridges of a small grey stone onto cream paper. Low sun rakes across the specimen, casting long shadows into each groove.",
+      "sourceSha256": "0b2711cf6d30a0c1e4777bf29e64131dba163a92544502c2595b4c96a626d0a0",
+      "cropTop": 64,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-5-fossil-possibility-384-4ec9e3dd4cd7.webp",
+          "sha256": "4ec9e3dd4cd7539122c6d30d5cae5459404b20542aa9cd2c0cd8aa6c3ff8d48a",
+          "bytes": 24610
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-5-fossil-possibility-768-6b8ddf319d7c.webp",
+          "sha256": "6b8ddf319d7c4a87cf971ef4fab2a512559a6192f97b6afa511a5c76cd7cb45d",
+          "bytes": 81432
+        }
+      }
+    },
+    "en-6-spring-open-day": {
+      "profile": "school",
+      "prompt": "A brass telescope sweeps across the foreground of a school tour. Piper the student guide turns from the eyepiece to hear Finn's question, pointing out the lunch hall across the quad.",
+      "sourceSha256": "41b601117d3c43906d70d97f7b18161d21a46d590e316eaf316fff5ac2fb963c",
+      "cropTop": 42,
+      "files": {
+        "384": {
+          "path": "assets/english-roadmap/covers/en-6-spring-open-day-384-f41ce6114d22.webp",
+          "sha256": "f41ce6114d22efccc39925f672cdd514f30a62b40547f8ca3b058315af59ca7c",
+          "bytes": 28372
+        },
+        "768": {
+          "path": "assets/english-roadmap/covers/en-6-spring-open-day-768-1c1f3bc0ca16.webp",
+          "sha256": "1c1f3bc0ca16350abf28d871086b738edfa6b674e1e883c11840906a3171c854",
+          "bytes": 99790
         }
       }
     }

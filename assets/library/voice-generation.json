@@ -157,6 +157,87 @@
       },
       "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
       "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "lili": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+      "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+      "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 300,
+      "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio.",
+      "companion": {
+        "name": "Lili",
+        "subject": "english",
+        "locale": "en-US",
+        "instruction": "An original six-year-old squirrel girl. Clear American English. Bright, light, curious and cheerful, with a little smile. A playmate inviting her friends to join in. Speak clearly with short pauses."
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "songsong": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+      "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+      "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 300,
+      "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio.",
+      "companion": {
+        "name": "Songsong",
+        "subject": "english",
+        "locale": "en-US",
+        "instruction": "An original six-year-old squirrel boy. Clear American English. Round, buoyant boyish voice, friendly, a touch mischievous. A little explorer sharing his adventure with friends. Speak clearly at an easy pace."
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
+    },
+    "glow": {
+      "model": "mlx-community/Qwen3-TTS-12Hz-1.7B-VoiceDesign-8bit",
+      "revision": "f90d617701d9f7f4ca499291e0b57f2b3c2fd2ee",
+      "modelSha256": "1a84179d87c972353ccdd9b48f3c4422509b3d1b11030d32358312fb0f3800d7",
+      "versions": {
+        "mlx-audio": "0.6.2",
+        "mlx": "0.32.4",
+        "mlx-metal": "0.32.4",
+        "numpy": "2.5.4",
+        "soundfile": "0.14.0",
+        "transformers": "5.21.0",
+        "tokenizers": "0.23.3",
+        "huggingface-hub": "2.3.0"
+      },
+      "seedPerUtterance": 43,
+      "temperature": 0.7,
+      "maxTokens": 300,
+      "decoding": "One observed whole-utterance VoiceDesign decode, no speaker preset or reference audio.",
+      "companion": {
+        "name": "Glow",
+        "subject": "english",
+        "locale": "en-GB",
+        "instruction": "An original woodland fairy. A young woman with a gentle, silvery and lilting voice. Standard British English. Calm, warm and reassuring, talking to small children. Speak clearly, with short natural phrase breaks."
+      },
+      "trimAndLevel": "silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.045,areverse,silenceremove=start_periods=1:start_threshold=-54dB:start_silence=0.12,areverse,loudnorm=I=-18:TP=-2:LRA=7",
+      "encoding": "24 kHz mono, 64 kbit/s MP3"
     }
   },
   "senseVoiceWeightsSha256": "c71f0ce00bec95b07744e116345e33d8cbbe08cef896382cf907bf4b51a2cd51",
@@ -237,6 +318,44 @@
         "playerRate": 0.84,
         "senseVoice": "keep your little house crab we can draw a shell in the sand",
         "similarity": 1.0
+      },
+      "Piper, look! Number Forest! Let's find Lili and Songsong.": {
+        "codecTokens": 60,
+        "decodedWithReference": 107,
+        "sha256": "84d8be55ae788cd1e96bea4960d6d4a577a9ea349de499eb06555f8e6d9dd824",
+        "seconds": 4.65,
+        "key": "cd6812a6511e2d2d72029658",
+        "spoken": "Piper, look! Number forest! Let's find Lily and Song Song.",
+        "tempo": 1.0,
+        "playerRate": 0.84,
+        "senseVoice": "piper look number forest let's find lily and songsong",
+        "similarity": 0.977,
+        "whisper": "Piper, look, number, forest? Let's find Lily and Songsong.",
+        "secondSimilarity": 0.977
+      },
+      "One last hop! Oh! Where did the sun go?": {
+        "codecTokens": 37,
+        "decodedWithReference": 84,
+        "sha256": "88ec1677a697514ae87aa7b9850cd02d24539817224004f4a873c9047edd3324",
+        "seconds": 3.481,
+        "key": "b530ecff3b8489bf451b4899",
+        "spoken": "One last hop! Oh! Where did the sun go?",
+        "tempo": 0.8031,
+        "playerRate": 0.84,
+        "senseVoice": "one last hop oh where did the sun go",
+        "similarity": 1.0
+      },
+      "We need two more gold stars than blue stars. How many of each?": {
+        "codecTokens": 54,
+        "decodedWithReference": 101,
+        "sha256": "2a2b9b4831ea47f8b5dbb1bda8dda99ebf0efe3e4e205efd4654a5feb892a961",
+        "seconds": 5.054,
+        "key": "a6af48b9d2565a90e64a40df",
+        "spoken": "We need two more gold stars than blue stars. How many of each?",
+        "tempo": 0.817,
+        "playerRate": 0.84,
+        "senseVoice": "we need two more gold stars than blue stars how many of each",
+        "similarity": 1.0
       }
     },
     "paopao": {
@@ -312,6 +431,42 @@
         "tempo": 1.0,
         "playerRate": 0.75,
         "senseVoice": "there it is behind the log wait it has legs",
+        "similarity": 1.0
+      },
+      "Two fluffy tails! I see you, little squirrels!": {
+        "codecTokens": 50,
+        "decodedWithReference": 100,
+        "sha256": "faba0924806af5dae0473d4022e1a0b40298cd521692a1b9e550d9ca8310a283",
+        "seconds": 3.347,
+        "key": "c5203f53b1494dca5746f86b",
+        "spoken": "Two fluffy tails! I see you, little squirrels!",
+        "tempo": 1.0,
+        "playerRate": 0.75,
+        "senseVoice": "two fluffy tails i see you little squirrels",
+        "similarity": 1.0
+      },
+      "Which way is your house? These paths all look the same.": {
+        "codecTokens": 54,
+        "decodedWithReference": 104,
+        "sha256": "5bf291e4c00e777b206a22c59d185212a7b1425f05672517950cac44ba1fe8f1",
+        "seconds": 3.851,
+        "key": "3c8d81ae699c66446d72e4b5",
+        "spoken": "Which way is your house? These paths all look the same.",
+        "tempo": 0.9985,
+        "playerRate": 0.75,
+        "senseVoice": "which way is your house these paths all look the same",
+        "similarity": 1.0
+      },
+      "I see your red door! We found your house!": {
+        "codecTokens": 40,
+        "decodedWithReference": 90,
+        "sha256": "a400d63597ab49c353374894495ec1077c3c04dd1552d24e88c93df9553f015f",
+        "seconds": 3.083,
+        "key": "2c05fff53275ae14d87b490a",
+        "spoken": "I see your red door! We found your house!",
+        "tempo": 0.9152,
+        "playerRate": 0.75,
+        "senseVoice": "i see your red door we found your house",
         "similarity": 1.0
       }
     },
@@ -1030,6 +1185,102 @@
         "tempo": 1.0,
         "playerRate": 0.9,
         "senseVoice": "蜻蜓停在哪里用手指找出图里的河尖再读一遍最后两句",
+        "similarity": 1.0
+      }
+    },
+    "lili": {
+      "Come and play! Hop on the stump. Hop off again!": {
+        "codecTokens": 43,
+        "sha256": "30d5c6fc2414b458e02f666c1ed3a5442d9e9788b0dc5775403fc1ef319e577a",
+        "seconds": 4.12,
+        "key": "4b2b40b0a17782f06a9cf633",
+        "spoken": "Come and play! Hop on the stump. Hop off again!",
+        "tempo": 0.8368,
+        "playerRate": 0.9,
+        "senseVoice": "come and play hop on the stump hop off again",
+        "similarity": 1.0
+      },
+      "Four pairs, plus two gold stars! Six gold and four blue!": {
+        "codecTokens": 68,
+        "sha256": "7fec98e7005c28903155647ed49860e0c6e52ee6076dffe36b35586bdf393ec2",
+        "seconds": 5.391,
+        "key": "725d3a7547cd7f089b650563",
+        "spoken": "Four pairs, plus two gold stars! Six gold and four blue!",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "four pairars plus two gold stars six gold and four blue",
+        "similarity": 0.977,
+        "whisper": "Four pairs plus two gold stars! Six gold and four blue!",
+        "secondSimilarity": 1.0
+      }
+    },
+    "songsong": {
+      "Hop over the puddle! Oops! I went in!": {
+        "codecTokens": 33,
+        "sha256": "7459a6fc38bc3524c764f5c2c016ec54c2e3dc294b20926eb3cb977074e2605f",
+        "seconds": 3.345,
+        "key": "dc2a42c79035538110d2d8fe",
+        "spoken": "Hop over the puddle! Oops! I went in!",
+        "tempo": 0.7871,
+        "playerRate": 0.9,
+        "senseVoice": "hop over the puddle oops i went in",
+        "similarity": 1.0
+      },
+      "Look! The light makes a little star on the path!": {
+        "codecTokens": 44,
+        "sha256": "d8763e45853d95b7cf05953d23a871edd3806327fbdfbf1a5ef067b88647cbcc",
+        "seconds": 4.173,
+        "key": "d44dcbf2c55cedb18cb410ef",
+        "spoken": "Look! The light makes a little star on the path!",
+        "tempo": 0.8396,
+        "playerRate": 0.9,
+        "senseVoice": "look the light makes a little star on the path",
+        "similarity": 1.0
+      },
+      "Warm socks for me. Warm milk for us all. What a day!": {
+        "codecTokens": 53,
+        "sha256": "7313387f756afa2565995cca47e563db553adf351b7339e9364864a60c8946c8",
+        "seconds": 4.954,
+        "key": "9fdf2abc7a87ec1a34d0bb5c",
+        "spoken": "Warm socks for me. Warm milk for us all. What a day!",
+        "tempo": 0.8535,
+        "playerRate": 0.9,
+        "senseVoice": "warm socks for me warm milk for us all what a day",
+        "similarity": 1.0
+      }
+    },
+    "glow": {
+      "Hello! I'm Glow, a forest fairy. I can show you the way.": {
+        "codecTokens": 71,
+        "sha256": "2c38f4e4570366e9a1d97e493b46807ead65fdc8f14f6ed7caea134c537882b0",
+        "seconds": 5.612,
+        "key": "5c4f61ba1226583aa7291c36",
+        "spoken": "Hello! I'm Glow, a forest fairy. I can show you the way.",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "hello i'm glow a forest fairy i can show you the way",
+        "similarity": 1.0
+      },
+      "Follow the star, little friends. Hop, hop, home!": {
+        "codecTokens": 55,
+        "sha256": "2d056fadf92b8659c5c4ea12e777bd76c93a284cc30cb5fb3d14d72f0993ca13",
+        "seconds": 4.376,
+        "key": "6bbc49a601531a07212bb160",
+        "spoken": "Follow the star, little friends. Hop, hop, home!",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "follow the star little friends hop hop home",
+        "similarity": 1.0
+      },
+      "My lantern needs ten stars. Some are gold and some are blue.": {
+        "codecTokens": 68,
+        "sha256": "a0dd194526f3d76a406f9955fc56377e53d4145afba341209277cd137d533873",
+        "seconds": 5.41,
+        "key": "0e63a73d20a5a6a7ca9256f4",
+        "spoken": "My lantern needs ten stars. Some are gold and some are blue.",
+        "tempo": 1.0,
+        "playerRate": 0.9,
+        "senseVoice": "my lantern needs ten stars some are gold and some are blue",
         "similarity": 1.0
       }
     }

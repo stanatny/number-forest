@@ -700,6 +700,12 @@
     render(); focus(); restartTimer();
     if (page === 'practice' && listenOn()) playTask();
   }
+  function openLibrary(bookId) {
+    stop();
+    page = 'library';
+    shell('<div class="reading-library"></div>');
+    root.ParkReadingLibrary.mount(main.querySelector('.reading-library'), subject, bookId);
+  }
   function handle(e) {
     const node=e.target.closest('button[data-lang-action], button[data-buddy-action]');
     if (!node || node.disabled || !subject) return;
@@ -709,13 +715,7 @@
       if (dirty) persist();
       if (action === 'map') { root.ParkShell.openMap(); return; }
       if (action === 'catalog') { open(subject, null, {...directoryState}); return; }
-      if (action === 'library') {
-        stop();
-        page = 'library';
-        shell('<div class="reading-library"></div>');
-        root.ParkReadingLibrary.mount(main.querySelector('.reading-library'), subject);
-        return;
-      }
+      if (action === 'library') { openLibrary(); return; }
       if (action === 'start') { const id=node.dataset.courseId || courseId; if(root.Preschool?.get(id)) root.ParkShell.openCourse(subject,id); else { stop(); start(id); } return; }
       if (action === 'pals') { showPalDialog(); return; }
       if(action==='letter-group' && l.mode==='pair'){
@@ -885,5 +885,5 @@
     return [...coursesById.values()].map(l => ({subject:l.subjectId,id:l.id,courseId:l.id,lessonId:l.id,title:l.title,
       area:l.area,category:l.category,keywords:l.keywords.slice(),order:coursesOf(l.subjectId).indexOf(l)+1}));
   }
-  root.ForestLanguages=Object.freeze({open,resume,leave,discard,pause,unpause,summary,recent,courses,letterGroupProgress,lastLesson: id => Boolean(recent(id))});
+  root.ForestLanguages=Object.freeze({open,openLibrary,resume,leave,discard,pause,unpause,summary,recent,courses,letterGroupProgress,lastLesson: id => Boolean(recent(id))});
 })(globalThis);
