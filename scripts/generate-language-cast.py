@@ -26,6 +26,10 @@ def sha(path):
 
 
 def chinese_engine(folder):
+    return design_engine(folder, 'Chinese')
+
+
+def design_engine(folder, language):
     os.environ['HF_HUB_OFFLINE'] = '1'
     os.environ['TRANSFORMERS_OFFLINE'] = '1'
     import mlx.core as mx
@@ -40,11 +44,11 @@ def chinese_engine(folder):
     observer = design.observe_design_decoder(model, engine)
 
     def render(pal, key, text):
-        if pal['locale'] != 'zh-CN':
-            raise ValueError('Mandarin locale required')
+        if (language, pal['locale']) not in {('Chinese', 'zh-CN'), ('English', 'en-GB'), ('English', 'en-US')}:
+            raise ValueError('Unexpected VoiceDesign language or locale')
         mx.random.seed(43)
         calls.clear()
-        result = design.r.one_result(list(model.generate(text=text, instruct=pal['instruction'], lang_code='Chinese',
+        result = design.r.one_result(list(model.generate(text=text, instruct=pal['instruction'], lang_code=language,
                                      temperature=.7, max_tokens=300, stream=False)), calls, 300)
         return result.audio, result.sample_rate, {'codecTokens': result.token_count}
 

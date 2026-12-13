@@ -1,0 +1,124 @@
+{
+  "title": "Hop, Hop, Home!",
+  "book": "bay-hop-home",
+  "generator": "OpenAI Images API (image_gen.py edit)",
+  "model": "gpt-image-2.6-sunburst",
+  "quality": "medium",
+  "encoding": "WebP q84 960x640, Glow portrait q88 320x320",
+  "references": {
+    "assets/languages/companions/fanfan-wave.webp": "2072e94765712f1450df6e2ce8a08cb5fba66cc258c76f4aad2f0e0afd558f12",
+    "assets/languages/companions/paopao-wave.webp": "4fa892a8e758a4676e902745472973e1e0609cefd479caf23b42802028970ba8",
+    "assets/companion/lili-idle.webp": "507d61e4378ad399c887d82c941a3eb7f3ec34368cc0686e6a8a2f91460ef9d2",
+    "assets/companion/songsong-idle.webp": "595d27eed9bef05d3813a25a35400d12712531d7f807d80db5686cd622c33d43",
+    "assets/library/art/little-boat-2.webp": "728d9b58da314a5ca6cad400c3428576f42f04fd078d4b85a79ec36c4d4e538c",
+    "assets/library/art/glow.webp": "a19c686eea6eead78a82571c3991331bf9d87b6ed199b20479d8921a4026cf65"
+  },
+  "promptPrefix": "Make one original full bleed 3:2 storybook painting for a five-year-old. Single continuous world, beautiful handmade gouache, torn paper shapes, coloured pencil on warm grainy paper, tactile, luminous, richly layered foreground foliage with clear silhouettes and large faces and lots of breathing room, distinctly a painted picture book. No text or glyphs, no digits, no panels, no border, no logos, no extra characters. Cast references, only paint the ones explicitly in this scene in new poses: image 1 Finn, small puffin boy, navy blue wings, orange beak and feet, blue and cream striped scarf, no letter. Image 2 Piper, small sea otter girl, brown fur, rounded ears, whiskers, green hair bow and moss overalls, no shell in hands. Image 3 Lili the orange squirrel girl with a single fluffy curled tail, leaf hairpin, coral dress, green scarf. Image 4 Songsong the orange squirrel boy with a single fluffy curled tail, backwards blue cap, blue short overalls and red neckerchief. Image 5 is painting style only; leave out the boat. Keep these original characters exactly on model. ",
+  "images": [
+    {
+      "file": "glow.webp",
+      "scenePrompt": "Character portrait only. The ONLY character is Glow, a tiny friendly woodland moth fairy, bright honey-coloured fluffy round face, big dark curious eyes, rosy cheeks, two curved golden antennae, glowing translucent mint wings, green leaf-shaped tunic, tiny amber feet. In one hand a small pear-shaped amber glass lantern with a brass loop handle and no patterns. The winged fairy floats smiling against a softly mottled deep twilight blue background. Square portrait, centred fully in frame with margin, facing forward, head prominent. No other animal or scenery, no symbols, no stars.",
+      "referenceCount": 5,
+      "sourceSha256": "6aa17553111218f25d1626562aeffeddf5e98dc9799dea8dbe649e92c5551a2b",
+      "webpSha256": "a19c686eea6eead78a82571c3991331bf9d87b6ed199b20479d8921a4026cf65"
+    },
+    {
+      "file": "hop-home-01.webp",
+      "scenePrompt": "Opening spread, a morning adventure. ONLY Finn and Piper. They have just arrived at the magnificent arch made of intertwined oak branches at the edge of the forest. Golden light beyond, a pair of red mushrooms on a mossy stump. Finn leans eagerly forward pointing under the arch. Piper waves into the woods. A tiny glimpse of the bright blue sea and lighthouse far behind them. Wide angle at child height, a bird perched high on the arch.",
+      "referenceCount": 5,
+      "sourceSha256": "7a49d6960d204565a5f5ba36f86da7b1d624e2ed1f71aa1493f1090c3ffeec1c",
+      "webpSha256": "54fdf8d3dd260ff04dfe7e81943c9972a98e18e8990aee6bb956233860af1a13"
+    },
+    {
+      "file": "hop-home-02.webp",
+      "scenePrompt": "Playful hide and seek. ONLY Finn and Piper at bottom left, in three-quarter view, peering round ferns looking up and right. ONLY two orange fluffy striped squirrel tails curling out from behind a big mossy divided oak trunk; two faces are playfully hidden. Afternoon sunbeams through the oaks, a single acorn on a low branch next to the tails.",
+      "referenceCount": 5,
+      "sourceSha256": "5f037051d6c464a8414292e9d187bc31e7d22f21d17504d80ee5a74d702fcd09",
+      "webpSha256": "17fa2cb40f34f655dc6ed94d44a9924365bcc3c479b03d61a1b157a1452c8dae"
+    },
+    {
+      "file": "hop-home-03.webp",
+      "scenePrompt": "ALL FOUR in an airy wildflower clearing. Side profile, very dynamic shot. Lili in midair with both feet clear of a very low wide flat tree stump, skipping down joyfully. Songsong stands on a different stump. Finn stretches his wings to balance and Piper applauds on the grass. Broad spring leaves flutter, late morning. Make the tree rings clear and large.",
+      "referenceCount": 5,
+      "sourceSha256": "bf7a68cf3fa8aeaf7ac4fee9242a859aaa06a0a95101d449a1e9f34d477c0f79",
+      "webpSha256": "4c40fec8e5edbc9dabed62d4b0fbc1a2630d2d5cda1af77ec411f21cff3179ce"
+    },
+    {
+      "file": "hop-home-04.webp",
+      "scenePrompt": "ALL FOUR. Close, funny splash, low camera at water level. Songsong just landed with both feet in a shallow puddle on the path. A crown of bright water arches high around him. His blue cap stays on, feet wet, mouth in a laughing O. Lili, Finn, Piper hop clear in different directions, delighted. A little red leaf floats on the surface in front.",
+      "referenceCount": 5,
+      "sourceSha256": "b48cd1a7bae1f8a890f8c07b96152d562b09b3f2bebab2b0d9b8c4a99071fec5",
+      "webpSha256": "57bb914152908022b84bd4e4cec50e850ac6b9d0e442ae833d3b03b4d0627f77"
+    },
+    {
+      "file": "hop-home-05.webp",
+      "scenePrompt": "ALL FOUR on a grassy ridge against the last apricot sliver of sunset. Long blue shadows. Finn springs off a fallen log spreading his wings for one last hop; Piper has already stopped, tilting her head up. The squirrels stand side by side looking at a first crescent moon between two pine trees. A very wide, lyrical moment. No stars.",
+      "referenceCount": 5,
+      "sourceSha256": "569aa232e44b0d89f8d9b80d19b7eb97f5f4475169cb5e64a2344222a38ea804",
+      "webpSha256": "e87cf3b5868d8c370370c998934696f03663b747f043378646d31d3ff3668c2f"
+    },
+    {
+      "file": "hop-home-06.webp",
+      "scenePrompt": "ALL FOUR. An overhead three-quarter view of a trail fork deep in the cool blue night woods. The children stand close in a small pool of moonlight at the Y junction facing different directions with puzzled, concerned expressions. Piper holds Lili's paw, Finn peers down one path, Songsong scratches his cap. The twin trails both curve out of sight behind matching mossy oaks. Keep it safe and cosy. A tiny thin crescent moon high above, not a full moon. No lights or magic yet.",
+      "referenceCount": 5,
+      "sourceSha256": "369f86694e728992e8c1de4a38213504f787d85b1cd118b3e420de05f733f274",
+      "webpSha256": "46c5202e139d28bf395045857162a91041532f8bd3b18defbda465e816d27ce8"
+    },
+    {
+      "file": "hop-home-07.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. A first greeting, quiet wonder. Low view along the path. Glow, tiny and smiling, hovers under a huge arching blue fern on the left in front of the four friends. Glow lifts the dim lantern in welcome. On the right Finn, Piper and BOTH squirrels huddle curiously together, looking up. The soft light reveals the magic in their eyes. No moon or star shapes.",
+      "referenceCount": 6,
+      "sourceSha256": "eac21e028487005a5832153cbdf8098f022fd47087edcc9b0d8a4fba17ec1077",
+      "webpSha256": "62cf2cb13456a24e675d656d8967810b99ed2ae6b731c9dc9f617b3981d145ec"
+    },
+    {
+      "file": "hop-home-08.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. Intimate close up on the problem, with a teal shadowy background of ferns. Show ONLY Glow and Finn eye to eye, both concerned. Glow points to her own unlit, dark amber teardrop-shaped glass lantern with brass carry handle, seen large in the middle. Finn on left looks carefully at the glass, shading his eyes with a wing. No countable stars, no dots or markings inside the lamp, no moon.",
+      "referenceCount": 6,
+      "sourceSha256": "617428ebb0c38caa85523c7f86939e8ff347bbe5be3c4c5ae9372de12dfd4ff3",
+      "webpSha256": "0de1ea59394cfaa37fbf72622e2b8560c9f9f92eeefcaa69e5c0daf091d3cb77"
+    },
+    {
+      "file": "hop-home-09.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. ALL FOUR children in an intimate huddle, seen from the side against indigo woods, planning how to help. Glow has placed her very dim amber pear-shaped lantern on a mossy log in the centre. Finn offers a wing and Lili holds out her paw toward the lamp on the left; on the right Piper and Songsong are joining in, Glow hovering above. Four paws or wings gather at a distance around one small lantern, NOT touching. No moon, stars, fireflies, sparkles or dots. Keep the glass plain as the activity appears below this page.",
+      "referenceCount": 6,
+      "sourceSha256": "ef785a3101abe1295cb6a6379418276fa1c8375b64a9fa10c70dad98f23b3e62",
+      "webpSha256": "98f76ba8410bb4db337a2882be5a8c97eb7205ecba2ec4f75d3daa2d9debec41"
+    },
+    {
+      "file": "hop-home-10.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. The moment the lamp comes on! An extreme low shot looking UP past a brass handled pear-shaped glass lantern. Lili proudly lifts it in triumph. Bright honey-coloured ribbons of light swirl out through the branches and light up her three delighted friends Finn, Piper and Songsong. Glow flutters happily. All four with big smiles! Midnight navy to gold. No stars or spots; the story counts are separate from this picture.",
+      "referenceCount": 6,
+      "sourceSha256": "8918920fc25bf23bcae5495f901ae3d81cef6d8f6b3fe0d3614f71b28a3db225",
+      "webpSha256": "b3a4800a3a831d401762a4764f5836ef226ce71110a73856b4da2eff1c26ab67"
+    },
+    {
+      "file": "hop-home-11.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. Quiet overhead close shot of the forest path. A single large clear warm gold five-point STAR OF LIGHT projected onto a flat slate stepping stone at centre, bathed in blue night forest shadow. ONLY Songsong in the upper right pointing at it, Finn edging into frame at lower left peeking at the stone, delighted. Clover edge, a twig and mushrooms. Light source outside frame, no lantern or fairy seen. No other stars.",
+      "referenceCount": 6,
+      "sourceSha256": "36c3d81a1b697a5cd2e480ceae364a5f92b8dc9d92286bbed9883a6931c24ae8",
+      "webpSha256": "13d8fd29fda8c4061a48f1f3a32a0b245d7ce8ea03088d363064c58720fe6e84"
+    },
+    {
+      "file": "hop-home-12.webp",
+      "scenePrompt": "Reference 6 is Glow, a tiny honey-coloured moth fairy child with mint wings and green leaf tunic, always far smaller than the friends, with her teardrop lamp. Night in Number Forest. Wide lively side view. ALL FOUR in single file hopping right across a tiny arched log bridge above a silver forest brook, following little Glow who carries her amber lantern at the very front. The four children are all moving right: Finn, Piper, Lili and Songsong, each in a different skipping pose. One gold star shaped patch of light on the far end of bridge. A tiny yellow lit round window nestled in the far oak. No moon. Luminous deep teal and lapis woods.",
+      "referenceCount": 6,
+      "sourceSha256": "c0fbeca1c8dbf2241d1a0b8da6c302f42b7ffa4905449fd867259c411fdc6998",
+      "webpSha256": "9315f9dacd89dd9cb6b084fef6401b71f91201d6d97e8c0c139d26cd69cfdad3"
+    },
+    {
+      "file": "hop-home-13.webp",
+      "scenePrompt": "The four friends reach a welcoming squirrel cottage built inside a huge old oak at night. A BIG clearly visible round red wooden door with a brass acorn handle dominates the right, two round glowing windows above. Piper points happily, Finn standing beside her. Lili is at the doorstep, Songsong leans on the gate waving them inside. Rich golden lamplight spills on the mossy steps. A single trail of golden light curving off into the sky suggests farewell; no fairy or moon visible.",
+      "referenceCount": 5,
+      "sourceSha256": "396f1b4ceac5b5098c2807660a1c610bae12cfc2760d0246eeb3908591ca771f",
+      "webpSha256": "32d6b22c21970b39f6305670fe37d0cd888021d91ff77ae2e4fbc6f423f45d81"
+    },
+    {
+      "file": "hop-home-14.webp",
+      "scenePrompt": "Coda, cosy inside the oak tree home at night. ALL FOUR tired happy friends relaxing in a circle on a soft round braided rug in front of a glowing stove. Songsong in his blue cap sits in foreground proudly stretching both feet wearing very visible chunky red and white striped woolly socks, a pair of wet socks dries by the stove. Lili pours warm milk from a jug, Piper and Finn lean against soft cushions holding small mugs of milk. A round window with dark blue night outside and a red door in background. No stars or additional characters.",
+      "referenceCount": 5,
+      "sourceSha256": "fe1b8d4e92264c20998f837f082909da406ac87e38fbfbc0791c5d0fbcaeef4e",
+      "webpSha256": "31ee2b2f4dc8860b961b3836bd976265922a13a2ee9c91a34d285a9a17ba1d89"
+    }
+  ]
+}

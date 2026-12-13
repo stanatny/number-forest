@@ -270,6 +270,11 @@
     updateHeader();
     window.scrollTo(0,0);
   }
+  function enterLetterBay() {
+    openCourse('english');
+    const bookId = new URLSearchParams(root.location.search).get('book');
+    if (bookId) languages.openLibrary(bookId);
+  }
   function switchTo(select) {
     const original = learners.current();
     const originalScreen = screen;
@@ -288,7 +293,7 @@
     clearClassroomTool();
     closeDialog();
     if (!original && originalScreen==='letter-bay-entry') {
-      openCourse('english');
+      enterLetterBay();
       return;
     }
     screen = 'overview';
@@ -585,7 +590,7 @@
     if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {
       showPage('classroom-tools','<section class="park-library">'+classroomReturnLink()+'</section>');
     } else if (root.location?.hash === '#letter-bay') {
-      if (learners.current()) openCourse('english');
+      if (learners.current()) enterLetterBay();
       else {
         showPage('letter-bay-entry','<section class="park-library"><a href="src/english.html#preschool">← Letter Bay lessons</a><h1>Letter Bay activities &amp; library</h1><button class="text-button" data-park-action="profiles">Choose a learner</button></section>');
         profiles();

@@ -23,7 +23,7 @@ test('every book page, poem line and character introduction has its assigned, tr
       assert.equal(path.basename(url), sha.slice(0, 24) + '.mp3');
       assert.ok(rec.seconds > .2 && rec.codecTokens > 0 && rec.senseVoice.trim());
       if (rec.similarity < .999) assert.ok(rec.whisper.trim() || rec.secondSimilarity === 0);
-      assert.equal(rec.playerRate, {fanfan:.84, paopao:.75, teacher:1, momo:.9, shasha:.9}[role]);
+      assert.equal(rec.playerRate, {fanfan:.84, paopao:.75, lili:.9, songsong:.9, glow:.9, teacher:1, momo:.9, shasha:.9}[role]);
       files.add(path.basename(url));
     }
   }
@@ -31,6 +31,13 @@ test('every book page, poem line and character introduction has its assigned, tr
   assert.deepEqual(new Set(fs.readdirSync(path.join(root, 'assets/library/voice'))), files);
   assert.equal(evidence.profiles.fanfan.companion.locale, 'en-GB');
   assert.equal(evidence.profiles.paopao.companion.locale, 'en-US');
+  for (const [role, name] of Object.entries({lili: 'Lili', songsong: 'Songsong', glow: 'Glow'})) {
+    const actor = evidence.profiles[role].companion;
+    assert.equal(actor.name, name);
+    assert.equal(actor.subject, 'english');
+    assert.match(actor.locale, /^en-(GB|US)$/);
+    assert.ok(Object.keys(evidence.clips[role]).length > 0);
+  }
   assert.equal(evidence.profiles.teacher.speaker, 'Serena');
 });
 

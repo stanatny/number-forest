@@ -33,6 +33,111 @@ test('each English book belongs to a registered shelf and existing titles keep t
   assert.equal(english.get('bay-little-boat')?.shelf, 'little-stories');
   assert.equal(english.get('bay-rain-song')?.shelf, 'little-stories');
   assert.equal(english.get('bay-borrowed-shell')?.shelf, 'story-adventures');
+  assert.equal(english.get('bay-hop-home')?.shelf, 'story-adventures');
+});
+
+test('Hop, Hop, Home! matches the ten-star story, comparison puzzle and paired solution', () => {
+  const {pages} = books.find(book => book.id === 'bay-hop-home');
+  assert.equal(pages.length, 14);
+  assert.deepEqual([...new Set(pages.map(p => p.speaker))].sort(), ['fanfan','glow','lili','paopao','songsong']);
+  assert.doesNotMatch(JSON.stringify(pages), /\p{Script=Han}/u);
+  assert.equal(pages[7].starTotal, 10);
+  assert.match(pages[7].text, /ten stars/);
+  assert.deepEqual({...pages[8].puzzle}, {kind:'compare-groups', total:10, extraGold:2});
+  assert.match(pages[8].text, /two more gold stars than blue/);
+  assert.deepEqual({...pages[9].starGroups}, {gold:6, blue:4});
+  assert.match(pages[9].text, /Six gold and four blue/);
+});
+
+test('lantern requires checking, allows overshoot and retry, and saves only a reading bookmark', async () => {
+  const id = 'bay-hop-home', key = 'reading.' + id;
+  const nodes = new Map(), bookmarks = new Map([[key, {page:8}]]);
+  const host = {
+    dataset: {},
+    querySelector(selector) {
+      if (!nodes.has(selector)) nodes.set(selector, {focus() {}, scrollIntoView() {}});
+      return nodes.get(selector);
+    },
+    querySelectorAll() { return []; }
+  };
+  const context = {
+    URL, ReadingLibraryTitles: books, ReadingLibraryShelves: scope.ReadingLibraryShelves,
+    NumberForestSpeech: {stop() {}},
+    ForestLearners: {get: k => bookmarks.get(k), set: (k,v) => bookmarks.set(k,v)},
+    addEventListener() {},
+    document: {
+      currentScript: {src: 'https://example.test/src/reading-library.js'},
+      getElementById() { return null; },
+      createElement() { return {}; },
+      head: {appendChild(script) { script.onload(); }}
+    }
+  };
+  vm.runInNewContext(read('src/reading-library.js').toString(), context);
+  // A direct link restores this learner's bookmarked page, including legacy drafts.
+  bookmarks.set(key, {page:8, lantern:{page:8, added:3, checked:true}});
+  context.ParkReadingLibrary.mount(host, 'english', id);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(host.innerHTML, /Hop, Hop, Home!/);
+  const tap = (readAction,book=id) => host.onclick({target:{closest:() => ({dataset:{readAction,book}})}});
+  const display = () => host.querySelector('[data-lantern-display]').innerHTML;
+  const next = host.querySelector('.read-next');
+  const repeat = (action,n) => { for (let i = 0; i < n; ++i) tap(action); };
+  const checkWrong = regex => {
+    tap('check-stars');
+    assert.match(display(),regex);
+    assert.equal(next.disabled,true);
+    tap('next');
+    assert.equal(bookmarks.get(key).page,8);
+  };
+  // A correct answer from the previous edition must not open the new puzzle.
+  assert.equal((display().match(/★/g) || []).length, 0);
+  assert.equal(next.disabled, true);
+  repeat('add-gold', 5);
+  repeat('add-blue', 3);
+  checkWrong(/Only 8/);
+  tap('back');
+  tap('open', 'bay-little-boat');
+  assert.doesNotMatch(host.innerHTML, /read-lantern/);
+  tap('back');
+  tap('open');
+  assert.match(display(), /Only 8/);
+  repeat('add-blue', 2);
+  checkWrong(/Equal rows/);
+  tap('remove-gold');
+  tap('add-blue');
+  checkWrong(/Blue has more/);
+  repeat('add-gold', 3);
+  repeat('remove-blue', 3);
+  checkWrong(/Gold has 4 extra/);
+  tap('add-blue');
+  checkWrong(/too many/);
+  tap('remove-gold');
+  assert.equal(next.disabled, true);
+  assert.doesNotMatch(display(), /6 \+ 4 = 10/);
+  tap('check-stars');
+  assert.match(display(), /6 \+ 4 = 10.*6 − 4 = 2/);
+  assert.equal(next.disabled, false);
+  tap('next');
+  assert.equal(host.innerHTML.match(/★/g).length, 10);
+  tap('prev');
+  assert.equal(next.disabled, false);
+  for (let i=9; i<14; i++) tap('next');
+  tap('finish');
+  assert.deepEqual([...bookmarks.keys()], [key]);
+  assert.deepEqual({...bookmarks.get(key)}, {page:0, finished:true, lantern:null});
+
+  // Exhaust the two counters. Checking a saved draft must validate both constraints.
+  const solutions = [];
+  for (let gold=0; gold<=10; gold++) {
+    for (let blue=0; blue<=10; blue++) {
+      bookmarks.set(key, {page:8, lantern:{page:8,gold,blue,checked:false}});
+      tap('open');
+      assert.equal(next.disabled, true);
+      tap('check-stars');
+      if (!next.disabled) solutions.push([gold,blue]);
+    }
+  }
+  assert.deepEqual(solutions, [[6,4]]);
 });
 
 test('a newly registered shelf appears in the library and participates in search', async () => {
@@ -110,7 +215,7 @@ test('books and poems have unique stable IDs, scene art and sound hotspots tied 
     if(book.subject==='chinese'){
       assert.ok(book.guide.text && book.discovery && book.lines.every(s=>s.length));
       assert.ok(book.author && book.dynasty && new URL(book.source).protocol==='https:');
-    }else assert.ok(book.pages.every(p=>['fanfan','paopao'].includes(p.speaker) && p.text));
+    }else assert.ok(book.pages.every(p=>['fanfan','paopao','lili','songsong','glow'].includes(p.speaker) && p.text));
   }
 });
 

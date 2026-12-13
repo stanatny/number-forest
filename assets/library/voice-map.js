@@ -5,7 +5,10 @@ globalThis.ReadingLibraryVoices = {
     "Listen to my tin cup. Ping, ping, ping!": "assets/library/voice/d60fd3b95256e7ce88ee896d.mp3",
     "Ping and tok! Our rain band has a new singer.": "assets/library/voice/4711bb36141d8d00207a8621.mp3",
     "The shell is gone! Look at that little trail.": "assets/library/voice/80a464b4df41d76cd67349b1.mp3",
-    "Keep your little house, crab. We can draw a shell in the sand!": "assets/library/voice/09b469a9c12f92a2d1eda880.mp3"
+    "Keep your little house, crab. We can draw a shell in the sand!": "assets/library/voice/09b469a9c12f92a2d1eda880.mp3",
+    "Piper, look! Number Forest! Let's find Lili and Songsong.": "assets/library/voice/84d8be55ae788cd1e96bea49.mp3",
+    "One last hop! Oh! Where did the sun go?": "assets/library/voice/88ec1677a697514ae87aa7b9.mp3",
+    "We need two more gold stars than blue stars. How many of each?": "assets/library/voice/2a2b9b4831ea47f8b5dbb1bd.mp3"
   },
   "paopao": {
     "I push it out. Oh! Our boat is stuck on a stick.": "assets/library/voice/063be90a5b6bfeba127d5e10.mp3",
@@ -13,7 +16,10 @@ globalThis.ReadingLibraryVoices = {
     "Tap, tap. What is tapping on my roof?": "assets/library/voice/6b7a959b7707b13c6d77452a.mp3",
     "My wooden box goes tok, tok, tok. Play with me!": "assets/library/voice/811cc247a187f45e455de3ed.mp3",
     "I found a curly shell. I will leave it right here.": "assets/library/voice/b0ec8b5460705d9af7725335.mp3",
-    "There it is, behind the log. Wait! It has legs!": "assets/library/voice/ec4d68952e85266d80ba5a0d.mp3"
+    "There it is, behind the log. Wait! It has legs!": "assets/library/voice/ec4d68952e85266d80ba5a0d.mp3",
+    "Two fluffy tails! I see you, little squirrels!": "assets/library/voice/faba0924806af5dae0473d40.mp3",
+    "Which way is your house? These paths all look the same.": "assets/library/voice/5bf291e4c00e777b206a22c5.mp3",
+    "I see your red door! We found your house!": "assets/library/voice/a400d63597ab49c353374894.mp3"
   },
   "teacher": {
     "咏鹅": "assets/library/voice/6063cfd7e1b93f0ce25f7fa3.mp3",
@@ -60,5 +66,19 @@ globalThis.ReadingLibraryVoices = {
     "昨夜下过雨，院子里留下了什么？去诗里找一找。": "assets/library/voice/55a1fc7d5bd9b638857f8228.mp3",
     "我轻轻蹲在池边，一只蜻蜓刚刚停稳。": "assets/library/voice/78c824030060b664fa3060ac.mp3",
     "蜻蜓停在哪里？用手指找出图里的荷尖，再读一遍最后两句。": "assets/library/voice/5051467bc8ec6e894629a1e7.mp3"
+  },
+  "lili": {
+    "Come and play! Hop on the stump. Hop off again!": "assets/library/voice/30d5c6fc2414b458e02f666c.mp3",
+    "Four pairs, plus two gold stars! Six gold and four blue!": "assets/library/voice/7fec98e7005c28903155647e.mp3"
+  },
+  "songsong": {
+    "Hop over the puddle! Oops! I went in!": "assets/library/voice/7459a6fc38bc3524c764f5c2.mp3",
+    "Look! The light makes a little star on the path!": "assets/library/voice/d8763e45853d95b7cf05953d.mp3",
+    "Warm socks for me. Warm milk for us all. What a day!": "assets/library/voice/7313387f756afa2565995cca.mp3"
+  },
+  "glow": {
+    "Hello! I'm Glow, a forest fairy. I can show you the way.": "assets/library/voice/2c38f4e4570366e9a1d97e49.mp3",
+    "Follow the star, little friends. Hop, hop, home!": "assets/library/voice/2d056fadf92b8659c5c4ea12.mp3",
+    "My lantern needs ten stars. Some are gold and some are blue.": "assets/library/voice/a0dd194526f3d76a406f9955.mp3"
   }
 };

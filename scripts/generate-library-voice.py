@@ -14,12 +14,26 @@ sys.dont_write_bytecode = True
 ROOT = Path(__file__).resolve().parents[1]
 WORK = ROOT / '.local/library-voice'
 ASSETS = ROOT / 'assets/library'
-RATE = {'fanfan': .84, 'paopao': .75, 'momo': .9, 'shasha': .9, 'teacher': 1}
+RATE = {'fanfan': .84, 'paopao': .75, 'lili': .9, 'songsong': .9, 'glow': .9, 'momo': .9, 'shasha': .9, 'teacher': 1}
 STYLE = '温暖自然的标准普通话。给五六岁的小朋友示范古诗，咬字清楚，轻柔地说，保持诗句的节奏和声调。'
 ENCODING = '24 kHz mono, 64 kbit/s MP3'
 CAST = json.loads((ROOT / 'scripts/language-cast.json').read_text())['companions']
+# Letter-name pronunciations belong to alphabet lessons, not to the reader's voice profile.
+for companion in CAST.values():
+    companion.pop('z', None)
+CAST.update({
+    'lili': {'name': 'Lili', 'subject': 'english', 'locale': 'en-US',
+             'instruction': 'An original six-year-old squirrel girl. Clear American English. Bright, light, curious and cheerful, with a little smile. A playmate inviting her friends to join in. Speak clearly with short pauses.'},
+    'songsong': {'name': 'Songsong', 'subject': 'english', 'locale': 'en-US',
+                 'instruction': 'An original six-year-old squirrel boy. Clear American English. Round, buoyant boyish voice, friendly, a touch mischievous. A little explorer sharing his adventure with friends. Speak clearly at an easy pace.'},
+    'glow': {'name': 'Glow', 'subject': 'english', 'locale': 'en-GB',
+             'instruction': 'An original woodland fairy. A young woman with a gentle, silvery and lilting voice. Standard British English. Calm, warm and reassuring, talking to small children. Speak clearly, with short natural phrase breaks.'}
+})
+ENGLISH = {r for r, actor in CAST.items() if actor['subject'] == 'english'}
 # Phonetic rendering hints stay separate from the edition read by the child.
 SPEAK_AS = {
+    ('fanfan', "Piper, look! Number Forest! Let's find Lili and Songsong."):
+        "Piper, look! Number forest! Let's find Lily and Song Song.",
     ('teacher', '曲项向天歌。'): '屈项向天歌。',
     ('teacher', '唐，骆宾王。'): '唐，洛彬王。',
 }
@@ -52,6 +66,8 @@ def lines(subject=None):
 def engine(role, model):
     if role in ('fanfan', 'paopao'):
         return cast.english_engine(model)
+    if role in ENGLISH:
+        return cast.design_engine(model, 'English')
     if role in ('momo', 'shasha'):
         return cast.chinese_engine(model)
     from contextlib import contextmanager
@@ -88,13 +104,13 @@ def engine(role, model):
 
 
 def render_role(role, models):
-    words = [t for who,t in lines('english' if role in ('fanfan','paopao') else 'poetry') if who == role]
-    subject = 'en' if role in ('fanfan','paopao') else 'zh'
+    words = [t for who,t in lines('english' if role in ENGLISH else 'poetry') if who == role]
+    subject = 'en' if role in ENGLISH else 'zh'
     store = WORK / role
     store.mkdir(parents=True, exist_ok=True)
     dest = store / 'recordings.json'
     receipts = json.loads(dest.read_text()) if dest.exists() else {}
-    variant = 'base' if subject == 'en' else 'custom' if role == 'teacher' else 'design'
+    variant = 'base' if role in ('fanfan', 'paopao') else 'custom' if role == 'teacher' else 'design'
     observer, render, info = engine(role, models / ('qwen3-1.7b-' + variant + '-8bit'))
     if role in CAST: info['companion'] = CAST[role]
     info['trimAndLevel'] = cast.LEVEL
@@ -148,7 +164,7 @@ def publish(asr_dir, whisper_dir):
         digest = cast.sha(clip)
         if digest != row['sha256']:
             raise ValueError('Staged audio changed: ' + str(clip))
-        lang = 'en' if role in ('fanfan','paopao') else 'zh'
+        lang = 'en' if role in ENGLISH else 'zh'
         if digest not in heard:
             if lang not in models:
                 models[lang] = asr.sense_model(asr_dir, lang)
