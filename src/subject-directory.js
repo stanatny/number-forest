@@ -139,8 +139,10 @@
     if (!topics.some(topic => topic.id === state.categoryId)) state.categoryId = 'all';
     const total = countLessons(full);
     const all = {id:'all', title:say('全部主题', 'All topics'), mark:'✦', count:total};
-    const quick = [all, ...topics.slice(0, quickLimit)];
-    const extra = topics.slice(quickLimit);
+    const core = topics.filter(topic => topic.id.startsWith('bridge-'));
+    const limit = core.length ? Math.min(4,core.length) : quickLimit;
+    const quick = [all, ...topics.slice(0, limit)];
+    const extra = topics.slice(limit);
     const buttons = list => list.map(topic => topicButton(topic, topic.count, state.categoryId)).join('');
     const overflow = extra.length ? '<details class="sd-more"><summary><span></span> <b aria-hidden="true">▾</b></summary>' +
       '<div class="sd-picker"><label><span class="sr-only">' + say('查找更多主题','Search more topics') +
@@ -151,6 +153,7 @@
     host.setAttribute('aria-labelledby', 'directory-title');
     host.innerHTML = '<div class="sd-heading"><h2 id="directory-title">' + say('选一节课','Pick a lesson') +
       '</h2><span class="sd-count" role="status" aria-live="polite"></span></div>' +
+      (core.length ? root.BridgeLevels.intro(subject) : '') +
       '<div class="sd-tools"><div class="sd-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg>' +
       '<label class="sr-only" for="course-search">' + say('搜索课程和知识点','Search lessons and skills') +
       '</label><input id="course-search" type="search" autocomplete="off" placeholder="' + escape(placeholder) +
@@ -262,7 +265,25 @@
       } else {
         const lessons = externalGroups ? selected : state.categoryId === 'all' ? path.stages(subject,selected) :
           selected.map(group => ({category:group.category, chapters:path.sort(subject,group.chapters)}));
-        results.innerHTML = lessons.map(group => renderGroup(group.category, group.chapters)).join('');
+        const render = rows => rows.map(group => renderGroup(group.category, group.chapters)).join('');
+        if (core.length && state.categoryId === 'all' && !state.query.trim() && !managing) {
+          const main = lessons.filter(group => group.chapters[0].bridge);
+          const extra = lessons.filter(group => !group.chapters[0].bridge);
+          results.innerHTML = root.BridgeLevels.directory(subject,main,render,include.finished) + (extra.length ? '<details class="bridge-more"><summary>' +
+            say('拓展练习 · 按兴趣选学', 'More practice · Optional') + ' (' + countLessons(extra) + ')</summary>' + render(extra) + '</details>' : '');
+          const stage=results.querySelector('[data-bl-stage]');
+          if(stage){
+            const levels=results.querySelectorAll('.bl-level');
+            for(const level of levels)level.ontoggle=()=>{if(level.open)stage.value=level.dataset.level;};
+            stage.onchange=()=>{
+              for(const level of levels){
+                level.open=level.dataset.level===stage.value;
+                if(level.open)level.scrollIntoView({block:'start'});
+              }
+            };
+          }
+          host.querySelector('.sd-count').textContent = say('主线 ', 'Core · ') + countLabel(countLessons(main));
+        } else results.innerHTML = render(lessons);
       }
     }
     function search(event) {

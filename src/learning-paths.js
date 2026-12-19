@@ -40,6 +40,16 @@
       ['兴趣拓展 · 小数与负数', ['decimal', 'negative', 'negative-operations']]
     ]
   };
+  // Keep the old ids searchable and resumable. A finished core path never
+  // auto-enrols a child in the optional extensions (e.g. multiplication).
+  const stagesBySubject = new Map();
+  for (const course of root.BridgeCourses || []) {
+    if (!stagesBySubject.has(course.subject)) stagesBySubject.set(course.subject, new Map());
+    const stages = stagesBySubject.get(course.subject);
+    if (!stages.has(course.topic)) stages.set(course.topic, []);
+    stages.get(course.topic).push(course.id);
+  }
+  for (const [subject, stages] of stagesBySubject) paths[subject].unshift(...stages);
   const ranks = Object.fromEntries(Object.entries(paths).map(([subject, stages]) =>
     [subject, new Map(stages.flatMap(([, ids]) => ids).map((id, index) => [id, index + 1]))]));
   const position = (subject, id) => ranks[subject]?.get(id);
@@ -63,7 +73,10 @@
     return result;
   }
   function first(subject, include = () => true) {
-    for (const id of ranks[subject]?.keys() || []) if (include(id)) return id;
+    for (const id of ranks[subject]?.keys() || []) {
+      if (stagesBySubject.has(subject) && !id.startsWith('bridge-')) break;
+      if (include(id)) return id;
+    }
   }
   root.ParkLearningPaths = Object.freeze({position, sort, stages, first});
 })(globalThis);

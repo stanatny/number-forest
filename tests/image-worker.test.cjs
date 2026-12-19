@@ -433,11 +433,21 @@ test('no lesson recording or per-course phrase map belongs to the startup invent
     assert.ok(files.has(clip));
     assert.ok(!Object.hasOwn(worker.self.NUMBER_FOREST_AUDIO, clip));
   }
-  const page={};
+  const page={atob};
   const index=fs.readFileSync(path.resolve(__dirname,'../assets/preschool/voice-index.js'));
-  assert.ok(index.length<5000);
+  // Keep the 6.25 KiB startup budget even with the extended curriculum.
+  assert.ok(index.length < 6400, 'voice pack index: ' + index.length + ' bytes');
   vm.runInNewContext(index.toString(),page);
-  assert.equal(Object.keys(page.PreschoolVoicePacks).length,72);
+  assert.equal(Object.keys(page.PreschoolVoicePacks).length, 72 + 378);
+  assert.equal(Object.keys(page.PreschoolVoicePacks).filter(id=>id.startsWith('pre-')).length,72);
+  const bridgeIds = Object.keys(page.PreschoolVoicePacks).filter(id => id.startsWith('bridge-'));
+  assert.equal(bridgeIds.length, 378);
+  for (const [subject, count] of [['ma',72],['zh',156],['en',150]]) {
+    for (let i = 1; i <= count; i++) {
+      const id = 'bridge-' + subject + '-' + String(i).padStart(2, '0');
+      assert.ok(Object.hasOwn(page.PreschoolVoicePacks, id), 'missing voice pack ' + id);
+    }
+  }
   for (const [id,pack] of Object.entries(page.PreschoolVoicePacks)) {
     const name='assets/preschool/voice-packs/'+pack+'.js';
     const data=fs.readFileSync(path.resolve(__dirname,'..',name));

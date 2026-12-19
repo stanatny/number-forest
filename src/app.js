@@ -341,7 +341,7 @@
     const directory = main.querySelector('#forest-trails');
     globalThis.ParkDirectory.mount(directory, {
       groups: options => [...(globalThis.Preschool?.groups('math',options) || []), ...Catalog.groups(Core.chapters, options)], state: homeDirectory, subject:'math', onProgressChange:refreshStart,
-      renderCard: (course, parentStatus) => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course, parentStatus) : chapterCardHtml(course, parentStatus), placeholder: '搜索知识点，例如：加法、单双数、时钟'
+      renderCard: (course, parentStatus) => globalThis.Preschool?.get(course.id) ? globalThis.Preschool.card(course, parentStatus) : chapterCardHtml(course, parentStatus), placeholder: '搜课程或主题，如野餐、规律、测量'
     });
     directory.addEventListener('click', event => {
       const card = event.target.closest('[data-chapter]');

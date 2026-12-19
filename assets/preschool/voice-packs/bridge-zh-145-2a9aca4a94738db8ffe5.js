@@ -1,0 +1,3 @@
+(function (voices) {
+  Object.assign(voices.teacher ||= Object.create(null), {"把卡片收起来。换一个词，再用这个字说句话。":"assets/preschool/teacher/8b9513526d448a337714.mp3","可以的以。":"assets/preschool/teacher/62b7ff11a57f9a8fc1cb.mp3","但是的但。":"assets/preschool/teacher/9549d295303bde6534bd.mp3","或者的或。":"assets/preschool/teacher/74839c9fd620c375805e.mp3","如果的如。":"assets/preschool/teacher/053291f4d0f881374cbc.mp3","假若的若。":"assets/preschool/teacher/86e0ea8c6b5d83a7f9d9.mp3","听一听，找到这个字。":"assets/preschool/teacher/b5cb6a637141f09fa02d.mp3","自己读一读，方框里少了哪个字？":"assets/preschool/teacher/d766683871c5c2a08577.mp3"});
+})(globalThis.PreschoolAudio ||= Object.create(null));

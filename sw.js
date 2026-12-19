@@ -10,7 +10,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.80';
+const VERSION = '0.14.0-preview.84';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -34,6 +34,9 @@ const SHELL = [
   'styles/badge-book.css', 'styles/subject-atlas.css', 'styles/subject-directory.css', 'src/park-badges.js', 'src/subject-atlas.js', 'src/learning-paths.js', 'src/preschool-question-order.js', 'src/subject-directory.js', 'styles/parks.css', 'styles/language-lessons.css', 'styles/park-shell.css',
   'styles/main.css', 'styles/playful.css', 'styles/badges.css', 'styles/formulas.css', 'styles/assessment.css', 'styles/practice.css',
   'styles/storybook.css', 'styles/decimal.css', 'styles/negative.css', 'styles/parity.css', 'styles/negative-operations.css', 'styles/remainder.css',
+  'src/bridge-math.js', 'src/bridge-math-challenge.js', 'src/bridge-challenge-art.js', 'src/bridge-math-choices.js', 'src/bridge-words.js',
+  'src/bridge-calculation.js', 'src/bridge-hanzi.js', 'src/bridge-bay-bank.js', 'src/bridge-literacy.js', 'src/bridge-levels.js', 'styles/bridge-levels.css', 'styles/bridge-calculation.css',
+  'styles/bridge-math-choices.css', 'styles/bridge-challenge-art.css', 'src/bridge-chinese.js', 'src/bridge-english.js', 'src/bridge-math-board.js', 'src/bridge-observation.js', 'styles/bridge.css', 'styles/bridge-math.css',
   'src/preschool-math.js', 'src/preschool-chinese.js', 'src/preschool-english.js', 'src/preschool.js', 'src/preschool-interact.js', 'src/preschool-word-dock.js', 'src/preschool-player.js', 'src/preschool-math-tools.js', 'assets/preschool/voice-index.js', 'styles/preschool-interact.css', 'styles/preschool.css',
   'src/preschool-oasis-activities.js', 'src/preschool-bay-activities.js', 'src/preschool-forest-chart.js', 'src/preschool-forest-reasoning.js', 'src/preschool-forest-activities.js',
   'styles/preschool-workshop.css', 'styles/preschool-oasis-activities.css', 'styles/preschool-bay-activities.css', 'styles/preschool-forest-activities.css', 'styles/forest-materials.css', 'styles/preschool-forest-chart.css', 'styles/preschool-forest-reasoning.css',
@@ -298,7 +301,7 @@ function immutableAudioRevision(path) {
     /^assets\/ai\/recordings\/(?:xiaobei|xueya)-[a-z0-9-]+-([a-f0-9]{20})\.mp3$/.exec(path)?.[1];
 }
 function lessonPackRevision(path) {
-  return /^assets\/preschool\/voice-packs\/pre-(?:en|ma|zh)-\d{2}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
+  return /^assets\/preschool\/voice-packs\/(?:pre|bridge)-(?:en|ma|zh)-\d{2,3}-([a-f0-9]{20})\.js$/.exec(path)?.[1];
 }
 function audioIndexFor(path) {
   if (/^assets\/english-roadmap\/(?:voice|questions)\/[a-z0-9-]+\.mp3$/.test(path)) return ENGLISH_INDEX;

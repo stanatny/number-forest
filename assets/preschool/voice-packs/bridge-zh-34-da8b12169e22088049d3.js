@@ -1,0 +1,3 @@
+(function (voices) {
+  Object.assign(voices.teacher ||= Object.create(null), {"合上词卡。换个地方，选两个词各说一句新话。":"assets/preschool/teacher/eafb3d43a922f31c5971.mp3","圆形没有角。":"assets/preschool/teacher/8ca94e7a2ea14f6112cf.mp3","三角形有三个角。":"assets/preschool/teacher/8ac59b68d5c8d9883e69.mp3","正方形的四条边一样长。":"assets/preschool/teacher/a827780c432e2c94a391.mp3","画一颗星星。":"assets/preschool/teacher/39bf0ebaf0e4d1b49a7a.mp3","这颗爱心送给你。":"assets/preschool/teacher/6ad68a04c877a7c0fbcf.mp3","听一听，找出对应的图。":"assets/preschool/teacher/68e5d36e2d751ffd690c.mp3","看图，自己读一读。哪个词和图相配？":"assets/preschool/teacher/440abbfacb4700f6bfd6.mp3"});
+})(globalThis.PreschoolAudio ||= Object.create(null));

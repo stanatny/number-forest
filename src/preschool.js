@@ -10,17 +10,26 @@
     chinese:['绘本阅读章','Story Reader','assets/languages/badge-oasis.webp','✿'],
     english:['港湾探索章','Harbour Explorer','assets/languages/badge-bay.webp','★']
   };
-  for (const raw of root.PreschoolCourses || []) {
+  for (const raw of [...(root.BridgeCourses || []), ...(root.PreschoolCourses || [])]) {
+    const bridge = raw.id.startsWith('bridge-');
     if (byId.has(raw.id)) throw Error('Duplicate course ' + raw.id);
-    const order = Number(raw.id.slice(-2));
-    const unit = Math.ceil(order/4);
-    const topicId = 'preschool-' + raw.subject + '-' + unit;
-    const course = {...raw, area:areas[raw.subject], curriculumOrder:order, order, categoryId:topicId,
+    const order = (bridge && raw.order) || Number(raw.id.slice(-2));
+    const unit = raw.boardUnit || Math.ceil(order/4);
+    const topicId = (bridge ? 'bridge-' : 'preschool-') + raw.subject + '-' + unit;
+    const course = {...raw, bridge, area:areas[raw.subject], curriculumOrder:order, order, categoryId:topicId,
       category:raw.topic, description:raw.goal, keywords:[...subjectSearch[raw.subject],raw.topic,...raw.keywords || []]};
-    topics.set(topicId, {id:topicId,title:raw.topic,order:unit,mark:['✦','◇','❀','◈','✧','★'][unit-1]});
+    if (bridge) course.questions=raw.questions.map(q=>{
+      if (q.interaction && (raw.subject==='math' || (raw.subject==='chinese' && (q.listen || q.readSteps) && !q.independentSource))) q={...q,readSteps:true};
+      if (q.board?.kind==='market') {
+        const price=q.board.prices.find(([item])=>item==='梨')[1];
+        return {...q,priceCue:'一枚贝壳两片叶，一个梨'+(price===2?'两':'三')+'片叶，一本书五片叶。'};
+      }
+      return q;
+    });
+    topics.set(topicId, {id:topicId,title:raw.topic,order:unit,mark:['✦','◇','❀','◈','✧','★'][(unit-1)%6]});
     byId.set(raw.id,course);
   }
-  const list = subject => [...byId.values()].filter(c=>!subject || c.subject===subject).sort((a,b)=>a.order-b.order);
+  const list = subject => [...byId.values()].filter(c=>!subject || c.subject===subject).sort((a,b)=>Number(b.bridge)-Number(a.bridge)||a.order-b.order);
   const esc = text => String(text ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
   function recordKey(c) {
     if(c.subject!=='math') return 'course.'+c.id;
@@ -61,7 +70,13 @@
     return course.questions[active?.questionOrder?.[index] ?? index];
   }
   // Auto-read, replay and offline warming must use the same assessment instructions.
+  function spoken(lines) {
+    // Standalone digits in the old recordings are named as symbols. In a
+    // calculation use the number itself so children can follow the equation.
+    return lines.map(part=>/^\d+$/.test(String(part))?part+'。':part);
+  }
   function questionSpeech(q, omitListeningPassage=false) {
+    if(q.spokenLines) return {lines:spoken(q.spokenLines)};
     if (q.silentPrompt && !q.spokenPrompt) return null;
     if (!q.spokenPrompt && q.studioVoice?.promptClips) return {clips:q.studioVoice.promptClips};
     const lines=[q.spokenPrompt || q.prompt];
@@ -70,8 +85,21 @@
   }
   function operationCues(q) {
     if (q.forest) return [root.PreschoolForestActivities?.instruction?.(q)].filter(Boolean);
+    // For oral tasks, read the visible bank in display order, never the answer key.
+    if (q.readSteps) {
+      if (q.interaction.kind==='order') return [q.interaction.cards.map(card=>card.label).join('，')+'。'];
+      return q.interaction.steps.map((step,i)=>(q.interaction.oasis?.slips?.[i] ? q.interaction.oasis.slips[i]+'。' : '')+step.prompt+' '+step.choices.map(card=>card.label).join('，')+'。');
+    }
     if (q.interaction?.oasis) return q.interaction.steps.map(step=>step.prompt);
     return [];
+  }
+  function voiceLines(c) {
+    const lines = new Set([...(c.transferLines?spoken(c.transferLines):[c.transfer]), ...c.pages.flatMap(p=>p.voiceLines?spoken(p.voiceLines):[p.text]), ...((!c.independentBook && c.reading) || []).map(p=>p.text)]);
+    for (const q of c.questions) {
+      for(const text of [...questionSpeech(q)?.lines || [],...(q.explainLines?spoken(q.explainLines):[q.explain]),q.priceCue,q.bay?.example?.line,...operationCues(q)]) if(text) lines.add(text);
+      if(!q.interaction && !q.silentOptions && !q.numberInput) for(const option of q.options)lines.add(option);
+    }
+    return lines;
   }
   function recent(subject) {
     let best=null;
@@ -90,8 +118,8 @@
     }
     return [...grouped.values()];
   }
-  function cover(c) {return 'assets/preschool/covers/'+c.id+'.webp';}
-  function coverThumbnail(c){return 'assets/preschool/covers/thumbnails/'+c.id+'.webp';}
+  function cover(c) {return c.cover || 'assets/preschool/covers/'+c.id+'.webp';}
+  function coverThumbnail(c){return c.cover ? c.cover.replace('/covers/','/covers/thumbnails/') : 'assets/preschool/covers/thumbnails/'+c.id+'.webp';}
   const scenery={math:'assets/storybook/forest-world.webp',chinese:'assets/languages/oasis-scene.webp',english:'assets/languages/bay-scene.webp'};
   function roundScore(c, historyEntry) {
     const total=c.questions.length;
@@ -118,7 +146,7 @@
     const marks=scores.bestStars===null?'':root.LessonStars.marks(scores.bestStars);
 
     return root.ParkAtlas.course({classes:'pre-card',attributes:'data-course-subject="'+c.subject+'" data-course="'+c.id+'"',
-      art:'<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
+      art:c.lexical ? root.BridgeLiteracy.cover(c) : c.bridge && c.subject==='math' && root.BridgeMathBoard ? root.BridgeMathBoard.cover(c.coverIndex ?? c.order) : '<img loading="lazy" decoding="async" alt="" src="'+cover(c)+'" srcset="'+coverThumbnail(c)+' 320w, '+cover(c)+' 560w" sizes="(max-width: 600px) 44vw, 240px" data-fallback-src="'+coverThumbnail(c)+'">',
       title:c.title,description:c.goal,detail:(en?'Lesson ':'第 ')+(root.ParkLearningPaths?.position(c.subject,c.id) ?? c.order)+(en?'':' 课')+' · '+c.topic,
       status:[status,marks].filter(Boolean).join(' · ')});
   }
@@ -152,5 +180,5 @@
     const lessonEn = c.subject==='english' ? c.title : (c.subject==='math'?'Forest Maths':'Hanzi Oasis Reading')+' '+position;
     return {subject:c.subject,courseId:c.id,lessonZh:c.title,lessonEn,zh:zh+' · '+position,en:en+' '+position,image,glyph};
   }
-  root.Preschool = {get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,questionSpeech,operationCues,recent,roundScore,scoreSummary,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
+  root.Preschool = {spoken,get:id=>byId.get(id),list,record,recordKey,upgradeRound,questionFor,questionSpeech,operationCues,voiceLines,recent,roundScore,scoreSummary,groups,card,cover,coverThumbnail,scenery,award,skill,evidenceGroups,esc};
 })(globalThis);

@@ -51,12 +51,17 @@
     return '<button type="button" class="'+classes+'" data-pre-action="interact" data-value="'+escape(token)+
       '" aria-label="'+escape(label)+'"'+(disabled ? ' disabled' : '')+'>'+content+'</button>';
   }
-  function render(q, selections, disabled = false) {
+  function render(q, selections, disabled = false, mathChoices) {
     const spec = q.interaction;
     const selected = safeChoices(spec, selections);
     const count = length(spec);
     const position = selected.length;
     const isStory = spec.kind === 'order';
+    const picture = (card, i) => {
+      if (isStory) return illustration(card);
+      if (card.challenge) return root.BridgeChallengeArt?.choice(card.challenge) || illustration(card);
+      return mathChoices?.render(q,card.label,i) || illustration(card);
+    };
     const say = (english, chinese) => spec.locale === 'zh' ? chinese : english;
     const filled = position === count;
     const slots = Array.from({length:count}, (_, i) => {
@@ -64,7 +69,7 @@
       const number = '<span class="pre-interact-number">'+(i + 1)+'</span>';
       if (!card) return '<li class="pre-interact-slot">'+number+'<span aria-label="'+say('Empty','空位')+'">—</span></li>';
       const label = escape(card.label);
-      const display = number+illustration(card)+'<span class="pre-interact-caption">'+label+'</span>';
+      const display = number+picture(card,i)+'<span class="pre-interact-caption">'+label+'</span>';
       return '<li>'+button('back:'+i, display, say('Change step '+(i + 1), '调整第'+(i + 1)+'步')+' · '+card.label, disabled, 'pre-interact-slot is-filled')+'</li>';
     }).join('');
     const storyHeadings = [say('What happened first?', '先发生了什么？'),
@@ -73,7 +78,7 @@
     const heading = filled ? (isStory ? say('Your story order', '排好的画面') : say('Your actions', '完成的动作')) :
       (isStory ? storyPrompt : spec.steps[position].prompt);
     const bank = filled ? '' : '<div class="pre-interact-bank">'+available(spec, position, selected).map(card =>
-      button('pick:'+position+':'+card.id, illustration(card)+'<span>'+escape(card.label)+'</span>',
+      button('pick:'+position+':'+card.id, picture(card,position)+'<span>'+escape(card.label)+'</span>',
         card.label, disabled, 'pre-interact-choice')).join('')+'</div>';
     return '<section class="pre-interact'+(isStory ? ' is-story' : '')+'" aria-label="'+
       (isStory ? say('Put the pictures in order', '给故事画面排序') : say('Follow the instructions', '按顺序操作'))+'">'+

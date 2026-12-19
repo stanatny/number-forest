@@ -270,6 +270,14 @@
     updateHeader();
     window.scrollTo(0,0);
   }
+  function bridgeEntry() {
+    const ids=new Map([['#math-check','bridge-ma-17'],['#math-practice','bridge-ma-13'],
+      ['#market','bridge-ma-11'],['#windows','bridge-ma-19'],['#lanterns','bridge-ma-20'],
+      ['#times','bridge-ma-39'],['#mixed','bridge-ma-55'],['#divide','bridge-ma-46'],
+      ['#hanzi','bridge-zh-37'],['#bay-words','bridge-en-37'],['#words-zh','bridge-zh-13'],['#words-en','bridge-en-13']]);
+    const id=ids.get(root.location?.hash);
+    return id && root.Preschool?.get(id);
+  }
   function enterLetterBay() {
     openCourse('english');
     const bookId = new URLSearchParams(root.location.search).get('book');
@@ -292,6 +300,11 @@
     }
     clearClassroomTool();
     closeDialog();
+    if (!original && originalScreen==='math-entry' && bridgeEntry()) {
+      const lesson=bridgeEntry();
+      openCourse(lesson.subject,lesson.id);
+      return;
+    }
     if (!original && originalScreen==='letter-bay-entry') {
       enterLetterBay();
       return;
@@ -418,8 +431,9 @@
         '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+(s.lastStarResult?'本轮四道练习首次达标 '+s.lastStarResult.correct+' / '+s.lastStarResult.total+'。订正另行保留。':'探索与观察记录仅供家庭回顾。')+'</small>'+
         (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
-    showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+planLink+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+
+    showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+(root.BridgeObservation?.family() || '')+planLink+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
+    root.BridgeObservation?.bindFamily(main);
   }
   function backup() {
     const payload = learners.exportBackup();
@@ -589,6 +603,13 @@
   try {
     if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {
       showPage('classroom-tools','<section class="park-library">'+classroomReturnLink()+'</section>');
+    } else if (bridgeEntry()) {
+      const lesson=bridgeEntry();
+      if (learners.current()) openCourse(lesson.subject,lesson.id);
+      else {
+        showPage('math-entry','<section class="park-library"><h1>'+esc(lesson.area)+' · '+esc(lesson.title)+'</h1><p>选一个昵称，保存自己的练习记录。</p><button class="ll-primary" data-park-action="profiles">选择学习伙伴</button></section>');
+        profiles();
+      }
     } else if (root.location?.hash === '#letter-bay') {
       if (learners.current()) enterLetterBay();
       else {

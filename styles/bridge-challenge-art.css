@@ -1,0 +1,35 @@
+/* Keep all of a pattern in one picture, even when the phone is narrow. */
+.bm-board:has(.bc-board) {
+  display:grid;
+  place-items:center;
+  padding:clamp(6px,1.2vw,12px);
+  background:radial-gradient(ellipse at center,#fffdf0,#eff5dd);
+}
+.bm-board .bc-board {
+  display:block;
+  width:100%;
+  max-height:clamp(148px,38cqw,188px);
+  margin:auto;
+}
+.bm-board .bc-lanterns {max-width:580px}
+.bm-board .bc-mirror {max-width:440px}
+.bridge-model .bm-board .bc-board {max-height:clamp(164px,53cqw,250px)}
+.bc-choice,.bc-cover {display:block;pointer-events:none;max-width:100%;margin:auto}
+#main .atlas-course-art .bm-sample .bc-cover {width:100%;height:100%}
+.pre-card-bank .pre-choice .bc-choice {width:100%;height:clamp(68px,9vw,98px)}
+.pre-card-bank .pre-choice:has(.bc-choice) {font-size:clamp(1rem,1.75vw,1.22rem);text-wrap:balance}
+.pre-interact-choice .bc-choice {width:100%;height:clamp(54px,7vw,76px)}
+.pre-interact-slot .bc-choice {width:52px;height:44px}
+.pre-options .pre-interact:has(.bc-choice) {margin:0}
+.pre-interact-bank:has(> :nth-child(4) .bc-choice) {grid-template-columns:repeat(4,minmax(0,1fr))}
+.pre-interact-slot.is-filled:has(.bc-choice) {display:flex;justify-content:center;gap:6px}
+.pre-interact-slot .bc-choice {margin:0;flex-shrink:0}
+@media (max-width:630px) {
+  .pre-card-bank .pre-choice .bc-choice {width:32%;height:62px;flex:none;margin:0}
+  .pre-card-bank .pre-choice:has(.bc-choice) {padding:6px 8px}
+  .pre-workshop .pre-interact-bank:has(.bc-choice) {gap:5px}
+  .pre-lesson .pre-interact-choice:has(.bc-choice) {font-size:1rem}
+  .pre-interact-slot.is-filled:has(.bc-choice) {padding-left:1.1rem;gap:3px}
+  .pre-interact-slot .bc-choice {width:38px;height:36px}
+}
+.bm-board .bc-vertical-panes {max-height:clamp(202px,42cqw,228px)}

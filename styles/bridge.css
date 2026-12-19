@@ -1,0 +1,79 @@
+/* Keep the three trail markers and practice cards in the subject's own palette. */
+.bridge-path,.bridge-more {margin:0 0 16px;padding:14px 18px;background:#fffdf3;border-radius:16px;border:1px solid var(--atlas-rule);color:var(--atlas-ink)}
+.bridge-path {display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;line-height:1.6;border-left:5px solid var(--atlas-accent)}
+.bridge-path strong {color:var(--atlas-accent)}
+.bridge-more summary,.bridge-family summary {font-weight:750;cursor:pointer;min-height:44px;line-height:1.6;padding:10px 2px}
+.bridge-family details {border-top:1px solid #d6dfcb;padding:6px 0}
+.bridge-family details details {padding-inline:12px}
+.bridge-family summary:focus-visible,.bridge-more summary:focus-visible {outline:3px solid #358279}
+.bridge-log {border-radius:12px;padding:12px 14px;margin:8px 0;line-height:1.6;background:#eef4dc;overflow-wrap:anywhere;color:#284835}
+.bridge-log p {margin:4px 0}
+.bridge-observe label {display:block;margin-block:12px;min-width:0;font-size:1rem;line-height:1.5;font-weight:650}
+.bridge-observe select,.bridge-observe .pre-note {display:block;box-sizing:border-box;font:inherit;color:inherit;padding:10px;border:1px solid #9eaf96;border-radius:12px;background:white;width:100%;margin-top:5px;min-height:46px}
+.bridge-observe .pre-note {min-height:74px}
+.bridge-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}
+.bridge-observe .text-button {min-height:44px}
+.pre-lesson .pre-interact-choice,.pre-lesson .pre-interact-slot {overflow-wrap:anywhere}
+.pre-lesson .pre-quiz .pre-question-copy small {letter-spacing:.025em}
+.pre-spread.bridge-model {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch}
+.bridge-model .bm-board {margin:0;border:0;border-radius:0;display:flex;flex-flow:column;justify-content:center;gap:10px;background:linear-gradient(#f1f6dfed,#f3f7e9f5),url('../assets/storybook/forest-world.webp') center/cover}
+.bridge-model .bm-row {width:100%;margin-block:0}
+@media(max-width:700px) {
+  .pre-spread.bridge-model {grid-template-columns:minmax(0,1fr)}
+  .bridge-model .pre-paper {grid-row:1}
+  .bridge-model .bm-board {min-height:170px}
+}
+@media(min-width:1050px) {
+  .sd-results:not(.sd-managing) > .sd-group:has([data-course^="bridge-"]) .sd-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+}
+.bridge-spot {margin:12px 0;color:#744520;font-size:16px}
+.bridge-spot > div {display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+.bridge-spot > div > span {display:flex;gap:1px;padding:4px;background:#ead8b1;border-radius:10px}
+.bridge-spot button {min-width:44px;min-height:46px;padding:3px;color:#55331d;font:28px/1.2 "Kaiti SC","STKaiti",serif;background:#fffdf4;border-radius:6px;border:0}
+.bridge-spot button[aria-pressed=true] {background:#dff2ce;color:#295841;box-shadow:inset 0 0 0 2px #478157}
+.bridge-spot small[role=status] {display:block;min-height:1.6em;letter-spacing:normal}
+
+.bridge-compute {align-items:center;justify-content:space-between;gap:10px}
+.bridge-compute strong,.bridge-compute span {display:block}
+.bridge-compute button,.bm-diagnosis button {min-height:44px;max-width:100%;white-space:normal}
+.bm-workspace {width:min(100%,480px);margin:12px auto;box-sizing:border-box}
+.bm-workspace summary {padding:12px 8px;line-height:1.45;min-height:44px;color:#2c603b;background:#f5f8ea;cursor:pointer;font-weight:700;text-align:center;border-radius:14px;border:1px solid #c4d5ad}
+.bm-workspace[open] .bm-board {margin:6px 0}
+.bm-diagnosis {margin-block:16px;line-height:1.6;text-align:left;color:#254c35;overflow-wrap:anywhere}
+.bm-diagnosis :is(h3,p) {margin:6px 0;font-size:1rem}
+.bm-diagnosis h3 {font-size:1.26rem}
+.bm-diagnosis ul {margin:14px 0;padding:0;list-style:none}
+.bm-diagnosis li {display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:10px 0;border-bottom:1px solid #d7e2cf;font-weight:650}
+.bm-diagnosis li b {display:inline-block;color:#4c6428;background:#edf3de;border-radius:10px;padding:2px 9px;font-size:.95rem;margin-left:12px}
+.bm-diagnosis li small {display:block;color:#86551e;font-size:.95rem}
+
+/* Keep the artwork whole. A picture is the stimulus, never a decoration. */
+.bw-learn .pre-illustration {object-fit:contain;padding:14px;max-height:310px;background:#f6f1dd;border-radius:22px}
+.bw-learn .pre-paper h2 {font-size:clamp(2rem,5vw,3.4rem);line-height:1.15}
+.bw-links {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bw-task {display:grid;gap:14px;width:min(100%,860px);margin:auto}
+.bw-task .bw-target {margin:auto;display:block;object-fit:contain;width:min(100%,240px);height:clamp(110px,21vh,200px);border-radius:18px}
+.bw-task .pre-card-bank {grid-template-columns:repeat(3,minmax(0,1fr))}
+.bw-task .pre-card-bank .pre-choice {font-size:clamp(1.3rem,2.5vw,2rem);padding:14px 6px;min-height:72px;text-align:center;justify-content:center}
+.bw-task .pre-card-bank .pre-choice img {width:100%;height:clamp(98px,19vw,200px)}
+.bw-report,.bw-overview {margin:14px 0;background:#fffdf4;border:1px solid #d9d2b9;border-radius:18px;color:#354d42;padding:clamp(9px,2vw,18px)}
+.bw-report table {width:100%;text-align:center;border-collapse:collapse;line-height:1.4}
+.bw-report caption {font-size:1.2em;font-weight:700;padding-bottom:.75em}
+.bw-report td,.bw-report th {padding:9px 3px;border-bottom:1px dashed #d9d2b9}
+.bw-report td b {color:#256742}
+.bw-report td em {color:#954312;font-style:normal}
+.bw-report p,.bw-overview p {margin:10px 0 0;line-height:1.6;font-size:.95rem;overflow-wrap:anywhere}
+.bw-numbers {display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px;margin-top:8px;max-width:680px}
+.bw-numbers button {background:#fffef8;color:#344e33;border:2px solid #d2d9bd;border-radius:13px;font-size:1.32rem;min-width:0;min-height:44px;font-weight:750;padding:0;box-shadow:0 2px #d2d9bd}
+.bw-numbers button[aria-pressed=true] {background:#365d3d;color:white;border-color:#365d3d}
+@media (max-width:680px) {
+  .bw-numbers {grid-template-columns:repeat(6,minmax(0,1fr))}
+  .bw-numbers button:last-child {grid-column:span 2}
+  .bw-task .pre-card-bank {gap:6px}
+  .bw-task .pre-card-bank .pre-choice {font-size:clamp(1rem,4.2vw,1.28rem);padding:5px 3px}
+  .pre-english .bw-task:has(.bw-target) .pre-card-bank {grid-template-columns:1fr}
+  .pre-english .bw-task .pre-card-bank .pre-choice {min-height:50px;font-size:1.28rem}
+  .bw-learn .pre-illustration {min-height:0;height:175px}
+}

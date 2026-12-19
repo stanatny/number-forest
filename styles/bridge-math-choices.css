@@ -1,0 +1,31 @@
+/* The diagram and the caption share one button. Playback remains a separate target. */
+.bm-choice-art {
+  display:block;
+  width:min(100%, 152px);
+  height:76px;
+  min-width:0;
+  margin-inline:auto;
+  pointer-events:none;
+}
+.bm-choice-art image {mix-blend-mode:multiply}
+.bm-choice-art .bm-icon {display:block;height:100%;width:100%}
+.bm-choice-medals {display:flex;justify-content:center;align-items:center}
+.bm-choice-medals .bm-icon {width:20%}
+.pre-interact-slot .bm-choice-art {height:46px;width:min(100%, 96px)}
+.pre-interact-choice:has(.bm-choice-art), .pre-interact-slot:has(.bm-choice-art) {
+  grid-template-columns:minmax(0,1fr);
+  gap:4px;
+}
+@media(max-width:630px) {
+  .pre-choice .bm-choice-art {width:min(51%,130px);flex:none;height:60px;margin:0}
+  .pre-card-bank .pre-choice:has(.bm-choice-art) {padding:7px 9px}
+  .pre-interact-choice .bm-choice-art {height:clamp(40px,12vw,70px)}
+  .pre-interact-slot .bm-choice-art {height:40px}
+  .pre-interact:has(.bm-choice-art) .pre-interact-slots:has(li:nth-child(3)) {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  .pre-interact-slots:has(li:nth-child(3)) .pre-interact-slot:has(.bm-choice-art) {
+    padding:.5rem .2rem .3rem .95rem;
+  }
+  .pre-interact-choice:has(.bm-choice-art) > span:last-child {text-wrap:balance}
+}
