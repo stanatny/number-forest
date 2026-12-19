@@ -1,0 +1,3 @@
+(function (voices) {
+  Object.assign(voices.teacher ||= Object.create(null), {"合上词卡。换个地方，选两个词各说一句新话。":"assets/preschool/teacher/eafb3d43a922f31c5971.mp3","池塘里长着荷叶。":"assets/preschool/teacher/bfc42ac651c021de72b6.mp3","小溪里的水流得真快。":"assets/preschool/teacher/95ac48b7484aa771d204.mp3","我们走过小桥。":"assets/preschool/teacher/da1c803e6335e143b181.mp3","高山的顶上有雪。":"assets/preschool/teacher/0e135da461df0213c2de.mp3","田野一片绿。":"assets/preschool/teacher/1670c8f189385ee75544.mp3","听一听，找出对应的图。":"assets/preschool/teacher/68e5d36e2d751ffd690c.mp3","看图，自己读一读。哪个词和图相配？":"assets/preschool/teacher/440abbfacb4700f6bfd6.mp3"});
+})(globalThis.PreschoolAudio ||= Object.create(null));

@@ -1,0 +1,3 @@
+(function (voices) {
+  Object.assign(voices.teacher ||= Object.create(null), {"合上词卡。换个地方，选两个词各说一句新话。":"assets/preschool/teacher/eafb3d43a922f31c5971.mp3","把种子种在土里。":"assets/preschool/teacher/8479e19b386237140d11.mp3","嫩芽从土里冒出来。":"assets/preschool/teacher/82a79675e2b013f38130.mp3","一片叶子飘下来。":"assets/preschool/teacher/fb42a1d30e5b9240a5f6.mp3","这朵花真香。":"assets/preschool/teacher/3e34c1c94f2d9524494c.mp3","大树下很凉快。":"assets/preschool/teacher/82fa9ac827c5908a823e.mp3","听一听，找出对应的图。":"assets/preschool/teacher/68e5d36e2d751ffd690c.mp3","看图，自己读一读。哪个词和图相配？":"assets/preschool/teacher/440abbfacb4700f6bfd6.mp3"});
+})(globalThis.PreschoolAudio ||= Object.create(null));

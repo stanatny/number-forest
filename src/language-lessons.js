@@ -666,7 +666,7 @@
         onProgressChange:refreshStart,
         groups: options => [...(root.Preschool?.groups(subject,options) || []),...languageGroups(options)], state:directoryState, subject, renderCard:(course, parentStatus) => root.Preschool?.get(course.id) ? root.Preschool.card(course, parentStatus) : courseCard(course, order.get(course.id), parentStatus),
         english:subject === 'english',
-        placeholder:copy('搜索知识点，例如：识字、组词、种子','Search lessons, e.g. letters, matching, boat')
+        placeholder:copy('搜课程或主题，如纸船、组词、古诗','Try snack, ticket or picnic')
       });
     }
     if (page === 'result' && passedRound(data.history.at(-1))) Badges.reveal(main.querySelector('.badge-reveal'));

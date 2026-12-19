@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.80';
+  const version = '0.14.0-preview.84';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -42,7 +42,7 @@
   const recordingMaps = new Map();
   function loadLessonSpeech(id) {
     const pack = root.PreschoolVoicePacks?.[id];
-    if (!pack || !/^pre-(?:en|ma|zh)-\d{2}-[a-f0-9]{20}$/.test(pack)) return Promise.reject(Error('Unknown lesson voice map'));
+    if (!pack || !/^(?:pre|bridge)-(?:en|ma|zh)-\d{2,3}-[a-f0-9]{20}$/.test(pack)) return Promise.reject(Error('Unknown lesson voice map'));
     if (!recordingMaps.has(pack)) {
       recordingMaps.set(pack, new Promise((resolve,reject) => {
         const tag = document.createElement('script');
@@ -73,6 +73,10 @@
       const images = [], recordings = [];
       function addQuestion(q, includeChoices) {
         if (!q) return;
+        if (q.board) images.push(...root.BridgeMathBoard.assets(q.board));
+        if (course.bridge && course.subject==='math' && root.BridgeMathChoices) images.push(...root.BridgeMathChoices.assets(q));
+        if (q.priceCue) texts.push(q.priceCue);
+        if (q.wordPicture) images.push(q.wordPicture);
         if (q.reasoning) {
           texts.push(q.reasoning.spoken);
           for (const card of q.reasoning.cards) images.push(card.art);
@@ -95,9 +99,9 @@
         if (speech?.lines) texts.push(...speech.lines);
         if (includeChoices) {
           if (q.bay?.example) texts.push(q.bay.example.line);
-          if (!q.silentOptions && !q.interaction) texts.push(...q.options);
+          if (!q.silentOptions && !q.interaction && !q.numberInput) texts.push(...q.options);
           if (q.studioVoice?.explainClips) recordings.push(...q.studioVoice.explainClips);
-          else texts.push(q.explain);
+          else texts.push(...(q.explainLines?root.Preschool.spoken(q.explainLines):[q.explain]));
           texts.push(...root.Preschool.operationCues(q));
         }
         images.push(q.interaction?.oasis?.art,...q.interaction?.oasis?.images || [],q.bay?.example?.art,q.bay?.art,q.bay?.sample?.art,q.bay?.dish,q.bay?.food,...q.optionArt || []);
@@ -113,15 +117,16 @@
       if (pane === 'teach' || pane === 'book') {
         const pages = pane === 'teach' ? course.pages : course.reading;
         for (const page of pages.slice(current, current + 2)) {
-          if (pane !== 'book' || !['pre-zh-23','pre-zh-24'].includes(course.id)) texts.push(page.text);
-          images.push(page.art || root.Preschool.cover(course));
+          if (pane !== 'book' || (!course.independentBook && !['pre-zh-23','pre-zh-24'].includes(course.id))) texts.push(...(page.voiceLines?root.Preschool.spoken(page.voiceLines):[page.text]));
+          if (page.board) images.push(...root.BridgeMathBoard.assets(page.board));
+          else images.push(page.art || root.Preschool.cover(course));
         }
       } else if (pane === 'quiz') {
         for (const index of [current, current + 1]) {
           addQuestion(root.Preschool.questionFor(course, round, index), index === current);
         }
       } else if (pane === 'result') {
-        texts.push(course.transfer);
+        texts.push(...(course.transferLines?root.Preschool.spoken(course.transferLines):[course.transfer]));
       }
       const table = root.PreschoolAudio?.[speaker] || {};
       plan.audio = [...new Set([...recordings, ...texts.filter(Boolean).flatMap(text => table[text] || [])])].slice(0,12);

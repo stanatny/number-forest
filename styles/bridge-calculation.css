@@ -1,0 +1,69 @@
+/* The picture board supplies the containing block. The equation and the
+   child's editable answer remain in the common classroom controls. */
+.bc-cover .bm-sample svg {width:100%;height:100%;color:#d96042}
+.bc-stack,.bc-pile,.bc-ticket,.bc-path,.bc-tags,.bc-table,.bc-bundle,.bc-divide {margin-inline:auto}
+.bc-stack {display:grid;gap:3px;max-width:100%;width:calc(12px + var(--cols) * 37px)}
+.bc-row {min-width:0;min-height:0}
+.bc-row.bm-token {min-height:44px}
+.bc-row.bm-token>span {min-height:44px}
+.bc-row.bm-token>span,.bc-row:not(.bm-token),.bc-portion {
+  background:#fffcf3;border-radius:18px;border:2px solid #a2c6bc;padding:3px 6px;
+  box-shadow:0 2px 0 #61897e2d;display:flex;justify-content:center
+}
+.bc-row svg,.bc-pile svg,.bc-portion svg {display:block;width:100%;height:auto}
+.bc-row svg {max-height:35px}
+.bc-turn {display:flex;gap:6px;align-items:center;justify-content:center}
+.bc-turn .bc-stack {margin:0;width:calc(14px + var(--cols) * 31px)}
+.bc-turn>svg {width:10%;max-width:48px;flex-shrink:0}
+.bc-divide {display:grid;max-width:590px;gap:clamp(8px,3cqw,20px);grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+.bc-divide>div {display:flex;flex-direction:column;gap:8px;justify-content:center;min-width:0}
+.bc-divide>div+div {padding-left:8px;border-left:2px dashed #94b391}
+.bc-pile {width:calc(var(--cols) * 30px);max-width:100%}
+.bc-plates {display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:center}
+.bc-dish {
+  width:clamp(29px,9cqw,52px);aspect-ratio:1;border-radius:50%;border:2px solid #77aeb0;
+  background:radial-gradient(circle,#e0efe8 45%,#a5c9c4 49%,#fbfffe 54%);box-shadow:0 2px 0 #191e2230
+}
+.bc-portion {max-width:100%}
+.bc-portion svg {max-height:38px}
+.bc-fruit {display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.bc-fruit .bm-ten {flex:1 1 228px;margin:0;gap:2px;max-width:274px}
+.bc-fruit .bm-slot {color:#d95133;min-width:0}
+.bc-fruit .bc-gold {color:#f6b03e}
+.bc-fruit .bm-slot svg {display:block;width:96%;height:96%}
+.bc-take {font-size:.92em;color:#944024;font-weight:800;margin:6px auto 0}
+.bc-bundle {display:grid;max-width:430px;gap:4px}
+.bc-count {display:grid;align-items:center;grid-template-columns:3em minmax(0,1fr);font-size:1.06em}
+.bc-tens {display:grid;grid-template-columns:1fr 1fr;gap:4px;min-width:0}
+.bc-tens>b {font-size:.82em}
+.bc-tens>div {background:#fffdf3;border:1px solid #c9cda9;border-radius:10px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px;min-width:0}
+.bc-tens svg {display:block;height:clamp(45px,10cqw,68px);width:auto;min-width:0}
+.bc-ticket,.bc-path,.bc-tags {display:flex;align-items:center;justify-content:center;gap:clamp(3px,2cqw,12px)}
+.bc-ticket {font-size:clamp(24px,8.7cqw,42px);font-weight:800}
+.bc-ticket svg {width:7%;max-width:31px}
+.bc-ticket svg:last-child {transform:scaleX(-1)}
+.bc-ticket b,.bc-path b,.bc-tags>div {
+  display:grid;place-items:center;border:2px solid #ddbc7f;background:#fffaf0;border-radius:12px;
+  color:#724521;box-shadow:0 3px 0 #c5985c;line-height:1.3
+}
+.bc-ticket b {min-width:1.7em;padding:.12em .15em;transform:rotate(-2deg)}
+.bc-ticket b:nth-of-type(even) {transform:rotate(2deg)}
+.bc-ticket b.bc-gap {background:#ffefbf;border-style:dashed;color:#915027}
+.bc-path {max-width:500px;gap:5px;font-size:clamp(18px,6.5cqw,29px);font-weight:800}
+.bc-path span {display:grid;min-width:0;max-width:80px;flex:1;align-content:center;white-space:nowrap}
+.bc-path span svg {display:block;width:100%}
+.bc-path b {border-radius:50%;aspect-ratio:1;min-width:2.05em}
+.bc-tags {align-items:stretch;margin-block:5px}
+.bc-tags>div {min-width:clamp(60px,23cqw,112px);padding:.45em .22em;gap:4px}
+.bc-tags>div:nth-child(2) {background:#eff8f8;border-color:#82b8bf;box-shadow:0 3px 0 #72a3a7;color:#285c69}
+.bc-tags>div:nth-child(3) {background:#fff1df;border-color:#e8986b;box-shadow:0 3px 0 #cf7648;color:#9e4425}
+.bc-tags b {font-size:1.65em}
+.bc-table {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,114px),1fr));gap:6px;max-width:388px}
+.bc-table span {background:#fffaf0;padding:6px;border-radius:8px;white-space:nowrap;font-size:clamp(16px,5cqw,20px)}
+.bc-table b {color:#a34926}
+@container (max-width:350px) {
+  .bc-ticket:has(b:nth-of-type(3)) svg {display:none}
+  .bc-turn {gap:3px}
+  .bc-turn .bc-row {padding:2px}
+  .bc-divide {font-size:15px}
+}

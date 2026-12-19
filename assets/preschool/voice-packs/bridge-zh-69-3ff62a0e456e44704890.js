@@ -1,0 +1,3 @@
+(function (voices) {
+  Object.assign(voices.teacher ||= Object.create(null), {"把卡片收起来。换一个词，再用这个字说句话。":"assets/preschool/teacher/8b9513526d448a337714.mp3","钥匙的钥。":"assets/preschool/teacher/774c2f581bd6d8437d6e.mp3","汤勺的勺。":"assets/preschool/teacher/8bd46f69a570ea3651dc.mp3","水瓶的瓶。":"assets/preschool/teacher/89005e850c78e0d836e5.mp3","水桶的桶。":"assets/preschool/teacher/1f4e496e2b502286c018.mp3","毯子的毯。":"assets/preschool/teacher/ee7b3be5de969fdfb1ad.mp3","听一听，找到这个字。":"assets/preschool/teacher/b5cb6a637141f09fa02d.mp3","自己读一读，方框里少了哪个字？":"assets/preschool/teacher/d766683871c5c2a08577.mp3"});
+})(globalThis.PreschoolAudio ||= Object.create(null));
