@@ -6,6 +6,7 @@
   var loadingTimer = null;
   var gapTimer = null;
   var active = false;
+  var autoQuestion = false;
   var currentChannel = null;
   function key(text) { return String(text).replace(/\s+/g, '').replace(/[！!？?]/g, '。'); }
   function clip(text, options) {
@@ -46,6 +47,7 @@
   }
   function stop() {
     generation++;
+    autoQuestion = false;
     clearTimeout(loadingTimer);
     clearTimeout(gapTimer);
     loadingTimer = gapTimer = null;
@@ -75,6 +77,7 @@
     currentChannel = selected && selected[0] ? selected[0].channel : null;
     if (!selected || !selected.length || selected.some(function (item) { return !item.url; }) || document.hidden) { status('unavailable'); return Promise.resolve(false); }
     if (!player) { player = new Audio(); player.preload = 'auto'; }
+    autoQuestion = options?.autoQuestion === true;
     var token = generation;
     var currentIndex = -1;
     var requestedGap = options && options.gapMs;
@@ -153,6 +156,9 @@
   function speak(text, options) { return playClips([clip(text, options)], options); }
   function speakParts(texts, options) { return playClips(parts(texts, options), options); }
   document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+  root.addEventListener('numberforest:autoread', function () {
+    if (autoQuestion && !root.EnglishNarration.autoReadEnabled()) stop();
+  });
   root.addEventListener('pagehide', stop);
   root.NumberForestSpeech = Object.freeze({
     speak: speak, playClips: playClips, stop: stop, prepare: prepare, has: function (text, options) { return !!source(text, options); },

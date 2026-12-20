@@ -297,6 +297,7 @@
       audio.src=getLesson().practiceLevel && kind==='question' ? 'assets/english-roadmap/mock-listening/writing-instructions-'+state.buddy+'.mp3' : 'assets/english-roadmap/'+folder+'/'+stem+'-'+state.buddy+'.mp3';
       audio.playbackRate=audio.defaultPlaybackRate;
     }
+    activeAudio.autoQuestion=kind==='question' && fromStart;
     if(fromStart || audio.ended)audio.currentTime=0;
     const request=activeAudio;
     for(const error of main.querySelectorAll('.audio-issue'))error.remove();
@@ -328,13 +329,12 @@
     audio.play().catch(error=>audioUnavailable(request,error));
   }
   function autoReadQuestion(){
-    if (view==='lesson' && window.EnglishNarration.isEnabled() && !document.hidden && !document.querySelector('dialog[open]')) {
+    if (view==='lesson' && window.EnglishNarration.autoReadEnabled() && !document.hidden && !document.querySelector('dialog[open]')) {
       play(index,true,'question');
     }
   }
-  window.addEventListener('numberforest:readaloud',()=>{
-    if(window.EnglishNarration.isEnabled()) autoReadQuestion();
-    else if(activeAudio?.kind==='question'){pauseAudio();updateReadQuestion();}
+  window.addEventListener('numberforest:autoread',()=>{
+    if(!window.EnglishNarration.autoReadEnabled() && activeAudio?.autoQuestion){pauseAudio();updateReadQuestion();}
   });
   window.addEventListener('numberforest:stop-english-voice',()=>{pauseAudio();updatePlay();updateReadQuestion();});
   window.addEventListener('pagehide',pauseAudio);
