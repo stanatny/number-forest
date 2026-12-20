@@ -1,0 +1,21 @@
+button.pack-control {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
+  align-self:center; min-height:44px; max-width:100%; padding:6px 14px;
+  border:1px solid #35685b48; border-radius:22px; box-shadow:0 2px 0 #31594f18;
+  color:#255b53; background:#fffdf4; cursor:pointer;
+  font:700 14px/1.2 system-ui,sans-serif; font-variant-numeric:tabular-nums;
+}
+button.pack-control::before { content:"↓"; font-size:18px; line-height:1; }
+button.pack-control:is([data-state="pinned"],[data-state="ready"],[data-state="included"]) { background:#e3f5e9; color:#205e41; }
+button.pack-control:is([data-state="pinned"],[data-state="ready"],[data-state="included"])::before { content:"✓"; }
+button.pack-control[data-state="progress"] { background:linear-gradient(to right,#bce8dc var(--pack-progress),#fffdf4 var(--pack-progress)); }
+button.pack-control[data-state="progress"]::before { content:none; }
+button.pack-control[data-state="error"] { background:#fff1dc; color:#8b3c1f; }
+button.pack-control[data-state="error"]::before { content:"↻"; }
+button.pack-control:focus-visible { outline:3px solid #34798c; outline-offset:2px; }
+.sd-lesson > .pack-control { margin:6px auto 4px; }
+#pack-current { display:flex; justify-content:flex-end; margin:4px 0; }
+@media (max-width:540px) {
+  button.pack-control { font-size:13px; padding-inline:10px; }
+}
+button.pack-control[data-state="included"] { cursor:default; opacity:1; }

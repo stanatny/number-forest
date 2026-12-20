@@ -250,6 +250,7 @@
     leave();
     screen = subject;
     if(subject==='ai') {
+      root.NumberForestCache?.visitSubject('ai');
       main.dataset.screen='ai';delete main.dataset.chapter;delete main.dataset.motion;delete main.dataset.outcome;
       root.AiGlacier.open(chapterId);updateHeader();window.scrollTo(0,0);return;
     }

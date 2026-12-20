@@ -37,7 +37,36 @@
   const cover = book => book.art || book.pages[0].art;
   const btn = (action, text, css = '', attrs = '') => '<button type="button" data-read-action="' + action + '" class="read-btn ' + css + '" ' + attrs + '>' + text + '</button>';
   const effectPath = sound => 'assets/library/sounds/' + sound + '.mp3';
+  const effects = leaf => (leaf.spots || []).map(spot => effectPath(spot.sound));
+  const portraitPath = id => portraits[id] || 'assets/languages/companions/' + id + '-wave.webp';
   const getVoice = (speaker, text) => root.ReadingLibraryVoices?.[speaker]?.[text];
+  const poemText = poem => [poem.title, poem.dynasty + '，' + poem.author + '。', ...poem.lines];
+  function pageVoices(leaf) {
+    if (!leaf.guide) return [getVoice(leaf.speaker,leaf.text)];
+    return [...poemText(leaf).map(text => getVoice('teacher',text)),
+      getVoice(leaf.guide.speaker,leaf.guide.text), getVoice(leaf.guide.speaker,leaf.discovery)];
+  }
+  function paths(id) {
+    // The reader, catalogues and voice map are in the offline shell. Include
+    // every spread and speaker, independently of search, bookmarks or learner.
+    const files = new Set();
+    for (const book of root.ReadingLibraryTitles || []) {
+      if (book.id !== id && 'all-' + book.subject !== id) continue;
+      files.add('assets/storybook/acorn.webp');
+      files.add('assets/languages/' + (book.subject === 'english' ? 'bay' : 'oasis') + '-scene.webp');
+      files.add('assets/music/' + book.subject + '.mp3');
+      files.add(cover(book));
+      for (const leaf of book.pages || [book]) {
+        files.add(leaf.art);
+        files.add(portraitPath(leaf.guide?.speaker || leaf.speaker));
+        for (const clip of [...pageVoices(leaf), ...effects(leaf)]) {
+          if (!clip) return []; // Never report a partial narration as downloadable.
+          files.add(clip);
+        }
+      }
+    }
+    return [...files];
+  }
   function status(text) {
     const node = host?.querySelector('[data-read-status]');
     if (node) node.textContent = text;
@@ -54,11 +83,13 @@
     const detail = book.pages
       ? [pageCount + (pageCount === 1 ? ' page' : ' pages'), book.languageFocus].filter(Boolean).join(' · ')
       : book.dynasty + ' · ' + book.author;
-    return '<button type="button" class="read-card" data-read-action="open" data-book="' + esc(book.id) + '">' +
+    return '<div class="read-book" role="group" aria-label="' + esc(book.title) + '">' +
+      '<button type="button" class="read-card" data-read-action="open" data-book="' + esc(book.id) + '">' +
       '<span class="read-cover"><img src="' + esc(cover(book)) + '" alt="" loading="lazy" decoding="async">' +
       (mark ? '<span class="read-ribbon">' + esc(mark) + '</span>' : '') + '</span>' +
       '<span class="read-card-copy"><small>' + esc(detail) + '</small><strong>' + esc(book.title) + '</strong>' +
-      '<span>' + esc(book.blurb) + '</span></span></button>';
+      '<span>' + esc(book.blurb) + '</span></span></button>' +
+      (root.ParkDownloads?.control('library', book.id, en()) || '') + '</div>';
   }
   function englishShelves(books) {
     const shelves = new Map((root.ReadingLibraryShelves || []).map(({id,title}) => [id, {id,title,books:[]}]));
@@ -89,11 +120,13 @@
   function focusTitle() { host.querySelector('[data-read-title]')?.focus({preventScroll:!en()}); }
   function shelf(focusId) {
     root.NumberForestSpeech.stop();
+    if (current) root.ParkDownloads?.leave();
     current = null;
     host.innerHTML = '<div class="read-shelf-head"><div><h1 data-read-title tabindex="-1">' + shelfTitle() +
       '</h1><p>' + label('Read a picture book with Finn and Piper. Tap the pictures to hear their world.', '让墨墨和沙沙陪你看诗里的风景，听一句，跟读一句。') +
-      '</p></div><input class="read-search" type="search" aria-label="' + label('Search all shelves', '搜索诗名或诗人') + '" placeholder="' +
-      label('Search all shelves…', '搜诗名、诗人…') + '" value="' + esc(term) + '"></div>' +
+      '</p></div><div class="read-shelf-tools"><input class="read-search" type="search" aria-label="' + label('Search all shelves', '搜索诗名或诗人') + '" placeholder="' +
+      label('Search all shelves…', '搜诗名、诗人…') + '" value="' + esc(term) + '">' +
+      (root.ParkDownloads?.control('library', 'all-' + subject, en(), label('Download library','下载书架')) || '') + '</div></div>' +
       (en() ? '<span class="sr-only" data-read-results role="status"></span>' : '') +
       '<div data-read-catalog class="' + label('read-stacks', 'read-grid') + '"></div><p class="read-empty" hidden>' +
       label('No stories found.', '没有找到这首诗。') + ' ' + btn('clear', label('Show all books', '查看全部')) + '</p>';
@@ -110,8 +143,7 @@
     return '<figure class="read-art"><img src="' + esc(leaf.art) + '" alt="' + esc(leaf.alt) + '" decoding="async">' + markers + '</figure>';
   }
   function portrait(id) {
-    const src = portraits[id] || 'assets/languages/companions/' + id + '-wave.webp';
-    return '<img class="read-portrait" src="' + esc(src) + '" alt="">';
+    return '<img class="read-portrait" src="' + esc(portraitPath(id)) + '" alt="">';
   }
   function starRows({gold, blue}, slots) {
     function row(color, count) {
@@ -229,10 +261,8 @@
       '<h1 data-read-title tabindex="-1">' + esc(current.title) + '</h1></header>' +
       (en() ? englishPage(leaf) : poetryPage()) + '<div class="read-feedback" data-read-status role="status"></div></article>';
     if (leaf.puzzle) showStars(leaf.puzzle);
-    const voices = en() ? current.pages.slice(page, page + 2).map(p => getVoice(p.speaker,p.text)) :
-      [getVoice(current.guide.speaker,current.guide.text), ...current.lines.map(line => getVoice('teacher',line)),
-       getVoice('teacher',current.title), getVoice('teacher',current.dynasty + '，' + current.author + '。'), getVoice(current.guide.speaker,current.discovery)];
-    root.NumberForestCache?.primeAudio([...voices.filter(Boolean), ...leaf.spots.map(spot => effectPath(spot.sound))]);
+    const voices = en() ? current.pages.slice(page, page + 2).flatMap(pageVoices) : pageVoices(current);
+    root.NumberForestCache?.primeAudio([...voices.filter(Boolean), ...effects(leaf)]);
     focusTitle();
     if (interactive) host.querySelector('.read-book-head')?.scrollIntoView({block:'start'});
   }
@@ -247,7 +277,7 @@
     else if (action === 'line') clips = [voice('teacher',current.lines[i])];
     else if (action === 'guide' || action === 'discover') clips = [voice(current.guide.speaker,action === 'guide' ? current.guide.text : current.discovery)];
     else if (en()) clips = [voice(leaf.speaker,leaf.text)];
-    else clips = [current.title, current.dynasty + '，' + current.author + '。', ...current.lines].map(text => voice('teacher',text));
+    else clips = poemText(current).map(text => voice('teacher',text));
     const key = action + ':' + i;
     if (playback === key) { root.NumberForestSpeech.stop(); return; }
     const control = host.querySelector('[data-read-action="' + action + '"]' + (Number.isInteger(i) ? '[data-i="' + i + '"]' : ''));
@@ -281,6 +311,7 @@
     lantern = saved.lantern || null;
     page = Number.isInteger(saved.page) && book.pages ? Math.max(0,Math.min(book.pages.length-1,saved.page)) : 0;
     reader(); autoRead();
+    root.ParkDownloads?.focus('library', book.id, en());
     return true;
   }
   function handle(event) {
@@ -307,6 +338,7 @@
   }
   function close() {
     if (!host) return;
+    if (current) root.ParkDownloads?.leave();
     root.NumberForestSpeech.stop();
     root.removeEventListener('numberforest:speech',onSpeech);
     host.onclick = host.oninput = null;
@@ -334,5 +366,5 @@
     host.oninput = event => { if (event.target.matches('.read-search')) { term=event.target.value; showMatches(); } };
     loadShelf();
   }
-  root.ParkReadingLibrary = {mount,close};
+  root.ParkReadingLibrary = {mount,close,paths};
 })(globalThis);

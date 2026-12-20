@@ -684,6 +684,7 @@
   function start(id = courseId) {
     const l=courseFor(id);
     if (l.subjectId !== subject) throw new Error('这节课属于另一个园区。');
+    root.ParkDownloads?.focus(subject,l.id,subject==='english');
     if (courseId !== l.id || !data) {
       const record=dataFor(l.id);
       courseId=l.id; data=record; savedSnapshot=JSON.stringify(data);
@@ -820,6 +821,7 @@
   }
   function resume(next,id) { open(next,id || recent(next)?.courseId || lessons[next].id); }
   function discard() {
+    root.ParkDownloads?.leave();
     root.ParkReadingLibrary?.close();
     stop();
     subject=null; courseId=null; page=''; data=null; savedSnapshot=null; startTime=null;

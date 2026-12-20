@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.85';
+  const version = '0.14.0-preview.86';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -39,22 +39,50 @@
   let subject = null;
   let upcoming = [];
   let lessonPlan = null;
+  const pendingMaps = new Map();
   const recordingMaps = new Map();
+  // Downloading many lessons should not keep all their scripts' dictionaries
+  // live. Keep the current player and two recent maps, or three when idle.
+  function rememberRecordings(pack, tables) {
+    recordingMaps.delete(pack);
+    recordingMaps.set(pack, tables);
+    if (recordingMaps.size > 3) {
+      const oldest = [...recordingMaps.keys()].find(key => key !== lessonPlan?.pack);
+      const expired = recordingMaps.get(oldest);
+      recordingMaps.delete(oldest);
+      const retained = [...recordingMaps.values()];
+      for (const [speaker, lines] of Object.entries(expired)) {
+        for (const text of Object.keys(lines)) {
+          if (!retained.some(map => map[speaker]?.[text])) delete root.PreschoolAudio[speaker][text];
+        }
+      }
+    }
+    return tables;
+  }
   function loadLessonSpeech(id) {
     const pack = root.PreschoolVoicePacks?.[id];
     if (!pack || !/^(?:pre|bridge)-(?:en|ma|zh)-\d{2,3}-[a-f0-9]{20}$/.test(pack)) return Promise.reject(Error('Unknown lesson voice map'));
-    if (!recordingMaps.has(pack)) {
-      recordingMaps.set(pack, new Promise((resolve,reject) => {
+    if (recordingMaps.has(pack)) return Promise.resolve(rememberRecordings(pack, recordingMaps.get(pack)));
+    if (!pendingMaps.has(pack)) {
+      const request = new Promise((resolve,reject) => {
         const tag = document.createElement('script');
         tag.src = new URL('assets/preschool/voice-packs/' + pack + '.js', base).href;
-        tag.onload = () => { tag.remove(); resolve(); };
-        tag.onerror = () => {
-          tag.remove(); recordingMaps.delete(pack); reject(Error('Lesson voice map unavailable'));
+        tag.onload = () => {
+          tag.remove();
+          // Older pages can still play the merged table during a release change.
+          if (!root.LessonAssets?.recordings) return resolve();
+          // Capture this script's lines before another load can evict them.
+          try {
+            const tables = root.LessonAssets.recordings(root.Preschool.get(id));
+            resolve(rememberRecordings(pack, tables));
+          } catch (error) { reject(error); }
         };
+        tag.onerror = () => { tag.remove(); reject(Error('Lesson voice map unavailable')); };
         document.head.append(tag);
-      }));
+      }).finally(() => pendingMaps.delete(pack));
+      pendingMaps.set(pack, request);
     }
-    return recordingMaps.get(pack);
+    return pendingMaps.get(pack);
   }
   // Watercolour objects referenced by CSS cannot be discovered from question markup.
   const forestMaterial = {
@@ -65,7 +93,8 @@
     const current = pane === 'quiz' ? round?.index : pane === 'book' ? round?.leaf : round?.page;
     const key = [course.id, speaker, pane, current].join('/');
     if (lessonPlan?.key === key) return;
-    const plan = {key, map:'assets/preschool/voice-packs/' + root.PreschoolVoicePacks?.[course.id] + '.js', audio:[], art:[]};
+    const pack = root.PreschoolVoicePacks?.[course.id];
+    const plan = {key, pack, map:'assets/preschool/voice-packs/' + pack + '.js', audio:[], art:[]};
     lessonPlan = plan;
     loadLessonSpeech(course.id).then(() => {
       if (!supported || lessonPlan !== plan || navigator.connection?.saveData) return;

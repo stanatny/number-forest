@@ -9,8 +9,7 @@
   let paperNumber=1, paperSection='';
   const main = document.getElementById('main');
   const audio = document.getElementById('voice');
-  const art = {finn:'assets/english-roadmap/finn-primary.webp', piper:'assets/english-roadmap/piper-primary.webp',
-    'pre-finn':'assets/languages/fanfan.webp', 'pre-piper':'assets/languages/paopao.webp'};
+  const {art, recording} = window.EnglishLessonAssets;
   const learners = window.ForestLearners;
   let profile;
   try { profile = learners.current(); } catch {}
@@ -60,6 +59,15 @@
     return lesson?.previousEdition && scores.classroomEdition(state.records[lesson.id])===1 ? lesson.previousEdition : lesson;
   }
   const getLesson = () => editionFor(lessons.find(l => l.id === id)) || paperWriting.find(l => l.id === id);
+  const directoryId = key => key.startsWith('pre-en-') ? 'partner-' + key : key;
+  let activeDownload = null;
+  function syncLessonDownload(active) {
+    const key = active && !getLesson().practiceLevel ? directoryId(id) : null;
+    if (key === activeDownload) return;
+    if (activeDownload) window.ParkDownloads?.leave();
+    activeDownload = key;
+    if (key) window.ParkDownloads?.focus('english', key, true);
+  }
   function save(recordId=id, changedStep=index, replacingRound=false){
     try {
       let guest=null;
@@ -289,12 +297,10 @@
     }
     if(!sameClip){
       pauseAudio();
-      const folder=kind==='question'?'questions':'voice';
       activeAudio={id,i,buddy:state.buddy,kind};
-      prepareVoice(initialCourseRate(getLesson()));
-      const part=getLesson().steps[i];
-      const stem=kind==='question' ? (part.questionStem || id+'-'+i) : id+'-'+(part.listenFrom ?? i);
-      audio.src=getLesson().practiceLevel && kind==='question' ? 'assets/english-roadmap/mock-listening/writing-instructions-'+state.buddy+'.mp3' : 'assets/english-roadmap/'+folder+'/'+stem+'-'+state.buddy+'.mp3';
+      const lesson=getLesson();
+      prepareVoice(initialCourseRate(lesson));
+      audio.src=recording(lesson,i,kind,state.buddy);
       audio.playbackRate=audio.defaultPlaybackRate;
     }
     activeAudio.autoQuestion=kind==='question' && fromStart;
@@ -957,7 +963,7 @@
     let badge;
     if (profile && !saveFailed && (!result || result.passed)) {
       try {
-        const courseId=lesson.id.startsWith('pre-en-')?'partner-'+lesson.id:lesson.id;
+        const courseId=directoryId(lesson.id);
         const award = window.ParkBadges.badge('english', courseId, 'en');
         if (award && window.ParkBadges.courseCompleted('english', courseId)) badge = award;
       } catch { saveFailed = true; }
@@ -981,7 +987,7 @@
     const lookup = new Map();
     const terms = new Map();
     for (const lesson of rows) {
-      const key = lesson.id.startsWith('pre-en-') ? 'partner-'+lesson.id : lesson.id;
+      const key = directoryId(lesson.id);
       const stage = lesson.grade ? 'Grade '+lesson.grade : stageNames[lesson.stage];
       const heading = stage+' · Term '+lesson.term;
       if (!terms.has(heading)) terms.set(heading, {category:{id:heading, title:heading,examStage:examSequence.forTerm(lesson.grade,lesson.term)}, chapters:[]});
@@ -1000,7 +1006,8 @@
     window.ParkDirectory.mount(host, {subject:'english',state:shelfState,english:true,externalGroups:true,
       allowParentMarks:Boolean(profile), groups, placeholder:'Search lessons and skills',
       readProgress:profile ? window.ParkDirectory.courseFinished : (_,key) => Boolean(state.records[lookup.get(key)?.lesson.id]?.completed || state.records[lookup.get(key)?.lesson.id]?.previouslyCompleted),
-      renderCard:(item,mark) => courseCard(lookup.get(item.id).lesson,mark),
+      renderCard:(item,mark) => courseCard(lookup.get(item.id).lesson,mark) +
+        (window.ParkDownloads?.control('english',item.id,true) || ''),
       afterGroup:category=>category.examStage&&!shelfState.query.trim()?mockLink(category.examStage):''});
   }
   function render(focus=false){
@@ -1064,6 +1071,7 @@
     }
     render(true);
     if(view==='lesson'){autoReadQuestion();inspectConnection();}
+    syncLessonDownload(view==='lesson');
   }
   function openLesson(lesson, returnStep, practice=false, fromExam=false){
     if(!lesson)return;
@@ -1147,9 +1155,14 @@
       return;
     }
     render();inspectConnection();
+    syncLessonDownload(view==='lesson');
     restoreToolFocus(takeToolDesk());
   });
-  window.addEventListener('pagehide',()=>{if(closeMock){closeMock();closeMock=null;}resetWritingDesk();inspection++;});
+  window.addEventListener('pagehide',()=>{
+    syncLessonDownload(false);
+    if(closeMock){closeMock();closeMock=null;}
+    resetWritingDesk();inspection++;
+  });
   window.addEventListener('english:before-park-tool',event=>{
     if (view==='lesson') save();
     if (saveFailed) { event.preventDefault(); return; }

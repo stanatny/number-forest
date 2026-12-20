@@ -430,12 +430,13 @@
       notice(err.message);
     }
   }
-  function discard(){if(course)stop();course=data=snapshot=owner=key=pane=lastAutoStory=null;sessionClock=null;}
+  function discard(){if(course){root.ParkDownloads?.leave();stop();}course=data=snapshot=owner=key=pane=lastAutoStory=null;sessionClock=null;}
   function leave(){if(!course)return;stopClock();if(round())save();discard();}
   function open(c){
     leave();
     try{
       course=c;
+      root.ParkDownloads?.focus(c.subject,c.id,c.subject==='english');
       owner=root.ForestLearners.current().id;
       key=library.recordKey(c);
       data=library.record(c);
