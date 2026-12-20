@@ -10,7 +10,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.86';
+const VERSION = '0.14.0-preview.87';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -108,6 +108,54 @@ async function contentDigest(response) {
   return Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 
+// A stalled body must not hold a shared media slot after the UI times out.
+// Verify all bytes before storing, even when the request is a retry.
+const RETRY_DELAYS = [600, 1600, 3600];
+async function downloadFile(url, options, consume) {
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 18000);
+  try {
+    const response = await fetch(url, {...options,signal:controller.signal});
+    if (!cacheable(response)) {
+      const status = response.status;
+      const transient = status >= 500 || [408,425,429].includes(status);
+      const error = packError(transient ? 'network' : 'unavailable');
+      const after = response.headers.get('Retry-After');
+      if (after) error.delay = /^\d+$/.test(after) ? Number(after)*1000 : Date.parse(after)-Date.now();
+      throw error;
+    }
+    return await consume(response);
+  } catch (error) {
+    if (error.retryCode || error.name==='QuotaExceededError') throw error;
+    throw packError('network');
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function downloadMedia(url, options, revision, audio = false) {
+  return downloadFile(url,options,async response=>{
+    if ((audio && !audioResponse(response)) || !(await contentDigest(response)).startsWith(revision)) {
+      throw packError('integrity');
+    }
+    return response;
+  });
+}
+
+// A first visit can also lose one stylesheet or script before downloads are
+// available. Retry that file alone, never activate an incomplete application.
+async function installFile(url,options,consume) {
+  for (let attempt=0;;attempt++) {
+    try { return await downloadFile(url,options,consume); }
+    catch (error) {
+      const delay = Math.max(RETRY_DELAYS[attempt] || 0,error.delay || 0);
+      if (error.retryCode!=='network' || attempt>=RETRY_DELAYS.length ||
+          delay>30000 || self.navigator?.onLine===false) throw error;
+      await new Promise(resolve=>setTimeout(resolve,delay));
+    }
+  }
+}
+
 const fetchingImages = new Map();
 async function loadImage(path, background = false, firstVisit = false) {
   let job = fetchingImages.get(path);
@@ -130,8 +178,7 @@ async function loadImage(path, background = false, firstVisit = false) {
         } catch (_) {}
       }
       if (!response) {
-        response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'auto'});
-        if (!cacheable(response) || await contentDigest(response) !== IMAGES[path]) throw new Error('Image revision unavailable: ' + path);
+        response = await downloadMedia(key, {cache:'no-store', priority:background ? 'low' : 'auto'}, IMAGES[path]);
       }
       try {
         if (cache) {
@@ -247,11 +294,12 @@ self.addEventListener('install', event => {
         const source = versioned ? url + '?v=' + VERSION : url;
         // Revalidate even a previous failed attempt. A static host's 200 HTML
         // fallback is not a usable script, stylesheet or JSON document.
-        const response = await fetch(source, {cache:'no-cache', priority:'low'});
-        if (!cacheable(response) || (!path.endsWith('.html') && /^text\/html/i.test(response.headers.get('Content-Type') || ''))) {
-          throw new Error('Offline shell unavailable: ' + url);
-        }
-        await shell.put(url, response);
+        await installFile(source, {cache:'no-cache',priority:'low'},response=>{
+          if (!path.endsWith('.html') && /^text\/html/i.test(response.headers.get('Content-Type') || '')) {
+            throw packError('integrity','Offline shell unavailable: ' + url);
+          }
+          return shell.put(url,response);
+        });
       }
     }
     // Devices with downloaded math questions need their verification index
@@ -278,8 +326,8 @@ self.addEventListener('install', event => {
 });
 
 async function offlineEntry(url) {
-  const response = await fetch(url + '?v=' + VERSION, {cache:'no-store'});
-  const html = cacheable(response) ? await response.clone().text() : '';
+  const {response,html} = await installFile(url + '?v=' + VERSION, {cache:'no-store'},
+    async response=>({response,html:await response.clone().text()}));
   const hasBase = html.includes('<base href="../">');
   if (!html.includes('src/cache.js?v=' + VERSION + '"') || hasBase !== (url === LAUNCHER)) {
     throw new Error('Matching offline homepage unavailable: ' + url);
@@ -330,8 +378,7 @@ function getAudioIndex(path) {
       const saved = await cache.match(url);
       if (saved) return await saved.json();
     } catch (_) {}
-    const response = await fetch(url,{cache:'no-cache'});
-    if (!cacheable(response) || await contentDigest(response) !== hash) throw new Error('Recording index unavailable: '+path);
+    const response = await downloadMedia(url,{cache:'no-cache'},hash);
     if (cache) await remember(cache,url,response);
     return response.json();
   })().catch(error=>{audioIndexes.delete(path);throw error;});
@@ -375,8 +422,7 @@ async function loadAudio(path, background = false) {
         if (!immutableAudioRevision(path)) response = await verifiedOldAudio(path, hash, await oldAudioCaches());
       } catch (_) {}
       if (!response) {
-        response = await fetch(key, {cache:'no-store', priority:background ? 'low' : 'high'});
-        if (!audioResponse(response) || !(await contentDigest(response)).startsWith(hash)) throw new Error('Audio revision unavailable');
+        response = await downloadMedia(key, {cache:'no-store', priority:background ? 'low' : 'high'},hash,true);
       }
       if (cache) await remember(cache, key, response);
       return response;
@@ -424,10 +470,7 @@ async function fetchLessonPack(path) {
     const saved = await cache.match(url);
     if (saved) return saved;
   } catch (_) {}
-  const response = await fetch(url, {cache:'no-cache'});
-  if (!cacheable(response) || !(await contentDigest(response)).startsWith(lessonPackRevision(path))) {
-    return new Response('Lesson recording map is unavailable.', {status:503});
-  }
+  const response = await downloadMedia(url, {cache:'no-cache'},lessonPackRevision(path));
   if (cache) await remember(cache, url, response);
   return response;
 }
@@ -562,7 +605,7 @@ function packResource(path) {
   if (Object.hasOwn(AUDIO,path) || audioIndexFor(path) || immutableAudioRevision(path)) return 'audio';
   return null;
 }
-function packError(code) { return Object.assign(new Error(code),{code}); }
+function packError(code,message=code) { return Object.assign(new Error(message),{retryCode:code}); }
 async function mediaSnapshot() {
   const paths = new Map();
   for (const name of [CACHES.art,CACHES.audio]) {
@@ -684,9 +727,11 @@ async function preparePack(data,port,owner) {
       data.paths.some(path=>!packResource(path))) throw packError('invalid');
   const paths=[...new Set(data.paths)];
   const keys=new Set();
-  let done=0, next=0, stopped=false, failure;
-  port.onmessage=event=>{if(event.data==='pause')stopped=true;};
-  const report=()=>port.postMessage({state:'progress',done,total:paths.length});
+  let done=0, stopped=false, wake;
+  port.onmessage=event=>{
+    if (event.data==='pause') { stopped=true; wake?.(); }
+  };
+  const report=(retry=0)=>port.postMessage({state:'progress',done,total:paths.length,retry});
   report();
   activeJobs.set(key,(activeJobs.get(key)||0)+1);
   if (data.pin) pendingPins.add(key);
@@ -697,20 +742,49 @@ async function preparePack(data,port,owner) {
       items[key]={version:VERSION,paths,used,pinned:old?.pinned===true,
         keys:old?.version===VERSION && old.keys || null};
     });
-    async function lane(){
-      while (!stopped && !failure && next<paths.length) {
-        const path=paths[next++];
-        try {
-          await inBackground(()=>!stopped && !failure && saveResource(path,keys));
-          if (stopped || failure) return;
-          done++;
-          if (done<paths.length) report();
-        } catch (err) { failure=err; }
+    // One bad file must not strand all later pages. Finish the healthy files
+    // first, then retry only transient misses. Back off outside the shared lanes.
+    let pending=paths, permanent, fatal;
+    for (let attempt=0;pending.length;attempt++) {
+      let next=0, consecutive=0, delay=RETRY_DELAYS[attempt];
+      const failed=[];
+      const running=()=>!stopped && !fatal && consecutive<3 && next<pending.length;
+      async function lane() {
+        while (running()) {
+          const path=pending[next++];
+          try {
+            await inBackground(()=>!stopped && !fatal && saveResource(path,keys));
+            if (stopped || fatal) return;
+            consecutive=0;
+            done++;
+            if (done<paths.length) report(attempt);
+          } catch (err) {
+            if (err.retryCode==='network') {
+              failed.push(path);
+              consecutive++;
+              if (err.delay>delay) delay=err.delay;
+              if (self.navigator?.onLine===false) fatal=packError('offline');
+            } else if (['unavailable','integrity'].includes(err.retryCode)) {
+              permanent=err;
+            } else fatal=err;
+          }
+        }
       }
+      await Promise.all([lane(),lane(),lane()]);
+      if (stopped) throw packError('paused');
+      if (fatal) throw fatal;
+      pending=failed.concat(pending.slice(next));
+      if (!pending.length) break;
+      if (!delay || delay>30000) throw packError('network');
+      report(attempt+1);
+      await new Promise(resolve=>{
+        const timer=setTimeout(resolve,delay);
+        wake=()=>{clearTimeout(timer);resolve();};
+      });
+      wake=null;
+      if (stopped) throw packError('paused');
     }
-    await Promise.all([lane(),lane(),lane()]);
-    if (stopped) throw packError('paused');
-    if (failure) throw failure;
+    if (permanent) throw permanent;
     const saved = await mediaSnapshot();
     const urls = new Set([...saved.values()].flatMap(group=>group.map(entry=>entry.request.url)));
     if (stopped) throw packError('paused');
@@ -721,6 +795,9 @@ async function preparePack(data,port,owner) {
       item.pinned ||= data.pin===true;
       return {pinned:item.pinned,done,total:paths.length};
     });
+  } catch (error) {
+    const code=error.name==='QuotaExceededError' ? 'storage' : error.retryCode || 'network';
+    throw Object.assign(packError(code),{done,total:paths.length});
   } finally {
     const n=activeJobs.get(key)-1;
     if (n) activeJobs.set(key,n);
@@ -737,7 +814,8 @@ self.addEventListener('message', event => {
     if (!port || !event.source?.id) return;
     event.waitUntil(preparePack(event.data,port,event.source.id).then(
       result=>port.postMessage({state:'done',...result}),
-      error=>port.postMessage({state:'error',code:error.name==='QuotaExceededError'?'storage':error.code||'network'})
+      error=>port.postMessage({state:'error',code:error.name==='QuotaExceededError'?'storage':error.retryCode||'network',
+        done:error.done,total:error.total})
     ).finally(()=>port.close()));
     return;
   }
@@ -880,7 +958,8 @@ self.addEventListener('fetch', event => {
   }
   else if (kind === 'version') event.respondWith(fetch(request, {cache:'no-store'}).catch(() => new Response(null, {status:503})));
   else if (kind === 'art') event.respondWith(foregroundImage(relativePath(url)));
-  else if (kind === 'lesson-pack') event.respondWith(lessonPack(relativePath(url)));
+  else if (kind === 'lesson-pack') event.respondWith(lessonPack(relativePath(url))
+    .catch(()=>new Response('Lesson recording map is unavailable.', {status:503})));
   else if (kind === 'audio') event.respondWith(voice(request, relativePath(url)));
   else event.respondWith(shellResource(request, url));
 });

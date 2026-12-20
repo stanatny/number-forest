@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
 
-  const version = '0.14.0-preview.86';
+  const version = '0.14.0-preview.87';
   const local = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/.test(location.hostname);
   const supported = 'serviceWorker' in navigator &&
     (location.protocol === 'https:' || (location.protocol === 'http:' && local));
@@ -335,22 +335,24 @@
     root.addEventListener('pageshow', event => { if (event.persisted) revisit(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) revisit(); });
 
-    return new Promise(resolve => {
-      function register() {
-        manager.register(new URL('sw.js', base).href, {scope:base.pathname, updateViaCache:'none'})
-          .then(activated).then(active => {
-            registration = active;
-            if (registration) {
-              if (controller) revisit();
-              else warm();
-            }
-            resolve(registration);
-          }).catch(() => resolve(null));
+    // Do not leave this tab bound to a permanently failed installation promise.
+    // A retry or reconnect may re-register without duplicating event listeners.
+    let pending;
+    return function ensureReady() {
+      if (registration && manager.controller) return Promise.resolve(registration);
+      if (!pending) {
+        pending = manager.register(new URL('sw.js',base).href, {scope:base.pathname,updateViaCache:'none'})
+          .then(activated).then(active=>{
+            registration=active;
+            if (registration) warm();
+            return registration;
+          }).catch(()=>null).finally(()=>{pending=null;});
       }
-      register();
-    });
+      return pending;
+    };
   }
 
-  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, primeLesson, loadLessonSpeech, checkRelease, ready:supported ? connect() : Promise.resolve(null)});
+  const ensureReady = supported ? connect() : ()=>Promise.resolve(null);
+  root.NumberForestCache = Object.freeze({version, supported, resolveImageURL, visitSubject, primeAudio, primeLesson, loadLessonSpeech, checkRelease, ensureReady, ready:ensureReady()});
   root.dispatchEvent(new Event('numberforest:cache-ready'));
 })(window);

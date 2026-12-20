@@ -10,6 +10,8 @@ button.pack-control:is([data-state="pinned"],[data-state="ready"],[data-state="i
 button.pack-control:is([data-state="pinned"],[data-state="ready"],[data-state="included"])::before { content:"✓"; }
 button.pack-control[data-state="progress"] { background:linear-gradient(to right,#bce8dc var(--pack-progress),#fffdf4 var(--pack-progress)); }
 button.pack-control[data-state="progress"]::before { content:none; }
+button.pack-control[data-state="waiting"] { background:#fff1dc; color:#754114; }
+button.pack-control[data-state="waiting"]::before { content:none; }
 button.pack-control[data-state="error"] { background:#fff1dc; color:#8b3c1f; }
 button.pack-control[data-state="error"]::before { content:"↻"; }
 button.pack-control:focus-visible { outline:3px solid #34798c; outline-offset:2px; }

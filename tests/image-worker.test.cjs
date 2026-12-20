@@ -535,6 +535,30 @@ test('new HTML and old open tabs load their own code without contaminating saved
   assert.deepEqual(device.requests, [file]);
 });
 
+// Keep per-file aborts real, but skip the wall-clock waits between retries.
+function skipBackoff(fn,ms) {
+  return setTimeout(fn,ms === 18000 ? ms : 0);
+}
+
+test('a temporary failure during installation retries only the missing script', async () => {
+  const device = makeDevice();
+  device.timeout = skipBackoff;
+  const file = 'src/english-classroom.js';
+  let attempts = 0;
+  device.respond = url => {
+    if (url.pathname.endsWith('/index.html')) return new Response(index(edition));
+    if (url.pathname.endsWith('/src/open.html')) return new Response(index(edition,'<base href="../">'));
+    if (url.pathname.endsWith('/'+file) && ++attempts===1) return new Response(null,{status:503});
+    return new Response('complete');
+  };
+  await startWorker(device,{}).lifecycle('install');
+  assert.equal(device.activated,true);
+  assert.equal(attempts,2);
+  assert.equal(device.requests.filter(path=>path==='styles/parks.css').length,1);
+  const saved = await device.caches.open(shellName(edition));
+  assert.equal(await (await saved.match(new URL(file,scope).href)).text(),'complete');
+});
+
 test('a partial deployment cannot activate and a retry repairs incomplete entries', async () => {
   const device = makeDevice(), worker = startWorker(device, {});
   const saved = await device.caches.open(shellName(edition));
@@ -606,6 +630,7 @@ test('a saved lesson survives a worker restart, including audio ranges and the q
   assert.deepEqual(replies.at(-1), {state:'done',pinned:true,done:2,total:2});
   device.requests.length = 0;
   device.bytes = () => {throw Error('offline');};
+  device.timeout = skipBackoff;
   const next = start();
   assert.deepEqual((await next.command({type:'list-packs'}))[0].ready,{[key]:true});
   assert.equal(await (await next.fetch(picture)).text(),oldImage);
@@ -632,6 +657,70 @@ test('pause and network failures retain verified files for retry without false c
   device.bytes = ()=>oldImage;
   assert.equal((await worker.command(plan)).at(-1).pinned,true);
   assert.deepEqual(device.requests.sort(),[...paths,paths.at(-1)].sort());
+});
+
+function bookDownload() {
+  const device = makeDevice();
+  device.timeout = skipBackoff;
+  const paths = Array.from({length:44},(_,i)=>'assets/book/page-'+i+'.svg');
+  const images = Object.fromEntries(paths.map(path=>[path,digest(oldImage)]));
+  const plan = {type:'prepare-pack',key:'library:bay-hop-home',paths,pin:true};
+  return {device,images,plan};
+}
+
+test('one flaky page lets the other 43 files finish, then recovers automatically', async () => {
+  const {device,images,plan} = bookDownload();
+  const missing = plan.paths[5];
+  let attempts = 0;
+  device.respond = url => url.pathname.endsWith(missing) && ++attempts<=2 ?
+    new Response(null,{status:503}) : new Response(oldImage);
+  const worker = startWorker(device,images);
+  const replies = await worker.command(plan);
+  assert.deepEqual(replies.filter(r=>r.retry).map(r=>[r.retry,r.done]),[[1,43],[2,43]]);
+  assert.deepEqual(replies.at(-1),{state:'done',done:44,total:44,pinned:true});
+  assert.deepEqual(device.requests,[...plan.paths,missing,missing]);
+});
+
+test('exhausted retries keep partial progress across restart without a false Saved state', async () => {
+  const {device,images,plan} = bookDownload();
+  const missing = plan.paths[1];
+  device.respond = url => url.pathname.endsWith(missing) ? new Response(null,{status:503}) : new Response(oldImage);
+  const failure = (await startWorker(device,images).command(plan)).at(-1);
+  assert.deepEqual(failure,{state:'error',code:'network',done:43,total:44});
+  assert.equal(device.requests.filter(path=>path===missing).length,4);
+  device.requests.length=0;
+  device.respond=null;
+  const worker = startWorker(device,images);
+  assert.deepEqual((await worker.command({type:'list-packs'}))[0].ready,{});
+  assert.equal((await worker.command(plan)).at(-1).pinned,true);
+  assert.deepEqual(device.requests,[missing]);
+});
+
+test('a pause interrupts the retry delay and a denied file is never retried automatically',async()=>{
+  const {device,images,plan} = bookDownload();
+  plan.paths = [plan.paths[0]];
+  device.respond = ()=>new Response(null,{status:429,headers:{'Retry-After':'2'}});
+  const worker = startWorker(device,images);
+  const replies = await worker.command(plan,'client',(message,port)=>{
+    if (message.retry) queueMicrotask(()=>port.onmessage({data:'pause'}));
+  });
+  assert.equal(replies.at(-1).code,'paused');
+  assert.equal(device.requests.length,1);
+  device.respond = ()=>new Response(null,{status:403});
+  assert.equal((await worker.command(plan)).at(-1).code,'unavailable');
+  assert.equal(device.requests.length,2);
+});
+
+test('a response that stalls after headers is aborted and retried before marking it saved',async()=>{
+  const {device,images,plan} = bookDownload();
+  plan.paths = [plan.paths[0]];
+  device.timeout = (fn,ms)=>setTimeout(fn,ms===18000 ? 50 : 0);
+  device.respond = (url,{signal})=>device.requests.length===1 ? new Response(new ReadableStream({
+    start(controller){signal.addEventListener('abort',()=>controller.error(new Error('lost connection')));}
+  })) : new Response(oldImage);
+  const replies = await startWorker(device,images).command(plan);
+  assert.equal(replies.at(-1).pinned,true);
+  assert.equal(device.requests.length,2);
 });
 
 test('recency eviction protects pinned materials, other open tabs and shared files',async()=>{
