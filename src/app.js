@@ -292,6 +292,7 @@
     start(id);
   }
   function resumeSession(s) {
+    globalThis.ParkDownloads?.focus('math',s.chapterId);
     stopVoice();
     pauseTime(); elapsedMs = s.elapsedMs;
     const custom = s.task.kind === 'negative-operation' && s.operationStage !== undefined ? { stage: s.operationStage } : {};
@@ -305,7 +306,7 @@
     persistSession();
     renderGame(); focusMain();
   }
-  function home() { globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
+  function home() { globalThis.ParkDownloads?.leave(); globalThis.NumberForestStoryInteractions?.stop(); globalThis.NumberForestEffects?.clear(); stopVoice(); pauseTime(); persistSession(true); state.screen = 'home'; renderHome(); focusMain(); }
   function chapterCardHtml(c, parentStatus) {
     const position = globalThis.ParkLearningPaths.position('math',c.id);
     const record = globalThis.ForestMath.record(c.id);
@@ -368,7 +369,7 @@
     };
     mountCompanion('home');
   }
-  function start(id) { if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.practiceOrder = Core.practiceOrderFor(id); state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
+  function start(id) { globalThis.ParkDownloads?.focus('math',id); if (pendingResult) persistSession(true); stopVoice(); pauseTime(); elapsedMs = 0; state.chapter = Core.getChapter(id); state.round = 0; state.practiceOrder = Core.practiceOrderFor(id); state.completed = 0; state.independent = 0; state.outcomes = Assessment.create(ROUND_COUNT); state.timingMode = 'first-answer'; nextTask(); focusMain(); }
   function nextTask() {
     state.screen = 'game'; state.seed = Math.floor(Math.random() * 4294967296); state.task = Core.createTask(state.chapter.id, { round: state.round, practiceOrder: state.practiceOrder, random: seeded(state.seed) });
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
@@ -879,6 +880,7 @@
     discard();
   }
   function discard() {
+    globalThis.ParkDownloads?.leave();
     pauseTime(); stopVoice();
     pendingResult = false;
     globalThis.NumberForestCompanion?.stop();

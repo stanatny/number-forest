@@ -202,7 +202,8 @@
       const wrapper = '<div class="sd-lesson" data-directory-lesson="' + id + '"';
       if (!managing) {
         const status = manual ? '<span class="sd-marked-label">' + source + ' · ' + stateLabel(manual) + '</span>' : '';
-        return wrapper + '>' + renderCard(lesson, manual) + status + '</div>';
+        const download = !externalGroups ? root.ParkDownloads?.control(subject,lesson.id,english) : '';
+        return wrapper + '>' + renderCard(lesson, manual) + status + (download || '') + '</div>';
       }
       const effective = include.finished(subject, lesson.id) ? 'learned' : 'unlearned';
       const choice = value => '<button type="button" data-parent-state="' + value + '" aria-pressed="' + (effective === value) +

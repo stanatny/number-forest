@@ -10,15 +10,17 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.85';
+const VERSION = '0.14.0-preview.86';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
   shell: PREFIX + VERSION + ':shell',
   art: PREFIX + 'images-v1',
+  packs: PREFIX + 'lesson-packs-v1',
   audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
+  'src/ai-lesson-assets.js', 'src/park-downloads.js', 'styles/park-downloads.css', 'src/lesson-assets.js', 'src/english-lesson-assets.js',
   'src/family-plans.html','src/family-plans.js','styles/family-plans.css',
   'src/english.html','src/english-covers.js','src/english-narration.js','src/english-park-tools.js','styles/english-tools.css','src/english-directory.js','src/primary-english-lessons.js','src/english-roadmap.js',
   'src/english-exercises-junior.js','src/english-exercises-middle.js','src/english-exercises-senior.js',
@@ -54,7 +56,7 @@ const DOCUMENTS = new Map([['', INDEX], ['index.html', INDEX], ['src/open.html',
   ['src/english.html', new URL('src/english.html', SCOPE).href],
   ['src/family-plans.html',new URL('src/family-plans.html',SCOPE).href]]);
 const SHELL_SET = new Set(SHELL);
-const FIRST_IMAGES = ['assets/parks/preschool.webp', 'assets/storybook/acorn.webp', 'assets/storybook/forest-world.webp',
+const FIRST_IMAGES = ['assets/english-roadmap/primary-school-map.webp', 'assets/parks/preschool.webp', 'assets/storybook/acorn.webp', 'assets/storybook/forest-world.webp',
   'assets/languages/oasis.webp', 'assets/languages/bay.webp', 'assets/companion/lili-idle.webp'];
 
 function relativePath(url) {
@@ -195,10 +197,8 @@ function warmImages() {
     const existing = await cache.keys();
     const cached = new Set(existing.map(request => request.url));
     const previous = new Set(existing.map(request => relativePath(new URL(request.url))));
-    // Illustrations for 72 lessons follow the child. Refresh visited material
-    // in the background, and keep the original park's offline artwork available.
-    const urls = [...new Set([...FIRST_IMAGES, ...Object.keys(IMAGES)])]
-      .filter(path => Object.hasOwn(IMAGES, path) && ((!path.startsWith('assets/preschool/') && !path.startsWith('assets/library/')) || previous.has(path)));
+    // Refresh previously used assets, never crawl the whole catalogue on first visit.
+    const urls = [...new Set([...FIRST_IMAGES, ...previous])].filter(path => Object.hasOwn(IMAGES,path));
     const queue = urls.filter(path => !cached.has(mediaKey(path, IMAGES[path])));
     const retry = [];
     let storageFull = false;
@@ -388,15 +388,7 @@ async function loadAudio(path, background = false) {
 }
 
 const voiceDir = 'assets/languages/voice/';
-const START_AUDIO = [
-  'assets/music/park.mp3',
-  'assets/music/ai-afd7d04e2591a2c7dfa8.mp3',
-  ...['shasha-greeting','momo-greeting','fanfan-greeting','paopao-greeting',
-    'ri','pick-picture','listen-char','fanfan-same-upper','paopao-same-upper',
-    'fanfan-a','paopao-a'].map(name => voiceDir + name + '.mp3'),
-  ...Object.keys(AUDIO).filter(path => path.includes('-age6-welcome-')),
-  ...['chinese','english','math'].map(subject => 'assets/music/' + subject + '.mp3')
-];
+const START_AUDIO = ['assets/music/park.mp3', voiceDir + 'fanfan-greeting.mp3', voiceDir + 'paopao-greeting.mp3'];
 const audioQueue = new Map();
 let warmingAudio;
 function warmAudio(paths, priority) {
@@ -419,14 +411,9 @@ function warmAudio(paths, priority) {
   warmingAudio = Promise.all([fill(), fill()]).finally(() => { warmingAudio = null; });
   return warmingAudio;
 }
-async function warmSubject(subject) {
-  if (subject === 'math') {
-    return warmAudio(Object.keys(AUDIO).filter(path => path.includes('-age6-')), 2);
-  }
-  const shell = await caches.open(CACHES.shell);
-  const url = new URL('assets/languages/offline.json', SCOPE).href;
-  const response = await shell.match(url) || await fetch(url);
-  await warmAudio((await response.json())[subject].filter(path => path.endsWith('.mp3')), 2);
+function warmSubject(subject) {
+  const music = subject === 'ai' ? 'assets/music/ai-afd7d04e2591a2c7dfa8.mp3' : 'assets/music/' + subject + '.mp3';
+  return warmAudio([music], 2);
 }
 
 async function fetchLessonPack(path) {
@@ -560,7 +547,201 @@ async function tidyAudio() {
   }
 }
 
+// Each lesson references the same verified media used for live playback. A record
+// describes ownership, not another copy of the media or any learner's progress.
+const PACK_LIMIT = 3;
+const PACK_URL = new URL('__offline__/packs.json', SCOPE).href;
+let registryQueue = Promise.resolve();
+const activeJobs = new Map();
+const pendingPins = new Set();
+const validPack = key => typeof key === 'string' && /^(math|chinese|english|library|ai):[a-z0-9_-]{1,120}$/.test(key);
+function packResource(path) {
+  if (typeof path !== 'string' || !/^assets\/[A-Za-z0-9_./-]+$/.test(path) || path.includes('..')) return null;
+  if (Object.hasOwn(IMAGES,path)) return 'art';
+  if (lessonPackRevision(path)) return 'map';
+  if (Object.hasOwn(AUDIO,path) || audioIndexFor(path) || immutableAudioRevision(path)) return 'audio';
+  return null;
+}
+function packError(code) { return Object.assign(new Error(code),{code}); }
+async function mediaSnapshot() {
+  const paths = new Map();
+  for (const name of [CACHES.art,CACHES.audio]) {
+    const cache = await caches.open(name);
+    for (const request of await cache.keys()) {
+      const path = relativePath(new URL(request.url));
+      if (!paths.has(path)) paths.set(path,[]);
+      paths.get(path).push({cache,request});
+    }
+  }
+  return paths;
+}
+// Serialize metadata and eviction only. Foreground playback, multiple tabs and
+// explicit downloads can still share existing in-flight media requests.
+function registry(change) {
+  const task = registryQueue.then(async () => {
+    const cache = await caches.open(CACHES.packs);
+    const raw = await cache.match(PACK_URL);
+    const data = raw ? await raw.json() : {items:{},visits:{}};
+    const {items,visits} = data;
+    if (self.clients.matchAll && Object.keys(visits).length) {
+      const live = new Set((await self.clients.matchAll({type:'window'})).map(c=>c.id));
+      for (const owner of Object.keys(visits)) if (!live.has(owner)) delete visits[owner];
+    }
+    // The same millisecond can include several finishes, touches and tab changes.
+    data.sequence = (data.sequence || 0) + 1;
+    const result = await change(items,visits,data.sequence);
+    if (result?.readonly) return result;
+    const held = new Set([...Object.values(visits), ...activeJobs.keys()]);
+    const recent = Object.keys(items).filter(k=>!items[k].pinned && !pendingPins.has(k))
+      .sort((a,b)=>items[b].used-items[a].used);
+    const expired = recent.slice(PACK_LIMIT).filter(k=>!held.has(k));
+    if (expired.length) {
+      const saved = await mediaSnapshot();
+      const discard = new Set(expired.flatMap(k=>items[k].paths));
+      for (const k of expired) delete items[k];
+      for (const item of Object.values(items)) for (const path of item.paths) discard.delete(path);
+      for (const path of discard) {
+        if (START_AUDIO.includes(path) || FIRST_IMAGES.includes(path) || !packResource(path)) continue;
+        for (const entry of saved.get(path) || []) await entry.cache.delete(entry.request);
+      }
+    }
+    await cache.put(PACK_URL,new Response(JSON.stringify(data)));
+    if (expired.length && self.clients.matchAll) {
+      for (const client of await self.clients.matchAll({type:'window'})) client.postMessage({type:'packs-removed',keys:expired});
+    }
+    return result;
+  });
+  registryQueue = task.catch(()=>{});
+  return task;
+}
+async function storedPacks() {
+  return registry(async items=>{
+    const ready = {};
+    const complete = Object.entries(items).filter(([,item])=>item.version===VERSION && item.keys);
+    if (complete.length) {
+      const saved = await mediaSnapshot();
+      const urls = new Set([...saved.values()].flatMap(group=>group.map(entry=>entry.request.url)));
+      for (const [key,item] of complete) if (item.keys.every(url=>urls.has(url))) ready[key]=item.pinned;
+    }
+    const refresh = Object.keys(items).filter(key=>items[key].pinned && !Object.hasOwn(ready,key));
+    return {readonly:true,ready,refresh};
+  });
+}
+// Share the three background lanes across all tabs and packs. A child tapping
+// Play or opening a question still bypasses this queue.
+const waitingForMedia = [];
+let freeLanes = 3;
+async function inBackground(task) {
+  if (freeLanes) freeLanes--;
+  else await new Promise(resolve=>waitingForMedia.push(resolve));
+  try { await task(); }
+  finally {
+    if (waitingForMedia.length) waitingForMedia.shift()();
+    else freeLanes++;
+  }
+}
+async function saveResource(path,keys) {
+  const kind=packResource(path);
+  if (kind==='art') {
+    if (!(await loadImage(path,true)).stored) throw packError('storage');
+    keys.add(mediaKey(path,IMAGES[path]));
+    return;
+  }
+  let url;
+  if (kind==='map') {
+    const response=await lessonPack(path);
+    if (!cacheable(response)) throw packError('network');
+    url=new URL(path,SCOPE).href;
+  } else {
+    await loadAudio(path,true);
+    url=mediaKey(path,await audioHash(path));
+    const index=audioIndexFor(path);
+    if (index) keys.add(mediaKey(index,audioIndexRevision(index)));
+  }
+  // Normal playback tolerates a failed cache.put(). Offline readiness cannot.
+  if (!await caches.match(url,{cacheName:CACHES.audio})) throw packError('storage');
+  keys.add(url);
+}
+async function preparePack(data,port,owner) {
+  const {key,version,type}=data;
+  if (version!==VERSION) throw packError('update');
+  if (type==='list-packs') return storedPacks();
+  if (type==='leave-pack') {
+    return registry((items,visits)=>{if (visits[owner]===key)delete visits[owner];});
+  }
+  if (!validPack(key)) throw packError('invalid');
+  if (type==='unpin-pack') {
+    await registry((items,visits,used)=>{if(items[key]){items[key].pinned=false;items[key].used=used;}});
+    return {pinned:false};
+  }
+  if (type==='touch-pack') {
+    return registry((items,visits,used)=>{
+      visits[owner]=key;
+      if(items[key])items[key].used=used;
+    });
+  }
+  if (!Array.isArray(data.paths) || !data.paths.length || data.paths.length>5000 ||
+      data.paths.some(path=>!packResource(path))) throw packError('invalid');
+  const paths=[...new Set(data.paths)];
+  const keys=new Set();
+  let done=0, next=0, stopped=false, failure;
+  port.onmessage=event=>{if(event.data==='pause')stopped=true;};
+  const report=()=>port.postMessage({state:'progress',done,total:paths.length});
+  report();
+  activeJobs.set(key,(activeJobs.get(key)||0)+1);
+  if (data.pin) pendingPins.add(key);
+  try {
+    await registry((items,visits,used)=>{
+      const old=items[key];
+      if (data.focus) visits[owner]=key;
+      items[key]={version:VERSION,paths,used,pinned:old?.pinned===true,
+        keys:old?.version===VERSION && old.keys || null};
+    });
+    async function lane(){
+      while (!stopped && !failure && next<paths.length) {
+        const path=paths[next++];
+        try {
+          await inBackground(()=>!stopped && !failure && saveResource(path,keys));
+          if (stopped || failure) return;
+          done++;
+          if (done<paths.length) report();
+        } catch (err) { failure=err; }
+      }
+    }
+    await Promise.all([lane(),lane(),lane()]);
+    if (stopped) throw packError('paused');
+    if (failure) throw failure;
+    const saved = await mediaSnapshot();
+    const urls = new Set([...saved.values()].flatMap(group=>group.map(entry=>entry.request.url)));
+    if (stopped) throw packError('paused');
+    if ([...keys].some(url=>!urls.has(url))) throw packError('storage');
+    return await registry(items=>{
+      const item=items[key];
+      item.keys=[...keys];
+      item.pinned ||= data.pin===true;
+      return {pinned:item.pinned,done,total:paths.length};
+    });
+  } finally {
+    const n=activeJobs.get(key)-1;
+    if (n) activeJobs.set(key,n);
+    else {
+      activeJobs.delete(key);
+      pendingPins.delete(key);
+    }
+  }
+}
+
 self.addEventListener('message', event => {
+  if (['prepare-pack','list-packs','touch-pack','leave-pack','unpin-pack'].includes(event.data?.type)) {
+    const port=event.ports?.[0];
+    if (!port || !event.source?.id) return;
+    event.waitUntil(preparePack(event.data,port,event.source.id).then(
+      result=>port.postMessage({state:'done',...result}),
+      error=>port.postMessage({state:'error',code:error.name==='QuotaExceededError'?'storage':error.code||'network'})
+    ).finally(()=>port.close()));
+    return;
+  }
+
   if (event.data?.type === 'tidy-audio') {
     event.waitUntil(tidyAudio().catch(() => {}));
     return;
@@ -590,7 +771,7 @@ self.addEventListener('message', event => {
     return;
   }
   const subject = event.data?.subject;
-  if (event.data?.type !== 'visit-subject' || !['math','english','chinese'].includes(subject)) return;
+  if (event.data?.type !== 'visit-subject' || !['math','english','chinese','ai'].includes(subject)) return;
   event.waitUntil(warmSubject(subject).catch(() => {}));
 });
 
@@ -622,6 +803,10 @@ async function navigate(request, fallbackURL) {
   // Allow a slow online visit to finish. Use a deadline only when this
   // installation can actually offer a complete offline page as a fallback.
   const installed = await caches.match(fallbackURL, {cacheName:CACHES.shell}).catch(() => null);
+  // In-app navigation can open the installed classroom immediately. External
+  // visits, reloads and explicit release probes still check the published HTML.
+  if (installed && request.mode === 'navigate' && request.referrer?.startsWith(SCOPE.href) &&
+      request.cache === 'default' && !new URL(request.url).searchParams.has('nf-update')) return installed;
   const controller = new AbortController();
   const timeout = installed ? setTimeout(() => controller.abort(), 15000) : null;
   try {

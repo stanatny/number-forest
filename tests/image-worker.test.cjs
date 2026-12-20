@@ -96,6 +96,19 @@ function startWorker(device, revisions, voices = {}, mathRevision, lessonInvento
       assert.ok(result, 'SW should handle ' + relative);
       return result;
     },
+    async command(data,id='client',onProgress) {
+      const replies = [];
+      const port = {close(){},postMessage(result){
+        replies.push(structuredClone(result));
+        if (result.state === 'progress' && onProgress) onProgress(result,port);
+      }};
+      let job;
+      events.message({source:{id},ports:[port],data:{version:require('../package.json').version,...data},
+        waitUntil(promise) { job = promise; }});
+      assert.ok(job);
+      await job;
+      return replies;
+    },
     warm(data = {type:'warm-images'}) {
       const jobs = [];
       events.message({data, waitUntil(promise) { jobs.push(promise); }});
@@ -140,8 +153,13 @@ test('warming a new image inventory transfers only the picture whose bytes chang
   const files = Object.keys(manifest.self.NUMBER_FOREST_IMAGES);
   const revisions = Object.fromEntries(files.map(file => [file, digest(oldImage)]));
   const device = makeDevice();
-  await startWorker(device, revisions).warm();
-  assert.deepEqual(device.requests.slice().sort(), files.filter(file => !file.startsWith('assets/preschool/') && !file.startsWith('assets/library/')).sort());
+  const worker = startWorker(device,revisions);
+  await worker.warm();
+  assert.deepEqual(device.requests.slice().sort(), [
+    'assets/english-roadmap/primary-school-map.webp','assets/parks/preschool.webp','assets/storybook/acorn.webp',
+    'assets/storybook/forest-world.webp','assets/languages/oasis.webp','assets/languages/bay.webp','assets/companion/lili-idle.webp'
+  ].sort());
+  await worker.fetch(picture);
 
   device.requests.length = 0;
   device.bytes = file => file === picture ? newImage : oldImage;
@@ -574,4 +592,101 @@ test('activation retains the preceding shell and cannot delete a newer in-progre
   }
   await worker.lifecycle('activate');
   assert.deepEqual(await device.caches.keys(), ['prior', edition, 'installing'].map(shellName));
+});
+
+test('a saved lesson survives a worker restart, including audio ranges and the question index', async () => {
+  const device = makeDevice();
+  const audio = 'question';
+  const index = JSON.stringify({[q]:digest(audio)});
+  device.bytes = path => path === q ? audio : path === mathIndex ? index : oldImage;
+  const start = () => startWorker(device,{[picture]:digest(oldImage)},{},digest(index));
+  const key = 'math:example';
+  const replies = await start().command({type:'prepare-pack',key,paths:[picture,q,q],pin:true});
+  assert.deepEqual(replies.map(m=>m.done), [0,1,2]);
+  assert.deepEqual(replies.at(-1), {state:'done',pinned:true,done:2,total:2});
+  device.requests.length = 0;
+  device.bytes = () => {throw Error('offline');};
+  const next = start();
+  assert.deepEqual((await next.command({type:'list-packs'}))[0].ready,{[key]:true});
+  assert.equal(await (await next.fetch(picture)).text(),oldImage);
+  assert.equal(await (await next.fetch(q,{Range:'bytes=0-2'})).text(),'que');
+  assert.deepEqual(device.requests,[]);
+  const store = await device.caches.open((await device.caches.keys()).find(name=>name.endsWith('images-v1')));
+  await store.delete((await store.keys())[0]);
+  assert.deepEqual((await next.command({type:'list-packs'}))[0].ready,{});
+  assert.equal((await next.command({type:'prepare-pack',key,paths:[q,picture]})).at(-1).state,'error');
+});
+
+test('pause and network failures retain verified files for retry without false completion', async () => {
+  const device = makeDevice();
+  const paths = Array.from({length:9},(_,i)=>'assets/preschool/'+i+'.webp');
+  const worker = startWorker(device,Object.fromEntries(paths.map(path=>[path,digest(oldImage)])));
+  const plan = {type:'prepare-pack',key:'chinese:unit',paths,pin:true};
+  const pause = (data,port)=>{ if(data.done===1)port.onmessage({data:'pause'}); };
+  const interrupted = await worker.command(plan,'client',pause);
+  assert.equal(interrupted.at(-1).code,'paused');
+  assert.ok(device.requests.length>0 && device.requests.length<paths.length);
+  device.bytes = file => file === paths.at(-1) ? 'incorrect' : oldImage;
+  assert.equal((await worker.command(plan)).at(-1).state,'error');
+  assert.deepEqual((await worker.command({type:'list-packs'}))[0].ready,{});
+  device.bytes = ()=>oldImage;
+  assert.equal((await worker.command(plan)).at(-1).pinned,true);
+  assert.deepEqual(device.requests.sort(),[...paths,paths.at(-1)].sort());
+});
+
+test('recency eviction protects pinned materials, other open tabs and shared files',async()=>{
+  const device=makeDevice();
+  const file = id=>'assets/preschool/'+id+'.webp';
+  const names=['saved','a','b','c','d','e','shared'];
+  const worker=startWorker(device,Object.fromEntries(names.map(id=>[file(id),digest(oldImage)])));
+  const key = id=>'math:'+id;
+  const prepare = id=>worker.command({type:'prepare-pack',key:key(id),paths:[file(id),file('shared')],
+    pin:id==='saved',focus:true},id==='a'?'second':'first');
+  const list = async()=>(await worker.command({type:'list-packs'}))[0].ready;
+  for (const id of ['saved','a','b','c','d']) await prepare(id);
+  assert.deepEqual(await list(),{'math:saved':true,'math:a':false,'math:b':false,'math:c':false,'math:d':false});
+  await worker.command({type:'leave-pack',key:key('a')},'second');
+  assert.deepEqual(await list(),{'math:saved':true,'math:b':false,'math:c':false,'math:d':false});
+  await worker.command({type:'touch-pack',key:key('b')},'first');
+  await prepare('e');
+  assert.deepEqual(await list(),{'math:saved':true,'math:b':false,'math:d':false,'math:e':false});
+  device.requests.length=0;
+  for (const name of names) await worker.fetch(file(name));
+  assert.deepEqual(device.requests,[file('a'),file('c')]);
+  await worker.command({type:'unpin-pack',key:key('saved')});
+  assert.equal((await list())[key('saved')],false);
+  assert.equal(Object.keys(await list()).length,3);
+});
+
+test('download requests reject unknown resources, mismatched editions and unavailable storage',async()=>{
+  const device=makeDevice();
+  const worker=startWorker(device,{[picture]:digest(oldImage)});
+  const plan={type:'prepare-pack',key:'library:book',paths:[picture],pin:true};
+  for(const paths of [[],['api/review'],['https://outside.test/photo.svg'],[picture,'assets/../sw.js']]){
+    assert.equal((await worker.command({...plan,paths})).at(-1).code,'invalid');
+  }
+  assert.equal((await worker.command({...plan,version:'older'})).at(-1).code,'update');
+  assert.deepEqual(device.requests,[]);
+  device.full=true;
+  assert.equal((await worker.command(plan)).at(-1).state,'error');
+  assert.deepEqual((await worker.command({type:'list-packs'}))[0].ready,{});
+});
+
+test('two manual packs share a background limit without evicting the three most recent lessons',async()=>{
+  const device=makeDevice();
+  const paths=Array.from({length:12},(_,i)=>'assets/preschool/card-'+i+'.webp');
+  const worker=startWorker(device,Object.fromEntries(paths.map(path=>[path,digest(oldImage)])));
+  let inFlight=0, high=0;
+  device.respond=async()=>{
+    high=Math.max(high,++inFlight);
+    await new Promise(resolve=>setImmediate(resolve));
+    inFlight--;
+    return new Response(oldImage,{headers:{'Content-Type':'image/svg+xml'}});
+  };
+  const prepare=(suffix,files,pin)=>worker.command({type:'prepare-pack',key:'math:'+suffix,paths:files,pin});
+  for(let i=0;i<3;i++)await prepare('unit-'+i,[paths[i]],false);
+  const results=await Promise.all([prepare('pin-a',paths.slice(3,8),true),prepare('pin-b',paths.slice(8),true)]);
+  assert.ok(results.every(replies=>replies.at(-1).pinned));
+  assert.equal(high,3);
+  assert.equal(Object.keys((await worker.command({type:'list-packs'}))[0].ready).length,5);
 });
