@@ -18,7 +18,7 @@
         clearTimeout(timer);
         port.close();
         if (result.state === 'done') resolve(result);
-        else reject(Error(result.code));
+        else reject(Object.assign(Error(result.code),{done:result.done,total:result.total}));
       }
       function watch() {
         clearTimeout(timer);
@@ -27,7 +27,12 @@
       port.onmessage = ({data}) => {
         if (data.state !== 'progress') return finish(data);
         watch();
-        if (jobs.get(key) === job && !job.paused) change(key,data);
+        if (jobs.get(key) !== job || job.paused) return;
+        // The worker checks files already on disk when resuming. Keep the
+        // last verified count visible while it enumerates those same files.
+        const previous = states.get(key);
+        if (previous?.total === data.total) data.done = Math.max(data.done,previous.done || 0);
+        change(key,data);
       };
       if (job) job.port = port;
       manager.controller.postMessage({type,key,version:root.NumberForestCache.version,...options},[channel.port2]);
@@ -36,7 +41,7 @@
   }
   async function connect() {
     await cacheReady;
-    if (!manager.controller && !await root.NumberForestCache.ready) throw Error('unsupported');
+    if (!manager.controller && !await root.NumberForestCache.ensureReady()) throw Error('unsupported');
     if (!manager.controller) throw Error('update');
   }
   const escape = text => String(text).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
@@ -48,7 +53,8 @@
   }
   function describe(key, english, label) {
     const say = (cn,en) => english ? en : cn;
-    let {state,done,total,code} = states.get(key) || {};
+    let {state,done,total,code,retry} = states.get(key) || {};
+    const count = total ? done + '/' + total + ' · ' : '';
     const shelf = shelfFor(key);
     if (shelf && !['pinned','progress'].includes(state)) state = states.get(shelf).state === 'pinned' ? 'included' : 'ready';
     let text = label || (key.startsWith('library:') ? say('下载本篇','Download book') : say('下载本课','Download'));
@@ -64,7 +70,11 @@
     } else if (state === 'progress') {
       percent = total ? Math.floor(done * 100 / total) : 0;
       text = total ? percent + '% · ' + say('暂停','Pause') : say('准备中 · 暂停','Preparing · Pause');
-      title = (total ? done + ' / ' + total + ' · ' : '') + say('暂停下载','Pause download');
+      if (retry) text = count + say('正在重试','Retrying');
+      title = count + (retry ? say('自动重试第 '+retry+' 次，点此暂停','Retry '+retry+'. Tap to pause') : say('暂停下载','Pause download'));
+    } else if (state === 'waiting') {
+      text = say('等待联网 · 暂停','Offline · Pause');
+      title = count + say('联网后自动继续，点此暂停','Resumes online. Tap to pause');
     } else if (state === 'pinned') {
       text = say('已下载 · 取消保留','Saved · Unpin');
       title = say('取消后，长时间不用时会自动清理','Allow automatic removal when no longer recent');
@@ -74,12 +84,15 @@
     } else if (state === 'refresh') {
       text = say('更新下载','Update download');
     } else if (state === 'paused') {
-      text = say('继续下载','Resume');
+      text = count + say('继续下载','Resume');
     } else if (state === 'error') {
       text = code === 'storage' ? say('空间不足 · 重试','Storage full · Retry') :
         code === 'update' ? say('请刷新页面','Refresh page') :
-        code === 'unsupported' ? say('缓存不可用','Cache unavailable') : say('下载未完成 · 重试','Incomplete · Retry');
-      title = text;
+        code === 'unsupported' ? say('缓存未就绪 · 重试','Cache not ready · Retry') :
+        code === 'integrity' ? say('校验失败 · 重试','Check failed · Retry') :
+        code === 'unavailable' ? say('文件不可用 · 重试','File unavailable · Retry') :
+        count + say('重试','Retry');
+      title = code === 'network' ? say('连接中断，点击补完剩余文件','Connection interrupted. Retry missing files') : text;
     }
     return {state:state || 'idle',text,title,percent};
   }
@@ -120,20 +133,23 @@
       for (const key of refresh) if (unchanged(key)) change(key,{state:'refresh'});
     } catch { /* Browsing and playback still work without storage. */ }
   }
-  function pause(key) {
+  function interrupt(key,state) {
     const job = jobs.get(key);
-    if (!job) return;
-    job.paused = true;
-    job.port?.postMessage('pause');
-    jobs.delete(key);
-    change(key,{state:'paused'});
+    const previous = states.get(key);
+    if (job) {
+      job.paused = true;
+      job.port?.postMessage('pause');
+      jobs.delete(key);
+    }
+    change(key,{...previous,state,pin:job?.pin ?? previous?.pin});
   }
   async function prepare(key,pin) {
     if (jobs.has(key)) return;
     const [subject,id] = key.split(':');
     const job = {pin};
     jobs.set(key,job);
-    change(key,{state:'progress'});
+    const previous = states.get(key);
+    change(key,{state:'progress',done:previous?.done,total:previous?.total});
     try {
       await connect();
       if (job.paused) return;
@@ -144,7 +160,12 @@
       const result = await talk('prepare-pack',key,{paths,pin,focus:current === key},job);
       if (!job.paused) change(key,{state:result.pinned?'pinned':'ready'});
     } catch (error) {
-      if (!job.paused) change(key,{state:'error',code:error.message});
+      if (job.paused) return;
+      const progress = states.get(key);
+      const code = error.message;
+      const offline = navigator.onLine === false && ['network','offline','unsupported'].includes(code);
+      change(key,{state:offline?'waiting':'error',code,pin,
+        done:error.done ?? progress.done,total:error.total ?? progress.total});
     } finally {
       if (jobs.get(key) === job) jobs.delete(key);
     }
@@ -154,10 +175,11 @@
     if (!key) return;
     current = null;
     document.getElementById('pack-current')?.remove();
+    const state = states.get(key);
     if (jobs.has(key) && !jobs.get(key).pin) {
-      pause(key);
+      interrupt(key,'paused');
       change(key,null);
-    }
+    } else if (state?.state === 'waiting' && !state.pin) change(key,null);
     if (manager.controller) talk('leave-pack',key).catch(()=>{});
   }
   function focus(subject,id,english) {
@@ -172,7 +194,7 @@
     if (current !== key || jobs.has(key) || ['ready','pinned'].includes(states.get(key)?.state)) {
       const owner = current;
       connect().then(()=>current === owner && talk('touch-pack',owner)).catch(()=>{});
-    } else if (!navigator.connection?.saveData && states.get(key)?.state !== 'paused') {
+    } else if (!navigator.connection?.saveData && !['paused','waiting'].includes(states.get(key)?.state)) {
       prepare(key,false);
     }
   }
@@ -184,7 +206,7 @@
     event.preventDefault();
     event.stopPropagation();
     const key = button.dataset.pack;
-    if (jobs.has(key)) return pause(key);
+    if (jobs.has(key) || states.get(key)?.state === 'waiting') return interrupt(key,'paused');
     if (states.get(key)?.state === 'pinned') {
       talk('unpin-pack',key).then(()=>change(key,{state:'ready'})).catch(restore);
     } else prepare(key,true);
@@ -193,7 +215,22 @@
     if (event.source !== manager.controller || event.data?.type !== 'packs-removed') return;
     for (const key of event.data.keys) if (!jobs.has(key)) change(key,null);
   });
-  manager.addEventListener('controllerchange',restore);
+  // Reconnect only interrupted downloads. Respect explicit pauses and don't
+  // revive an automatically prepared course the child has since left.
+  root.addEventListener('offline',()=>{
+    for (const key of jobs.keys()) interrupt(key,'waiting');
+  });
+  root.addEventListener('online',()=>{
+    for (const [key,item] of states) {
+      if (item.state === 'waiting' && (item.pin || current === key)) prepare(key,item.pin);
+    }
+  });
+  manager.addEventListener('controllerchange',()=>{
+    for (const [key,item] of states) {
+      if (item.state === 'error' && item.code === 'update' && (item.pin || current === key)) prepare(key,item.pin);
+    }
+    restore();
+  });
   root.addEventListener('pageshow',event => { if (event.persisted) restore(); });
   restore();
 })(window);
