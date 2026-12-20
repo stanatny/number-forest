@@ -35,6 +35,31 @@ test('read aloud follows a family across park pages and stays usable with unavai
   assert.equal(restricted.EnglishNarration.isEnabled(), true);
 });
 
+test('automatic questions need their own opt-in, even after an old maths replay', () => {
+  const items = new Map([['number-forest-read-aloud-v1','on']]);
+  const storage = {getItem:k=>items.get(k)??null,setItem:(k,v)=>items.set(k,v)};
+  const tab = page(storage), prefs = tab.EnglishNarration;
+  let changes = 0;
+  tab.addEventListener('numberforest:autoread',()=>changes++);
+  assert.equal(prefs.isEnabled(), true);
+  assert.equal(prefs.autoReadEnabled(), false);
+  prefs.setEnabled(false);
+  prefs.setEnabled(true);
+  assert.equal(changes, 0);
+  prefs.setAutoRead(true);
+  const other = page(storage).EnglishNarration;
+  assert.equal(other.autoReadEnabled(), true);
+  other.setAutoRead(false);
+  tab.dispatchEvent(Object.assign(new Event('storage'), {key:'number-forest-auto-questions-v1'}));
+  assert.equal(changes, 2);
+  assert.equal(prefs.autoReadEnabled(), false);
+  assert.equal(prefs.isEnabled(), true);
+  const restricted = page().EnglishNarration;
+  restricted.setAutoRead(true);
+  assert.equal(restricted.autoReadEnabled(), true);
+  assert.equal(restricted.isEnabled(), false);
+});
+
 test('short directions and words keep their recorded cadence across grades', () => {
   const {courseRate}=page().EnglishNarration;
   for (const grade of [1,2,3,4,5,6]) {

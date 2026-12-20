@@ -42,8 +42,8 @@
     };
     const header=document.getElementById('english-park-actions');
     for (const node of header.querySelectorAll('[data-copy]')) node.textContent=labels[node.dataset.copy][en?1:0];
-    const music=root.NumberForestAudio.isEnabled(), sound=root.EnglishNarration?.isEnabled()===true;
-    const prefs=[['music',music,'音乐','Music'],['sound',sound,'朗读','Read aloud']];
+    const music=root.NumberForestAudio.isEnabled(), auto=root.EnglishNarration.autoReadEnabled();
+    const prefs=[['music',music,'音乐','Music'],['auto-read',auto,'自动读题','Auto-read']];
     for (const [key,enabled,zh,label] of prefs) {
       const button=header.querySelector('[data-english-tool="'+key+'"]');
       button.textContent=en ? label+' '+(enabled?'on':'off') : zh+'：'+(enabled?'开':'关');
@@ -75,7 +75,7 @@
     if (!button) return;
     const tool=button.dataset.englishTool;
     if (tool==='music') root.NumberForestAudio.setEnabled(!root.NumberForestAudio.isEnabled());
-    else if (tool==='sound') root.EnglishNarration.setEnabled(!root.EnglishNarration.isEnabled());
+    else if (tool==='auto-read') root.EnglishNarration.setAutoRead(!root.EnglishNarration.autoReadEnabled());
     else if (destinations.includes(tool)) {
       menu.open=false;
       open(tool);
@@ -86,5 +86,5 @@
   document.addEventListener('keydown',event=>{
     if (event.key==='Escape' && menu.open) { menu.open=false;menu.querySelector('summary').focus(); }
   });
-  for (const type of ['numberforest:music','numberforest:readaloud','pageshow']) root.addEventListener(type,refresh);
+  for (const type of ['numberforest:music','numberforest:autoread','pageshow']) root.addEventListener(type,refresh);
 })(window);

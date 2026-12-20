@@ -40,9 +40,31 @@ function harness({ narration = { '读题。': 'question.mp3' }, character = { '�
     api: root.NumberForestSpeech, root, doc, events, players, requests, timers,
     status() { return events.filter(event => event.type === 'numberforest:speech').at(-1); },
     hidden() { doc.hidden = true; documentListeners.get('visibilitychange')(); },
+    disableAutoRead() {
+      root.EnglishNarration = {autoReadEnabled: () => false};
+      windowListeners.get('numberforest:autoread')();
+    },
     pagehide() { windowListeners.get('pagehide')(); }
   };
 }
+
+test('turning off automatic reading cancels queued question parts without interrupting manual replay', async () => {
+  const h = harness();
+  const first = h.api.speakParts(['读题。', '读题。'], {autoQuestion:true});
+  h.requests[0].resolve();
+  await first;
+  h.players[0].onended();
+  assert.ok(h.timers.size > 0);
+  h.disableAutoRead();
+  assert.equal(h.timers.size, 0);
+  assert.equal(h.players[0].src, '');
+  const replay = h.api.speakParts(['读题。']);
+  h.requests[1].resolve();
+  await replay;
+  h.disableAutoRead();
+  assert.equal(h.players[0].src, 'question.mp3');
+  assert.equal(h.players[0].playing, true);
+});
 
 function runTimer(h, delay) {
   const entry = [...h.timers.entries()].find(([, timer]) => timer.delay === delay);

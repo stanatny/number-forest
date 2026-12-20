@@ -1,21 +1,27 @@
 /* The read-aloud preference follows the family across park pages on this device. */
 (function (root) {
   'use strict';
-  const key = 'number-forest-read-aloud-v1';
-  let enabled = false;
-  try { enabled = root.localStorage.getItem(key) === 'on'; } catch {}
-  function notify() { root.dispatchEvent(new Event('numberforest:readaloud')); }
-  function setEnabled(value) {
-    enabled = Boolean(value);
-    try { root.localStorage.setItem(key, enabled ? 'on' : 'off'); } catch {}
-    notify();
+  function preference(key, eventName) {
+    const read = () => root.localStorage.getItem(key) === 'on';
+    let enabled = false;
+    try { enabled = read(); } catch {}
+    function notify() { root.dispatchEvent(new Event(eventName)); }
+    function set(value) {
+      enabled = Boolean(value);
+      try { root.localStorage.setItem(key, enabled ? 'on' : 'off'); } catch {}
+      notify();
+    }
+    root.addEventListener('storage', event => {
+      if (event.key !== key && event.key !== null) return;
+      let next;
+      try { next = read(); } catch { return; }
+      if (enabled !== next) { enabled = next; notify(); }
+    });
+    return {get: () => enabled, set};
   }
-  root.addEventListener('storage', event => {
-    if (event.key !== key && event.key !== null) return;
-    let next = false;
-    try { next = root.localStorage.getItem(key) === 'on'; } catch { return; }
-    if (enabled !== next) { enabled = next; notify(); }
-  });
+  const narration = preference('number-forest-read-aloud-v1', 'numberforest:readaloud');
+  // Older one-off replays could turn narration on. Only an explicit opt-in starts new questions.
+  const questions = preference('number-forest-auto-questions-v1', 'numberforest:autoread');
   // A word or short direction needs its natural consonants and rhythm. A words-per-minute
   // estimate becomes meaningful on passages, where we can also allow for their pauses.
   const gradeWordsPerMinute = [100, 110, 120, 130, 140, 150];
@@ -32,7 +38,8 @@
     return slower ? Math.max(.85, rate * .90) : rate;
   }
   root.EnglishNarration = Object.freeze({
-    isEnabled: () => enabled, setEnabled, courseRate,
+    isEnabled: narration.get, setEnabled: narration.set, courseRate,
+    autoReadEnabled: questions.get, setAutoRead: questions.set,
     stop: () => root.dispatchEvent(new Event('numberforest:stop-english-voice'))
   });
 })(window);

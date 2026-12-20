@@ -7,7 +7,7 @@
   const en=()=>course?.subject==='english';
   const tr=(zh,eng)=>en()?eng:zh;
   const round=()=>data.active;
-  let voiceRequest=0, lastAutoStory=null;
+  let voiceRequest=0, lastAutoStory=null, pendingAuto=null;
   const stop=()=>{voiceRequest++;root.NumberForestSpeech.stop();};
   function buddyKey(){return course.subject==='math'?'math.companion':'pal.'+course.subject;}
   function buddy(){const pairs=pals[course.subject],id=root.ForestLearners.get(buddyKey());return pairs.find(p=>p[0]===id)||pairs[0];}
@@ -59,9 +59,10 @@
     const box=main.querySelector('[data-pre-notice]');
     if(box){box.hidden=false;box.textContent=msg;}
   }
-  function play(texts,onComplete){
+  function play(texts,onComplete,autoQuestion=false){
     const speaker=en()?buddy()[0]:'teacher';
     const request=++voiceRequest, selected=course, phrases=texts.filter(Boolean);
+    pendingAuto=autoQuestion?request:null;
     const unavailable=()=>{if(request===voiceRequest && course===selected)notice(tr('这段录音暂未就绪，请再点一次。','This recording is not ready. Tap Listen to try again.'));};
     function playReady(){
       if(request!==voiceRequest || course!==selected || document.hidden)return;
@@ -71,7 +72,7 @@
         for(const url of [].concat(map[text]))parts.push({url,channel:'narration',playbackRate:en()?(speaker==='fanfan'?0.84:0.75):1,pauseAfterMs:260});
         parts[parts.length-1].pauseAfterMs=en()?650:350;
       }
-      if(parts.length)root.NumberForestSpeech.playClips(parts,{onComplete});
+      if(parts.length)root.NumberForestSpeech.playClips(parts,{onComplete,autoQuestion});
     }
     // Once primed, invoke play() inside the original tap for iOS media permission.
     if(phrases.every(text=>root.PreschoolAudio?.[speaker]?.[text])){playReady();return;}
@@ -82,9 +83,9 @@
     if(root.NumberForestCache)waitForMap();
     else root.addEventListener('numberforest:cache-ready',waitForMap,{once:true});
   }
-  function playStudioClips(clips) {
+  function playStudioClips(clips,autoQuestion=false) {
     ++voiceRequest;
-    root.NumberForestSpeech.playClips(clips.map(url=>({url,channel:'narration',playbackRate:1,pauseAfterMs:350})));
+    root.NumberForestSpeech.playClips(clips.map(url=>({url,channel:'narration',playbackRate:1,pauseAfterMs:350})),{autoQuestion});
   }
   function speakQuestion(automatic=false){
     if(pane!=='quiz')return;
@@ -92,11 +93,11 @@
     const repeat=automatic && q.listen && lastAutoStory?.text===q.listen && lastAutoStory.speaker===speaker;
     const speech=library.questionSpeech(q,repeat);
     if(!speech)return;
-    if(speech.clips){playStudioClips(speech.clips);return;}
+    if(speech.clips){playStudioClips(speech.clips,automatic);return;}
     const cue=course.bridge && course.subject==='math' && q.readSteps && operationCue(q,round().answers[round().index]);
     play(cue ? speech.lines.concat(cue) : speech.lines,()=>{
       if(q.listen)lastAutoStory={text:q.listen,speaker};
-    });
+    },automatic);
   }
   function talk(){
     stop();
@@ -295,7 +296,7 @@
     root.NumberForestCache?.primeLesson?.(course,en()?buddy()[0]:'teacher',pane,round());
   }
   function auto(){
-    if(pane!=='quiz' || document.getElementById('sound-button')?.getAttribute('aria-pressed')!=='true')return;
+    if(pane!=='quiz' || !root.EnglishNarration.autoReadEnabled() || document.hidden || document.querySelector('dialog[open]'))return;
     speakQuestion(true);
   }
   function move(next){stop();stopClock();pane=next;save();paint();main.focus({preventScroll:true});startClock();}
@@ -454,7 +455,10 @@
   root.addEventListener('numberforest:readaloud',()=>{
     if(!course)return;
     if(!root.ForestMath.soundEnabled())stop();
-    else if(pane==='quiz' && !document.hidden && !document.querySelector('dialog[open]'))speakQuestion();
+  });
+  root.addEventListener('numberforest:autoread',()=>{
+    // Invalidate a pending speech-map download, even if auto-read is re-enabled before it finishes.
+    if(pendingAuto===voiceRequest && !root.EnglishNarration.autoReadEnabled())voiceRequest++;
   });
   root.addEventListener('numberforest:speech',e=>{if(course && e.detail?.status==='unavailable')notice(tr('这段声音未能播放，请点听音再试。','The recording could not play. Tap Listen to try again.'));});
   root.PreschoolPlayer={open,leave,discard,pause,unpause:startClock,active:()=>course};

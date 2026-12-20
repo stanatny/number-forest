@@ -22,6 +22,7 @@
   const homeLabel = homeButton.getAttribute('aria-label');
   const soundButton = document.getElementById('sound-button');
   const soundTitle = soundButton.title;
+  const autoReadButton = document.getElementById('auto-read-button');
   let classroomTool=root.EnglishParkTools?.incoming() || null;
   let searchInEnglish = false;
   const english = () => screen === 'english' || screen === 'letter-bay-entry' || (screen==='search' && searchInEnglish) ||
@@ -78,7 +79,7 @@
       document.documentElement.lang = lang;
       document.title = en ? 'Letter Bay · Learning Park' : parkTitle;
       homeButton.setAttribute('aria-label', en ? 'Back to park overview' : homeLabel);
-      soundButton.title = en ? 'Tap Listen in a lesson to hear it aloud.' : soundTitle;
+      soundButton.title = en ? 'Read stories, feedback and activity cues aloud.' : soundTitle;
       for (const [node, chinese] of shellLabels) node.textContent = en ? node.dataset.en : chinese;
     }
     const label = profile ? profile.avatar + ' ' + profile.name + (en ? ' · Switch learner' : ' · 切换用户') :
@@ -486,6 +487,9 @@
     case 'import': document.getElementById('park-import-file').click(); break;
     case 'math-records':
       leave(); screen='math'; math.parent(); updateHeader(); break;
+    case 'auto-read':
+      root.EnglishNarration.setAutoRead(!root.EnglishNarration.autoReadEnabled());
+      break;
     case 'sound':
       math.setSound(!math.soundEnabled());
       if (!math.soundEnabled()) root.NumberForestSpeech.stop();
@@ -511,7 +515,7 @@
       } else if (button.dataset.courseSubject) {
         openCourse(button.dataset.courseSubject,button.dataset.course);
       } else {
-        if (!['sound','music'].includes(button.dataset.parkAction)) toolsMenu.open=false;
+        if (!['sound','auto-read','music'].includes(button.dataset.parkAction)) toolsMenu.open=false;
         await action(button.dataset.parkAction);
       }
     } catch(error) { notify(errorMessage(error)); }
@@ -596,9 +600,14 @@
     const enabled = math.soundEnabled();
     soundButton.textContent = english() ? (enabled ? 'Read aloud on' : 'Read aloud off') : '朗读：'+(enabled?'开':'关');
     soundButton.setAttribute('aria-pressed', String(enabled));
+    const auto = root.EnglishNarration?.autoReadEnabled() === true;
+    autoReadButton.textContent = english() ? (auto ? 'Auto-read on' : 'Auto-read off') : '自动读题：'+(auto?'开':'关');
+    autoReadButton.title = english() ? 'Read each new question aloud.' : '进入练习和切换新题时自动读题，随时可以单独点听。';
+    autoReadButton.setAttribute('aria-pressed', String(auto));
   }
   root.addEventListener('numberforest:music', updateMusicButton);
   root.addEventListener('numberforest:readaloud', updateReadAloud);
+  root.addEventListener('numberforest:autoread', updateReadAloud);
   root.ParkShell=Object.freeze({openMap,openCourse});
   try {
     if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {

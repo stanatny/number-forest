@@ -167,8 +167,8 @@
         (task.kind === 'parity-pairs' && task.model.count === 0)) return practiceInstruction(task);
     return task.hint;
   }
-  function speak(text) {
-    if (!state.sound || !text) return;
+  function speak(text, enabled = state.sound) {
+    if (!enabled || !text) return;
     globalThis.NumberForestSpeech?.speak(text, { character: companionId });
   }
   function questionParts(task) { return globalThis.NumberForestNarration?.question(task) || (task?.prompt ? [task.prompt] : []); }
@@ -180,12 +180,12 @@
     const instruction = includeInstruction ? [practiceInstruction(task)].filter(Boolean) : [];
     return [...new Set(instruction.concat(hint === task.hint ? narration.hint(task) : [hint]))];
   }
-  function speakParts(parts) {
-    if (!state.sound || !parts.length) return;
+  function speakParts(parts, autoQuestion = false) {
+    if (!parts.length) return;
     globalThis.NumberForestSpeech?.prepareParts(parts, { character: companionId });
-    globalThis.NumberForestSpeech?.speakParts(parts, { character: companionId });
+    globalThis.NumberForestSpeech?.speakParts(parts, { character: companionId, autoQuestion });
   }
-  function speakQuestion(task) { speakParts(questionParts(task)); }
+  function speakQuestion(task, automatic = false) { speakParts(questionParts(task), automatic); }
   function characterText(id, character = companionId) { const maps = globalThis.NumberForestCharacterLinesById; return (maps ? maps[character] : character === 'lili' ? globalThis.NumberForestCharacterLines : null)?.[id] || null; }
   function companionPicture(mood) { return 'assets/companion/' + companionId + '-' + mood + '.webp'; }
   function feedbackSpeech() { return state.solved ? characterText(currentOutcome() === 'incorrect' ? 'corrected' : 'correct') || '答对啦！你发现了数的秘密。' : state.task.practice ? (globalThis.NumberForestSpeech?.has(state.task.hint, { character: companionId }) ? state.task.hint : characterText('retry')) : hintSpeech(); }
@@ -197,7 +197,7 @@
     const id = state.screen === 'home' ? 'welcome' : state.solved ? (currentOutcome() === 'incorrect' ? 'corrected' : 'correct') : state.feedback ? 'retry' : state.hints ? 'thinking' : 'curious';
     const text = characterText(id);
     if (!text || !globalThis.NumberForestSpeech?.has(text, { character: companionId })) { announce(companions[companionId].name + '的声音暂时没准备好，仍然可以一起探索。'); return; }
-    state.sound = true; updateSound(); speak(text);
+    speak(text, true);
   }
   function mountCompanion(context) {
     globalThis.NumberForestCompanion?.mount(main, { context, character: companionId, eventKey: context === 'home' ? 'home' : state.chapter.id + ':' + state.seed + ':' + state.round, mood: context === 'home' ? 'idle' : buddyState().mood, onTalk: talkToCompanion });
@@ -374,7 +374,7 @@
     Object.assign(state, { selected: null, hints: false, attempts: 0, solved: false, manip: 0, changed: false, feedback: '', feedbackSelected: null, custom: {}, codeDraft: '' });
     state.bowls = Array(state.task.model.groups || 0).fill(0);
     renderGame(true);
-    if (canReadTask(state.task)) speakQuestion(state.task);
+    if (globalThis.EnglishNarration?.autoReadEnabled() && canReadTask(state.task)) speakQuestion(state.task, true);
   }
   function acorns(n, cls = '') { return Array.from({ length: Math.max(0, n) }, (_, i) => '<span class="acorn ' + cls + '" aria-hidden="true" style="--i:' + i + '"></span>').join(''); }
   function basket(count, label, cls = '', countIndividually = false) {
@@ -611,7 +611,7 @@
   function bindGame() {
     document.getElementById('back-button').onclick = home;
     const read = document.getElementById('read-button');
-    if (read) read.onclick = () => { state.sound = true; updateSound(); speakQuestion(state.task); };
+    if (read) read.onclick = () => speakQuestion(state.task);
     bindCodeInput();
     main.querySelectorAll('[data-answer]').forEach(b => b.onclick = () => {
       state.selected = Number(b.dataset.answer); clearFeedback(); main.querySelector('.answer-feedback')?.remove();
@@ -653,11 +653,11 @@
       state.hints = true;
       if (state.task.kind === 'negative-operation') delete state.custom.stage;
       renderGame(); announce(practiceHint(state.task));
-      speakParts(hintParts(state.task, true));
+      if (state.sound) speakParts(hintParts(state.task, true));
       const box = main.querySelector('.hint-box');
       if (window.innerWidth < 800) box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     };
-    const listen = document.getElementById('listen-feedback'); if (listen) listen.onclick = () => { state.sound = true; updateSound(); speakFeedback(); };
+    const listen = document.getElementById('listen-feedback'); if (listen) listen.onclick = () => speak(feedbackSpeech(), true);
     const check = document.getElementById('check-button'); if (check) check.onclick = checkAnswer;
     main.querySelectorAll('[data-next]').forEach(button => button.onclick = advanceTask);
     globalThis.NumberForestViews.get(state.task.kind)?.bind?.(main, viewContext());

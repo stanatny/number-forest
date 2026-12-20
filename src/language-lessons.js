@@ -675,9 +675,11 @@
     const node=errorNotice();
     if (node) { node.hidden=false; node.dataset.error='save'; node.textContent=copy('这次记录未能保存，请留在这里重试。' + (err?.message || ''), 'Your progress could not be saved. Stay here and try again.'); }
   }
-  function playTask() {
+  function playTask(automatic = false) {
+    if (automatic && !root.EnglishNarration.autoReadEnabled()) return;
     const r=data.active;
-    play(questionClips(r.tasks[r.index]));
+    const keys=questionClips(r.tasks[r.index]);
+    root.NumberForestSpeech.playClips(lessonClips(subject, selectedPal().id, keys, false), {autoQuestion:automatic});
   }
   function start(id = courseId) {
     const l=courseFor(id);
@@ -698,7 +700,7 @@
     reviewing=false; switchingPal=false; clueShown=false;
     page=data.active.phase;
     render(); focus(); restartTimer();
-    if (page === 'practice' && listenOn()) playTask();
+    if (page === 'practice') playTask(true);
   }
   function openLibrary(bookId) {
     stop();
@@ -726,7 +728,7 @@
         data.active=data.groupRounds[group] || newRound(courseId,group);
         delete data.groupRounds[group];
         reviewing=false;clueShown=false;page=data.active.phase;save();render();focus();restartTimer();
-        if(page==='practice'&&listenOn())playTask();
+        if(page==='practice')playTask(true);
         return;
       }
       if (action === 'pal-close') { closePalDialog(); return; }
@@ -755,7 +757,7 @@
       }
       if (action === 'practice' || action === 'back-task') {
         stop(); reviewing=false; page=r.phase='practice'; save(); render(); focus(); restartTimer();
-        if (listenOn()) playTask();
+        playTask(true);
         return;
       }
       if (action === 'listen') { playTask(); return; }
@@ -803,10 +805,8 @@
           })) }); data.active=null; page='result';
         } else r.index++;
         save(); render(); focus(); restartTimer();
-        if (listenOn()) {
-          if (page !== 'result') playTask();
-          else if (passedRound(data.history.at(-1))) play(['finish'], true);
-        }
+        if (page !== 'result') playTask(true);
+        else if (listenOn() && passedRound(data.history.at(-1))) play(['finish'], true);
       }
     } catch (err) { onError(err); }
   }
