@@ -7,8 +7,6 @@ import { randomBytes, createHash, timingSafeEqual } from 'node:crypto';
 import { deflateSync } from 'node:zlib';
 import AiLessons from '../src/ai-lessons.js';
 import aiRequests from '../src/ai-requests.js';
-import englishCourses from '../src/english-roadmap.js';
-import practiceWriting from '../src/english-practice-writing.js';
 import writingReview from '../src/english-writing-review.js';
 
 // This process is an explicitly started, loopback-only companion to the static
@@ -372,7 +370,7 @@ export function createAiServer({ root, fetchImpl = globalThis.fetch } = {}) {
     if (url.pathname === API + '/english-review' || url.pathname === API + '/english-photo') {
       const photo = url.pathname === API + '/english-photo';
       fields(body, ['lessonId', 'stepIndex', photo ? 'image' : 'draft']);
-      const course = englishCourses.find(lesson => lesson.id === body.lessonId) || practiceWriting.find(lesson => lesson.id === body.lessonId);
+      const course = writingReview.findLesson(body.lessonId);
       if (!course || !Number.isInteger(body.stepIndex) || !writingReview.supports(course, body.stepIndex)) {
         throw fail(400, 'WRITING_TASK_REQUIRED', '请选择一道英语写作题。');
       }

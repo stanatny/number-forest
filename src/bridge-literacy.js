@@ -22,6 +22,9 @@
       const line=v=>en?v.example:v.cue || v.phrase+'的'+v.word+'。';
       const pages=g.items.map(v=>({title:v.word,phrase:v.phrase,text:en?v.example:'换一个词，也用上这个字。',voiceLines:[line(v)],
         art:art[subject].get(v.phrase || v.word)}));
+      // New examples share the existing teaching audio. Keep the earlier
+      // passage, choices and feedback only for already touched questions.
+      const priorQuestions={};
       const tasks=(hear,positions)=>positions.map((i,k)=>{
         const item=g.items[i], word=item.word;
         const clue=line(item);
@@ -38,18 +41,31 @@
         options.splice(answer,0,word);
         const prompt=hear?pick('听一听，找到这个字。','Which word do you hear?'):
           pick('自己读一读，方框里少了哪个字？','Read the sentence. Which word fits?');
-        return {target:word,wordMode:hear?'listen':'read',lexical:true,
+        const task={target:word,wordMode:hear?'listen':'read',lexical:true,
           skill:hear?pick('听词辨字','Listen for a word'):pick('读句补字','Complete the sentence'),
           prompt,options,answer,silentOptions:true,
           ...(hear?{listen:clue}:{passage,independentSource:true,spokenPrompt:prompt}),
           explain:en?(hear?item.example:item.hint.replace('___',word)):item.example,
           explainLines:[clue]};
+        if(!en && item.prior) {
+          const prior={...task,explain:item.prior};
+          if(!hear){
+            prior.passage=item.prior.replaceAll(word,'□');
+            if(item.priorWrong){
+              prior.options=[...item.priorWrong];
+              prior.options.splice(answer,0,word);
+            }
+          }
+          priorQuestions[hear?k:k+5]=prior;
+        }
+        return task;
       });
       const topic=pick('认字与应用 · ','Word practice · ')+g.stage;
       courses.push({id:'bridge-'+(en?'en':'zh')+'-'+order,subject,order,boardUnit:10+stages.indexOf(g.stage),
         lexical:true,stage:g.stage,topic,title:g.title,wordList:words,keywords:g.items.flatMap(v=>[v.word,v.phrase].filter(Boolean)),
         goal:words.join(pick('　',' · ')),cover:en?'assets/languages/bay-scene.webp':'assets/languages/oasis-scene.webp',
         pages,questions:[...tasks(true,[1,3,0,4,2]),...tasks(false,[4,0,2,1,3])],
+        ...(Object.keys(priorQuestions).length?{priorQuestions}:{}),
         transfer:pick('把卡片收起来。换一个词，再用这个字说句话。','Put the cards away. Use two words in new sentences.')});
     });
   }

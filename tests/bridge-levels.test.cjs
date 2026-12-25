@@ -57,9 +57,37 @@ test('each new character and word has separate listening and sentence trials',()
         }
         assert.deepEqual(read.options.filter(w=>w!==item.word),item.wrong);
         assert.equal(read.passage.replaceAll(en?'___':'□',item.word),read.explain);
-        if(!en)assert.ok(!read.passage.includes(item.word));
+        if(!en){
+          assert.equal(read.passage.match(/□/g)?.length,1);
+          for(const ch of read.passage.match(/\p{Script=Han}/gu)||[])assert.ok(words.has(ch),read.passage);
+          for(const opt of read.options)assert.ok(!read.passage.includes(opt),read.passage);
+          assert.deepEqual(lib.questionSpeech(read).lines,['自己读一读，方框里少了哪个字？']);
+        }
       }
     }
+  }
+});
+
+test('revised situations and cloze sentences preserve only the original attempted tasks in shuffled rounds',()=>{
+  for(const [id,priorIndex,oldText] of [['bridge-ma-54',0,'饼干'],['bridge-zh-38',8,'肥皂泡']]){
+    const course=lib.get(id);
+    const questionOrder=course.questions.map((_,i)=>(i+priorIndex)%10);
+    const answers=questionOrder.map(()=>({first:null,draft:null,order:[1,0,2]}));
+    if(course.subject==='math') answers[0].numberDraft='10';
+    else answers[0].draft=0;
+    answers[1].first=false;
+    const active={activityEdition:3,questionOrder,answers};
+    const before=JSON.stringify(answers);
+    lib.upgradeRound(course,active);
+    assert.equal(JSON.stringify(answers),before);
+    const prior=lib.questionFor(course,active,0);
+    assert.ok((prior.passage||prior.prompt).includes(oldText));
+    assert.equal(lib.questionFor(course,active,1),course.priorQuestions[questionOrder[1]]);
+    assert.equal(lib.questionFor(course,active,2),course.questions[questionOrder[2]]);
+    answers[2].first=true;
+    lib.upgradeRound(course,active);
+    assert.equal(lib.questionFor(course,active,2),course.questions[questionOrder[2]]);
+    assert.ok(lib.questionSpeech(prior).lines.every(line=>lib.voiceLines(course).has(line)));
   }
 });
 
@@ -93,4 +121,20 @@ test('each lesson pack plays in isolation, including IDs over 99',()=>{
       assert.deepEqual(new Set(Object.keys(ctx.PreschoolAudio[speaker])),lib.voiceLines(c),c.id);
     }
   }
+});
+
+test('an unfinished number-only trip keeps its typed item and introduces operators on untouched items',()=>{
+  const course=lib.get('bridge-ma-54');
+  const answers=course.questions.map(()=>({first:null,draft:null,order:[0,1,2]}));
+  const active={activityEdition:3,priorQuestionIndices:[],answers};
+  answers[0].numberDraft='10';
+  lib.upgradeRound(course,active);
+  assert.equal(lib.questionFor(course,active,0).mathSteps,undefined);
+  assert.equal(lib.questionFor(course,active,0).prompt,course.questions[0].prompt);
+  assert.equal(answers[0].numberDraft,'10');
+  answers[1].middleDraft='15';
+  answers[1].operators=['×','＋'];
+  lib.upgradeRound(course,active);
+  assert.deepEqual(lib.questionFor(course,active,1).mathSteps,{operators:['×','＋'],middle:15});
+  assert.deepEqual(active.numericOnlyIndices,[0]);
 });

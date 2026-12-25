@@ -54,7 +54,7 @@
 
   async function request(messages, {signal, lessonId, stepIndex, draft} = {}) {
     const {connection} = connections();
-    const lesson = window.LESSONS.find(item => item.id === lessonId) || window.EnglishPracticeWriting?.find(item => item.id === lessonId);
+    const lesson = window.EnglishWritingReview.findLesson(lessonId);
     const format = window.EnglishWritingReview.responseFormat(lesson, stepIndex);
     const result = await connection.englishReview({lessonId, stepIndex, draft}, messages, format, signal);
     if (!result || typeof result.text !== 'string' || !result.text.trim()) {

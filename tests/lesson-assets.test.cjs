@@ -63,6 +63,11 @@ test('every preschool download includes the exact lesson map, recordings, saved 
     const {id,subject} = course;
     const before = loaded.length;
     const files = await plan(subject,id);
+    assert.ok(files.has('assets/parks/preschool.webp') && files.has(Preschool.scenery[subject]),id);
+    for (const pal of (subject === 'math' ? Object.keys(NumberForestCharacterVoiceById) :
+      languages.lessons[subject].companions.map(p => p.id))) {
+      assert.ok(files.has('assets/companions-gallery/' + pal + '.webp'),id);
+    }
     assert.deepEqual(loaded.slice(before), [id]);
     assert.deepEqual([...files].filter(p => p.endsWith('.js')), [mapFile(id)]);
     const recordings = media(fs.readFileSync(path.join(__dirname,'..',mapFile(id)), 'utf8'));
@@ -91,6 +96,29 @@ test('every preschool download includes the exact lesson map, recordings, saved 
       }
     }
   }
+});
+
+test('grade one packs include both school portraits and only the current lesson art and narration', async () => {
+  const primary = require('../src/primary-foundations.js');
+  require('../src/primary-voice.js');
+  assert.equal(primary.courses.length,48);
+  for (const course of primary.courses) {
+    const {id,subject,cover,thumbnail,questions} = course;
+    const files = await plan(subject,id);
+    const expectedArt = new Set([
+      cover, thumbnail, ...primary.worlds[subject].pals.map(([pal]) => primary.portrait(pal)),
+      'assets/english-roadmap/primary-school-map.webp', 'assets/english-roadmap/primary-school-map-mobile.webp',
+      'assets/storybook/acorn.webp', ParkBadges.badge(subject,id).image,
+      subject === 'math' ? 'assets/badges/forest/reverse.webp' : 'assets/badges/reverse.svg'
+    ]);
+    assert.deepEqual(new Set([...files].filter(p => /\.(webp|svg|png)$/.test(p))),expectedArt,id);
+    assert.ok(!files.has(Preschool.scenery[subject]) && !files.has('assets/parks/preschool.webp'),id);
+    assert.ok(![...files].some(p => /^assets\/(preschool|companions-gallery|languages\/companions)\//.test(p)),id);
+    const lines = [course.model,course.transfer,...questions.flatMap(q => [q.prompt,q.listen,q.why])].filter(Boolean);
+    const recordings = new Set(lines.flatMap(line => PrimaryVoice[line]));
+    assert.deepEqual(new Set([...files].filter(p => p.startsWith('assets/primary/'))),recordings,id);
+  }
+  await assert.rejects(LessonAssets.paths('chinese','autumn-math-01'),/Unknown lesson/);
 });
 
 test('unknown courses, wrong subjects and missing recordings cannot produce a ready download', async () => {

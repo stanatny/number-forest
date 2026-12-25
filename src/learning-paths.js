@@ -78,5 +78,7 @@
       if (include(id)) return id;
     }
   }
-  root.ParkLearningPaths = Object.freeze({position, sort, stages, first});
+  // Primary routes are kept separate from the preschool sequence and its saved ranks.
+  const primary = (subject,term) => (root.PrimaryFoundations?.list(subject,term) || []).slice().sort((a,b)=>a.term-b.term||a.order-b.order);
+  root.ParkLearningPaths = Object.freeze({position, sort, stages, first, primary});
 })(globalThis);

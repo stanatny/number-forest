@@ -76,8 +76,10 @@ export function preschoolCache(root, audioRevisions) {
   // Shelf recordings share the park's immutable media cache and upgrade grace period.
   // An audio digest in the filename keeps this growing catalogue off the startup path.
   for (const [file, hash] of Object.entries(audioRevisions)) {
-    if (!file.startsWith('assets/library/voice/')) continue;
-    if (file !== 'assets/library/voice/' + hash.slice(0,24) + '.mp3') throw Error('Library audio filename must match its bytes: ' + file);
+    const primary = file.startsWith('assets/primary/');
+    if (!primary && !file.startsWith('assets/library/voice/')) continue;
+    const stem = primary ? 'assets/primary/' + hash.slice(0,20) : 'assets/library/voice/' + hash.slice(0,24);
+    if (file !== stem + '.mp3') throw Error('Lesson audio filename must match its bytes: ' + file);
     activeClips.add(file);
     delete audioRevisions[file];
   }

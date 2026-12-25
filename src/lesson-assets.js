@@ -8,26 +8,36 @@
   const lang = 'assets/languages/';
   const voice = key => lang + 'voice/' + key + '.mp3';
 
+  // Companions keep their voices as they grow up. Pick artwork by park below.
   function shared(subject, id) {
-    const math = subject === 'math';
     const files = new Set([
-      'assets/music/park.mp3', 'assets/music/' + subject + '.mp3', 'assets/parks/preschool.webp',
-      'assets/storybook/acorn.webp', root.Preschool.scenery[subject], root.ParkBadges.badge(subject,id).image,
-      math ? 'assets/badges/forest/reverse.webp' : 'assets/badges/reverse.svg'
+      'assets/music/park.mp3', 'assets/music/' + subject + '.mp3',
+      'assets/storybook/acorn.webp', root.ParkBadges.badge(subject,id).image,
+      subject === 'math' ? 'assets/badges/forest/reverse.webp' : 'assets/badges/reverse.svg'
     ]);
     for (const pal of companions[subject]) {
-      files.add('assets/companions-gallery/' + pal + '.webp');
-      if (math) {
-        const art = root.NumberForestCompanionArt.characters[pal];
-        for (const path of [art.idle, art.thinking, art.happy, art.wave.src]) files.add(path);
-        files.add('assets/companion/thumbnails/' + pal + '.webp');
+      if (subject === 'math') {
         for (const path of Object.values(root.NumberForestCharacterVoiceById[pal])) files.add(path);
       } else {
-        for (const pose of ['wave','thinking','happy']) files.add(lang + 'companions/' + pal + '-' + pose + '.webp');
         for (const key of ['greeting','retry','correct','finish']) files.add(voice(pal + '-' + key));
       }
     }
     return files;
+  }
+
+  function preschoolArt(subject, files) {
+    files.add('assets/parks/preschool.webp');
+    files.add(root.Preschool.scenery[subject]);
+    for (const pal of companions[subject]) {
+      files.add('assets/companions-gallery/' + pal + '.webp');
+      if (subject === 'math') {
+        const art = root.NumberForestCompanionArt.characters[pal];
+        for (const path of [art.idle, art.thinking, art.happy, art.wave.src]) files.add(path);
+        files.add('assets/companion/thumbnails/' + pal + '.webp');
+      } else {
+        for (const pose of ['wave','thinking','happy']) files.add(lang + 'companions/' + pal + '-' + pose + '.webp');
+      }
+    }
   }
 
   // Artwork and studio recordings may be nested in reading pages, operation
@@ -183,6 +193,22 @@
   }
 
   async function paths(subject, id) {
+    const school = root.PrimaryFoundations?.get(id);
+    if (school) {
+      if (school.subject !== subject) throw Error('Unknown lesson');
+      const files = shared(subject,id);
+      files.add(school.cover);
+      files.add(school.thumbnail);
+      for (const pal of companions[subject]) files.add(root.PrimaryFoundations.portrait(pal));
+      for (const line of [school.model,school.transfer,...school.questions.flatMap(q=>[q.prompt,q.listen,q.why])].filter(Boolean)) {
+        const clips = root.PrimaryVoice?.[line];
+        if (!clips?.length) throw Error('Missing primary recording');
+        for (const url of clips) files.add(url);
+      }
+      files.add('assets/english-roadmap/primary-school-map.webp');
+      files.add('assets/english-roadmap/primary-school-map-mobile.webp');
+      return [...files];
+    }
     const course = root.Preschool.get(id);
     const lesson = Object.hasOwn(languageLessons, id) && languageLessons[id];
     const chapter = subject === 'math' && root.NumberForestCore.getChapter(id) &&
@@ -191,6 +217,7 @@
       throw Error('Unknown lesson');
     }
     const files = shared(subject, id);
+    preschoolArt(subject, files);
     if (course) await preschool(course, files);
     else if (lesson) language(lesson, id, files);
     else classic(id, files);

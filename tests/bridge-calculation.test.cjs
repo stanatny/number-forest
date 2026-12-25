@@ -44,7 +44,9 @@ test('a continuous route of 52 lessons with independent input, short demos and c
     }
   }
   assert.equal(prompts.size,520);
-  assert.ok(phrases.size<=220);
+  // The 20 life situations are recorded as whole prompts, explanations
+  // and equations. All other lessons retain the original clip budget.
+  assert.ok(phrases.size<=220+20*3+1);
 });
 
 test('arithmetic checks independently of the generator, including zero, 100 and missing operands', () => {
@@ -104,10 +106,39 @@ test('45 traditional rhymes and all 81 ordered pairs in both directions, first t
   }
 });
 
-test('story problems keep the operation choice open and distinguish a plate from a cookie', () => {
+test('mixed stories keep the operation open and use the unit asked for in each setting', () => {
   const answers=order=>tasks(order,order).map(q=>q.options[q.answer]);
-  assert.deepEqual(answers(53),['45块','30块','23块','7块','5盘','32块','82块','5块','34块','9盘']);
-  assert.deepEqual(answers(54),['10块','11块','5块','3盘','34块','15块','3盘','36块','12块','3盘']);
+  assert.deepEqual(answers(53),['45人','30元','23元','7人','5篮','32把','82本','5支','34枚','9条']);
+  assert.deepEqual(answers(54),['10瓶','19元','5朵','3组','34个','5本','13桌','36人','12枚','3盒']);
+  const prior=order=>section(order,order)[0].priorQuestions.map(q=>q.options[q.answer]);
+  assert.deepEqual(prior(53),['45块','30块','23块','7块','5盘','32块','82块','5块','34块','9盘']);
+  assert.deepEqual(prior(54),['10块','11块','5块','3盘','34块','15块','3盘','36块','12块','3盘']);
+  for(const q of tasks(53,54)){
+    assert.doesNotMatch(q.prompt,/饼干|每盘/);
+    const markup=BridgeCalculation.render(q.board);
+    assert.equal(q.board.items.length,q.board.labels.length);
+    for(const [,n,unit] of q.board.labels){
+      assert.ok(unit && q.prompt.includes(n+unit));
+      assert.ok(markup.includes(n+'<small>'+unit+'</small>'));
+    }
+    assert.equal((markup.match(/<svg |<img /g)||[]).length,q.board.items.length);
+    assert.doesNotMatch(markup,/bm-glyph/);
+    assert.deepEqual(new Set([...markup.matchAll(/src="([^"]+)"/g)].map(m=>m[1])),new Set(BridgeMathBoard.assets(q.board)));
+    assert.ok(q.explain.includes(q.options[q.answer]));
+    const equations=q.explainLines[1].slice(0,-1).split('，');
+    const visible=q.board.labels.map(row=>row[1]);
+    assert.equal(equations.length,visible.length-1);
+    let value=visible[0];
+    for (const [i,eq] of equations.entries()) {
+      const [a,op,b,equals,n]=eq.split(' ');
+      assert.equal(Number(a),value);
+      assert.equal(Number(b),visible[i+1]);
+      assert.equal(equals,'＝');
+      value={'＋':value+Number(b),'－':value-Number(b),'×':value*Number(b),'÷':value/Number(b)}[op];
+      assert.equal(value,Number(n));
+    }
+    assert.equal(value,q.numberInput.answer);
+  }
   for (const q of [...tasks(53,54),...tasks(23,28).filter(q=>q.numberInput.unit)]) {
     assert.ok(!q.relation);
     assert.equal(q.prompt,q.spokenLines.join(''));
@@ -148,4 +179,30 @@ test('drawings expose exactly the quantities they represent, and blind cards hav
       }
     }
   }
+});
+
+test('every trip and two-step problem requires the pictured operations as well as the answer',()=>{
+  const {evaluateSteps,symbols}=BridgeCalculation;
+  for(const q of tasks(53,54)){
+    const steps=q.explainLines[1].slice(0,-1).split('，').map(s=>s.split(' '));
+    const ans={operators:steps.map(s=>s[1]),numberDraft:String(q.numberInput.answer)};
+    assert.equal(evaluateSteps(q,{numberDraft:ans.numberDraft}).complete,false);
+    if(steps.length===2){
+      assert.equal(evaluateSteps(q,ans).complete,false);
+      ans.middleDraft=steps[0][4];
+      assert.match(evaluateSteps(q,{...ans,middleDraft:'999'}).message,/第一步/);
+    }
+    assert.equal(evaluateSteps(q,ans).correct,true);
+    assert.match(evaluateSteps(q,{...ans,numberDraft:'999'}).message,/得数/);
+    for(const [i,op]of ans.operators.entries()){
+      for(const other of symbols.filter(s=>s!==op)){
+        const operators=ans.operators.slice();operators[i]=other;
+        const result=evaluateSteps(q,{...ans,operators});
+        assert.equal(result.complete,true);
+        assert.equal(result.correct,false);
+        assert.match(result.message,i===0?/前两张/:/最后一个/);
+      }
+    }
+  }
+  for(const q of tasks(51,52))assert.equal(q.mathSteps,undefined);
 });

@@ -10,7 +10,7 @@ const AI_INDEX = 'assets/ai/audio-cache.json';
 const LESSON_INVENTORY = 'assets/preschool/audio-inventory.json';
 const LESSON_GRACE = 'assets/preschool/.previous-cache.json';
 const IMAGES = self.NUMBER_FOREST_IMAGES;
-const VERSION = '0.14.0-preview.87';
+const VERSION = '0.14.0-preview.88';
 const SCOPE = new URL(self.registration.scope);
 const PREFIX = 'number-forest:' + SCOPE.pathname + ':';
 const CACHES = Object.freeze({
@@ -20,6 +20,7 @@ const CACHES = Object.freeze({
   audio: PREFIX + 'audio-v1'
 });
 const SHELL = [
+  'assets/primary-school/manifest.js','src/primary-foundations.js','src/primary-illustrations.js','src/primary-voice.js','src/primary-workshop.js','styles/primary-workshop.css','src/english-transfer.js',
   'src/ai-lesson-assets.js', 'src/park-downloads.js', 'styles/park-downloads.css', 'src/lesson-assets.js', 'src/english-lesson-assets.js',
   'src/family-plans.html','src/family-plans.js','styles/family-plans.css',
   'src/english.html','src/english-covers.js','src/english-narration.js','src/english-park-tools.js','styles/english-tools.css','src/english-directory.js','src/primary-english-lessons.js','src/english-roadmap.js',
@@ -345,6 +346,7 @@ function warmFirstImages() {
 
 function immutableAudioRevision(path) {
   return /^assets\/preschool\/(?:teacher|fanfan|paopao)\/([a-f0-9]{20})\.mp3$/.exec(path)?.[1] ||
+    /^assets\/primary\/([a-f0-9]{20})\.mp3$/.exec(path)?.[1] ||
     /^assets\/library\/voice\/([a-f0-9]{24})\.mp3$/.exec(path)?.[1] ||
     /^assets\/ai\/recordings\/(?:xiaobei|xueya)-[a-z0-9-]+-([a-f0-9]{20})\.mp3$/.exec(path)?.[1];
 }

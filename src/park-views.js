@@ -42,7 +42,7 @@
       '<span class="park-gate-info"><span><strong class="park-gate-name" id="preschool-stage">幼小衔接园</strong><span class="park-gate-meta park-subjects"><span>' + icon('forest') + '数学思维</span><span>' + icon('book') + '汉字识读</span><span>' + icon('sail') + '英语启蒙</span></span></span>' +
       '<span class="park-gate-action" id="preschool-entry">进入幼小衔接园 ' + icon('arrow') + '</span></span></button>' +
       '<button type="button" class="park-gate park-gate-open" data-park-action="primary" aria-labelledby="primary-stage primary-entry"><span class="park-gate-art"><img src="assets/english-roadmap/primary-school-map.webp" alt="" width="1536" height="1024"></span>' +
-      '<span class="park-gate-info"><span><strong class="park-gate-name" id="primary-stage">小学园</strong><span class="park-gate-meta">一年级至六年级 · 英语港湾</span></span>' +
+      '<span class="park-gate-info"><span><strong class="park-gate-name" id="primary-stage">小学园</strong><span class="park-gate-meta">一年级数学、语文 · 一至六年级英语</span></span>' +
       '<span class="park-gate-action" id="primary-entry">进入小学园 ' + icon('arrow') + '</span></span></button></div></section>';
   }
 

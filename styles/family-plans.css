@@ -5,9 +5,19 @@
 .family-masthead a:first-child{display:inline-flex;align-items:center;gap:.6rem;font-weight:750;font-size:1.1rem;text-decoration:none}
 .family-masthead a,.plan-links a,.format-links a,.plan-contents a{display:inline-flex;align-items:center;min-height:44px}
 .family-heading{margin:1rem 0}.family-heading h1{font-size:clamp(1.65rem,4vw,2.25rem);margin:.3rem 0 .6rem}
-.plan-subjects{gap:.5rem;font-size:.9rem}.plan-subjects a,.plan-subjects span{padding:.35rem .75rem;border-radius:1rem}.plan-subjects a{background:#355e4b;color:#fff;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.plan-subjects span{color:#5b6253;background:#eae8dc}
+.plan-subjects{gap:.5rem;font-size:1rem}
+.plan-subjects a{padding:.35rem 1.25rem;border-radius:1.6rem;border:1px solid #bec9b0;background:#fffcf1;color:#355e4b;font-weight:650;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.plan-subjects a[aria-current]{background:#355e4b;border-color:#355e4b;color:#fff}
+.family-notebook article[hidden]{display:none}
+.plan-actions{margin:.9rem 0}
+.plan-actions a:first-child{background:#355e4b;border-radius:1.5rem;padding:.5rem 1rem;color:white;text-decoration:none;font-weight:650}
+.plan-lesson{display:grid;grid-template-columns:minmax(13rem,2fr) 3fr;gap:1rem;align-items:center;line-height:1.6}
+.plan-lesson a{display:inline-flex;align-items:center;min-height:44px;font-weight:650}
+.plan-lesson span{color:#3a574b}
+.plan-prompt{background:#f0f4e5;border-radius:.75rem;padding:.7rem 1rem}
+@media(max-width:690px){.plan-lesson{grid-template-columns:1fr;gap:0;margin-bottom:.8rem}.plan-lesson span{font-size:.95rem}}
 .plan-cover{position:relative;isolation:isolate;overflow:hidden;background:#fcf4dc;border:1px solid #d8c8a0;border-radius:1rem}
-.plan-cover div{padding:clamp(1rem,3vw,2rem);position:relative;z-index:1;max-width:69%}.plan-cover h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.3rem 0}.plan-cover p{margin:.2rem 0;line-height:1.55}
+.plan-cover div{padding:clamp(1rem,3vw,2rem);position:relative;z-index:1;max-width:61%;box-sizing:border-box}.plan-cover h2{font-size:clamp(1.65rem,4vw,2.55rem);margin:.3rem 0}.plan-cover p{margin:.2rem 0;line-height:1.55}
 .plan-cover img{position:absolute;right:0;top:0;width:46%;height:100%;object-fit:cover;mask-image:linear-gradient(90deg,transparent,#000 38%)}
 .plan-contents{margin:.6rem 0;gap:.25rem 1.1rem;font-size:.94rem}
 .plan-section{margin:.8rem 0;padding:clamp(1rem,3vw,1.6rem);border:1px solid #d7d2be;border-radius:1rem;background:#fffdf5;scroll-margin-top:1rem}

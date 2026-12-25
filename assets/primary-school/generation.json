@@ -1,0 +1,923 @@
+{
+  "generator": "OpenAI image_gen",
+  "manifestSha256": "f93c89b7fcd557907a7a406c9ba166af8710a00d0a46d529c5edfa781c935d68",
+  "subdirectory": "Originals in .local/growth/<id>.png. Pairs split at x=768. WebP 384×512 q85 for students, 840px q81 and 320px q75 for covers.",
+  "artwork": {
+    "math": {
+      "prompt": "Create one character model sheet, landscape 3:2, two separate full body primary school student designs side by side on a pure TRANSPARENT background. Reference 1 and 2 are the SAME two original school friends at preschool age. Reillustrate them a little older as confident 7-8 year olds, taller, longer limbs, slimmer cheeks, schoolchild proportions about 3.4 heads tall. Preserve exact species, colours, eyes, cute identifying face features, clothing cues. Reference 3 (puffin & otter) is only for matching the primary-age PROPORTIONS, rendering and page composition; do not draw either of its characters. Both pupils on their feet in a lively three-quarter pose, facing slightly inward. Use hand-painted watercolor gouache and detailed coloured pencil on warm storybook paper, soft daylight, fine fur/fabric brush strokes and soft natural edges. No text, logos, symbols, scenery, ground shadow, labels, frames or borders. Keep each silhouette inside its OWN half, including all ears, shoes and tail, with an empty gap at centre and modest margin on all edges. Left character centered at x=25%, right at 75%. Left pupil Lili is a bright copper-orange girl squirrel with a flowing swoop of side-swept hair, large olive leaf hair clip, huge curled leaf-patterned tail, cream heart face, green neck scarf, crisp ivory blouse, coral pinafore with pockets, olive crossbody satchel. Smiles at us, confidently pauses while sketching a triangle in an open green grid notebook with a yellow pencil. Right pupil Songsong is a sturdy orange squirrel boy with a cream round-square face, chunky brown eyebrows, short spiky fringe under his backwards blue cap, leaf-patterned curled tail, red scarf with yellow trim, cream shirt, denim overalls with brass buttons and a small brown backpack. He is looking proudly at us holding a yellow wooden triangular set square up in front of his chest with a blue exercise book tucked under the other arm.",
+      "references": [
+        {
+          "file": "assets/companions-gallery/lili.webp",
+          "sha256": "e1203a5b4d8ae54904850029b25a6a95367388b1f9de53d26bde875071a2a7fc"
+        },
+        {
+          "file": "assets/companions-gallery/songsong.webp",
+          "sha256": "c38ede7f8c78477cb6f296cd035ce9d6624ccdf1dd9096b8acd6359de9ac48a5"
+        },
+        {
+          "file": "docs/design/park-companions/primary-english-companions.jpg",
+          "sha256": "716141a01ac9ec3336cf787a8fb791b9c94d2c6953ce7f83a8abe1db7348ca49"
+        }
+      ],
+      "originalSha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab",
+      "lili": {
+        "path": "assets/primary-school/lili-944c029af58e.webp",
+        "sha256": "944c029af58ee01ddce0b7ac5ff9be9257cae339a3fd62013c915975b4ccf427"
+      },
+      "songsong": {
+        "path": "assets/primary-school/songsong-d549789facb0.webp",
+        "sha256": "d549789facb0053aff0fba1014b2e1109f7c9465bb9390fd236a301793c1112f"
+      }
+    },
+    "chinese": {
+      "prompt": "Create one character model sheet, landscape 3:2, two separate full body primary school student designs side by side on a pure TRANSPARENT background. Reference 1 and 2 are the SAME two original school friends at preschool age. Reillustrate them a little older as confident 7-8 year olds, taller, longer limbs, slimmer cheeks, schoolchild proportions about 3.4 heads tall. Preserve exact species, colours, eyes, cute identifying face features, clothing cues. Reference 3 (puffin & otter) is only for matching the primary-age PROPORTIONS, rendering and page composition; do not draw either of its characters. Both pupils on their feet in a lively three-quarter pose, facing slightly inward. Use hand-painted watercolor gouache and detailed coloured pencil on warm storybook paper, soft daylight, fine fur/fabric brush strokes and soft natural edges. No text, logos, symbols, scenery, ground shadow, labels, frames or borders. Keep each silhouette inside its OWN half, including all ears, shoes and tail, with an empty gap at centre and modest margin on all edges. Left character centered at x=25%, right at 75%. Left pupil Shasha is a sandy fennec fox girl, huge pink-lined ears, pale tousled fringe, white cheek ruffs, expressive whiskers, cream-tipped tail, purple school dress with rolled lilac cuffs and a white collar, little ochre school backpack, holding her spiral sketchbook with a simple leaf sketch and pencil while looking thoughtfully up with a warm smile. Right pupil Momo is a friendly boy tortoise with an olive speckled crown & limbs, warm creamy yellow snout, a beautifully patterned brown turtle shell clearly visible behind him, golden yellow collared shirt under a dark teal sleeveless knit school vest, tan trousers, brown crossbody book satchel. Smiling warmly at the reader while reading an open burgundy storybook with a red ribbon bookmark, finger marking the place.",
+      "references": [
+        {
+          "file": "assets/companions-gallery/shasha.webp",
+          "sha256": "611ad524e7b57e7424d1dc68c0d45df601b418731e9dd149eaf84da972baf489"
+        },
+        {
+          "file": "assets/companions-gallery/momo.webp",
+          "sha256": "0a3608b5fab1b65857e57c2b0f6a97596bf636fda3030bbc24260ea299163420"
+        },
+        {
+          "file": "docs/design/park-companions/primary-english-companions.jpg",
+          "sha256": "716141a01ac9ec3336cf787a8fb791b9c94d2c6953ce7f83a8abe1db7348ca49"
+        }
+      ],
+      "originalSha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e",
+      "shasha": {
+        "path": "assets/primary-school/shasha-1bd690d5a77f.webp",
+        "sha256": "1bd690d5a77fce367c097aa2c342eadef79b2769e359dd3565dcae2430f6786c"
+      },
+      "momo": {
+        "path": "assets/primary-school/momo-472c20b33993.webp",
+        "sha256": "472c20b339939804f82eead4fdae27c87ad2f4618a1d025453267532e04fbe44"
+      }
+    },
+    "autumn-math-01": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. First day of school, low front view of a sunlit oak-tree classroom. Lili sets a little tent place card with a painted acorn emblem on the last empty school desk, Songsong holds the other folded cards, friendly eye contact. Rows of wooden desks and chairs and satchels and school window behind.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "8cc43fb696c5371f2a91b11912912c92cd3eb2c86391c1c8fda4f638c98aa6fc",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-01-840-32efeef466fd.webp",
+        "sha256": "32efeef466fd840153d1f3f122119893b7ed64b8fbc54277cb60b4791d991185"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-01-320-c85798fa9b68.webp",
+        "sha256": "c85798fa9b6887207f0fdda31a8724f83a65102fab70cd4c96b70fbd74739c5e"
+      }
+    },
+    "autumn-math-02": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Songsong and Lili at opposite ends of a cheerful small wooden toy train with different animal passengers, tracing from opposite ends to find a little rabbit's carriage, a very clear line of cars on a windowsill. Child eye-level, dappled shade.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "19b0048fb6a379c9260f4fc68c5892e6d987bb36d3704363ffd81c38adec9a03",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-02-840-ebb69449db98.webp",
+        "sha256": "ebb69449db98eb0e92f8361a4dd86acc9512e0c701b31b5954a0d27a02be9b1c"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-02-320-22cf8058201c.webp",
+        "sha256": "22cf8058201c61d7c6605c56c7f50c12a2858dcfb5345d5ff2e8053f4203b874"
+      }
+    },
+    "autumn-math-03": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Lili thoughtfully lines up a row of green pears in front of a row of red apples at the school orchard, Songsong holds a wicker basket of fruit and leans in to compare, high three-quarter view, sunlit autumn trees.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "5ab6f9f4042c66da2ca42bbe7475e4aadd892ca9c9032cf5e756a59626f7872e",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-03-840-687cb35619ac.webp",
+        "sha256": "687cb35619ac90116fc910d96e9189871d65561bae481dfe091fa1e548d0e531"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-03-320-19d2d0c8da40.webp",
+        "sha256": "19d2d0c8da402327c5dba8bc8559e5723ce86aa7c7e41014ae57b29b61673f69"
+      }
+    },
+    "autumn-math-04": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. At the sunny crafting table Songsong is dropping a colourful button into one of two bright fabric pockets pinned to a board, one teal and one saffron. Lili points to the other pocket, scattered chunky buttons between them. Front view.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "351d6de203c9d0bac1eb41b2833b9d6e3b8fcc2ad8bcb568d08f8e3aab3f19aa",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-04-840-e4965b5bd032.webp",
+        "sha256": "e4965b5bd0324252f752dce166464a902fe6588010472c41e6cf996a6e5bf45e"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-04-320-0da416e7e7d1.webp",
+        "sha256": "0da416e7e7d11ffc765b74ba252c2eb251a8513c21f75246f38fd43e8c4f77a3"
+      }
+    },
+    "autumn-math-05": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. In the school playground Lili pauses with a skipping rope to wave to Songsong running onto the court carrying an orange basketball. Small rabbit schoolmates playing behind. Oak school building, pennants. A lively wide view from the side.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "8397067bcbb55d5c58f34a304831630939442b59d1e6bcb4ca894cff97bfd677",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-05-840-031c92399ce0.webp",
+        "sha256": "031c92399ce06584bae15243bb67668d4a29a9c680b2783cf678c1ac8d180a82"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-05-320-904d25e9fdbc.webp",
+        "sha256": "904d25e9fdbc3b7419f5e78eb93fddd5443becee6e7224663a8b76ddd939e075"
+      }
+    },
+    "autumn-math-06": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. At a picnic on a golden carpet of leaves, Songsong offers a chestnut to a small bird, Lili checks what is left inside an open wicker basket of whole chestnuts on their gingham cloth. Intimate three-quarter view.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "03e567e7dddeea3c4380b5833e1b2e9b3690c97507331444c43ac03f5c346ea2",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-06-840-1f43786d4a13.webp",
+        "sha256": "1f43786d4a138b40ea3b79a4a09918d962decfcd96b0152dfe4d5bbbc3413457"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-06-320-5304c1f6c52d.webp",
+        "sha256": "5304c1f6c52d6b54fb7153eb53571129951dc758bb28f5e1bc01b6f0706893b8"
+      }
+    },
+    "autumn-math-07": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. In a workshop Lili builds a castle with a cylinder on a wooden cube, Songsong gently rolls a wooden sphere down a little ramp. Eye level with the ramp, sunlight coming through round school windows.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "fe7268e74a0903f3fe58547f0e18b6dfc5f21e82be7917db57b2688e540263d8",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-07-840-3f62ae3b4c8d.webp",
+        "sha256": "3f62ae3b4c8d6069d6633ba75f3f2307b4533b047b727f4a4c908d6f51367405"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-07-320-f425ee755554.webp",
+        "sha256": "f425ee7555544c11ae503e0a1a6abaa307e2edd97eaa9876dbaa801722f9f705"
+      }
+    },
+    "autumn-math-08": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Songsong turns the red hand on a big round demonstration clock in the schoolroom. Simple round wooden dial with little tick marks only. Lili holds up a little picture card showing a sunrise. Golden morning light.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "27b9b2cdf5e7ffa5506c0f7a12d8ed06695596ce37783202163b75ed68c6ecef",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-08-840-a749d325e0d2.webp",
+        "sha256": "a749d325e0d29f3e9d5945e89f5512bbf93f1e84613b2da5ae25ec31a7d6be80"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-08-320-38669befe84a.webp",
+        "sha256": "38669befe84aa311cce36bcf69a8c83602fb847bff7c6f79615530bdff68f9cd"
+      }
+    },
+    "autumn-math-09": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. At the fork of two paths to the school library, Lili and Songsong pause and consult an unfolded illustrated map with a winding dotted trail, a little red roof and a tree. Distant treehouse library, crisp blue sky and russet oak leaves.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "1705fff85977c58ca706ff6e38324bb0f21938222e3fa41d9d44c5d09a168ad9",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-09-840-d15ad113db69.webp",
+        "sha256": "d15ad113db69052c55b3f8559e488a27766e04d195ec89f807f489f6f1196d1d"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-09-320-0e310c5f31e6.webp",
+        "sha256": "0e310c5f31e676ff4f6a9893585f9a932797ed1b6b0ff00146faf03e5a8a1a46"
+      }
+    },
+    "autumn-math-10": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Side view of Lili tying thin bamboo counting sticks together with a red ribbon in the school craft shed, Songsong offers more loose sticks. Neatly tied bundles stand in a low wicker tray. Cool blue shadows and golden wood.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "399952147c93d8e58224f14e2e41a9a78bd2bfabaf78526f102c1e8f56dd338c",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-10-840-026c81f89c72.webp",
+        "sha256": "026c81f89c72318ec01b754ea6c5a45e134bd98747568357b4185f9c11a98ce9"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-10-320-0df5fe30f034.webp",
+        "sha256": "0df5fe30f034f1f04ef41e4e3b48cb5c674031e507b872461f03075bee8c1351"
+      }
+    },
+    "autumn-math-11": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Looking slightly down from near a classroom shelf, Songsong moves a blue wooden bead from a small saucer towards an almost full two-row tray of red beads, Lili watches closely and points at an empty hole. Near the snowy school window.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "a199b13f124cecbd195579b3c4c3884b6c8b4f07f9f594b27c0b632c0a75abc1",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-11-840-33894aeb17ff.webp",
+        "sha256": "33894aeb17ff8a3adc86af847ed105410a7ea3b6a36ba1ad0c3398a91ccbabf4"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-11-320-47f681f0c0ff.webp",
+        "sha256": "47f681f0c0ff33a156033223bb5a27ddcc46990d9d43a3d674cad733525e81d6"
+      }
+    },
+    "autumn-math-12": {
+      "prompt": "Draw a single finished full-bleed 3:2 landscape illustration in a warm painterly gouache picture book on fine textured paper, detailed colored pencil, soft sunlight, luminous natural colours, visible brushwork. No text, numbers, letters, signage, logos or borders. The supplied two-character reference is for character design only, ignore background. Show these exact two primary-school-age orange squirrels with slightly long limbs and confident 7-year-old proportions, each with one big auburn leaf-patterned tail, in a new scene, naturally focused on one learning activity. Lili the girl has olive leaf hair clip, side swept copper fringe, green scarf, ivory blouse and coral pinafore, Songsong the boy has thick eyebrows, backwards blue cap, red neckerchief, white shirt and denim overalls. Leave out their reference books, pencils and ruler, use only props needed for the new scene. Keep BOTH faces and hands and key learning objects large and within the middle horizontal band of the image so we can safely crop the top and bottom for a 2:1 card. Winter sports day. Two happy school squirrels in a relay race in a snowy schoolyard, Lili handing a little red baton to Songsong as he starts to run. Red flags, a distant scoreboard with coloured dots only, winter sunshine on snow, lively movement.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "f92877c166b404281e701fb9fd1523b635c4c14b146aee998a217b6d50ddd30b",
+      "cover": {
+        "path": "assets/primary-school/autumn-math-12-840-8ad7455c82de.webp",
+        "sha256": "8ad7455c82de037f9a96206dfe1a191098937c71f3b74aad958934f3d8c5bc81"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-math-12-320-737fd1630e83.webp",
+        "sha256": "737fd1630e83e8d62803e22af323685bbf24c5f2b9cdd510dbf18d94ba3f6874"
+      }
+    },
+    "autumn-chinese-01": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. A morning announcement on the first day of school. In the school library's sunlit broadcasting corner Shasha on the left leans forward and speaks with cheerful concentration into a classic silver broadcast microphone on a short tabletop stand in the centre. Momo on the right listens intently with teal headphones, one hand on an earcup, one finger raised as if about to clarify the message. A wooden mixing board with a couple of bright knobs, a warm glowing red indicator light, a wide soundproof window framing a tiled school roof, palm trees and green and gold early autumn leaves. Front-facing medium two-shot, vivid teal and persimmon accents.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "cb9247f2750241bb111ef2b3983d17d507e8d109889c6be5bee7fe111c3ab940",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-01-840-18160e6c9c28.webp",
+        "sha256": "18160e6c9c28336866d2e485c48eb21fc8a915695ee6f4382ddc9c1a2da4097f"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-01-320-17d33a357e7c.webp",
+        "sha256": "17d33a357e7cf2bdf43da7c2f4ebf7f9bc89c12cdfb833423715c202a49f690c"
+      }
+    },
+    "autumn-chinese-02": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Finding the pictures hidden in words. Outdoors on a stone parapet overlooking the oasis school's blue lake and distant mountains in clear autumn weather. Momo, left in three-quarter view, smiles and points to the distinctive rocky peaks across the water. Shasha at right, turned toward him in profile, holds up her ivory spiral sketchbook with a single simple coloured landscape sketch of those mountains. A sandy slope with reeds and a distant turquoise school dome, golden poplars in the breeze and birds gliding. Balanced sweeping side view with the mountains visible between their faces. Express the visual rhyme between a real silhouette and a drawing without any character or glyph.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "8019b23887bf182c1205ed0ef4d8a9172558788389b0e9b6a724bd2eb81a8510",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-02-840-f06ee592c26b.webp",
+        "sha256": "f06ee592c26b7ab89c44443cc521a61329e992133019c73af7987dc8fab065b1"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-02-320-a4c3fbf16ce9.webp",
+        "sha256": "a4c3fbf16ce931ca04f76a197e26a96195efd38cb5b398d254bd42299ec432c9"
+      }
+    },
+    "autumn-chinese-03": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Writing a note to a desk mate. High three-quarter view across a honey-coloured shared wooden desk; Shasha at the near left thoughtfully finishes folding a tiny cream note into a triangle, a long red pencil parked by her notebook. Across from her, Momo on the right reaches out with delighted curiosity to receive the folded note. The small paper triangle with a single sunflower sticker is the clear focal point between them. Tidy pencil case, eraser, blank practice book, golden dappled afternoon light from the schoolroom window, a soft background of turquoise cubbies and autumn leaves. Concentrate on the exchange and the children's warm eye contact.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "37a2aa05cfbc001b8310b3a0f38566b42d5fcf20c85b8ee5abd3316e263d634d",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-03-840-6213c2e80689.webp",
+        "sha256": "6213c2e80689a8d2979f2b1d5681da49e44a1268a0e1c5434384cc7d0a61b090"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-03-320-705eb8d2cb82.webp",
+        "sha256": "705eb8d2cb828e81ac1778383df0bce66bff1c90585d31cc1315d8e89417f94b"
+      }
+    },
+    "autumn-chinese-04": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. The rise and fall of spoken tones. Through the open wooden doors of the library's music alcove, school friends are joyfully practising speech in unison. Momo, in a prominent three-quarter left-hand pose, rounds his lips while sweeping his arm upwards, and Shasha to the right follows his gesture with her eyes, singing an open vowel as she playfully traces the air with a curved violet silk ribbon on a short wooden wand. The single physical ribbon swoops from low to high between them, catching the light like their voices. Include a mellow upright piano in the distance and a bright yellow tree in the arched window. No graphic sound lines, marks or symbols.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "72e52c51d0f2df8514b6f42bd06951b94d660bd5da79dff7bed51c00f99a70c3",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-04-840-25175bd4bfd4.webp",
+        "sha256": "25175bd4bfd4675f24b352edd1d0c8502f97a0b79517d4f5f5b9fa59860a0ed9"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-04-320-1fca565be271.webp",
+        "sha256": "1fca565be27128bbc365b5f237bd71c1e4885cdf0c2e48a6f2a77ea3129a492f"
+      }
+    },
+    "autumn-chinese-05": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Blending the sounds of a syllable. In a cosy oasis classroom's phonics corner, pupils sit close at a low circular mint-green table. Shasha, in profile on right, demonstrates how to bring sounds together by gently sliding a coral wooden jigsaw piece toward the matching turquoise wooden piece held by Momo on the left, a small clear gap between them as they are about to lock together. Show their faces, Shasha with a smiling open mouth speaking and Momo rounding his lips attentively. Oblique close-up with both plain blank puzzle pieces midway between them. Honeyed light on wood, blurred baskets, a trailing vine and school library in the background.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "2d66809f0b91f9541badc7f0cabba6c6a4aebb3864a59c04264407789443ed9b",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-05-840-a42ae197b5c4.webp",
+        "sha256": "a42ae197b5c4d3aa14d92973f829afeb50b4d024ef8794f8421b9698a75b5a24"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-05-320-97d28c5a46cc.webp",
+        "sha256": "97d28c5a46ccefa537fdfe9d3dbe90edea16314fc4c018d0fd2e5674a57ff5bf"
+      }
+    },
+    "autumn-chinese-06": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. At the library's model railway station. View from miniature train level, round wooden rails curling into the scene. Momo on the right carefully couples the last carriage of a bright little red, sky-blue and ochre wooden toy train to the rest; Shasha on the left leans forward to say a sound for each car and watches him intently. A little unlettered arched platform canopy, a model palm tree, a sunny reading room and soft late autumn sky behind. The children's delighted faces and colourful toy train are close together in the middle, with the near track going softly out of focus at the bottom.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "be70c9b4d739c443e91dfe7f6c9564f76d06c37b78c66aaea8488ac1c2c8ac07",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-06-840-6e7753b4bf68.webp",
+        "sha256": "6e7753b4bf68dc5d40443471bd8aca3aecadbe52641ef87fbf0410b7570003a3"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-06-320-b9422c86166e.webp",
+        "sha256": "b9422c86166eb2fe7a51fd0e8875c1fd4d746159a46312016a35fe9f90948dd6"
+      }
+    },
+    "autumn-chinese-07": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. A mysterious invitation has arrived. On the oasis school's library steps beside a vintage rounded scarlet mailbox, Shasha on the right opens an elegant sky-blue envelope with a tiny golden leaf seal; a cream invitation, back facing us, peeks from it. Momo on her left leans in and they read the card together, excited about the news. Frame the envelope high between their two faces. Slanted afternoon shadows, late autumn gingko leaves falling across the warm terracotta arches, a glimpse of books through tall green doors. Lively thumbnail-friendly medium view with confident silhouettes.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "ed6a198bdfe8ae310409a40bafcc5b92d8b2941a3e05c84b251216ab83e0bdd9",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-07-840-6fe200fe20a5.webp",
+        "sha256": "6fe200fe20a517de9ef25b9f7777acdeed953439ecad24feb54a4412fd82d163"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-07-320-769330f00574.webp",
+        "sha256": "769330f005747cc9ce2c932a5c5a9927473260e33699a74e98999821f49e8d28"
+      }
+    },
+    "autumn-chinese-08": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Building a word collection in the school garden. Shasha on the left carries a small wicker collection tray of nature finds, and Momo on the right studies a small green leaf sprig, comparing its shape with a matching leafy twig illustration on a sturdy square picture card held up by Shasha. These are broad, simple pictures without glyphs. They are grouping beautiful things they found by shared features. Yellow and scarlet tree canopies, blue-green cold frame, a bright greenhouse and the tiled school library roof behind. Candid shoulder-height view, a few large painted leaves framing the scene, the card and real leaf aligned between the two children.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "2602dd4652e3596caee305e93ef13251b07b0107c5752d1ff7a8efc27a0dc671",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-08-840-2d5e5c3f01d7.webp",
+        "sha256": "2d5e5c3f01d726b3e271b1d9a95b8ddbe9a201bddce241bbb0dd6d9d5ab99623"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-08-320-9c96dc249b9d.webp",
+        "sha256": "9c96dc249b9d336f291386c006c3c026116edf6e7bf1650c6ceb82f882388df2"
+      }
+    },
+    "autumn-chinese-09": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Building a complete sentence by telling an action in order. On the little wooden stage in the school library's storytelling nook, Momo stands at the left using a simple smiling white rabbit glove puppet emerging from a red fabric cuff to act out a story; his free hand points at a small toy wooden boat on a blue cloth river. Shasha in the right foreground leans forward, eager to describe exactly what is happening, one paw lifted in conversation. The children's eyes converge on the puppet and the boat near the centre. Olive velvet curtains with gold tassels pulled aside, fairy lights up high, peacock-blue and warm terracotta palette, lively intimate theatre view. The rabbit is clearly a handmade puppet.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "ff51b69ebbfed579918bacf51149436e74c88ed5a46f41bf5b342486f0840b09",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-09-840-625b2c2a72b3.webp",
+        "sha256": "625b2c2a72b390da48e206cca43f7b42e3bffea3c343ef27988df151318ae83c"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-09-320-42ad3ef7c5e9.webp",
+        "sha256": "42ad3ef7c5e946bcd09687d99c15a1821b34822c423aaa66fb27aa87e6d48aa5"
+      }
+    },
+    "autumn-chinese-10": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Finding evidence in a story. In the school's circular library window seat, snow drifting outside, Shasha at right and Momo at left play book detectives. They lean in over an open burgundy hardback with a tiny wordless winter street illustration. Momo gently follows a snowy footprint trail in the picture with his fingertip, while Shasha studies the very same detail with a brass magnifying glass held over the page, well clear of her face. Close three-quarter view from slightly above the open book, the two absorbed faces and small round lens clustered in the centre. Cosy amber glow from an antique green reading lamp, blue shadows in tall bookcases.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "e59059e61ade6df641c185a7797df8b0f3e32c6a948d86ee8f0a0ec260c4eefe",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-10-840-44c640a3dfd9.webp",
+        "sha256": "44c640a3dfd9e1c3783743581b8bd383b8c18a68f931438fdb2b9c7028c56eb6"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-10-320-cceb086ac4b0.webp",
+        "sha256": "cceb086ac4b0a2990cfb97f132deac94cf365758732f85afded7189aed80f977"
+      }
+    },
+    "autumn-chinese-11": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. Visualising an autumn poem. One poetic outdoor moment on the oasis school's hill above a winding blue river, muted distant mountain layers. A gust sends luminous golden fan-shaped ginkgo leaves spiralling through the pale peach sunset. Shasha at left, her white-tipped tail and dress caught by the breeze, stretches out one hand to catch a golden leaf. Momo at right recites from a small open burgundy poetry book held to his chest, his face lifted from the page to see the leaves take flight. Both in graceful three-quarter view, their eyes drawn to one floating golden leaf. Windswept warm ochre and cool indigo painterly landscape with a glimpse of library eaves.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "36e50f15b5828f4a7cebedf9932ef888d93ce279183e19162de6e0ee2c9f3e06",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-11-840-52dd0dcf57c2.webp",
+        "sha256": "52dd0dcf57c25eddf55fdbd5ea19ca389bca036a3863157a6b0d7af61110e94e"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-11-320-b9f454c86d07.webp",
+        "sha256": "b9f454c86d071b0e3717dc6f17d755fdeec38c49e7d6445960f90e97dc6e0a4e"
+      }
+    },
+    "autumn-chinese-12": {
+      "prompt": "Use the attached character sheet as the definitive reference for identity, proportions, outfits, and painting style. Paint one entirely new, full-bleed landscape scene in 3:2 for a first-grade Chinese-language picture-book course. Exactly the same two 7–8-year-old schoolchildren, with the longer school-age limbs in the reference. Shasha is a sandy fennec fox girl with huge pink-lined ears, tousled pale bangs, fluffy cream cheeks and a cream-tipped tail, purple school dress, lilac rolled cuffs and white collar, ochre backpack. Momo is a friendly boy tortoise with a spotted olive head, yellow snout, patterned brown shell, golden yellow collared shirt, deep teal knitted vest, khaki trousers and brown crossbody satchel. Adapt gestures and props naturally to this specific moment. Artist's gouache and coloured pencil on warm grainy paper, soft fur and woven textures, lively expressions, sunlight and cool shadows, crisp rich focal colours and a softer detailed campus background. Compose a readable visual story with both faces and the action together near the centre of the frame, eyes and key props in the middle horizontal band for a 2:1 thumbnail crop. Generous scenery above and below. No frame, panels, captions, text, lettering, numerals, print, signage, logos, formulas, dialogue balloons or watermarks. Keep paper and books wordless. School tour guides at the winter campus. In a wide, bright and inviting snow-dusted courtyard, Momo on the left in a confident presenting pose gestures open-palmed toward the school library with its green arched doorway, amber windows and terracotta roof. Shasha next to him on the right looks warmly at the viewer, showing a small unfolded visitor map with a simple colourful illustration of the same library, a winding path and a tree, completely free of writing. The map touches the centre between them. A juniper with snow on the branches, winter sun, pale turquoise sky and a few coral pennants tied above the gate. Slight low angle as if we are visiting pupils being welcomed.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "0a229c17e36c4d7b5be92853b13f44a785efe95dad9d5bbf428e848040d2af77",
+      "cover": {
+        "path": "assets/primary-school/autumn-chinese-12-840-1850879128f4.webp",
+        "sha256": "1850879128f45ac836def3b5d0643cf1c90ffaf24413ccfc126e9d135356ce8b"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/autumn-chinese-12-320-52bb7a73cf36.webp",
+        "sha256": "52bb7a73cf365d1e45ff8cca9df5de5fb10a0a6f04b1e0f4e8fce5374fedbb22"
+      }
+    },
+    "spring-math-01": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Sun pouring through a round window into the treehouse lunchroom. Medium close view, the children on opposite sides of a wooden table. Lili loosens the ribbon of a small partly open turquoise paper bag of twist-wrapped sweets. Songsong cups his paws by the mouth of the bag to catch the first falling sweet. Several loose wrapped sweets sit separately in a small yellow dish. The cleverly folded package, glossy strawberry twists and children's interested gazes should carry the idea of breaking open one pack and keeping the extras separate.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "7c84eee21950c4e6dd85e612aa906420c189d9e868b8e7acf076d5ad01322690",
+      "cover": {
+        "path": "assets/primary-school/spring-math-01-840-8e33552410fc.webp",
+        "sha256": "8e33552410fc9221b1b64604add6a81c4c743f15c6d288b48b8c8135e366547c"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-01-320-875827dbe23a.webp",
+        "sha256": "875827dbe23a045dc14ff8588bb75c44aedb6b8efafa1f04d33ec65d6fab7e23"
+      }
+    },
+    "spring-math-02": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: An inviting side view on a sunny school porch. Songsong on the left slides a group of coral wooden beads along the single horizontal rod of a large simple tabletop counting frame, revealing a gap separating them from a cluster of turquoise beads. Lili on the right leans in, points to the gap with one paw and smiles in recognition as if she can put the two parts back together. Keep bead rod at chest level. Leaf shadows, gentle hill view and a distant school wind vane.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "a2f04f9f8370b63e3697678caf6378f73d78eef5acaea6834b99a8b7c4fee18e",
+      "cover": {
+        "path": "assets/primary-school/spring-math-02-840-81733fac5ab0.webp",
+        "sha256": "81733fac5ab0ac78d5943ab928907df1bbdecf6a5d8a84b169d1b887efcdbd23"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-02-320-ad52739ca8a1.webp",
+        "sha256": "ad52739ca8a1051a97117e145c5ff6146bf4f02c161390d9f407ea10957bc109"
+      }
+    },
+    "spring-math-03": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Getting the class ready for a spring field trip at the leafy school gate. Wide lively composition at child eye level, a yellow school bus waiting behind blossom trees. Lili, the trip leader, is checking a basket of yellow sun hats and handing one to Songsong, who still has his blue cap on and holds a little green triangular field-trip flag against his shoulder. A few small schoolbags wait on a timber bench. A touch of breeze lifts the kerchief and flower petals.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "d28710e0d815f7e7a1fe5acf9cbb0a8821ea8b46d8b2fe605a97efe3b05c02ed",
+      "cover": {
+        "path": "assets/primary-school/spring-math-03-840-00f7c8476d91.webp",
+        "sha256": "00f7c8476d91fabc1ad898ceeeba24edce4e43903bffec146c150256a5b9c7ed"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-03-320-4514440f01d9.webp",
+        "sha256": "4514440f01d993774b881ce6c77600d569ed443bbb5dc5db8d2ddcdb6804e4d9"
+      }
+    },
+    "spring-math-04": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Inside a sun-dappled oak woodworking shed. A slightly elevated frontal view of a low shelf with tidy rows of equal-size bundles of straight pale counting sticks, each secured by a blue band. Songsong proudly sets one more bundle in the final open space as Lili compares a single loose stick with an identical bound bunch in her opposite paw. Warm terracotta shelf, mint window shutters, a glimpse of hills. Key thought is how a group can become a new unit.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "13bab6cdb97b54a653f3e9da975d61009b525f72525678771d022e82f20929dc",
+      "cover": {
+        "path": "assets/primary-school/spring-math-04-840-eff239e2d54c.webp",
+        "sha256": "eff239e2d54c41182313796b127b590fe2f770b2e22d5f072d406d53e8e36b6f"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-04-320-e7fa68da8986.webp",
+        "sha256": "e7fa68da89869ffec22ca675b73b6bd42e2773e8de1f5f67c26fdc9236ab3a49"
+      }
+    },
+    "spring-math-05": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Looking slightly down toward a large square grid of small unnumbered pastel ceramic tiles set into the courtyard of a woodland school. Lili and Songsong kneel opposite one another, their faces in warm three-quarter view. Lili moves a red acorn-shaped game piece to the next tile as Songsong points to the square just above. Show the adjacent squares clearly across the middle, soft sunlight and fresh grass around the grid. The grid suggests exploring neighboring cells without mathematical writing.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "503422b850644e3518544285d4c325b52af8f141b15408d65da363a726c3a3ef",
+      "cover": {
+        "path": "assets/primary-school/spring-math-05-840-146a99c33b5e.webp",
+        "sha256": "146a99c33b5eb68b8fcb029311ce36f8cb1b6f38f37458d609afb8eb4ffe7b68"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-05-320-992d041eaa26.webp",
+        "sha256": "992d041eaa26ca36c78eab3edb43b77751e58ef1db9d03df3a6bfd7f503d1141"
+      }
+    },
+    "spring-math-06": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Playful mystery in a sunny school library corner. Lili on the right holds an upright lavender card with its plain back towards the viewer, hiding her secret choice from Songsong. The boy leans into view on the left studying a two-column wooden place-value board with short stacks of brass counters through a handheld magnifying glass. Amused and thoughtful, with book spines and flowering branches behind. Emphasize the secret card and lens as the storytelling props.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "de46faa0cea8dd43083d7c72ad5435832ea69cdf34474963dd544b8c979a9116",
+      "cover": {
+        "path": "assets/primary-school/spring-math-06-840-d5fd58a05928.webp",
+        "sha256": "d5fd58a05928c37f8ca58d7b410078325f758ee5a5981b6b3cde025f3a9beec1"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-06-320-11773d671ac3.webp",
+        "sha256": "11773d671ac32736abc5c6d45e265cf42c1b0eea04aeb69724a3a39d24538b52"
+      }
+    },
+    "spring-math-07": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Elevated three-quarter view at an art studio workbench, with warm light reflected from a pond outside. Lili braces a large solid rectangular building block on an ivory sheet of paper with one paw, carefully tracing along its straight bottom edge with a pencil in her free hand. Songsong is about to try a blue cylinder, turning it to study its flat round base. A few geometric blocks in rich primary colors occupy the corner. Clear line of sight from the children's faces to their tools.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "c33f55b95c9165edf286f0132014e2c57ee522205fc7c40eab44ebf3ee456d0e",
+      "cover": {
+        "path": "assets/primary-school/spring-math-07-840-82f2e5633aac.webp",
+        "sha256": "82f2e5633aac26d45a21982199044b0f292573fde78f1425e24b07f518ef1b5b"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-07-320-a564bfce28b7.webp",
+        "sha256": "a564bfce28b7d43c966a29d8b57494aeec74c54a9b4d3dad9c4f17335ca2dd1c"
+      }
+    },
+    "spring-math-08": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Festival day. A broad cream fabric banner with a simple repeated border of teal leaves and gold flowers hangs at chest level between a pair of oak trees. A small section is unfinished at center. Songsong holds the left end taut and studies the interruption. Lili on the right holds up a loose flower cutout in one paw and a loose leaf cutout in the other, deciding what comes next. Bright paper bunting and a glimpse of orange school roof above the meadow. Face-on framing. Keep the missing spot open and the two candidates away from it.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "020dd860b7b6b85b8e1956eb3673d59f4983fc76b68b3fe82f8261b09d6265d7",
+      "cover": {
+        "path": "assets/primary-school/spring-math-08-840-8cc6063478cf.webp",
+        "sha256": "8cc6063478cfdbcccdc43f716acdd02837f980b1b230410595afec4148651a15"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-08-320-be67330b9c44.webp",
+        "sha256": "be67330b9c44cc4f6c8b3978176d6b7e4326ce965fceede56a18f80374cbbc95"
+      }
+    },
+    "spring-math-09": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: A spring vote under pink blossoms in the school garden. Eye-level side view of Songsong sliding a plain ballot into a terracotta wooden ballot box with a narrow slot at its top. Lili stands behind it placing a round green sticker on an easel. Two simple picture choices, a kite and a ball, each beside a short horizontal row of colored dot stickers, voting still in progress. No winner announced. Friendly festive feel with clear empty space for more votes.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "f449a4ec9ae59fbc74e2b025bb6e33f36e1171abbc476efc43e1a9d3999f0186",
+      "cover": {
+        "path": "assets/primary-school/spring-math-09-840-ab27c80ce592.webp",
+        "sha256": "ab27c80ce59215aa83bd23a0dc423ec90fbeaf3789d636c16112cd53ae51f1e5"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-09-320-ed2ea4541291.webp",
+        "sha256": "ed2ea45412912f53be524e87a9953c0bb068a820b482ad1f3c961bfbfc6f0b37"
+      }
+    },
+    "spring-math-10": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: At a long outdoor bamboo workbench beside the forest stream. Three-quarter view from one end of the bench. A big wooden tray divided down the middle with thick red-banded bundles of equal-size craft sticks lying lengthwise on one side and loose sticks on the other. Lili delivers a tied bunch to its section while Songsong carefully slides a single loose stick into its own compartment. Both looking toward the tray. White wildflowers and blue water in the background. Make the two types of grouping easy to compare. Wrap the bundles in colored paper sleeves with tips barely peeking out. The exact number of sticks inside each bundle must be hidden.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "cefe2c2e2c5ad8a0464544b647972db59a584a28ac3d4baf941bef9b5c584447",
+      "cover": {
+        "path": "assets/primary-school/spring-math-10-840-313ac1e8a721.webp",
+        "sha256": "313ac1e8a7211ef91e9bfc1f0aae53d8356df9f4d081adebd82f0dc05cf377bb"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-10-320-a2a9899a907f.webp",
+        "sha256": "a2a9899a907f901229b45dd64ccf5e4b7020368ec056b51c10297d5074116c4e"
+      }
+    },
+    "spring-math-11": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Close-up in an airy school craft room, a few summer leaves on the sill. Songsong holds a compact bunch of loose straight counting sticks upright at chest level. Lili helps him tie a single bright red ribbon snugly round the middle, a loop forming. The two children share a delighted 'we did it' look. A shallow basket of finished bunches and several loose sticks at one side. The point of focus is their coordinated paws making one new bundle. Make every paw and ribbon physically plausible. Make the tied sticks overlap so the exact amount is hidden.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "b70f5bf367f15005d85671bd2882e3de7f692fb0e140e342ee8320443787103e",
+      "cover": {
+        "path": "assets/primary-school/spring-math-11-840-fc77b4c73099.webp",
+        "sha256": "fc77b4c7309917133279a784e298b9391a9b7ca8cf5d974d56a79eb65f5b071d"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-11-320-28715c531367.webp",
+        "sha256": "28715c531367e27ca6bc9255fdb72f3edb223195199e5a26f7a6e7ae33da0b0f"
+      }
+    },
+    "spring-math-12": {
+      "prompt": "Illustration-story. Create one new horizontal 3:2 full-bleed painted picture-book scene for a first-grade spring mathematics lesson at Oak Forest School. Use the uploaded picture only as a character and rendering reference. Keep the exact same two primary-school squirrel children with school-age proportions, longer limbs and lively, intelligent eyes. Lili has a leaf hair clip, sweeping auburn hair, green neck scarf, ivory blouse, coral pinafore and green satchel. Songsong wears his blue cap backwards, has broad eyebrows and a tuft of orange hair, rolled denim overalls, ivory shirt, red kerchief, and a brown schoolbag. Preserve their cream facial markings and beautiful curled orange tails. Completely change their poses and replace the original stationery with the activity described below.\nSoft gouache and colored pencil on textured warm paper, expressive brushwork, clear silhouettes, spring warmth, layered green woodland scenery, clear foreground action readable at thumbnail size. Keep both faces and the essential prop in the middle horizontal band to survive a wide 2:1 crop. Reserved breathing room above ears and below paws. One continuous scene. Absolutely no text, letters, numerals, equations, price labels, graphic overlays, logos, borders or watermarks. Show exploration, never reveal a specific solution.\nScene: Children's used-book market in a summer school courtyard under a green and cream striped awning. Lili is the young bookseller handing a blue storybook with only a painted sailboat motif to Songsong, who pays with a shiny plain coin. Lili has an open shallow cash box beside her and looks ready to count change. A small display of colorful used picture books, leafy boughs beyond and rays of golden light. Medium view across the stall, their faces, the book and coin form an inviting central triangle.",
+      "references": [
+        {
+          "file": ".local/growth/math.png",
+          "sha256": "38455fe0da0be5f8a3c86f6922f778a67a8a327da863ad2fb7a5c01dd481feab"
+        }
+      ],
+      "originalSha256": "ac513729165fa36fe6c12e5c2fb99306d37cd23213e22e25ac12aa62a93f6684",
+      "cover": {
+        "path": "assets/primary-school/spring-math-12-840-b75ffa4dbf23.webp",
+        "sha256": "b75ffa4dbf23537d803c4b20b5aad6bcf67b9efdf641f6f89c0cbb9dd9ba5e50"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-math-12-320-c59612bf5815.webp",
+        "sha256": "c59612bf5815f7726dec675cb5022ec83c3b3ad7e2debaeb598a6faf49e34ead"
+      }
+    },
+    "spring-chinese-01": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. The two schoolmates are out on the grassy bank in front of their school library, broad arch and clay roof amid distant oasis palms. In a breath of spring breeze, Momo reads animatedly from a small picture book, its cover decorated with a tiny willow branch. Shasha breaks into a smile as she points to a real willow branch sweeping inward, newly unfurling its leaves beside the matching book. A scattering of pink blossom petals dances between them. Low eye-level view with blue sky and new green meadow. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "d63fe40cc74a3018ab955783bb3ce98f8689ea077828cc37e5ed8e5bf32c5db2",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-01-840-8e3a7ca8e96f.webp",
+        "sha256": "8e3a7ca8e96f8b9c5e72c89f4b6048ecff266a8c61d40b1902e10f87a33b55e5"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-01-320-fe967e221a5e.webp",
+        "sha256": "fe967e221a5eaa02084e9ed1b5939f7aaef1389c8107ea6dfede18818372b334"
+      }
+    },
+    "spring-chinese-02": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Clever literacy puzzle activity in a sunlit school workshop. Seen from a slightly high three-quarter angle. The two classmates compare chunky wooden jigsaw pieces over a turquoise desk. Shasha holds up a wooden piece painted with a simple blue droplet picture. Momo holds a different wooden piece painted with a small red sneaker picture. Both inspect the slots of a waiting, unpainted, large matching puzzle piece between them. Two or three bright coloured pencils off to the side and a softly painted bookshelf behind them. The pictures are images of physical objects only. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "8e3cb539b27c0c2237945d2374592cca115bd6323113faf5107a1e914295e007",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-02-840-cefee0ebe4e2.webp",
+        "sha256": "cefee0ebe4e2f0f0ecb5d0a65a7eb18f2e05037b1a104368b98dcdb476b28a15"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-02-320-9bc8ea1f146b.webp",
+        "sha256": "9bc8ea1f146bb6fca6fe6e3c665a8f8cafcca52eb45c077b7ea1512fe3e8cef5"
+      }
+    },
+    "spring-chinese-03": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Close gardener’s eye view among terracotta pots in the school greenhouse, spring morning. Momo, on the left, carefully places a small clean wooden plant label illustrated with a single oval leaf into the soil beside a new green seedling. Shasha, kneeling on the right, compares the sprout to her spiral-bound sketchbook showing a drawing of its leaves, pencil in paw. Fresh light through hazy glass, little blue watering can beside pots. The label is picture-only. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "aff372a7a5d19bc27645ca092b18ff0b8e2cfdac864f52d92eb299897f021558",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-03-840-60dc0adfe63e.webp",
+        "sha256": "60dc0adfe63e2ae99ae9d2f536e0c901fd5854b38ea09508987c2c1008d14a5a"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-03-320-fd291928ea1d.webp",
+        "sha256": "fd291928ea1ddf833d2e2fc882a9002e4112651025d19e061a8d1ccea2d9eb23"
+      }
+    },
+    "spring-chinese-04": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. In an alcove of the school library, a sweeping high-angle view of a huge open red-cloth dictionary on a circular oak reading stand, colourful staircase tabs along the page edge. Momo the young librarian on the right delicately fans the thin cream pages and finds a bright green tab with his index finger. Shasha leans in on the left looking closely, holding a small flashcard showing a tiny pictorial mountain. Warm sunlight through arched window, turquoise lamp. Show the foreshortened page edges only, no visible text. Keep the large book, tabs and faces prominent in a tight triangular composition. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "5065a2049c98160c67d746c225ae994281b151827a7b43de97aa1623b7d8b230",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-04-840-24e11d0f2de4.webp",
+        "sha256": "24e11d0f2de4ff1339cb4cf01371cc011eeeb693acf8b9993330fd5683561fad"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-04-320-75fe22966001.webp",
+        "sha256": "75fe2296600142a87841cacac03a45d6d72657f8ae0db16fc742120f94952fa2"
+      }
+    },
+    "spring-chinese-05": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Another way to say it! Momo is the joyful speaker and Shasha is the expressive listening partner in the school music alcove. Medium shot of the classmates playing a game: Momo holds up two large round-ended picture paddles next to each other at chest height, one hand each. One paddle has a simple painting of a cheerful smiling face, the other has a small painting of a violin. Shasha, in profile, paws clapped together, is trying out the words with delight as she looks at his two paddles. Sunlit blue wall, warm red stage curtain at side and real wooden instruments softly suggested in background. Paint the pictures, omit all writing. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "186a7b2968d357164091046260ccc9e6b4ac42567198dcb68b72dfb8e4709737",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-05-840-6c3c2a0079f9.webp",
+        "sha256": "6c3c2a0079f948cd61591298e3ec5c292891afe261f8cda0ce8efb3c5d0baa07"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-05-320-b32cfe9b3558.webp",
+        "sha256": "b32cfe9b35588eb2a1f34273f0a5ca40f13a7eacc87f184348e10769891882ca"
+      }
+    },
+    "spring-chinese-06": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Who gives and who receives? Sunny school picnic on a red and cream gingham rug. Shasha, sitting on the left, clearly offers a small open mint green tin of golden flower-shaped biscuits to Momo on the right, who is reaching both hands out to receive it. The characters look at each other kindly as they share. Warm reflections of the oasis pool, soft reeds and palms in the distance, sky blue enamel flask and folded napkin on the edge of the blanket. Eye-level view with an easy to read gap between offering and receiving hands, tin as the focal point. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "f4b1e4e894121a660d5456515117eefc0d6948a677c2529112ad5e8086c8ea23",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-06-840-86121a5064d2.webp",
+        "sha256": "86121a5064d23d8fbbc1731e615f975e7d693fbedd044e07322ebaf564b65f76"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-06-320-7b044fceba16.webp",
+        "sha256": "7b044fceba16773218632b7729be5350c1183643784c6e888ee44b0c694cbcc8"
+      }
+    },
+    "spring-chinese-07": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. The schoolmates have just discovered a small fallen empty woven twig nest beneath a huge plane tree by their school. Ground-level close view, the nest with one soft feather is front centre on soft grass and students crouch on either side. Shasha makes a concerned, thoughtful expression as she looks at the nest, while Momo is craning his neck looking up at the distant branch as he wonders how to help. Windblown green leaves. A visual story problem left open. Absolutely no rescue shown, no other animals, eggs or birds. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "47cff5d30d52b164085af48fd51db97913613f70ed9a80a7a961980098fe591d",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-07-840-3553275dda2b.webp",
+        "sha256": "3553275dda2b033b45eb66ab1741bef7f42adfee2d89646e91e7c43db5f8f343"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-07-320-80c7125b4b66.webp",
+        "sha256": "80c7125b4b66da7fc8ad0200c8b9953e1e54f9948d8d871315363c9655607180"
+      }
+    },
+    "spring-chinese-08": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. A sound mystery! Side-on shot in a shady turquoise school corridor, a heavy wooden classroom door slightly ajar at right, pouring brilliant warm light across the corridor. Shasha holds one paw up behind her enormous ear and listens with a curious look for a sound from outside. Momo leans forward beside her on tiptoe, peering towards the light through the opening, pausing with a little burgundy book against his chest. The sound source stays entirely hidden behind the door. No bells, dogs or visible sound marks. Strong diagonals and soft cream walls. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "8c9b7623b3252f81e532271ca269748396d61035ba02f85b2be2d2ee1628a17d",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-08-840-8cc4b1473244.webp",
+        "sha256": "8cc4b1473244c96d5377a971ad11b587eeca274a113fa4d7a69d1868ccbdf373"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-08-320-1d847cae97fc.webp",
+        "sha256": "1d847cae97fc6cd417242cdbeb516174b3deaf136ee3e991ce67f9bc0b0f4e4c"
+      }
+    },
+    "spring-chinese-09": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Poetry by the waterside. Low view from the surface of a tranquil turquoise lily pond, dreamy late afternoon. Momo and Shasha lie on their bellies on the low wooden jetty in their school garden. In profile, Shasha is softly reciting, her illustrated little poetry book open on the planks beside her. Both pupils gaze at a small ivory origami boat drifting past the jetty on ripples just below their noses in the middle of the picture. A willow frames the distant arch of a stone footbridge. No ants, no dragonflies. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "a65b47350535f0efd916b18118fed4f1f1af3011426245d99487151d4cfda70a",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-09-840-f03b316b2370.webp",
+        "sha256": "f03b316b2370720ba1aa105bc6c0f03e0e60beeec28e41fdc7a34e23770fa992"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-09-320-fd6e7ed94c84.webp",
+        "sha256": "fd6e7ed94c84ebe651d887f0735c9cfcd7f1f4caef4ea2e826f950ef986977c1"
+      }
+    },
+    "spring-chinese-10": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. The two pupils are confirming a school announcement together. In a light-filled school foyer a pinboard with bright blue and peach envelopes, a picture of a sunflower and a red thumbtack, and a small brass loudspeaker above. Momo on the left holds a folded pale blue note and speaks clearly to Shasha, who tilts an ear towards him, bright and attentive, pencil poised over her spiral notebook as she asks a question. Three quarter mid-shot, lively, their gestures and the school bulletin board visible together. No legible marks or writing on any surface. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "e9245282cb4db71f99a82eb44a9b5cb868ef841795c9f805118c0c1e5237c762",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-10-840-f3a5690c8132.webp",
+        "sha256": "f3a5690c813237dd4ff7951a5b6fa7429b97565f62ff0180a58eeedf6c85e4d0"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-10-320-b3319d35dea0.webp",
+        "sha256": "b3319d35dea041da2949664d0a14da7c78654c3ac90d11fcbe9fcd7ec25e1e83"
+      }
+    },
+    "spring-chinese-11": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Borrowing from a friend in the school library. Warm intimate shelf-level view framed by out-of-focus books on both sides and golden shafts of sunlight. Behind the polished wood lending counter, Momo the school librarian offers Shasha a handsome blue illustrated hardback with a whale painted on the cover and a bright red bookmark sticking out. Shasha smiles gratefully and reaches out to take it as they negotiate the return day. A small brass service bell, softly stacked books, cosy jade green bookshelves. Cover art is only an illustration. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "3730cc31dfdf7160e8c64b3213e05ac45885d4562f6f1e13de8843433afdbbed",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-11-840-a9955df6b17a.webp",
+        "sha256": "a9955df6b17a3f0b8d959f291b1dc814c4bd433c53667d444494407b6f76ba46"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-11-320-d5ff258a1dc3.webp",
+        "sha256": "d5ff258a1dc3590bf10d86df99001a311d2788e72b720e16361b96b93ad3c9f6"
+      }
+    },
+    "spring-chinese-12": {
+      "prompt": "Use case: illustration-story. One original, full bleed landscape 3:2 picture book illustration for a primary school Chinese reading lesson. Reference 1 shows our exact student character models, retain their designs and age but give them a new pose for this action. Shasha is the sandy fennec fox schoolgirl, enormous pink-inner ears, cream cheek ruffs and tousled fringe, purple white-collared dress and ochre backpack. Momo is the speckled olive boy turtle, honey cream snout, brown patterned shell, yellow collared shirt, dark teal knit school vest, tan trousers, brown satchel. Expressive, confident 7–8 year old schoolchildren, slender limbs and lively gestures. Young diarists on an open-air school terrace, late afternoon, lively and accomplished. Dynamic overhead three-quarter composition. Shasha on the right carefully writes with a pencil in a small diary while Momo points out an observation in two separate little painted snapshot prints lying side by side next to the diary on a pale wooden table. One shows a red diamond kite flying in blue sky and the other shows a round lily pad on an aqua pond. Keep both pictures bold and distinct. Over the rail are soft hills and an oasis meadow. The diary page is viewed at an angle and has only a tiny leaf drawing, no marks. Keep both classmates’ faces, hands and the two small prints comfortably near the centre. Hand-painted gouache with soft coloured pencil details on subtly textured paper, luminous spring colours with warm natural light, gentle layered hazy distance, clear silhouettes. Create a single cohesive scene with the main action easy to read as a small thumbnail. Place all faces and key props in the central horizontal band, leaving scenery to crop across top and bottom for a 2:1 banner. No letters, numbers, Chinese characters, handwriting, fake writing, speech bubbles, symbols, borders, panels, logos, watermarks, shiny 3D effects or vignette. No extra pupils.",
+      "references": [
+        {
+          "file": ".local/growth/chinese.png",
+          "sha256": "4919c6c0ebcff29b90182ea4c419cb4ce2c81e37b52923cb92eeef522032c08e"
+        }
+      ],
+      "originalSha256": "18edacc16fdc28050f9ec5993567cee30241443959c7f3bf67a1f2235e437b0f",
+      "cover": {
+        "path": "assets/primary-school/spring-chinese-12-840-25b66720a922.webp",
+        "sha256": "25b66720a922f1185aab2fba3510dd81be8a7239885b8fbc9452042ab5c6a982"
+      },
+      "thumbnail": {
+        "path": "assets/primary-school/spring-chinese-12-320-9fbd37006ece.webp",
+        "sha256": "9fbd37006ece49d8da415907ffb3b1430b710bccbfb0a9c9651824e0a86492e2"
+      }
+    }
+  }
+}

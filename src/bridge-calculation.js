@@ -23,14 +23,14 @@
   const rows = ['1到3','4到6','7到9'];
   const topics = ['20以内加减','100以内加减','分组与乘除',
     ...rows.map(s=>s+'的乘法'),...rows.map(s=>'除以'+s),'四则应用','乘除混练 · 一','乘除混练 · 二','乘除混练 · 三'];
-  function lesson(order,boardUnit,title,goal,keywords,pages,questions,transferLines) {
+  function lesson(order,boardUnit,title,goal,keywords,pages,questions,transferLines,priorQuestions) {
     if (!Array.isArray(transferLines)) transferLines=[transferLines];
     const cover = order<25 ? 2 : order<29 ? 3 : order<=30 ? 9 : order<=32 ? 17 :
       order<=41 ? Math.max(10,order-26) : order<=50 ? 17 : order<=54 ? 19 : 16;
     courses.push({id:'bridge-ma-'+order,subject:'math',calculation:true,arithmetic:false,checkpoint:false,
       topic:topics[boardUnit-7],boardUnit,order,coverIndex:order,cover:'assets/preschool/covers/pre-ma-'+
       String(cover).padStart(2,'0')+'.webp',title,goal,keywords:[...keywords,'四则运算','口算'],pages,questions,
-      shuffle:order>=55,transfer:transferLines.join(''),transferLines});
+      ...(priorQuestions?{priorQuestions}:{}),shuffle:order>=55,transfer:transferLines.join(''),transferLines});
   }
 
   // The two kinds of division have the same numerical structure. In a
@@ -251,15 +251,78 @@
     page('除法藏住了谁','二十除以几等于四？每盘四块，正好摆五盘，所以除数是五。',cards(['一共',20],['每盘',4],['盘数','？']))
   ],[[2,'×',7,0],[3,'×',8,2],[20,'÷',4,0],[18,'÷',6,2],[6,'×',9,0],[5,'×',8,2],
     [42,'÷',7,0],[72,'÷',8,2],[8,'×',8,0],[81,'÷',9,0]].map(row=>missing(...row)),homeShare);
-  lesson(53,16,'饼干店，今天谁来算','自己判断是合并、拿走、求总数、平均分，还是按份分。',['四则应用题','加减乘除','运算选择'],[
-    storyReview,principle,share
-  ],[change(26,'＋',19),storyFact(5,6,'total',true),change(50,'－',27),storyFact(6,7,'share',true),
+// Prior prompts survive only for touched tasks in saved rounds. The new
+  // stories describe quantities, leaving both the operation and answer open.
+  const prior53=[change(26,'＋',19),storyFact(5,6,'total',true),change(50,'－',27),storyFact(6,7,'share',true),
     storyFact(7,5,'pack',true),storyFact(8,4,'total',true),change(38,'＋',44),storyFact(9,5,'share',true),
-    change(92,'－',58),storyFact(8,9,'pack',true)],homeGroups);
-  lesson(54,16,'送出去，还有多少','先算总数、盘数或每盘块数，再按问题计算变化。',['四则混合','两步应用题','乘加乘减','除加除减'],[
+    change(92,'－',58),storyFact(8,9,'pack',true)];
+  const prior54=[[3,4,2,'total'],[5,3,4,'total'],[4,3,2,'share'],[2,6,3,'pack'],[6,7,8,'total'],
+    [5,8,7,'share'],[4,8,5,'pack'],[7,9,27,'total'],[8,7,5,'share'],[9,9,6,'pack']].map(twoSteps);
+
+  function situation(skill,terms,unit,labels,items,prompt,reason){
+    const numbers=terms.filter(Number.isInteger);
+    // The given quantities have their own units (e.g. 5元 × 6本).
+    const units=Array.from(prompt.matchAll(/\d+([\u4e00-\u9fff])/g),m=>m[1]);
+    const picture=board('cards',{labels:labels.map((label,i)=>[label,numbers[i],units[i]]),items});
+    const q=task(skill,terms,{story:[prompt],picture,reason,unit,hideRule:true});
+    // Read each explanation naturally, without a pause at every numeral.
+    const mid=calculate(...terms);
+    q.mathSteps={operators:terms.filter(t=>typeof t==='string'),middle:terms.length===5?mid:null};
+    const steps=[describe([...terms.slice(0,3),'＝',mid])];
+    if(terms.length===5)steps.push(describe([mid,...terms.slice(3),'＝',q.numberInput.answer]));
+    q.explain=reason+steps.join('，')+'。答：'+q.options[0]+'。';
+    q.explainLines=[reason,steps.join('，')+'。'];
+    return q;
+  }
+  lesson(53,16,'春游路上，选个算法','先说要找什么，再决定求总数、求相差多少、平均分还是按份分。',['四则应用题','加减乘除','运算选择','乘车','购物','分队'],[
+    storyReview,principle,share
+  ],[
+    situation('合并',[26,'＋',19],'人',['车上','上车'],['车','队员'],
+      '车上有26人，又上来19人。现在车上有几人？','原来的乘客没下车，把两批人合起来。'),
+    situation('求总价',[5,'×',6],'元',['每本','本数'],['钱','书'],
+      '图画书每本5元，买6本要付几元？','每本的价钱一样，买六本就要付六个五元。'),
+    situation('找零',[50,'－',27],'元',['付出','书包'],['钱','包'],
+      '买书包时付了50元，书包卖27元。要找回几元？','从付出的钱里减去书包的价钱。'),
+    situation('平均分',[42,'÷',6],'人',['同学','队数'],['队员','队旗'],
+      '42名同学平均分成6队。每队有几人？','知道有几队，要把所有同学平均分到各队。'),
+    situation('按份分',[35,'÷',7],'篮',['梨子','每篮'],['梨','篮'],
+      '35个梨，每7个装一篮。正好装满几篮？','每装好七个就是一篮，看看三十五里有几个七。'),
+    situation('求总数',[8,'×',4],'把',['每桌','桌数'],['椅','桌子'],
+      '每张桌子旁放8把椅子。4张桌子一共要几把椅子？','每桌配八把，四桌要把四个八合起来。'),
+    situation('求原数',[38,'＋',44],'本',['借出','还剩'],['书','书'],
+      '图书角借出38本书，还剩44本。原来有几本书？','问的是借走之前的数，借出的和还剩的都要算进去。'),
+    situation('平均分',[45,'÷',9],'支',['铅笔','人数'],['笔','队员'],
+      '把45支铅笔平均分给9人。每人分到几支？','要让每人分到同样多，按人数平均分。'),
+    situation('求相差数',[92,'－',58],'枚',['红队','蓝队'],['贝','贝'],
+      '红队找到92枚贝壳，蓝队找到58枚。红队多找了几枚？','去掉和蓝队一样多的那部分，剩下的就是多出的。'),
+    situation('按份分',[72,'÷',8],'条',['游客','每船'],['队员','船'],
+      '72名游客划船，每条船坐8人。正好坐满几条船？','八人坐满一条船，要求能坐满多少条船。')
+  ],'拿十二件小物品，先平均分成三份，再每三件分成一份。请孩子说说两次分别在求什么。',prior53);
+
+  lesson(54,16,'先算哪一步','先想清中间的数指什么，再分清是总数变化，还是每一份都变了。',['四则混合','两步应用题','乘加乘减','除加除减','购物','分队'],[
     twoDemo,page('先分盘，再添饼干','十二块，平均分到三盘，每盘四块。每盘又添两块，现在每盘六块。',trail(12,'÷3',4,'＋2',6))
-  ],[[3,4,2,'total'],[5,3,4,'total'],[4,3,2,'share'],[2,6,3,'pack'],[6,7,8,'total'],
-    [5,8,7,'share'],[4,8,5,'pack'],[7,9,27,'total'],[8,7,5,'share'],[9,9,6,'pack']].map(twoSteps),homeTrail);
+  ],[
+    situation('先求总数再减',[3,'×',4,'－',2],'瓶',['每箱','箱数','喝掉'],['奶','盒','奶'],
+      '每箱有3瓶牛奶，带了4箱。喝掉2瓶，还剩几瓶？','先算四箱一共有多少瓶，再减去喝掉的两瓶。'),
+    situation('先求总价再加',[5,'×',3,'＋',4],'元',['每支','支数','小本'],['钱','笔','书'],
+      '彩笔每支5元，买3支，再买一个4元的小本。一共几元？','先算彩笔的总价，再加上一个小本的价钱。'),
+    situation('每份增加',[12,'÷',4,'＋',2],'朵',['鲜花','花瓶','每瓶添'],['花','瓶','花'],
+      '12朵花平均插进4个花瓶。每瓶再添2朵，现在每瓶几朵？','先算每瓶原来有几朵，再给这一瓶添两朵。'),
+    situation('组数减少',[12,'÷',2,'－',3],'组',['同学','每组','上场'],['队员','队员','队旗'],
+      '12人练球，每2人一组。已有3组上场，还有几组在等？','先算一共有几组。上场的是三组，要从组数里减。'),
+    situation('先求总数再减',[6,'×',7,'－',8],'个',['每篮','篮数','卖出'],['梨','篮','梨'],
+      '每篮有6个梨，带来7篮。卖掉8个，还剩几个梨？','先求出七篮梨的总数，再减去卖出的个数。'),
+    situation('每份减少',[40,'÷',5,'－',3],'本',['图书','班数','每班借'],['书','队旗','书'],
+      '40本书平均分给5个班。每班都借出3本，每班还剩几本？','先求一个班分到的本数，再从一个班的书里减掉三本。'),
+    situation('组数增加',[32,'÷',4,'＋',5],'桌',['客人','每桌','另摆'],['队员','桌子','桌子'],
+      '32位客人每4人坐一桌，另摆5桌备用。一共要摆几桌？','先算客人要坐几桌，再加上备用的桌数。'),
+    situation('先求总数再减',[7,'×',9,'－',27],'人',['每车','车数','下车'],['队员','车','队员'],
+      '每辆车坐7名游客，来了9辆车。共下车27人，车上还剩几名游客？','先算九辆车原来共有几名游客，再减去下车的总人数。'),
+    situation('每份增加',[56,'÷',8,'＋',5],'枚',['奖章','小队','每队添'],['奖章','队旗','奖章'],
+      '56枚奖章平均发给8队。每队又领到5枚，每队共有几枚？','先按队数平均分，再给每队原有的奖章添上五枚。'),
+    situation('组数减少',[81,'÷',9,'－',6],'盒',['积木','每盒','送走'],['木块','盒','盒'],
+      '81块积木，每9块装一盒。送走6盒后，还剩几盒？','先把积木的块数换成盒数，再减去送走的盒数。')
+  ],homeTrail,prior54);
 
   // Each pair of decks spans all nine rows, and all nine columns, in each
   // direction. Offset the division column so neighbours are not inverses.
@@ -280,7 +343,23 @@
         page('换一题，想同一句口诀',[reverse,chant(k,k),...say([k*k,'÷',k,'＝',k])],grid(k,k))
       ],deck,homeCard);
   }
-  root.BridgeCalculation=Object.freeze({render,cover});
+  // Keep the method separate from the final total. A lucky total cannot mask
+  // a different operation, or an incorrect intermediate quantity.
+  const symbols=['＋','－','×','÷'];
+  function evaluateSteps(q,ans){
+    const {operators,middle}=q.mathSteps;
+    const choices=ans.operators || [];
+    const complete=operators.every((_,i)=>symbols.includes(choices[i])) &&
+      (middle===null || Boolean(ans.middleDraft)) && Boolean(ans.numberDraft);
+    if(!complete)return {complete:false,correct:false};
+    const step=operators.findIndex((op,i)=>op!==choices[i]);
+    const message=step===0?'先看看前两张图卡，它们的数量有什么关系？':
+      middle!==null && Number(ans.middleDraft)!==middle?'第一步的得数要再算一算。':
+      step===1?'再读最后一个条件。第一步算出的数量怎样变了？':
+      Number(ans.numberDraft)!==q.numberInput.answer?'列式对了，再算一遍最后的得数。':'';
+    return {complete:true,correct:!message,message};
+  }
+  root.BridgeCalculation=Object.freeze({render,cover,evaluateSteps,symbols:Object.freeze(symbols)});
   // All shapes are local. Larger arrays mark a whole row at a time so a
   // child never needs to hit one tiny cookie in a 9 by 9 picture.
   const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -359,8 +438,9 @@
       case 'bundles': return bundles(diagram);
       case 'strips': return tenStrips(diagram.sets,marker);
       case 'trail': return trailDiagram(diagram.steps);
-      case 'cards': return '<div class="bc-tags">'+diagram.labels.map(([key,n])=>
-        '<div><span>'+esc(key)+'</span><b>'+esc(n)+'</b></div>').join('')+'</div>';
+      case 'cards': return '<div class="bc-tags">'+diagram.labels.map(([key,n,unit],i)=>
+        '<div>'+(diagram.items ? root.BridgeMathBoard.piece(diagram.items[i]) : '')+'<span>'+esc(key)+'</span><b>'+esc(n)+
+        (unit?'<small>'+esc(unit)+'</small>':'')+'</b></div>').join('')+'</div>';
       case 'divide': return division(diagram);
       case 'rotate': return '<div class="bc-turn">'+array(diagram.per,diagram.groups)+
         svg(48,45,'<path d="M5 22C5 0 43 2 41 23M32 16L41 25L47 13" stroke="#518159" fill="none" stroke-width="4"/>')+

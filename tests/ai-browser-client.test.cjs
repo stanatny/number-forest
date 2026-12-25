@@ -264,3 +264,17 @@ test('the invitation grades a partial method with authored follow-up even if the
   assert.equal(result.verdict,'revise');assert.equal(result.nextStep,task.followUps[1]);
   assert.equal(bodySent.model,'openrouter/free');assert.ok(bodySent.response_format.json_schema.schema.required.includes('evidence'));
 });
+
+test('invitation photo transcription recognises both term tasks and keeps unrelated steps out',async()=>{
+  const h=fixture({fetch:async(url,_request,body)=>{
+    if(url.endsWith('/key'))return reply({data:{}});
+    if(body.messages[0].content.includes('Transcribe only the learner'))return completion('{"status":"readable","text":"A cat."}');
+    return completion('{"count":2,"colors":["red","blue"]}');
+  }});
+  await h.activate();
+  const data=h.calls[1].body.messages[1].content[1].image_url.url.split(',')[1];
+  const photo=(lessonId,stepIndex)=>h.client.englishPhoto({lessonId,stepIndex,image:{mime:'image/png',data}});
+  await assert.rejects(photo('transfer-2-1-a',1),{code:'WRITING_TASK_REQUIRED'});
+  await assert.rejects(photo('transfer-2-1-c',0),{code:'WRITING_TASK_REQUIRED'});
+  for(const form of ['a','b'])assert.deepEqual(await photo('transfer-2-1-'+form,0),{status:'readable',text:'A cat.'});
+});

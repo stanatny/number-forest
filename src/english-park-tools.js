@@ -5,7 +5,7 @@
   const pendingKey='number-forest:english-tool-return';
   const destinations=['badges','search','parent','profiles'];
   const validRoute=hash=>typeof hash==='string' &&
-    /^(?:|#(?:primary|preschool|(?:term|mock)\/[1-6]\/[12]|papers\/(?:a2|b1|b2)(?:\/[1-3](?:\/(?:speaking|previous|writing(?:\/(?:message|pictures|email|essay|article|review|story|letter))?))?)?|writing|exams(?:\/(?:a2|b1|b2))?|exam-task\/(?:a2|b1|b2)\/[a-z0-9-]{1,100}\/\d{1,2}|guide\/(?:primary|preschool)|(?:lesson|complete|writing)\/[a-z0-9-]{1,100}))$/.test(hash);
+    /^(?:|#(?:primary|preschool|(?:term|mock)\/[1-6]\/[12]|transfer\/[1-6]\/[12](?:\/[ab](?:\/write)?)?|papers\/(?:a2|b1|b2)(?:\/[1-3](?:\/(?:speaking|previous|writing(?:\/(?:message|pictures|email|essay|article|review|story|letter))?))?)?|writing|exams(?:\/(?:a2|b1|b2))?|exam-task\/(?:a2|b1|b2)\/[a-z0-9-]{1,100}\/\d{1,2}|guide\/(?:primary|preschool)|(?:lesson|complete|writing)\/[a-z0-9-]{1,100}))$/.test(hash);
   function stored() {
     try { return JSON.parse(root.sessionStorage.getItem(pendingKey)); } catch { return null; }
   }

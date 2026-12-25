@@ -724,3 +724,24 @@ test('manual review checks the child’s quotations against the correct version 
   assert.equal(legacy.status,200);assert.deepEqual(legacy.body,model);
   assert.match(upstream.messages[0].content,/谜底/);assert.ok(!upstream.messages[0].content.includes(current.prompt));
 });
+
+test('the family connector resolves fresh speaking-and-writing tasks by approved ID and step',async t=>{
+  const draft='At the tree, let us play a song.';
+  const h=await harness(t,({body})=>{
+    if(body?.messages?.at(-1).content===JSON.stringify({draft}))return jsonResponse(chatResponse('Reviewed'));
+    if(body?.messages?.[0]?.content?.includes('Transcribe only the learner'))return jsonResponse(chatResponse('{"status":"readable","text":"Play!"}'));
+  });
+  await h.configure('deepseek',false,'deepseek-flash');
+  const request=(lessonId,stepIndex)=>h.request('/english-review',{method:'POST',body:{lessonId,stepIndex,draft}});
+  const before=h.calls.length;
+  assert.equal((await request('transfer-7-1-a',0)).status,400);
+  assert.equal((await request('transfer-1-1-b',1)).status,400);
+  assert.equal(h.calls.length,before);
+  assert.equal((await request('transfer-1-1-b',0)).status,200);
+  const messages=h.calls.at(-1).body.messages;
+  assert.match(messages[0].content,/Meet by the big tree/);
+  assert.ok(!messages[0].content.includes('red table'));
+  assert.deepEqual(JSON.parse(messages[1].content),{draft});
+  const photo=await h.request('/english-photo',{method:'POST',body:{lessonId:'transfer-1-1-b',stepIndex:0,image:sketchPNG().image}});
+  assert.deepEqual(photo.body,{status:'readable',text:'Play!'});
+});

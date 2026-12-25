@@ -163,8 +163,7 @@
       checkFields(payload,['lessonId','stepIndex','image']);
       const isNode=typeof module==='object'&&module.exports;
       const review=isNode?require('./english-writing-review.js'):root.EnglishWritingReview;
-      const courses=isNode?require('./english-roadmap.js'):root.LESSONS;
-      const course=courses?.find(lesson=>lesson.id===payload.lessonId);
+      const course=review?.findLesson(payload.lessonId);
       if(!course||!review?.supports(course,payload.stepIndex))throw fail('WRITING_TASK_REQUIRED','请选择一道英语写作题。',400);
       const image=imageData(payload.image,atob);
       const result=await runReview(review.photoMessages(image),signal,{maxTokens:2400,maxChars:9000});

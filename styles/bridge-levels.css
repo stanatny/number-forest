@@ -59,3 +59,28 @@
 }
 .bl-jump {display:flex;align-items:center;gap:12px;margin:0 0 16px;font-weight:bold}
 .bl-jump select {font:inherit;border:1px solid var(--atlas-rule);border-radius:14px;background:#fffef9;color:var(--atlas-ink);min-height:46px;padding:5px 12px;flex:1;max-width:440px;min-width:0}
+
+/* Make the child choose the relationship before revealing the explanation. */
+.pre-options .bm-equations+.bl-pad{margin-inline:auto;justify-content:center}
+.bm-equations{margin-inline:auto;width:min(100%,630px);background:#f5f7e8;border:1px solid #c7d6b9;border-radius:16px;padding:10px 14px;color:#254c35}
+.bm-equations p{text-align:center;margin:0 0 5px;font-size:1rem;font-weight:600}
+.bm-step{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;font:bold 23px/1.2 system-ui;padding-block:5px}
+.bm-step small{min-width:3.2em;font-size:16px}
+.bm-step>span:first-of-type{min-width:1.4em;text-align:center}
+.bm-step>span:last-of-type{font-size:17px}
+.bm-sign{display:none}
+.bm-ops{display:flex;gap:5px}
+.bm-ops button,.bm-step input{border-radius:11px;border:1px solid #92af8b;background:#fffef9;color:#224c37;font:inherit;min-height:44px;text-align:center;box-sizing:border-box}
+.bm-ops button{cursor:pointer;width:45px;padding:0}
+.bm-step input{width:3em;padding:0 2px}
+.bm-equations[data-checked=false] [aria-pressed=true],.bm-step .bm-active{color:#6e4007;background:#ffedb9;outline:2px dashed #ae650e;outline-offset:-2px}
+.bm-equations[data-checked=true] [aria-pressed=true]{color:white;background:#21543a}
+.bm-equations :disabled{opacity:1;cursor:default}
+@media(max-width:630px){
+ .bm-equations{padding:8px}
+ .bm-step{font-size:19px;gap:6px;justify-content:center}
+ .bm-step small{min-width:0;font-size:14px}
+ .bm-ops{order:1;flex-basis:100%;justify-content:center}
+ .bm-step+.bm-step{border-top:1px solid #c7d6b9}
+ .bm-sign{display:inline;color:#734510}
+}

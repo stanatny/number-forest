@@ -20,6 +20,8 @@
     let questionOrder = root.PreschoolQuestionOrder?.forCourse(course) ?? course.questions.map((_,i)=>i);
     if(course.shuffle)questionOrder=shuffled(questionOrder);
     return {activityEdition:3,questionOrder,phase:'teach',page:0,leaf:0,index:0,updatedAt:Date.now(),assistedBook:false,
+      ...(course.priorQuestions ? {priorQuestionIndices:[]} : {}),
+      ...(course.questions.some(q=>q.mathSteps)?{numericOnlyIndices:[]}:{}),
       answers:questionOrder.map(index=>({order:shuffled(course.questions[index].options.map((_,i)=>i)),draft:null,checked:null,first:null,corrected:false,hinted:false,elapsedMs:0,selections:[]}))};
   }
   const questionAt = index => library.questionFor(course, round(), index);
@@ -27,6 +29,7 @@
   function readyToCheck(q, ans) {
     if (q.reasoning && ans.reasoningChoice == null) return false;
     if (modelAnswer(q)) return root.PreschoolForestActivities.complete(q,ans);
+    if (q.mathSteps) return root.BridgeCalculation.evaluateSteps(q,ans).complete;
     if (q.numberInput) return Boolean(ans.numberDraft);
     if (q.interaction) return root.PreschoolInteract.complete(q,ans.selections);
     return ans.draft != null;
@@ -34,6 +37,7 @@
   function isCorrect(q, ans) {
     if (q.reasoning && ans.reasoningChoice !== q.reasoning.answer) return false;
     if (modelAnswer(q)) return root.PreschoolForestActivities.correct(q,ans);
+    if (q.mathSteps) return root.BridgeCalculation.evaluateSteps(q,ans).correct;
     if (q.numberInput) return Number(ans.numberDraft) === q.numberInput.answer;
     if (q.interaction) return root.PreschoolInteract.correct(q,ans.selections);
     return ans.draft === q.answer;
@@ -169,6 +173,29 @@
     const relation=q.relation?esc(q.relation).replace('□','<strong>'+value.replace(/(^[0-9]+)[^0-9]*$/,'$1')+'</strong>'):'<strong>'+value+'</strong>';
     return '<div class="pm-relation" data-checked="'+(ans.checked!==null)+'"><small>'+label+'</small><span>'+relation+'</span></div>';
   }
+  function numberPad(locked) {
+    const disabled=locked?'disabled':'';
+    return '<div class="bl-pad">'+[1,2,3,4,5,6,7,8,9,0].map(i=>button('digit',String(i),'','data-i="'+i+'" '+disabled)).join('')+
+      button('erase','⌫','','aria-label="退一位" '+disabled)+'</div>';
+  }
+  function storyEquations(q,ans,locked){
+    const {symbols}=root.BridgeCalculation;
+    const two=q.mathSteps.middle!==null, labels=q.board.labels;
+    const steps=two?[0,1]:[0];
+    const actionNames=['加','减','乘','除'];
+    return '<div class="bm-equations" data-checked="'+(ans.checked===true)+'"><p>按图卡顺序，选符号，再填数。</p>'+
+      steps.map(i=>{
+        const first=two && i===0, which=first?'middleDraft':'numberDraft';
+        const tag=two?['第一步','第二步'][i]:'列式';
+        const left=i===0?labels[0][1]:'<span class="bm-carry">'+esc(ans.middleDraft||'？')+'</span>';
+        const options=symbols.map((op,j)=>button('operator',op,'','data-step="'+i+'" data-i="'+j+'" aria-label="'+tag+actionNames[j]+
+          '" aria-pressed="'+(ans.operators?.[i]===op)+'" '+(locked?'disabled':''))).join('');
+        return '<div class="bm-step"><small>'+tag+'</small><span>'+left+'</span><b class="bm-sign">'+(symbols.includes(ans.operators?.[i])?ans.operators[i]:'□')+'</b><div class="bm-ops" role="group" aria-label="'+tag+'选符号">'+
+          options+'</div><span>'+labels[i+1][1]+' ＝</span>'+
+          '<input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="'+(first?'第一步得数':'数字答案')+
+          '" data-draft="'+which+'" value="'+esc(ans[which]||'')+'" placeholder="？" '+(locked?'disabled':'')+'><span>'+esc(q.numberInput.unit)+'</span></div>';
+      }).join('')+'</div>'+numberPad(locked);
+  }
   function answerOptions(q, ans, locked) {
     if (modelAnswer(q)) return '';
     if (q.wordMode) {
@@ -189,9 +216,9 @@
       return root.PreschoolInteract.render(q,ans.selections,locked,mathChoices);
     }
     if (q.oasisReading) return root.PreschoolOasisActivities.readingChoices(q,ans,locked);
+    if (q.mathSteps) return storyEquations(q,ans,locked);
     if (q.numberInput) return '<label class="pm-answer">'+(course.bridge?'点数字或填数':'写下你的答案')+' <span><input inputmode="numeric" type="text" pattern="[0-9]*" maxlength="3" autocomplete="off" value="'+esc(ans.numberDraft || '')+'" '+(locked?'disabled':'')+' aria-label="数字答案"><b>'+esc(q.numberInput.unit)+'</b></span></label>'+
-      (course.calculation ? '<div class="bl-pad">'+[1,2,3,4,5,6,7,8,9,0].map(i=>button('digit',String(i),'','data-i="'+i+'" '+(locked?'disabled':''))).join('')+
-        button('erase','⌫','','aria-label="退一位" '+(locked?'disabled':''))+'</div>' : course.bridge?'<div class="bw-numbers">'+Array.from({length:11},(_,i)=>button('number',String(i),'','data-i="'+i+'" aria-pressed="'+(ans.numberDraft===String(i))+'" '+(locked?'disabled':''))).join('')+'</div>':'');
+      (course.calculation ? numberPad(locked) : course.bridge?'<div class="bw-numbers">'+Array.from({length:11},(_,i)=>button('number',String(i),'','data-i="'+i+'" aria-pressed="'+(ans.numberDraft===String(i))+'" '+(locked?'disabled':''))).join('')+'</div>':'');
     return '<div class="pre-card-bank">'+ans.order.map(n => {
       const art=q.optionArt?.[n], text=esc(q.options[n]);
       const picture = q.challengeChoices?.[n] ? root.BridgeChallengeArt?.choice(q.challengeChoices[n]) : mathChoices?.render(q,q.options[n]);
@@ -218,6 +245,7 @@
     const feedback=ans.checked==null?'':'<div class="pre-explain" role="status" data-correct="'+ans.checked+'"><strong>'+
       tr(ans.checked?'答对了':'一起看一看',ans.checked?'That’s right!':'Let’s look again.')+'</strong>'+
       (modelFeedback?'<p>'+esc(modelFeedback)+'</p>':'')+
+      (q.mathSteps&&!ans.checked?'<p>'+esc(root.BridgeCalculation.evaluateSteps(q,ans).message)+'</p>':'')+
       (!ans.checked && !q.interaction?'<p>'+tr('正确答案是','The answer is ')+esc(q.options[q.answer])+tr('。','.')+'</p>':'')+
       (q.reasoning && ans.reasoningChoice!==q.reasoning.answer?'<p>'+esc(q.reasoning.explain || q.reasoning.choices[q.reasoning.answer])+'</p>':'')+
       '<p>'+esc(q.studioVoice?.explain || q.explain)+'</p>'+readBtn('hear-why',q.lexical?tr('听字音','Listen again'):tr('听解释','Hear why'))+'</div>';
@@ -245,7 +273,8 @@
     return '<section class="pre-paper pre-result" data-pre-stars="'+(score.stars??'ungraded')+'"><h2>'+marks+esc(title)+'</h2><p>'+esc(summary)+'</p>'+
       '<p>'+tr('首答全对得三星，答对 8 题得两星，答对 6 题得一星并通过。','Get all 10 right on your first try for three stars, 8 for two, or 6 for one star and a pass.')+'</p>'+
       button('retry',tr('再练一轮','Try a new round'),passed?'text-button':'ll-primary')+'</section>'+
-      (course.checkpoint ? root.BridgeObservation.checkpointReport(course,h) : '')+(course.wordList?root.BridgeObservation.wordTable(course,data,en()):'')+badge+
+      (course.checkpoint ? root.BridgeObservation.checkpointReport(course,h) : '')+
+      (course.subject==='math' ? root.BridgeObservation.mathFollowUp(course,h) : '')+(course.wordList?root.BridgeObservation.wordTable(course,data,en()):'')+badge+
       '<article class="pre-paper pre-transfer"><h2>'+tr('带回家试一试','Try it at home')+'</h2><p>'+esc(course.transfer)+'</p>'+readBtn('hear-transfer',tr('听一听','Listen'))+
       (course.bridge ? root.BridgeObservation.form(course,data,en()) : '<fieldset><legend>'+tr('家长观察','Family observation')+'</legend>'+[tr('独立完成','Independently'),tr('在帮助下完成','With help'),tr('下次再试','Try another day')].map((label,i)=>button('observe',label,'text-button','data-i="'+i+'" aria-pressed="'+(h.observation===i)+'"')).join('')+'</fieldset>'+
       '<label>'+tr('记下孩子的说法（选填）','A note in your child’s words (optional)')+'<textarea class="pre-note" maxlength="300">'+esc(h.note || '')+'</textarea></label>'+
@@ -266,33 +295,47 @@
       try{save();}catch(error){data=JSON.parse(snapshot);throw error;}
       return data;
     },en());
-    const field=main.querySelector('.pm-answer input');
-    if(field&&!field.disabled)field.oninput=()=>{
-      const a=round(),ans=a.answers[a.index],q=questionAt(a.index);
-      const value=field.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,3);
-      if(field.value!==value)field.value=value;
-      if(ans.numberDraft===value)return;
-      for(const key of main.querySelectorAll('[data-pre-action=number]'))key.setAttribute('aria-pressed',String(key.dataset.i===value));
-      const wasChecked=ans.checked!==null;
-      try{
-        ans.numberDraft=value;ans.checked=null;stopClock();save();startClock();
-        if(wasChecked){
-          paint();
-          const current=main.querySelector('.pm-answer input');
-          current.focus({preventScroll:true});
-        }else{
-          main.querySelector('[data-pre-action="check"]').disabled=!readyToCheck(q,ans);
-          const old=main.querySelector('.pm-relation');
-          const updated=mathRelation(q,ans);
-          if(old)old.outerHTML=updated;
-          else if(updated)main.querySelector('.pre-options').insertAdjacentHTML('beforebegin',updated);
-        }
-      }catch(error){
-        data=JSON.parse(snapshot);
-        field.value=round().answers[round().index].numberDraft || '';
-        notice(error.message);
+    const fields=main.querySelectorAll('.pm-answer input, .bm-step input');
+    for(const field of fields) {
+      if(field.disabled)continue;
+      const name=field.dataset.draft || 'numberDraft';
+      if(field.dataset.draft){
+        const target=()=>{
+          for(const item of fields)item.classList.toggle('bm-active',item===field);
+        };
+        field.onfocus=target;
+        if(name===(round().answers[round().index].entryField || fields[0].dataset.draft))target();
       }
-    };
+      field.oninput=()=>{
+        const a=round(),ans=a.answers[a.index],q=questionAt(a.index);
+        const value=field.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,3);
+        if(field.value!==value)field.value=value;
+        if(ans[name]===value)return;
+        for(const key of main.querySelectorAll('[data-pre-action=number]'))key.setAttribute('aria-pressed',String(key.dataset.i===value));
+        const wasChecked=ans.checked!==null;
+        try{
+          ans[name]=value;
+          if(q.mathSteps)ans.entryField=name;
+          ans.checked=null;stopClock();save();startClock();
+          if(wasChecked){
+            paint();
+            const current=main.querySelector('.pm-answer input, .bm-active');
+            current.focus({preventScroll:true});
+          }else{
+            main.querySelector('[data-pre-action="check"]').disabled=!readyToCheck(q,ans);
+            if(name==='middleDraft')main.querySelector('.bm-carry').textContent=value||'？';
+            const old=main.querySelector('.pm-relation');
+            const updated=mathRelation(q,ans);
+            if(old)old.outerHTML=updated;
+            else if(updated)main.querySelector('.pre-options').insertAdjacentHTML('beforebegin',updated);
+          }
+        }catch(error){
+          data=JSON.parse(snapshot);
+          field.value=round().answers[round().index][name] || '';
+          notice(error.message);
+        }
+      };
+    }
     root.NumberForestCache?.primeLesson?.(course,en()?buddy()[0]:'teacher',pane,round());
   }
   function auto(){
@@ -357,8 +400,17 @@
         main.querySelector('[data-pre-action=reason][data-i="'+n+'"]')?.focus({preventScroll:true});return;
       }
       if(action==='hear-prices' && q.priceCue){play([q.priceCue]);return;}
+      if(action==='operator' && q.mathSteps && ans.checked!==true){
+        const step=Number(b.dataset.step),op=root.BridgeCalculation.symbols[n];
+        if(!op || !q.mathSteps.operators[step])return;
+        (ans.operators ||= [])[step]=op;
+        ans.entryField=q.mathSteps.middle!==null&&step===0?'middleDraft':'numberDraft';
+        ans.checked=null;stopClock();save();paint();startClock();
+        main.querySelector('[data-pre-action="operator"][data-step="'+step+'"][data-i="'+n+'"]')?.focus({preventScroll:true});
+        return;
+      }
       if((action==='digit'||action==='erase') && course.calculation && q.numberInput && ans.checked!==true){
-        const field=main.querySelector('.pm-answer input');
+        const field=main.querySelector('.pm-answer input, .bm-active');
         const value=ans.checked===false && action==='digit' ? '' : field.value;
         field.value=action==='erase'?value.slice(0,-1):((value==='0'?'':value)+String(n)).slice(0,3);
         field.oninput();
@@ -442,7 +494,9 @@
       data=library.record(c);
       snapshot=JSON.stringify(data);
       if(!data.active){data.active=fresh();save();}
-      else if (data.active.activityEdition !== 3) { library.upgradeRound(course, data.active, shuffled); save(); }
+      else if (data.active.activityEdition !== 3 || (course.priorQuestions && !data.active.priorQuestionIndices)) {
+        library.upgradeRound(course, data.active, shuffled); save();
+      }
       pane=round().phase;paint();main.focus({preventScroll:true});startClock();auto();
     }catch(error){
       discard();

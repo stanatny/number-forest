@@ -85,7 +85,7 @@
     const label = profile ? profile.avatar + ' ' + profile.name + (en ? ' · Switch learner' : ' · 切换用户') :
       (en ? 'Create learner' : '创建用户');
     if (b.textContent !== label) b.textContent = label;
-    document.getElementById('park-map-button').hidden = ['overview','map','chinese','english','ai'].includes(screen);
+    document.getElementById('park-map-button').hidden = ['overview','map','chinese','english','ai','workshop'].includes(screen);
     document.body.dataset.parkScreen = screen;
     updateMusicButton();
     updateReadAloud();
@@ -108,6 +108,8 @@
       const info = languages.recent(subject);
       if (info) runs.push({...info, subject});
     }
+    const school=root.PrimaryWorkshop?.recent();
+    if(school)runs.push(school);
     const newer = root.Preschool?.recent();
     if (newer) runs.push(newer);
     const ai=root.AiGlacier?.recent();
@@ -119,6 +121,7 @@
     return runs.sort((a,b) => (b.updatedAt || 0) - (a.updatedAt || 0))[0] || null;
   }
   function leave() {
+    if(screen==='workshop')root.PrimaryWorkshop.leave();
     if(root.AiGlacier?.isOpen()) { root.AiGlacier.leave(); return; }
     if (root.PreschoolPlayer?.active()) { root.PreschoolPlayer.leave(); return; }
     if (screen === 'math') math.leave();
@@ -163,7 +166,8 @@
   function showDialog(html) {
     if (!dialog.open) {
       previousFocus = document.activeElement;
-      if (root.AiGlacier?.isOpen()) root.AiGlacier.pause();
+      if(screen==='workshop')root.PrimaryWorkshop.pause();
+      else if (root.AiGlacier?.isOpen()) root.AiGlacier.pause();
       else if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.pause();
       else if (screen === 'math') math.pause();
       else if (screen === 'english' || screen === 'chinese') languages.pause();
@@ -184,7 +188,8 @@
       returnToClassroom();
       return;
     }
-    if (root.AiGlacier?.isOpen()) root.AiGlacier.unpause();
+    if(screen==='workshop')root.PrimaryWorkshop.resume();
+    else if (root.AiGlacier?.isOpen()) root.AiGlacier.unpause();
     else if (root.PreschoolPlayer?.active()) root.PreschoolPlayer.unpause();
     else if (screen === 'math') math.resume();
     else if (screen === 'english' || screen === 'chinese') languages.unpause();
@@ -243,8 +248,23 @@
     leave();
     window.location.href='src/english.html'+route;
   }
+  function workshopEntry() {
+    const id=root.location.hash.slice(1);
+    return /^(?:autumn|spring|grade1)-(math|chinese)$/.test(id) || root.PrimaryFoundations?.get(id) ? id : null;
+  }
+  function openWorkshop(id){
+    if(!learners.current()){
+      showPage('workshop-entry','<section class="park-library"><h1>小学园 · 一年级</h1><button class="ll-primary" data-park-action="profiles">选择学习者</button></section>');
+      profiles();
+      return;
+    }
+    leave();
+    showPage('workshop','<section class="pw"></section>');
+    root.PrimaryWorkshop.open(main.querySelector('.pw'),id,notify);
+  }
   function openCourse(subject, chapterId, resume = false) {
     clearClassroomTool();
+    if(root.PrimaryFoundations?.get(chapterId))return openWorkshop(chapterId);
     if (subject==='english' && /^(?:en-|primary-[1-6]-|partner-pre-en-)/.test(chapterId || '')) return enterEnglish('#lesson/'+chapterId.replace(/^partner-/,''));
     if (!requireProfile()) return;
     leave();
@@ -277,7 +297,10 @@
       ['#market','bridge-ma-11'],['#windows','bridge-ma-19'],['#lanterns','bridge-ma-20'],
       ['#times','bridge-ma-39'],['#mixed','bridge-ma-55'],['#divide','bridge-ma-46'],
       ['#hanzi','bridge-zh-37'],['#bay-words','bridge-en-37'],['#words-zh','bridge-zh-13'],['#words-en','bridge-en-13']]);
-    const id=ids.get(root.location?.hash);
+    // A separate document URL lets a second course link open even when
+    // the first course is still active in the same browser tab.
+    const order=new URLSearchParams(root.location?.search).get('forest');
+    const id=ids.get(root.location?.hash) || (!root.location?.hash && ['53','54'].includes(order)?'bridge-ma-'+order:null);
     return id && root.Preschool?.get(id);
   }
   function enterLetterBay() {
@@ -302,6 +325,8 @@
     }
     clearClassroomTool();
     closeDialog();
+    if (!original && originalScreen==='parent' && new URLSearchParams(root.location.search).has('check'))return parent();
+    if (!original && originalScreen==='workshop-entry' && workshopEntry())return openWorkshop(workshopEntry());
     if (!original && originalScreen==='math-entry' && bridgeEntry()) {
       const lesson=bridgeEntry();
       openCourse(lesson.subject,lesson.id);
@@ -324,7 +349,7 @@
     showPage('search','<section class="park-library">'+classroomReturnLink()+'<h1>'+say('全站找课','Find a lesson')+'</h1><label for="library-query">'+say('课程或知识点','Lesson or topic')+'</label><input id="library-query" type="search" placeholder="'+say('试试「加法」或「字母」','Try letters or stories')+'" autocomplete="off">' +
       '<label for="library-subject">'+say('学科','Subject')+'</label><div class="sd-tools"><select id="library-subject"><option value="">'+say('全部学科','All subjects')+'</option>'+subjectOptions+'</select>' +
       root.ParkDirectory.progressControl(en) + '</div><div id="library-results" class="park-results" aria-live="polite"></div></section>');
-    let courses=courseList().concat(root.EnglishCourseDirectory || []);
+    let courses=courseList().concat(root.EnglishCourseDirectory || [],root.PrimaryFoundations?.courses.map(c=>({...c,area:c.area+' · '+root.PrimaryFoundations.terms[c.term-1].name})) || []);
     if(en) {
       const areas={math:'Number Forest',chinese:'Hanzi Oasis',ai:'AI Glacier'};
       courses=courses.map(course=>{
@@ -382,7 +407,7 @@
       (missed ? '<ul>'+missed+'</ul>' : round.known ? (family?'<p>观察到的活动均独立完成。</p>':'<p>有记录的首答全部正确。</p>') : '')+'</details>';
   }
   function parent() {
-    const planLink='<section class="family-plan-entry"><h2>家庭学习计划</h2><p>从幼儿园到小学六年级的学习路线、考试节点与家庭观察。</p><a class="text-button" href="src/family-plans.html#english">查看英语学习计划</a></section>';
+    const planLink='<section class="family-plan-entry"><h2>家庭学习计划</h2><p>从幼儿园到小学六年级的学习路线、考试节点与家庭观察。</p><a class="text-button" href="src/family-plans.html#english">查看英语学习计划</a><a class="text-button" href="src/family-plans.html#math">小学数学计划</a><a class="text-button" href="src/family-plans.html#chinese">小学语文计划</a></section>';
     if (!learners.current()) {
       showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>家长小记</h1>'+planLink+'<button class="text-button" data-park-action="profiles">选择或创建用户，查看学习记录</button></section>');
       return;
@@ -433,7 +458,7 @@
         '<small>'+(c.legacy?'旧版课程记录已保留，不计入新版课程进度。':'')+(s.lastStarResult?'本轮四道练习首次达标 '+s.lastStarResult.correct+' / '+s.lastStarResult.total+'。订正另行保留。':'探索与观察记录仅供家庭回顾。')+'</small>'+
         (s.note?'<blockquote>'+esc(s.note)+'</blockquote>':'')+'</section>').join('');
     const rounds = root.NumberForestCore.chapters.reduce((n,c) => n + (math.record(c.id)?.sessions || 0),0) + (root.Preschool?.list('math') || []).reduce((n,c)=>n+root.Preschool.record(c).history.length,0);
-    showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+(root.BridgeObservation?.family() || '')+planLink+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+
+    showPage('parent','<section class="park-family">'+classroomReturnLink()+'<h1>'+esc(p.name)+'的学习记录</h1>'+(root.BridgeObservation?.family() || '')+planLink+(root.PrimaryWorkshop?.reviews()||'')+'<section><h2>数感森林</h2><p>已完成 '+rounds+' 轮数学练习</p><button class="text-button" data-park-action="math-records">查看数学记录</button></section>'+advancedReviews+englishReviews+reviews+aiReviews+
       '<section><h2>本地档案</h2><small>备份只包含当前用户。换设备时可以导入文件。</small><button class="text-button" data-park-action="export">导出当前用户</button>'+importButton()+(learners.hasLegacy()?'<button class="text-button" data-park-action="claim">认领旧数学记录</button>':'')+ '<button class="text-button park-reset" type="button" data-park-action="reset">重置学习进度</button></section></section>');
     root.BridgeObservation?.bindFamily(main);
   }
@@ -561,6 +586,11 @@
   root.addEventListener('storage', event => {
     const profile = learners.current();
     if (!profile) return;
+    if(screen==='workshop' && root.PrimaryWorkshop.changed(event.key)) {
+      closeDialog();
+      openWorkshop(root.PrimaryWorkshop.current());
+      notify('另一页已更新这节课，已读取新进度。');return;
+    }
     const ai=root.AiGlacier?.active();
     if(ai && event.key===learners.storageKey('course.'+ai.id)){
       root.AiGlacier.discard();closeDialog();openCourse('ai');
@@ -581,6 +611,7 @@
       if (screen === 'overview' && event.key?.startsWith(learners.storageKey('parent-mark.'))) updateResume();
       return;
     }
+    if(screen==='workshop')root.PrimaryWorkshop.discard();
     root.AiGlacier?.discard();
     root.PreschoolPlayer?.discard();
     if (screen === 'math') math.discard();
@@ -613,6 +644,8 @@
   try {
     if (classroomTool && ['badges','profiles'].includes(classroomTool.name)) {
       showPage('classroom-tools','<section class="park-library">'+classroomReturnLink()+'</section>');
+    } else if (workshopEntry()) {
+      openWorkshop(workshopEntry());
     } else if (bridgeEntry()) {
       const lesson=bridgeEntry();
       if (learners.current()) openCourse(lesson.subject,lesson.id);
