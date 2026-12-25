@@ -41,20 +41,31 @@
     if(data?.version!==1 || !Array.isArray(data.history)) throw Error('无法读取本地课程记录。');
     return data;
   }
+  const touched = answer => answer.first != null || answer.checked != null || answer.draft != null ||
+    Boolean(answer.numberDraft || answer.selections?.length || answer.hinted || answer.forestWork?.touched);
   // An in-flight answer belongs to the exact task the child saw before the upgrade.
   function upgradeRound(course, active, shuffle) {
-    if (!active || active.activityEdition === 3) return;
+    if (!active) return;
+    // Save display slots only once. The shuffled order maps slots to the
+    // original questions, even if the learner later corrects a response.
+    if (course.priorQuestions && !active.priorQuestionIndices) {
+      active.priorQuestionIndices=active.answers.flatMap((answer,index) =>
+        touched(answer) && course.priorQuestions[active.questionOrder?.[index] ?? index] ? [index] : []);
+    }
+    // A saved story from the number-only edition may already have a draft.
+    if (!active.numericOnlyIndices && course.questions.some(q=>q.mathSteps)) {
+      active.numericOnlyIndices=active.answers.flatMap((answer,i)=>touched(answer)?[i]:[]);
+    }
+    if (active.activityEdition === 3) return;
     const fromWorkshop = active.activityEdition === 2;
     const previous = new Set(active.legacyQuestionIndices || []);
     const workshop = [];
     active.answers.forEach((answer, index) => {
-      if (previous.has(index)) return;
-      const touched = answer.first != null || answer.checked != null || answer.draft != null ||
-        Boolean(answer.numberDraft || answer.selections?.length || answer.hinted || answer.forestWork?.touched);
+      if (previous.has(index) || active.priorQuestionIndices?.includes(index)) return;
       if (fromWorkshop) {
         if (!course.workshopQuestions?.[index]) return;
-        if (touched) { workshop.push(index); return; }
-      } else if (touched && course.previousQuestions?.[index]) {
+        if (touched(answer)) { workshop.push(index); return; }
+      } else if (touched(answer) && course.previousQuestions?.[index]) {
         previous.add(index);
         return;
       }
@@ -67,7 +78,14 @@
   function questionFor(course, active, index) {
     if (active?.legacyQuestionIndices?.includes(index) && course.previousQuestions?.[index]) return course.previousQuestions[index];
     if (active?.workshopQuestionIndices?.includes(index) && course.workshopQuestions?.[index]) return course.workshopQuestions[index];
-    return course.questions[active?.questionOrder?.[index] ?? index];
+    const ordinal=active?.questionOrder?.[index] ?? index;
+    if (active?.priorQuestionIndices?.includes(index) && course.priorQuestions?.[ordinal]) return course.priorQuestions[ordinal];
+    const q=course.questions[ordinal];
+    if(q?.mathSteps && active?.numericOnlyIndices?.includes(index)){
+      const {mathSteps,...numeric}=q;
+      return numeric;
+    }
+    return q;
   }
   // Auto-read, replay and offline warming must use the same assessment instructions.
   function spoken(lines) {
@@ -95,7 +113,7 @@
   }
   function voiceLines(c) {
     const lines = new Set([...(c.transferLines?spoken(c.transferLines):[c.transfer]), ...c.pages.flatMap(p=>p.voiceLines?spoken(p.voiceLines):[p.text]), ...((!c.independentBook && c.reading) || []).map(p=>p.text)]);
-    for (const q of c.questions) {
+    for (const q of [...c.questions,...Object.values(c.priorQuestions || {})]) {
       for(const text of [...questionSpeech(q)?.lines || [],...(q.explainLines?spoken(q.explainLines):[q.explain]),q.priceCue,q.bay?.example?.line,...operationCues(q)]) if(text) lines.add(text);
       if(!q.interaction && !q.silentOptions && !q.numberInput) for(const option of q.options)lines.add(option);
     }

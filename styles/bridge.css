@@ -13,6 +13,30 @@
 .bridge-observe .pre-note {min-height:74px}
 .bridge-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:0 12px}
 .bridge-observe .text-button {min-height:44px}
+.bridge-checks {background:#fffdf3;border:1px solid #d5d9ba;border-radius:16px;margin:15px 0 22px;padding:clamp(12px,2vw,22px);line-height:1.55}
+.bridge-checks h3 {margin:0 0 6px;font-size:1.2rem;color:#235442}
+.bridge-checks p {margin:5px 0 12px}
+.bridge-checks [data-check-subject] > summary {color:#285841}
+.bridge-checks [data-check-due="true"] > summary small {color:#914210}
+.bridge-checks [data-check] > summary small {display:inline-block;font-size:.9rem;font-weight:600;margin:0 0 0 12px}
+.bridge-checks [data-check][open] {background:#edf3e5;border-radius:12px}
+.bridge-checks .bc-body {padding:0 3px 5px;overflow-wrap:anywhere}
+.bridge-checks .bc-instruction {font-size:.94rem;color:#70411d}
+.bridge-checks .bc-card {font-size:clamp(1.35rem,2vw,1.75rem);padding:14px;background:#fffdf5;border:1px solid #dfdbbd;border-radius:12px;line-height:1.65;font-weight:650}
+.bridge-checks .bc-solo {width:min(760px,94vw);padding:clamp(14px,5vw,40px);background:#fffcf2;border:1px solid #c9d5c0;border-radius:24px;color:#264f3d;text-align:center}
+.bridge-checks .bc-solo::backdrop {background:#284836}
+.bridge-checks .bc-solo .bc-card {font-size:clamp(2rem,5vw,3.4rem);padding:0 0 20px;background:none;border:0}
+.bridge-checks .bc-script > summary {color:#365744;font-weight:700}
+.bridge-checks .bc-script .bc-card {font-size:1.15rem}
+.bridge-checks .bc-review {padding:12px;background:#fcf0ce;border-radius:12px;line-height:1.65}
+.bridge-checks .text-button {background:#fffef7;min-height:44px;max-width:100%;height:auto;white-space:normal}
+.bridge-checks [data-review-check],.bridge-checks button[type=submit] {background:#26604b;color:#fff;min-height:46px}
+.bridge-checks [role=alert] {color:#903e16}
+@media(max-width:560px) {
+  .park-family .bridge-family {padding:14px 10px}
+  .bridge-checks [data-check] > summary small {display:block;margin:4px 0 0 18px}
+  .bridge-family .bridge-checks details details {padding-inline:8px}
+}
 .pre-lesson .pre-interact-choice,.pre-lesson .pre-interact-slot {overflow-wrap:anywhere}
 .pre-lesson .pre-quiz .pre-question-copy small {letter-spacing:.025em}
 .pre-spread.bridge-model {grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:stretch}

@@ -72,6 +72,8 @@
   white-space: nowrap;
   line-height: 1.2;
 }
+.campus-atlas a.campus-sign { text-decoration:none; }
+.campus-atlas a.campus-sign:focus-visible { outline: 4px solid #955127; outline-offset: 4px; }
 .campus-sign::after {
   content: "";
   position: absolute;

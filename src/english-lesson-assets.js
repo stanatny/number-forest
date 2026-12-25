@@ -20,7 +20,7 @@
     const step = lesson.steps[index];
     const base = 'assets/english-roadmap/';
     if (kind === 'question') {
-      if (lesson.practiceLevel) return base + 'mock-listening/writing-instructions-' + buddy + '.mp3';
+      if (lesson.practiceLevel || lesson.transfer) return base + 'mock-listening/writing-instructions-' + buddy + '.mp3';
       return base + 'questions/' + (step.questionStem || lesson.id + '-' + index) + '-' + buddy + '.mp3';
     }
     return base + 'voice/' + lesson.id + '-' + (step.listenFrom ?? index) + '-' + buddy + '.mp3';

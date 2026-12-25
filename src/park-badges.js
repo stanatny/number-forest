@@ -79,7 +79,16 @@
       lessonZh:course.title, lessonEn:course.title, image:'assets/languages/badge-bay.webp', glyph:'★',
       countsForFirst:course.parkIds.includes('preschool')};
   }
+  function workshopBadge(c) {
+    const math=c.subject==='math';
+    return {subject:c.subject,courseId:c.id,zh:(math?'橡树工坊':'校园图书馆')+' · '+(c.term===2?'一下':'一上')+' '+c.order,
+      en:(math?'Oak Workshop ':'School Library ')+(c.term===2?'Spring ':'Autumn ')+c.order,lessonZh:c.title,
+      lessonEn:'Grade 1 '+(math?'Maths ':'Chinese ')+(c.term===2?'Spring ':'Autumn ')+c.order,countsForFirst:false,
+      image:math?'assets/badges/forest/arithmetic.webp':'assets/languages/badge-oasis.webp',glyph:math?'✦':'✿'};
+  }
   function badge(subject, courseId, locale = 'zh') {
+    const task=park.PrimaryFoundations?.get(courseId);
+    if(task?.subject===subject)return describe(workshopBadge(task),locale);
     if(subject==='ai' && park.AiLessons?.get(courseId)) {
       return describe(aiBadge(park.AiLessons.get(courseId)),locale);
     }
@@ -96,6 +105,11 @@
   }
   function courseScore(subject, courseId) {
     if (!courseId || !park.ForestLearners.current()) return {rounds:0, bestStars:null};
+    const task=park.PrimaryFoundations?.get(courseId);
+    if(task?.subject===subject) {
+      const history=park.ForestLearners.get(park.PrimaryFoundations.recordKey(task))?.history || [];
+      return {rounds:history.filter(h=>h.stars>0).length,bestStars:history.length?Math.max(...history.map(h=>h.stars)):null};
+    }
     if (subject==='ai') {
       const progress=park.AiGlacier?.summary(courseId);
       return {rounds:progress?.awardedRounds ?? progress?.completedRounds ?? 0, bestStars:progress?.bestStars ?? null};
@@ -133,7 +147,8 @@
     const archivedAiIds=new Set(archivedAi.map(c=>c.id));
     const ai=[...currentAi,...archivedAi].map(aiBadge);
     const english = roadmapCourses().map(roadmapBadge);
-    const items = [...catalogue, ...advanced, ...moreMath, ...ai, ...english].map(definition => {
+    const primary=(park.PrimaryFoundations?.courses||[]).map(workshopBadge);
+    const items = [...catalogue, ...advanced, ...moreMath, ...ai, ...english, ...primary].map(definition => {
       const item = describe(definition, locale);
       const score = courseScore(item.subject, item.courseId);
       const earned = score.rounds>0;

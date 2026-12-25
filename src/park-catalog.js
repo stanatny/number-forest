@@ -16,7 +16,9 @@
     Object.freeze({ id: 'preschool', title: '幼小衔接园', availability: 'open', areas: Object.freeze(areas.map(Object.freeze)) }),
     Object.freeze({ id: 'primary', title: '小学园', availability: 'open', areas: Object.freeze([
       Object.freeze({ id: 'primary-english', subject: 'english', worldId: 'english-harbour', title: '英语港湾', availability: 'open' }),
-      ...['math','chinese','ai'].map(subject => Object.freeze({ id: 'primary-'+subject, subject, title: subjects[subject], availability: 'building' }))
+      Object.freeze({ id: 'primary-math', subject: 'math', worldId:'oak-workshop', title:'橡树工坊', availability:'open' }),
+      Object.freeze({ id: 'primary-chinese', subject: 'chinese', worldId:'school-library', title:'校园图书馆', availability:'open' }),
+      Object.freeze({ id: 'primary-ai', subject:'ai', title:subjects.ai, availability:'building' })
     ]) })
   ]);
   function normalize(text) { return String(text ?? '').normalize('NFKC').toLowerCase().trim(); }

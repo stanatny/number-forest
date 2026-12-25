@@ -58,6 +58,8 @@
 .bc-tags>div:nth-child(2) {background:#eff8f8;border-color:#82b8bf;box-shadow:0 3px 0 #72a3a7;color:#285c69}
 .bc-tags>div:nth-child(3) {background:#fff1df;border-color:#e8986b;box-shadow:0 3px 0 #cf7648;color:#9e4425}
 .bc-tags b {font-size:1.65em}
+.bc-tags b small {font-size:.56em;margin-left:.12em}
+.bc-tags>div>img,.bc-tags>div>.bm-symbol,.bc-tags .bm-icon {display:block;width:clamp(32px,11cqw,52px);height:clamp(32px,11cqw,52px);object-fit:contain}
 .bc-table {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,114px),1fr));gap:6px;max-width:388px}
 .bc-table span {background:#fffaf0;padding:6px;border-radius:8px;white-space:nowrap;font-size:clamp(16px,5cqw,20px)}
 .bc-table b {color:#a34926}

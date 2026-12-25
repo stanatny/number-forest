@@ -6,26 +6,32 @@
   <base href="../">
   <title>家庭学习计划 · 家长小记</title>
   <link rel="icon" href="assets/storybook/acorn.webp">
-  <link rel="stylesheet" href="styles/main.css?v=0.14.0-preview.87">
-  <link rel="stylesheet" href="styles/family-plans.css?v=0.14.0-preview.87">
-  <script defer src="src/learners.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/primary-english-lessons.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-roadmap-junior.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-roadmap-middle.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-roadmap-senior.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-exercises-junior.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-exercises-middle.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-exercises-senior.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-roadmap.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/english-exam-sequence.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/family-plans.js?v=0.14.0-preview.87"></script>
-  <script defer src="src/cache.js?v=0.14.0-preview.87"></script>
+  <link rel="stylesheet" href="styles/main.css?v=0.14.0-preview.88">
+  <link rel="stylesheet" href="styles/family-plans.css?v=0.14.0-preview.88">
+  <script defer src="src/learners.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/primary-english-lessons.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-roadmap-junior.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-roadmap-middle.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-roadmap-senior.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-exercises-junior.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-exercises-middle.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-exercises-senior.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-roadmap.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/english-exam-sequence.js?v=0.14.0-preview.88"></script>
+  <script defer src="assets/primary-school/manifest.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/primary-foundations.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/family-plans.js?v=0.14.0-preview.88"></script>
+  <script defer src="src/cache.js?v=0.14.0-preview.88"></script>
 </head>
 <body>
   <main class="family-notebook" id="english">
     <header class="family-masthead"><a href="src/open.html#parent"><img src="assets/storybook/acorn.webp" width="34" height="34" alt="">家长小记</a><a id="family-return" href="src/english.html#primary">返回英语选课</a></header>
-    <div class="family-heading"><h1>家庭学习计划</h1><nav class="plan-subjects" aria-label="学科计划"><a href="src/family-plans.html#english" aria-current="page">英语</a><span>数学 · 待补充</span><span>语文 · 待补充</span><span>其他学科 · 待补充</span></nav></div>
-    <article aria-labelledby="plan-title">
+    <div class="family-heading"><h1>家庭学习计划</h1><nav class="plan-subjects" aria-label="学科计划">
+      <a href="src/family-plans.html#english" aria-current="page" aria-controls="plan-english">英语</a>
+      <a href="src/family-plans.html#math" aria-controls="plan-math">数学</a>
+      <a href="src/family-plans.html#chinese" aria-controls="plan-chinese">语文</a>
+    </nav></div>
+    <article id="plan-english" aria-labelledby="plan-title">
       <header class="plan-cover"><div><p>幼儿园至小学六年级</p><h2 id="plan-title">英语学习路线</h2><p>从听懂一个故事，到独立读、写和表达观点。三年级以通过 PET 为目标。</p></div><img src="assets/english-roadmap/covers/library-768-593abf1f72b3.webp" alt=""></header>
       <nav class="plan-contents" aria-label="本页目录"><a href="src/family-plans.html#stages">分年级路线</a><a href="src/family-plans.html#exams">考试与目标课</a><a href="src/family-plans.html#home-practice">家庭练习</a><a href="src/family-plans.html#observations">家庭观察</a></nav>
       <section id="stages" class="plan-section"><h2>分年级路线</h2>
@@ -52,11 +58,18 @@
         <nav class="format-links" aria-label="剑桥学校版官方考试说明"><span>剑桥官方考试说明</span><a href="https://www.cambridgeenglish.org/exams-and-tests/qualifications/key/format/">KET / A2</a><a href="https://www.cambridgeenglish.org/exams-and-tests/qualifications/preliminary/format/">PET / B1</a><a href="https://www.cambridgeenglish.org/exams-and-tests/qualifications/first/format/">FCE / B2</a></nav>
       </section>
       <section id="home-practice" class="plan-section"><h2>一周怎样安排</h2><p>多数天留一点听读时间，围绕同一主题分几次练。比如一起听完故事，请孩子自己读一小段；隔天换一个结尾，让孩子讲给家人听，再写下最想保留的一句。</p>
+        <nav class="plan-links" aria-label="英语独立练习"><a href="src/open.html?check=english#parent">幼小英语起点检查</a><a href="src/english.html#transfer/1/1">从一上开始练双人口语和独立写作</a></nav>
         <ul><li><strong>每周</strong>安排一次有来回的英语交谈。低年级从一两次短写作起步，保留初稿，每次只挑一个具体问题让孩子修改。</li><li><strong>每两至四周</strong>换一份没做过的材料，观察独立表现、用了哪些帮助，以及学习负荷。用结果调整下一轮四周的重点。</li><li><strong>接近考期</strong>再讨论八至十二周的备考安排。用样题检查题型和时间分配，把薄弱项带回日常的听、说、读、写中。</li></ul>
         <details><summary>教材、分级阅读和练习怎么搭配</summary><p>用一套适合孩子起点的课程安排词汇和语法。绘本、分级书和音频负责扩展兴趣与理解；拼读短练习只用已教音形。家长和老师约定谁看拼写、谁给写作或口语反馈，避免重复布置。</p></details>
       </section>
-      <section id="observations" class="plan-section"><h2>家庭观察</h2><details><summary>按课程查看观察要点</summary><label for="observe-course">选择一节英语课</label><select id="observe-course"><option value="">请选择课程</option></select><ul id="course-observations"></ul></details><p id="note-owner"></p><form id="observation-form"><label for="family-observation">孩子独立做到了什么？下次想试什么？</label><textarea id="family-observation" maxlength="500" rows="3" required></textarea><button type="submit">保存观察</button><span id="note-status" role="status"></span></form><ul id="note-history"></ul></section>
     </article>
+    <article id="plan-math" aria-labelledby="math-title" hidden></article>
+    <article id="plan-chinese" aria-labelledby="chinese-title" hidden></article>
+    <section id="observations" class="plan-section"><h2 id="observations-title">英语家庭观察</h2>
+      <details><summary>选择关联课程，查看观察要点</summary><label for="observe-course">选择一节课</label><select id="observe-course"><option value="">请选择课程</option></select><ul id="course-observations"></ul></details>
+      <p id="note-owner"></p><form id="observation-form"><label for="family-observation">孩子独立做到了什么？下次想试什么？</label>
+      <textarea id="family-observation" maxlength="500" rows="3" required></textarea><button type="submit">保存观察</button><span id="note-status" role="status"></span></form><ul id="note-history"></ul>
+    </section>
   </main>
 </body>
 </html>

@@ -2,10 +2,16 @@
 (function (root, factory) {
   'use strict';
   if (typeof module === 'object' && module.exports) module.exports = factory();
-  else root.EnglishWritingReview = factory([...(root.LESSONS || []), ...(root.EnglishPracticeWriting || [])]);
+  else root.EnglishWritingReview = factory([...(root.LESSONS || []), ...(root.EnglishPracticeWriting || []), ...(root.EnglishTransfer?.lessons || [])]);
 })(globalThis, function (browserLessons) {
   'use strict';
 
+  // Photo, text and family checks use the same authored tasks. Keep supplemental
+  // writing separate from the graded classroom catalogue and its saved rounds.
+  const registered = new Map((browserLessons || [
+    ...require('./english-roadmap.js'), ...require('./english-practice-writing.js'),
+    ...require('./english-transfer.js').lessons
+  ]).map(lesson => [lesson.id, lesson]));
   const maxDraftLength = 4000;
   const language = ['language', 'Clear English', 'Judge whether the intended reader can understand the English at this level. Accept regional varieties, contractions and minor errors that leave the meaning clear.'];
   const email = ['organisation', 'Order of ideas', 'A friend can follow the reply in a sensible order. A greeting, exact sign-off or set paragraph count is unnecessary.'];
@@ -325,5 +331,5 @@
     return {status, text};
   }
 
-  return Object.freeze({ maxDraftLength, supports: (lesson, index) => Boolean(lookup(lesson, index)), examLevel: (lesson, index) => lookup(lesson,index)?.spec.examWriting, messages, parse, responseFormat, checklist, photoMessages, parsePhoto });
+  return Object.freeze({ maxDraftLength, findLesson: id => registered.get(id), supports: (lesson, index) => Boolean(lookup(lesson, index)), examLevel: (lesson, index) => lookup(lesson,index)?.spec.examWriting, messages, parse, responseFormat, checklist, photoMessages, parsePhoto });
 });

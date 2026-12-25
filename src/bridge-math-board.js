@@ -6,7 +6,7 @@
   const props = {
     熊:'teddy',勺:'spoon',叶:'leaf',盘:'plate',梨:'pear',书:'book',杯:'cup',袋:'bag',
     帽:'hat',巾:'scarf',靴:'boots',包:'bag',贝:'shell',笔:'pencil',盒:'box',钥:'key',
-    瓶:'bottle',奶:'milk',篮:'basket'
+    瓶:'bottle',奶:'milk',篮:'basket',椅:'chair'
   };
   const photos = {
     ...Object.fromEntries(Object.entries({...props,衣:'coat',灯:'lamp'}).map(([name,file])=>[name,'preschool/props/'+file])),
@@ -32,6 +32,8 @@
     队员:'<circle cx="30" cy="17" r="12" fill="#efb27a"/><path fill="#4188a8" d="M10 54Q10 33 30 33T50 54Z"/>',
     松果:'<path fill="#af7238" d="M31 8C57 8 51 48 31 55C10 48 4 8 31 8Z"/><path stroke="#f2b65f" stroke-width="4" d="m18 20 6 5 7-5 7 5 5-5M19 31l6 5 6-5 6 5 6-5M25 42l6 5 6-5"/><path d="M31 10 35 4"/>',
     奖章:'<path fill="#d96041" d="M12 4H25L37 26H23ZM47 4H34L23 26H35Z"/><circle fill="#f9c24f" cx="30" cy="38" r="18"/><path fill="#fff4b4" d="M30 26 34 34 42 35 36 41 37 49 30 45 23 49 24 41 18 35 26 34Z"/>',
+    队旗:'<path stroke-width="4" d="M11 6v49"/><path fill="#ef775d" d="M13 8h42L43 21l12 13H13Z"/><path stroke="#fff2c7" stroke-width="5" d="M23 20h9"/>',
+    钱:'<circle fill="#fed784" cx="30" cy="30" r="24"/><circle fill="#ffeba9" cx="30" cy="30" r="19"/><path stroke-width="4" d="M20 17l10 12 10-12M19 29h22M19 36h22M30 29v15"/>',
     饼:'<circle fill="#efb76b" cx="30" cy="30" r="24"/><path stroke-width="6" d="M20 19h.2M27 34h.2M38 21h.2M40 39h.2M16 37h.2"/>'
   };
   function icon(name) {
@@ -208,5 +210,5 @@
       image('companion/'+(order%2?'lili':'songsong')+'-'+pose)+
       '<span class="bm-sample">'+(order>=19?root.BridgeChallengeArt.cover(order):samples[order-1])+'</span></span>';
   }
-  root.BridgeMathBoard = Object.freeze({render,cover,assets,icon});
+  root.BridgeMathBoard = Object.freeze({render,cover,assets,icon,piece});
 })(globalThis);

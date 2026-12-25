@@ -1,6 +1,8 @@
 (() => {
   "use strict";
   const lessons = window.LESSONS;
+  const transfer = window.EnglishTransfer;
+  const transferLessons = transfer?.lessons || [];
   const paperWriting = window.EnglishPracticeWriting || [];
   const paperDesk = window.EnglishPracticeSets;
   const scores = window.EnglishLessonScore;
@@ -18,7 +20,7 @@
   try {
     if (profile) {
       state.buddy = learners.get('buddy.english-roadmap');
-      for (const lesson of [...lessons,...paperWriting]) {
+      for (const lesson of [...lessons,...paperWriting,...transferLessons]) {
         const record = learners.get('course.english-roadmap.' + lesson.id);
         if (record) state.records[lesson.id] = record;
       }
@@ -58,11 +60,11 @@
   function editionFor(lesson) {
     return lesson?.previousEdition && scores.classroomEdition(state.records[lesson.id])===1 ? lesson.previousEdition : lesson;
   }
-  const getLesson = () => editionFor(lessons.find(l => l.id === id)) || paperWriting.find(l => l.id === id);
+  const getLesson = () => editionFor(lessons.find(l => l.id === id)) || window.EnglishWritingReview.findLesson(id);
   const directoryId = key => key.startsWith('pre-en-') ? 'partner-' + key : key;
   let activeDownload = null;
   function syncLessonDownload(active) {
-    const key = active && !getLesson().practiceLevel ? directoryId(id) : null;
+    const key = active && !getLesson().practiceLevel && !getLesson().transfer ? directoryId(id) : null;
     if (key === activeDownload) return;
     if (activeDownload) window.ParkDownloads?.leave();
     activeDownload = key;
@@ -384,7 +386,10 @@
       ['chinese','book','语文','校园图书馆'],
       ['ai','compass','人工智能','冰川观测站']
     ];
-    const signs=places.map(([id,symbol,subject,place])=>
+    const signs=places.map(([id,symbol,subject,place])=>id!=='ai'?
+      '<a class="campus-sign campus-'+id+'" href="src/open.html#grade1-'+id+'">'+emblem(symbol)+
+      '<span><span class="campus-sign-meta">'+subject+' · 一年级</span><strong class="campus-sign-title">'+place+'</strong></span>'+
+      '<span class="campus-sign-arrow">'+icon('arrow')+'</span></a>':
       '<article class="campus-sign closed-door campus-'+id+'">'+emblem(symbol)+
       '<div><div class="campus-sign-meta"><h3>'+subject+'</h3><span class="status">建设中</span></div>'+
       '<strong class="campus-sign-title">'+place+'</strong></div></article>').join('');
@@ -506,13 +511,14 @@
   function catalogue(){
     const isPrimary=school==='primary';
     const workshop=view==='writing';
+    const speakAndWrite=isPrimary && transfer ? '<a href="src/english.html'+transfer.route(transfer.find(grade==='all'?1:grade,term==='all'?1:term))+'">Speak &amp; write</a>' : '';
     const workshopCards=workshop ? classroomRows().map(lesson=>{
       const taskIndex=lesson.steps.findIndex(step=>step.writingPractice);
       return taskIndex<0 ? '' : courseCard(lesson,null,taskIndex);
     }).join('') : '';
     return '<div class="wrap ll-english english-shelf '+(isPrimary?'primary-shelf':'')+'"><header class="page-head english-shelf-head"><h1>'+(workshop?'Writing practice':isPrimary?'English Harbour':'Letter Bay')+'</h1>'+
       '<nav class="crumb" aria-label="Park navigation">'+(workshop?action('back','← All lessons','link'):action('campus','← Primary Park','link'))+
-      (isPrimary&&!workshop?action('bridge','Preschool English','link')+action('writing','Writing practice','link'):'')+(isPrimary?'<a href="src/english.html#exams">Exam practice</a>':'')+(!isPrimary?'<a href="index.html#letter-bay">Letter Bay activities &amp; library</a>':'')+'<a href="src/family-plans.html#english">Family learning plan</a></nav></header>'+
+      (isPrimary&&!workshop?action('bridge','Preschool English','link')+action('writing','Writing practice','link'):'')+speakAndWrite+(isPrimary?'<a href="src/english.html#exams">Exam practice</a>':'')+(!isPrimary?'<a href="index.html#letter-bay">Letter Bay activities &amp; library</a>':'')+'<a href="src/family-plans.html#english">Family learning plan</a></nav></header>'+
       '<div class="shelf-controls">'+(isPrimary?filter('grade','Grade filter',[['all','All grades'],...Array.from({length:6},(_,i)=>[String(i+1),'Grade '+(i+1)])],grade)
       :filter('stage','Preschool groups',[['all','All groups'],...Object.entries(stageNames)],stage))+
       '<div class="shelf-term-line">'+filter('term','Term filter',[['all','Both terms'],['1','Term 1'],['2','Term 2']],term)+
@@ -626,7 +632,7 @@
   }
   function writingActions(lesson,record) {
     const back=index&&!writingOnly?action('prev','Back','secondary'):'';
-    if(reviewed(record) && !parentPanel)return back+action('next',lesson.practiceLevel?'Back to this paper':examTask?'Back to exam practice':writingOnly?'Back to writing practice':finalClassStep(lesson)?'Finish lesson':'Next step','primary');
+    if(reviewed(record) && !parentPanel)return back+action('next',lesson.transfer?'Back to Speak & write':lesson.practiceLevel?'Back to this paper':examTask?'Back to exam practice':writingOnly?'Back to writing practice':finalClassStep(lesson)?'Finish lesson':'Next step','primary');
     if(parentPanel)return back;
     if(photoPreparing)return back+action('read-photo','Preparing photo…','primary','disabled');
     switch(writingRoute()) {
@@ -808,6 +814,14 @@
     writingMethod='type';parentOverride=false;releasePhoto();save();render();
     main.querySelector('#response')?.focus({preventScroll:true});
   }
+  function assessDraft(record,correct,source) {
+    if(gradedClass())scores.assessWriting(record,correct,source);
+    else if(getLesson().transfer && !record.firstVerdict) {
+      scores.assessWriting(record,correct,source);
+      record.firstVerdict.at=Date.now();
+      record.firstVerdict.support=record.support;
+    }
+  }
   function recordFamilyDecision(approved) {
     const record=getStep(), points=window.EnglishWritingReview.checklist(getLesson(),index);
     if(!parentPanel || writingRoute()!=='family' || !evidence(record) || !points.length || approved && parentPanel.size!==points.length)return;
@@ -815,7 +829,7 @@
       revisit:approved?[]:points.filter((_,i)=>!parentPanel.has(i))};
     delete record.aiReview;delete record.completedByAI;delete record.showSelfCheck;
     if(writingMethod==='type' && !record.firstDraft)record.firstDraft=record.draft;
-    if(gradedClass())scores.assessWriting(record,approved,'family');
+    assessDraft(record,approved,'family');
     record.done=approved;
     parentPanel=null;save();render();
     const result=main.querySelector('#writing-ai-result');
@@ -850,7 +864,7 @@
       delete record.showSelfCheck;
       if(!record.firstDraft)record.firstDraft=draft;
       record.done=result.verdict==='correct';
-      if(gradedClass())scores.assessWriting(record,record.done,'ai');
+      assessDraft(record,record.done,'ai');
       record.completedByAI=record.done;
       reviewNotice='';
       notice='';
@@ -876,7 +890,8 @@
     const typedAnswer='<label for="response" class="field-label">Your own words</label><textarea id="response" rows="'+(l.grade>=3?7:3)+'" placeholder="'+safe(step.response)+'">'+safe(r.draft)+'</textarea>'+
       (l.grade>=2?'<p class="draft-count" id="draft-count">'+countWords(r.draft)+' words</p>':'')+
       (!eligible?'<label class="option tool"><input type="checkbox" id="offscreen" '+(r.offscreen?'checked':'')+'> '+(l.checkpoint?'I wrote my answer independently on paper.':'I did this on paper or with a partner.')+'</label>':'');
-    const response=!isWriting?'':eligible?methodPicker()+(writingMethod==='paper'?photoDesk(r):typedAnswer):typedAnswer;
+    const helpCheck=l.transfer ? transfer.independence(r) : '';
+    const response=!isWriting?'':eligible?methodPicker()+(writingMethod==='paper'?photoDesk(r):typedAnswer)+helpCheck:typedAnswer;
     const primary=gradedClass(), wrong=primary && r.firstCorrect===false;
     const selfCheck=primary && !step.options && !step.response && ['speaking','reflection'].includes(step.kind);
     const reflection=step.kind==='reflection';
@@ -916,14 +931,14 @@
       '<div class="actions">'+action('prev','Back','secondary')+action('next',r.done?nextText:reflection?'Finish reflection':'I finished speaking','primary','data-finish-practice')+'</div>' : work;
     const band=l.grade<=2?'junior':l.grade<=4?'middle':'senior';
     const entry=writingOnly?null:examSequence.forLesson(l.id);
-    const head='<div class="crumb">'+(l.practiceLevel?'<a href="'+paperDesk.href(l.practiceLevel,l.practiceNumber)+'">← Back to this paper</a>':examTask?'<a href="src/english.html#exams/'+examLevel+'">← Exam practice</a>':action(writingOnly?'writing':'back',writingOnly?'← Writing practice':'← Lessons','link'))+'</div><section class="lesson-head"><div class="kicker">'+(entry?safe(entry.stage.heading)+(entry.title===l.title?'':' · '+safe(l.title)):gradeText+' · '+(l.checkpoint?safe(l.checkpoint):l.grade?'English Harbour':'Letter Bay'))+'</div><h1>'+safe(entry?sequenceTitle(entry):l.title)+'</h1>'+(l.grade && !writingOnly && index===0 ? '<p class="lesson-goal">'+safe(l.goal)+'</p>' : '')+'</section>';
+    const head='<div class="crumb">'+(l.transfer?'<a href="src/english.html'+transfer.route(l)+'">← Speak &amp; write</a>':l.practiceLevel?'<a href="'+paperDesk.href(l.practiceLevel,l.practiceNumber)+'">← Back to this paper</a>':examTask?'<a href="src/english.html#exams/'+examLevel+'">← Exam practice</a>':action(writingOnly?'writing':'back',writingOnly?'← Writing practice':'← Lessons','link'))+'</div><section class="lesson-head"><div class="kicker">'+(entry?safe(entry.stage.heading)+(entry.title===l.title?'':' · '+safe(l.title)):gradeText+' · '+(l.checkpoint?safe(l.checkpoint):l.grade?'English Harbour':'Letter Bay'))+'</div><h1>'+safe(entry?sequenceTitle(entry):l.title)+'</h1>'+(l.grade && !writingOnly && index===0 ? '<p class="lesson-goal">'+safe(l.goal)+'</p>' : '')+'</section>';
     const questionOrder=l.classOrder?.filter(i=>l.steps[i].options || l.steps[i].response);
     const position=questionOrder ? questionOrder.indexOf(index) : -1;
     const positionText=questionOrder ? (position>=0 ? 'Question '+(position+1)+' of '+questionOrder.length : 'Guided activity') :
       'Step '+(classSteps(l).indexOf(index)+1)+' of '+classSteps(l).length;
     const stepNumber=l.practiceLevel?'Writing · Paper '+l.practiceNumber:examTask?examLevel.toUpperCase()+' · '+(skill || 'Speaking'):writingOnly?'Writing · Term '+l.term:
       l.familyChecks ? (index===0?'Warm-up · Ungraded':'Family task '+index+' of '+(l.steps.length-1)) : selfCheck ? (reflection?'Reflection':'Speaking practice')+' · Ungraded' : step.warmup ? 'Optional warm-up' : (skill?skill+' · ':'')+positionText;
-    const promptLabel=step.warmup || selfCheck ? 'Read instructions' : 'Read question';
+    const promptLabel=step.warmup || selfCheck || l.transfer ? 'Read instructions' : 'Read question';
     const readQuestion='<button class="question-reader secondary" type="button" data-act="read-question" data-prompt-label="'+promptLabel+'" aria-pressed="false">'+
       '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 010 6m3-9a8 8 0 010 12"/></svg><span>'+promptLabel+'</span></button>';
     const directQuestion=primary && step.options && lessonRecord().classroomEdition===2 ? step.readQuestion || step.instruction : '';
@@ -1015,11 +1030,13 @@
     const mock=()=>'<div class="wrap ll-english mock-room" id="mock-room" lang="en"></div>';
     const exams=()=>window.EnglishExamDesk.html(examLevel,window.EnglishCourseCovers,milestoneSummary(examSequence.stages.filter(s=>s.level===examLevel)));
     const paperlist=()=>paperDesk.shelf(examLevel);
+    const practicePair=()=>'<div class="wrap ll-english mock-room transfer-room" id="transfer-room" lang="en"></div>';
     const home=view==='campus';
     document.documentElement.lang=home?'zh-CN':'en';
-    const el=main;el.innerHTML=({campus,catalogue,writing:catalogue,exams,mock,paper:mock,paperlist,lesson,complete}[view])();
+    const el=main;el.innerHTML=({campus,catalogue,writing:catalogue,transfer:practicePair,exams,mock,paper:mock,paperlist,lesson,complete}[view])();
     main.dataset.screen='primary-'+view;
     if (view==='catalogue') mountEnglishDirectory();
+    if (view==='transfer') closeMock=transfer.mount(main.querySelector('#transfer-room'),getLesson(),state.records);
     if (view==='exams') window.EnglishExamQuestions.mount(el.querySelector('#exam-question-desk'),examLevel,{readPrompt:readExamPrompt});
     if(view==='mock'){
       const route=examSequence.forTerm(grade,term);
@@ -1065,7 +1082,8 @@
     if (v==='lesson' && (familyMethod(getStep())==='paper' || (getStep().offscreen && !getStep().draft?.trim()))) writingMethod='paper';
     if(v!=='lesson') {writingOnly=false;examTask=false;}
     const paperHash=(number,part,task)=>'#papers/'+[examLevel,number,part,task].filter(Boolean).join('/');
-    const hash = v==='paperlist'?paperHash():v==='paper'?paperHash(paperNumber,paperSection):v==='lesson'&&getLesson()?.practiceLevel?paperHash(paperNumber,'writing',getLesson().steps[index].id):v==='mock'?'#mock/'+grade+'/'+term:v==='exams'?(location.hash==='#exams' && examLevel==='a2'?'#exams':'#exams/'+examLevel):v==='lesson'&&examTask?'#exam-task/'+examLevel+'/'+id+'/'+index:v==='writing'?'#writing':v==='lesson'&&writingOnly?'#writing/'+id:v==='lesson' || v==='complete' ? '#'+v+'/'+id : v==='catalogue' ? shelfHash() : '';
+    const hash = v==='transfer' || (v==='lesson' && getLesson()?.transfer) ? transfer.route(getLesson(),v==='lesson') :
+      v==='paperlist'?paperHash():v==='paper'?paperHash(paperNumber,paperSection):v==='lesson'&&getLesson()?.practiceLevel?paperHash(paperNumber,'writing',getLesson().steps[index].id):v==='mock'?'#mock/'+grade+'/'+term:v==='exams'?(location.hash==='#exams' && examLevel==='a2'?'#exams':'#exams/'+examLevel):v==='lesson'&&examTask?'#exam-task/'+examLevel+'/'+id+'/'+index:v==='writing'?'#writing':v==='lesson'&&writingOnly?'#writing/'+id:v==='lesson' || v==='complete' ? '#'+v+'/'+id : v==='catalogue' ? shelfHash() : '';
     if (hash !== location.hash) {
       try { history.pushState({grade,term,stage},'',location.href.split('#')[0]+hash); } catch {}
     }
@@ -1093,7 +1111,12 @@
     const target=lessons.find(l=>l.id===param);
     const desk=takeToolDesk();
     const level=Object.hasOwn(window.EnglishExamDesk.levels,param) ? window.EnglishExamDesk.levels[param] : null;
-    if(route==='papers' && level && location.hash.split('/').length<=5 && (!task || step==='writing') && (!course||/^[1-3]$/.test(course)) && (!step||course&&['writing','speaking','previous'].includes(step))){
+    if (transfer && /^#transfer\/[1-6]\/[12](?:\/[ab](?:\/write)?)?$/.test(location.hash)) {
+      school='primary';grade=param;term=course;
+      const selected=transfer.find(grade,term,step);
+      if(task==='write')openLesson(selected,0,true);
+      else { id=selected.id; index=0; go('transfer'); }
+    } else if(route==='papers' && level && location.hash.split('/').length<=5 && (!task || step==='writing') && (!course||/^[1-3]$/.test(course)) && (!step||course&&['writing','speaking','previous'].includes(step))){
       examLevel=param;school='primary';paperNumber=Number(course)||1;paperSection=step||'';
       if(step==='writing'){
         const book=paperWriting.find(l=>l.practiceLevel===param && l.practiceNumber===paperNumber);
@@ -1263,7 +1286,7 @@
       case 'prev':case 'next':{
         const l=getLesson();
         if(btn.dataset.act==='next' && window.EnglishWritingReview.supports(l,index) && !reviewed(getStep()) && !(gradedClass() && getStep().firstVerdict?.correct===false))break;
-        if(writingOnly){if(l.practiceLevel){paperSection='';go('paper');}else go(examTask?'exams':'writing');break;}
+        if(writingOnly){if(l.transfer)go('transfer');else if(l.practiceLevel){paperSection='';go('paper');}else go(examTask?'exams':'writing');break;}
         if(reviewingMiss && btn.dataset.act==='next'){reviewingMiss=false;go('complete');break;}
         if(btn.dataset.act==='next'&&finalClassStep(l)){
           if(!save(id,null))break;
@@ -1322,6 +1345,9 @@
       updateWritingTools();
       const count=document.getElementById('draft-count');
       if(count)count.textContent=countWords(r.draft)+' words';
+    }
+    else if(e.target.name==='writing-support' && getLesson().transfer && !r.firstVerdict){
+      r.support=e.target.value;
     }
     else if(e.target.id==='offscreen'){
       if(window.EnglishWritingReview.supports(getLesson(),index))changingWork(r);
